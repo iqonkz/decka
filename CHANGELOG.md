@@ -4,6 +4,8 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.71.2 — 2026-11-29
+
 ### Changed
 - **The island with a song is a small player**: a notch at the top edge of the screen with the time and a track bar that can be dragged, the cover, the title and the artist, and "previous / pause / next". The background lets the screen show through, there is no shadow. While Decka listens or answers, its orb takes the place of the cover.
 - **The words of a song can be hidden or pinned from the island**: "Text" hides them and brings them back, the pin keeps them on a pause. In the settings the same modes are now called Hidden, Auto and Pinned. Hiding the words no longer hides the player.
