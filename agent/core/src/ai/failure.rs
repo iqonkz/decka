@@ -44,9 +44,14 @@ pub struct Failure {
     pub reason: Reason,
     /// The exit code of the process, when it exited by itself.
     pub code: Option<i32>,
-    /// The line of its output that tells the most (for the log and the settings window).
+    /// The line of its output that tells the most (for the log; the screens show a fixed phrase of `reason`).
     pub detail: String,
+    /// The start ran out of time and nothing in the output names the device or a file: it is tried again later (T35.6).
+    pub timed_out: bool,
 }
+
+/// What the supervisor says when a server did not answer within its limit.
+pub const NOT_READY: &str = "did not become ready in time";
 
 /// `STATUS_NO_MEMORY`.
 const EXIT_NO_MEMORY: i32 = 0xC000_0017_u32 as i32;
@@ -103,7 +108,7 @@ pub fn classify(server: Server, hint: Option<(Reason, String)>, code: Option<i32
         None if !last.is_empty() => last.to_string(),
         None => format!("{}: {why}", server.name()),
     };
-    Failure { server, reason, code, detail }
+    Failure { server, reason, code, detail, timed_out: seen.is_none() && why == NOT_READY }
 }
 
 /// After the retry on the processor failed too: its own reason, except that a bare crash after a card out of memory is
@@ -144,6 +149,15 @@ mod tests {
         assert_eq!(read(Server::Stt, &[], None).reason, Reason::Stt);
         assert_eq!(read(Server::Stt, &[], None).detail, "whisper-server: exited");
         assert_eq!(serde_json::to_value(Reason::ModelFile).unwrap(), "model_file");
+    }
+
+    #[test]
+    fn only_a_wait_that_ran_out_with_nothing_else_to_blame_is_a_timeout() {
+        let late = |hint| classify(Server::Llm, hint, None, "loading tensors", NOT_READY);
+        assert!(late(None).timed_out);
+        assert!(!late(stronger(None, "ErrorOutOfDeviceMemory")).timed_out);
+        assert!(!late(stronger(None, "failed to load model")).timed_out);
+        assert!(!read(Server::Stt, &[], Some(1)).timed_out);
     }
 
     #[test]

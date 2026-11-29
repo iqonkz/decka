@@ -1031,6 +1031,7 @@ export const ja: Dictionary = {
   "voice.turn_on": "音声操作を有効にする (≈ {size} GB)",
   "voice.privacy": "すべてはこのPC上で実行されます。発言内容が外部に送信されることはありません。",
   "voice.loading": "モデルを読み込み中…",
+  "voice.model_loading": "モデルを読み込んでいます…",
   "voice.downloading": "{total} GB 中 {done} GB",
   "voice.ready": "準備完了 · {hotkey}",
   "voice.reply.didnt_catch": "聞き取れませんでした",

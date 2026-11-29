@@ -1075,6 +1075,7 @@ export const ar: Dictionary = {
   "voice.turn_on": "تفعيل التحكم الصوتي (≈ {size} غ.ب)",
   "voice.privacy": "كل شيء يعمل على هذا الكمبيوتر. لا شيء مما تقوله يغادره.",
   "voice.loading": "جارٍ تحميل النماذج…",
+  "voice.model_loading": "جارٍ تحميل النموذج…",
   "voice.downloading": "{done} من {total} غ.ب",
   "voice.ready": "جاهز · {hotkey}",
   "voice.reply.didnt_catch": "لم أسمع ذلك",

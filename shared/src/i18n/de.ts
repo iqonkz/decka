@@ -1031,6 +1031,7 @@ export const de: Dictionary = {
   "voice.turn_on": "Sprachsteuerung aktivieren (≈ {size} GB)",
   "voice.privacy": "Alles läuft auf diesem PC. Nichts von dem, was Sie sagen, verlässt ihn.",
   "voice.loading": "Modelle werden geladen…",
+  "voice.model_loading": "Modell wird geladen …",
   "voice.downloading": "{done} von {total} GB",
   "voice.ready": "Bereit · {hotkey}",
   "voice.reply.didnt_catch": "Nicht verstanden",

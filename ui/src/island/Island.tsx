@@ -127,6 +127,7 @@ export function expandedStatusText(phase?: IslandVoicePhase, loading?: { etaSec:
     case "error":
       return t("voice.error");
     case "loading":
+      return t("voice.model_loading");
     case "idle":
     default:
       return t("island.connected");

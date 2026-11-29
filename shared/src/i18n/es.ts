@@ -1031,6 +1031,7 @@ export const es: Dictionary = {
   "voice.turn_on": "Activar control por voz (≈ {size} GB)",
   "voice.privacy": "Todo se ejecuta en este PC. Nada de lo que dices sale de él.",
   "voice.loading": "Cargando modelos…",
+  "voice.model_loading": "Cargando el modelo…",
   "voice.downloading": "{done} de {total} GB",
   "voice.ready": "Listo · {hotkey}",
   "voice.reply.didnt_catch": "No te he entendido",

@@ -1040,6 +1040,7 @@ export const en = {
   "voice.turn_on": "Turn on voice control (≈ {size} GB)",
   "voice.privacy": "Everything runs on this PC. Nothing you say leaves it.",
   "voice.loading": "Loading models…",
+  "voice.model_loading": "Loading the model…",
   "voice.downloading": "{done} of {total} GB",
   "voice.ready": "Ready · {hotkey}",
   "voice.reply.didnt_catch": "Didn't catch that",

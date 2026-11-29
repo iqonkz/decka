@@ -624,6 +624,8 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
         (Phase::Transcribing | Phase::Thinking, Event::ModelLoading) => finish(s, Phase::Loading),
         (Phase::Executing, Event::ModelLoading) => (State { model_wait: true, ..s }, Vec::new()),
         (Phase::Executing, Event::ModelReady) => (State { model_wait: false, ..s }, Vec::new()),
+        // T35.6: the model is there: the request waits for its answer with the usual limit again.
+        (Phase::Loading, Event::ModelReady) => finish(s, Phase::Thinking),
         (Phase::Transcribing | Phase::Loading, Event::Transcript(Err(e))) => match executor_key(&e) {
             Some(k) => finish_key(s, Phase::Failed(e), ReplyKey::plain(k)),
             None => finish(s, Phase::Failed(e)),

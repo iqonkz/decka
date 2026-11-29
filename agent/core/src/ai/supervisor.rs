@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 
 use tokio::sync::{watch, Mutex as AsyncMutex};
 
-use super::failure::{after_cpu_retry, classify, stronger, Failure, Reason, Server};
+use super::failure::{after_cpu_retry, classify, stronger, Failure, Reason, Server, NOT_READY};
 use super::gpu::ALL_LAYERS;
 
 pub const RESTART_DELAYS_MS: [u64; 3] = [2_000, 5_000, 15_000];
@@ -22,6 +22,10 @@ pub const CRASH_WINDOW_MS: u64 = 10 * 60 * 1000;
 pub const MAX_CRASHES: usize = 3;
 pub const IDLE_MS: u64 = 10 * 60 * 1000;
 pub const READY_TIMEOUT: Duration = Duration::from_secs(120);
+/// After a start that ran out of time, the next request starts the server again, but not sooner than this (T35.6).
+pub const RETRY_GAP: Duration = Duration::from_secs(60);
+/// This many starts in a row on which the card failed with an error (not by time) keep the model on the processor.
+const CARD_FAILURES_TO_REMEMBER: u32 = 2;
 const IDLE_CHECK: Duration = Duration::from_secs(30);
 const MAX_LOG_LINES: usize = 50;
 
@@ -214,14 +218,14 @@ pub struct SupervisorConfig {
 }
 
 /// One attempt with `ngl` layers; if it fails and layers were on the card, one more entirely on the processor (T28.1).
-/// Both attempts are logged. Returns what started and the layers it runs with.
-pub async fn with_cpu_fallback<T, F, Fut>(ngl: u32, mut attempt: F) -> Result<(T, u32), Failure>
+/// Both attempts are logged. Returns what started, the layers it runs with and the failure of the card, if there was one.
+pub async fn with_cpu_fallback<T, F, Fut>(ngl: u32, mut attempt: F) -> Result<(T, u32, Option<Failure>), Failure>
 where
     F: FnMut(u32) -> Fut,
     Fut: std::future::Future<Output = Result<T, Failure>>,
 {
     let first = match attempt(ngl).await {
-        Ok(started) => return Ok((started, ngl)),
+        Ok(started) => return Ok((started, ngl, None)),
         Err(f) => f,
     };
     tracing::warn!(target: "voice", "model start with -ngl {ngl} failed ({:?}, exit {:?}): {}", first.reason, first.code, first.detail);
@@ -231,7 +235,7 @@ where
     match attempt(0).await {
         Ok(started) => {
             tracing::info!(target: "voice", "model start with -ngl 0 succeeded");
-            Ok((started, 0))
+            Ok((started, 0, Some(first)))
         }
         Err(second) => {
             tracing::warn!(target: "voice", "model start with -ngl 0 failed ({:?}, exit {:?}): {}", second.reason, second.code, second.detail);
@@ -274,6 +278,16 @@ struct Slot {
     /// When the running start began, and how long the last successful one took (ms).
     since: Mutex<Option<Instant>>,
     last_load_ms: std::sync::atomic::AtomicU64,
+    /// When the failure of this server was noted (`RETRY_GAP` counts from here).
+    failed_at: Mutex<Option<Instant>>,
+}
+
+impl Slot {
+    fn fail(&self, failure: Failure) {
+        tracing::warn!(target: "voice", "{} did not start or stopped ({:?}{}): {}", failure.server.name(), failure.reason, if failure.timed_out { ", out of time" } else { "" }, failure.detail);
+        *self.failed_at.lock().unwrap() = Some(Instant::now());
+        *self.failure.lock().unwrap() = Some(failure);
+    }
 }
 
 /// `starting` of a slot, cleared also when the start is abandoned.
@@ -304,7 +318,17 @@ struct Inner {
     on_cpu_fallback: Mutex<Option<CpuFallbackHook>>,
     t0: Instant,
     last_used_ms: Mutex<u64>,
+    /// The limit of one start and the gap before the next one (`READY_TIMEOUT`, `RETRY_GAP`; the tests shorten them).
+    limits: Mutex<(Duration, Duration)>,
+    /// Starts of the model in a row on which the card failed with an error and the processor worked.
+    card_failures: std::sync::atomic::AtomicU32,
+    /// The tests run a stand-in instead of the real server.
+    #[cfg(test)]
+    stand_in: Mutex<Option<StandIn>>,
 }
+
+#[cfg(test)]
+type StandIn = Arc<dyn Fn(Server, u16, &[String]) -> std::process::Command + Send + Sync>;
 
 #[derive(Clone)]
 pub struct Supervisor {
@@ -314,7 +338,7 @@ pub struct Supervisor {
 }
 
 fn plain_failure(server: Server, detail: impl Into<String>) -> Failure {
-    Failure { server, reason: if server == Server::Llm { Reason::Crash } else { Reason::Stt }, code: None, detail: detail.into() }
+    Failure { server, reason: if server == Server::Llm { Reason::Crash } else { Reason::Stt }, code: None, detail: detail.into(), timed_out: false }
 }
 
 const NOT_INSTALLED: &str = "Voice control is not installed";
@@ -331,6 +355,10 @@ impl Supervisor {
                 on_cpu_fallback: Mutex::new(None),
                 t0: Instant::now(),
                 last_used_ms: Mutex::new(0),
+                limits: Mutex::new((READY_TIMEOUT, RETRY_GAP)),
+                card_failures: Default::default(),
+                #[cfg(test)]
+                stand_in: Mutex::new(None),
             }),
             handle,
         };
@@ -353,9 +381,17 @@ impl Supervisor {
         }
     }
 
-    /// Why this server is down until `retry`; `None` while it works or has not been asked for.
+    /// Why this server is down; `None` while it works or has not been asked for.
     pub fn failure_of(&self, server: Server) -> Option<Failure> {
         self.slot(server).failure.lock().unwrap().clone()
+    }
+
+    /// A request may start this server: nothing failed, or the start ran out of time and the gap has gone by. Any other
+    /// failure (the device, a file, repeated crashes) waits for a manual `retry`.
+    pub fn can_start(&self, server: Server) -> bool {
+        let gap = self.inner.limits.lock().unwrap().1;
+        let long_ago = self.slot(server).failed_at.lock().unwrap().is_none_or(|t| t.elapsed() >= gap);
+        self.failure_of(server).is_none_or(|f| f.timed_out && long_ago)
     }
 
     /// The server answers requests now.
@@ -395,6 +431,9 @@ impl Supervisor {
             *current = cfg;
             changed
         };
+        if llm_changed {
+            self.inner.card_failures.store(0, Ordering::SeqCst);
+        }
         for (changed, slot) in [(llm_changed, &self.inner.llm), (stt_changed, &self.inner.stt)] {
             if changed {
                 *slot.failure.lock().unwrap() = None;
@@ -463,7 +502,13 @@ impl Supervisor {
         let mut live = slot.live.lock().await;
         self.touch();
         if let Some(f) = self.failure_of(server) {
-            return Err(f); // needs a manual `retry`
+            if !self.can_start(server) {
+                return Err(f);
+            }
+            // T35.6: the start ran out of time: this request starts the server again.
+            *slot.failure.lock().unwrap() = None;
+            slot.crashes.lock().unwrap().clear();
+            *live = None;
         }
         if let Some(l) = live.as_ref() {
             return Ok((l.port, l.key.clone()));
@@ -492,7 +537,7 @@ impl Supervisor {
                 Ok((port, key))
             }
             Err(f) => {
-                *slot.failure.lock().unwrap() = Some(f.clone());
+                slot.fail(f.clone());
                 Err(f)
             }
         };
@@ -505,13 +550,21 @@ impl Supervisor {
         let Some(cfg) = self.inner.cfg.lock().unwrap().clone() else { return Err(plain_failure(server, NOT_INSTALLED)) };
         match server {
             Server::Llm => {
-                let (running, used) = with_cpu_fallback(cfg.ngl, |ngl| {
+                let (running, _, card) = with_cpu_fallback(cfg.ngl, |ngl| {
                     let spec = Spec { server, exe: cfg.llama_exe.clone(), args: llama_args(&cfg.llama_model, cfg.mmproj.as_deref(), port, key, ngl), port, health: "/health" };
-                    async move { self.start_server(&spec).await }
+                    async move {
+                        let began = Instant::now();
+                        let running = self.start_server(&spec).await?;
+                        // The first answer of a fresh server is the slow one: it belongs to the loading, inside the same
+                        // limit, and not to the 20 s of a request (T35.6).
+                        let limit = self.inner.limits.lock().unwrap().0;
+                        warm_llama(port, key, limit.saturating_sub(began.elapsed())).await;
+                        Ok(running)
+                    }
                 })
                 .await?;
-                if used != cfg.ngl {
-                    self.remember_cpu(&cfg.llama_model);
+                if cfg.ngl > 0 {
+                    self.note_card_start(&cfg.llama_model, card.as_ref());
                 }
                 Ok(running)
             }
@@ -525,6 +578,17 @@ impl Supervisor {
                 }
                 Ok(running)
             }
+        }
+    }
+
+    /// After a start that was to use the card: only errors of the card in a row (T35.6: a wait that ran out says nothing
+    /// about the card) keep the model on the processor.
+    fn note_card_start(&self, model: &Path, card: Option<&Failure>) {
+        if card.is_none_or(|f| f.timed_out) {
+            self.inner.card_failures.store(0, Ordering::SeqCst);
+        } else if self.inner.card_failures.fetch_add(1, Ordering::SeqCst) + 1 >= CARD_FAILURES_TO_REMEMBER {
+            self.inner.card_failures.store(0, Ordering::SeqCst);
+            self.remember_cpu(model);
         }
     }
 
@@ -577,8 +641,12 @@ impl Supervisor {
     async fn start_server(&self, spec: &Spec) -> Result<Running, Failure> {
         let name = spec.server.name();
         let mut cmd = tokio::process::Command::new(&spec.exe);
-        cmd.args(&spec.args)
-            .stdin(std::process::Stdio::null())
+        cmd.args(&spec.args);
+        #[cfg(test)]
+        if let Some(stand_in) = self.inner.stand_in.lock().unwrap().clone() {
+            cmd = stand_in(spec.server, spec.port, &spec.args).into();
+        }
+        cmd.stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped())
             .kill_on_drop(true);
@@ -600,7 +668,8 @@ impl Supervisor {
             readers.push(self.handle.spawn(read_output(err, tail.clone(), name)));
         }
         let mut running = Running { child, tail, readers };
-        match wait_healthy(spec.port, spec.health, READY_TIMEOUT, &mut running.child).await {
+        let limit = self.inner.limits.lock().unwrap().0;
+        match wait_healthy(spec.port, spec.health, limit, &mut running.child).await {
             Ok(()) => Ok(running),
             Err(why) => {
                 let code = running.child.try_wait().ok().flatten().and_then(|s| s.code());
@@ -629,7 +698,7 @@ impl Supervisor {
                 running = loop {
                     let decision = on_crash(&mut slot.crashes.lock().unwrap(), me.now_ms());
                     let CrashDecision::Restart { after_ms } = decision else {
-                        *slot.failure.lock().unwrap() = Some(failure);
+                        slot.fail(failure);
                         me.publish();
                         return;
                     };
@@ -736,7 +805,7 @@ async fn wait_healthy(port: u16, path: &str, timeout: Duration, child: &mut toki
             return Ok(());
         }
         if Instant::now() >= deadline {
-            return Err("did not become ready in time".into());
+            return Err(NOT_READY.into());
         }
         tokio::time::sleep(Duration::from_millis(300)).await;
     }
@@ -809,6 +878,18 @@ pub fn parse_whisper_response(body: &str) -> Result<String, String> {
     Ok(if marker { String::new() } else { text })
 }
 
+/// One answer of one token; failures are ignored (a real request reports its own).
+async fn warm_llama(port: u16, key: &str, limit: Duration) {
+    let Ok(client) = reqwest::Client::builder().timeout(limit).build() else { return };
+    let _ = client
+        .post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
+        .bearer_auth(key)
+        .header("Content-Type", "application/json")
+        .body(r#"{"messages":[{"role":"user","content":"hi"}],"max_tokens":1}"#)
+        .send()
+        .await;
+}
+
 /// One second of silence through `/inference`; failures are ignored (a real request reports its own).
 async fn warm_whisper(port: u16) {
     let wav = crate::voice::audio::encode_wav_pcm16(&vec![0i16; 16_000], 16_000);
@@ -840,7 +921,8 @@ impl Supervisor {
     }
 
     async fn recognise(&self, pcm: &[u8], language: &str, prompt: Option<&str>, limit: Option<Duration>) -> Result<String, String> {
-        let (port, gpu) = self.ensure_stt().await.map_err(|f| f.detail)?;
+        // The log has the line of the server (`Slot::fail`); the screens get the phrase of the reason.
+        let (port, gpu) = self.ensure_stt().await.map_err(|f| crate::voice::pipeline::failure_msg(f.reason).to_string())?;
         let samples: Vec<i16> = pcm.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes([b[0], b[1]])).collect();
         let wav = crate::voice::audio::encode_wav_pcm16(&samples, 16_000);
         let boundary = format!("decka{}", new_key());
@@ -860,6 +942,101 @@ impl Supervisor {
         let text = answer.text().await.map_err(|e| e.to_string())?;
         self.touch();
         parse_whisper_response(&text)
+    }
+}
+
+#[cfg(test)]
+impl Supervisor {
+    pub(crate) fn set_limits(&self, ready: Duration, gap: Duration) {
+        *self.inner.limits.lock().unwrap() = (ready, gap);
+    }
+}
+
+/// The stand-in server of the tests: a process that only waits, and answers on the port given to it when the script says so.
+#[cfg(test)]
+pub(crate) mod stand_in {
+    use std::collections::VecDeque;
+    use std::io::{Read, Write};
+    use std::sync::atomic::AtomicUsize;
+
+    use super::*;
+
+    #[derive(Clone, Copy)]
+    pub(crate) enum Behaviour {
+        /// Never answers.
+        Hangs,
+        /// Exits with an error at once.
+        Dies,
+        /// Answers every request after this long.
+        Ready(Duration),
+    }
+
+    pub(crate) struct Script {
+        layers: Arc<Mutex<Vec<u32>>>,
+        remembered: Arc<AtomicUsize>,
+    }
+
+    impl Script {
+        /// Every start takes the next behaviour; `answer` is the content of each chat answer.
+        pub(crate) fn install(sup: &Supervisor, behaviours: Vec<Behaviour>) -> Script {
+            Script::answering(sup, behaviours, r#"{"tool":"day_brief","args":{}}"#)
+        }
+
+        pub(crate) fn answering(sup: &Supervisor, behaviours: Vec<Behaviour>, answer: &'static str) -> Script {
+            let script = Script { layers: Arc::default(), remembered: Arc::default() };
+            let (layers, queue) = (script.layers.clone(), Mutex::new(VecDeque::from(behaviours)));
+            *sup.inner.stand_in.lock().unwrap() = Some(Arc::new(move |_, port, args: &[String]| {
+                let ngl: Option<u32> = args.iter().position(|a| a == "-ngl").and_then(|i| args.get(i + 1)).and_then(|v| v.parse().ok());
+                layers.lock().unwrap().extend(ngl);
+                let behaviour = queue.lock().unwrap().pop_front().expect("one more start than the test expects");
+                let (program, arguments): (&str, &[&str]) = match behaviour {
+                    Behaviour::Dies => ("cmd.exe", &["/C", "exit", "1"]),
+                    _ => ("ping.exe", &["-n", "120", "127.0.0.1"]),
+                };
+                if let Behaviour::Ready(after) = behaviour {
+                    serve(port, after, answer);
+                }
+                let mut command = std::process::Command::new(program);
+                command.args(arguments);
+                command
+            }));
+            let count = script.remembered.clone();
+            sup.set_cpu_fallback_hook(Arc::new(move |_| {
+                count.fetch_add(1, Ordering::SeqCst);
+            }));
+            script
+        }
+
+        /// `-ngl` of every start, in order.
+        pub(crate) fn layers(&self) -> Vec<u32> {
+            self.layers.lock().unwrap().clone()
+        }
+
+        /// How often the processor was to be written down.
+        pub(crate) fn remembered(&self) -> usize {
+            self.remembered.load(Ordering::SeqCst)
+        }
+    }
+
+    fn serve(port: u16, after: Duration, answer: &'static str) {
+        std::thread::spawn(move || {
+            std::thread::sleep(after);
+            let listener = std::net::TcpListener::bind(("127.0.0.1", port)).expect("the port of the stand-in");
+            let body = serde_json::json!({ "choices": [{ "message": { "content": answer } }] }).to_string();
+            for mut stream in listener.incoming().flatten() {
+                let (mut request, mut buffer) = (Vec::new(), [0u8; 4096]);
+                while let Ok(n @ 1..) = stream.read(&mut buffer) {
+                    request.extend_from_slice(&buffer[..n]);
+                    let text = String::from_utf8_lossy(&request);
+                    let Some((head, sent)) = text.split_once("\r\n\r\n") else { continue };
+                    let length = head.lines().find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").and_then(|v| v.trim().parse::<usize>().ok()));
+                    if sent.len() >= length.unwrap_or(0) {
+                        break;
+                    }
+                }
+                let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+            }
+        });
     }
 }
 
@@ -963,7 +1140,7 @@ mod tests {
     }
 
     fn failed(reason: Reason) -> Failure {
-        Failure { server: Server::Llm, reason, code: Some(1), detail: format!("{reason:?}") }
+        Failure { server: Server::Llm, reason, code: Some(1), detail: format!("{reason:?}"), timed_out: false }
     }
 
     /// Runs `with_cpu_fallback` over a script of results; returns the outcome and the `-ngl` of every attempt.
@@ -975,7 +1152,7 @@ mod tests {
             std::future::ready(script.next().expect("no further attempt"))
         })
         .await;
-        (result.map(|(_, used)| used), tried.into_inner())
+        (result.map(|(_, used, _)| used), tried.into_inner())
     }
 
     #[tokio::test]
@@ -1019,6 +1196,80 @@ mod tests {
             assert!(Instant::now() < deadline, "the child must be killed with the job");
             std::thread::sleep(Duration::from_millis(50));
         }
+    }
+
+    use stand_in::{Behaviour, Script};
+
+    const SHORT: Duration = Duration::from_millis(500);
+    const GAP: Duration = Duration::from_secs(1);
+
+    fn card() -> SupervisorConfig {
+        SupervisorConfig { llama_exe: PathBuf::from("llama-server.exe"), ..missing() }
+    }
+
+    /// T35.6: a start that ran out of time does not turn the voice off: the next request after the gap starts again.
+    #[tokio::test]
+    async fn after_a_start_out_of_time_the_next_request_starts_again() {
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        sup.configure(Some(card()));
+        // On the card, then on the processor: both only wait.
+        let script = Script::install(&sup, vec![Behaviour::Hangs, Behaviour::Hangs, Behaviour::Ready(Duration::ZERO)]);
+        sup.set_limits(SHORT, GAP);
+        assert!(sup.ensure_llm().await.expect_err("out of time").timed_out);
+        assert!(!sup.can_start(Server::Llm));
+        assert!(sup.ensure_llm().await.is_err(), "not sooner than the gap");
+        assert_eq!(script.layers(), [99, 0], "and without a new start");
+        tokio::time::sleep(GAP).await;
+        assert!(sup.can_start(Server::Llm));
+        sup.set_limits(Duration::from_secs(15), GAP);
+        sup.ensure_llm().await.expect("the next request starts it");
+        assert_eq!(script.layers(), [99, 0, 99], "the card is tried again");
+        assert_eq!((sup.failure_of(Server::Llm), sup.state()), (None, SupState::Ready));
+    }
+
+    /// T35.6: a card that was too slow says nothing about the card: `ai.gpuLayers` is not written.
+    #[tokio::test]
+    async fn a_card_out_of_time_is_not_remembered() {
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        sup.configure(Some(card()));
+        let script = Script::install(&sup, vec![Behaviour::Hangs, Behaviour::Ready(Duration::ZERO), Behaviour::Hangs, Behaviour::Ready(Duration::ZERO), Behaviour::Ready(Duration::ZERO)]);
+        sup.set_limits(Duration::from_secs(3), GAP);
+        for _ in 0..2 {
+            sup.ensure_llm().await.expect("the processor answers");
+            sup.stop().await;
+        }
+        sup.ensure_llm().await.unwrap();
+        assert_eq!(script.layers(), [99, 0, 99, 0, 99]);
+        assert_eq!(script.remembered(), 0);
+    }
+
+    /// T35.6: two errors of the card in a row keep the model on the processor; a start out of time between them does not count.
+    #[tokio::test]
+    async fn two_errors_of_the_card_in_a_row_are_remembered() {
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        sup.configure(Some(card()));
+        let ok = Behaviour::Ready(Duration::ZERO);
+        let script = Script::install(&sup, vec![Behaviour::Dies, ok, Behaviour::Hangs, ok, Behaviour::Dies, ok, Behaviour::Dies, ok, ok]);
+        sup.set_limits(Duration::from_secs(3), GAP);
+        for (round, remembered) in [0, 0, 0, 1].into_iter().enumerate() {
+            sup.ensure_llm().await.expect("the processor answers");
+            assert_eq!(script.remembered(), remembered, "round {round}");
+            sup.stop().await;
+        }
+        sup.ensure_llm().await.unwrap();
+        assert_eq!(script.layers(), [99, 0, 99, 0, 99, 0, 99, 0, 0]);
+    }
+
+    #[tokio::test]
+    async fn an_error_of_the_device_waits_for_retry_as_before() {
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        sup.configure(Some(card()));
+        let script = Script::install(&sup, vec![Behaviour::Dies, Behaviour::Dies]);
+        sup.set_limits(Duration::from_secs(5), Duration::ZERO);
+        assert!(!sup.ensure_llm().await.expect_err("it exits").timed_out);
+        assert!(!sup.can_start(Server::Llm));
+        assert!(sup.ensure_llm().await.is_err());
+        assert_eq!(script.layers(), [99, 0]);
     }
 
     #[tokio::test]

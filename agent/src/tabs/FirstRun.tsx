@@ -11,6 +11,7 @@ import PhIcon from "../ui/PhIcon";
 import { Group, PageHeader, Row } from "../ui/SettingsGroup";
 import PairingTab from "./PairingTab";
 import { formatHardware } from "./VoiceSection";
+import { voiceErrorCopy } from "./voiceM28Types";
 
 export const WIZARD_KEY = "decka.wizard.done.v1";
 
@@ -242,7 +243,9 @@ export default function FirstRun({
                 </div>
               ) : (
                 <div style={{ padding: "14px 0" }}>
-                  {voice.state === "error" && voice.error && <Banner kind="error">{voice.error}</Banner>}
+                  {voice.state === "error" && voice.error && (
+                    <Banner kind="error">{voice.reason ? voiceErrorCopy(voice.reason, voice.exitCode).reason : voice.error}</Banner>
+                  )}
                   <Button variant="primary" disabled={busy} onClick={() => void runVoice("voice_enable")}>
                     {t("voice.turn_on", { size: downloadSize })}
                   </Button>

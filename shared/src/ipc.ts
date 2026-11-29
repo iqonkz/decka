@@ -119,7 +119,7 @@ export interface VoiceStatus {
   mic?: string;
   mics: string[];
   error?: string;
-  reason?: VoiceErrorReason;       // T28.2: why a local server does not work; `error` keeps the raw line
+  reason?: VoiceErrorReason;       // T28.2: why a local server does not work; `error` is its English phrase (the line of the server is in the log)
   exitCode?: number;               // of the process that stopped
   suggestLight?: boolean;          // T28.1: the 4B model on a PC with little memory; the user switches, never the agent
   lightStt?: boolean;              // T29.P: the small recognition model (about 0.5 GB of RAM)

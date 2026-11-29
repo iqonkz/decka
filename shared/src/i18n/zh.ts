@@ -1031,6 +1031,7 @@ export const zh: Dictionary = {
   "voice.turn_on": "开启语音控制 (≈ {size} GB)",
   "voice.privacy": "所有内容均在本地电脑上运行。您的语音不会离开这台电脑。",
   "voice.loading": "正在加载模型…",
+  "voice.model_loading": "正在加载模型……",
   "voice.downloading": "{done} / {total} GB",
   "voice.ready": "就绪 · {hotkey}",
   "voice.reply.didnt_catch": "没听清",

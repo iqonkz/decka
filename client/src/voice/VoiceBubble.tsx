@@ -40,7 +40,9 @@ export default function VoiceBubble({ state, fabPos }: Props) {
     statusText = t("voice.listening");
   } else if (phase === "recognizing") {
     statusText = t("voice.recognizing");
-  } else if (phase === "thinking" || phase === "loading") {
+  } else if (phase === "loading") {
+    statusText = t("voice.model_loading");
+  } else if (phase === "thinking") {
     statusText = t("voice.thinking");
   } else if (phase === "error") {
     statusText = reply || t("voice.error");

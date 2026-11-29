@@ -1453,6 +1453,18 @@ impl Inner {
     }
 }
 
+/// The recognition may be ready long before the model. While the model starts (a first start, or another one after a wait
+/// that ran out) the request says "loading" and waits for it as long as the start may take; the 20 s of an answer begin
+/// when the model is there (T35.6). Without a start to wait for it does nothing.
+async fn await_model(sup: &crate::ai::supervisor::Supervisor, driver: &Driver) {
+    if !sup.is_up(Server::Llm) && sup.can_start(Server::Llm) {
+        driver.handle_event(Event::ModelLoading);
+        if sup.ensure_llm().await.is_ok() {
+            driver.handle_event(Event::ModelReady);
+        }
+    }
+}
+
 // ---- "Check voice" (T28.3) --------------------------------------------------------------------------------------
 
 pub type CheckProgress = Arc<dyn Fn(&[CheckStep]) + Send + Sync>;
@@ -1634,10 +1646,7 @@ impl Ports for Inner {
         ctx.memory = self.agent.memory().for_phrase(&text);
         let driver = self.driver().clone();
         Box::pin(async move {
-            // The recognition may be ready long before the model: the wait for the model has its own, longer watchdog.
-            if !sup.is_up(Server::Llm) && sup.failure_of(Server::Llm).is_none() {
-                driver.handle_event(Event::ModelLoading);
-            }
+            await_model(&sup, &driver).await;
             super::llm::ask(&sup, lang, &text, &ctx).await
         })
     }
@@ -1663,7 +1672,7 @@ impl Ports for Inner {
         Box::pin(async move {
             // T29.P: while the model loads, the PC is busy and a window is read only in part ("did not find it"): the
             // search on the screen waits for the model, and the island says so.
-            if matches!(call, ToolCall::FindOnScreen { .. } | ToolCall::UiAct { .. }) && !sup.is_up(Server::Llm) && sup.failure_of(Server::Llm).is_none() {
+            if matches!(call, ToolCall::FindOnScreen { .. } | ToolCall::UiAct { .. }) && !sup.is_up(Server::Llm) && sup.can_start(Server::Llm) {
                 driver.handle_event(Event::ModelLoading);
                 // A model that cannot start does not stop the search.
                 let _ = sup.ensure_llm().await;
@@ -2171,6 +2180,63 @@ impl Ports for Inner {
 mod tests {
     use super::*;
     use crate::model::SystemOp;
+
+    /// T35.6: a request that finds the model starting says "loading", waits for it past any 20 s of its own and gets the
+    /// answer.
+    #[tokio::test]
+    async fn a_request_during_the_start_of_the_model_waits_for_its_answer() {
+        use crate::ai::supervisor::{stand_in::{Behaviour, Script}, Supervisor, SupervisorConfig, IDLE_MS};
+        use crate::voice::pipeline::BoxFut;
+
+        struct Waiting {
+            sup: Supervisor,
+            driver: OnceLock<Driver>,
+            states: Mutex<Vec<&'static str>>,
+            ran: Mutex<Vec<ToolCall>>,
+        }
+        impl Ports for Waiting {
+            fn env(&self) -> (Arc<Table>, Context) {
+                (Arc::new(Table::parse(table_text("en")).unwrap()), Context { lang: "en".into(), ..Context::default() })
+            }
+            fn transcribe(&self, _: Vec<u8>) -> BoxFut<Result<String, String>> {
+                Box::pin(async { Ok("tell me something no table knows".into()) })
+            }
+            fn ask_llm(&self, text: String, ctx: Context) -> BoxFut<Option<(RawCall, Option<String>)>> {
+                let (sup, driver) = (self.sup.clone(), self.driver.get().unwrap().clone());
+                Box::pin(async move {
+                    await_model(&sup, &driver).await;
+                    crate::voice::llm::ask(&sup, "en", &text, &ctx).await
+                })
+            }
+            fn execute(&self, call: ToolCall) -> BoxFut<Result<String, String>> {
+                self.ran.lock().unwrap().push(call);
+                Box::pin(async { Ok("brief".into()) })
+            }
+            fn capture(&self, _: bool) {}
+            fn publish(&self, info: crate::voice::pipeline::VoiceInfo) {
+                self.states.lock().unwrap().push(info.state);
+            }
+        }
+
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        sup.configure(Some(SupervisorConfig { llama_exe: "llama-server.exe".into(), llama_model: "m".into(), mmproj: None, ngl: 0, whisper_exe: "w.exe".into(), whisper_model: "w".into(), unload_after_ms: IDLE_MS, whisper_gpu: false }));
+        let script = Script::install(&sup, vec![Behaviour::Ready(Duration::from_secs(3))]);
+        sup.set_limits(Duration::from_secs(20), Duration::from_secs(60));
+        let ports = Arc::new(Waiting { sup, driver: OnceLock::new(), states: Mutex::default(), ran: Mutex::default() });
+        let driver = Driver::new(tokio::runtime::Handle::current(), ports.clone());
+        let _ = ports.driver.set(driver.clone());
+        driver.handle_event(Event::Start { id: "0011223344556677".into(), source: Source::Phone });
+        driver.push_audio(&[1u8; 6400]);
+        driver.handle_event(Event::AudioEnd);
+        let deadline = Instant::now() + Duration::from_secs(30);
+        while !matches!(driver.state().phase, Phase::Done(_) | Phase::Failed(_)) {
+            assert!(Instant::now() < deadline, "{:?}", driver.state().phase);
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        assert_eq!(driver.state().phase, Phase::Done("brief".into()));
+        assert_eq!(*ports.states.lock().unwrap(), ["listening", "recognizing", "thinking", "loading", "thinking", "thinking", "done"]);
+        assert_eq!((ports.ran.lock().unwrap().clone(), script.layers()), (vec![ToolCall::DayBrief], vec![0]));
+    }
 
     #[test]
     fn the_check_fails_only_without_frames_or_on_a_device_error() {

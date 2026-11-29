@@ -73,7 +73,7 @@ describe("T26.5b ParticlesOrb & Island", () => {
     expect(hasVoiceContent({ mode: "expanded", voice: { active: true, phase: "listening" } })).toBe(false);
     expect(hasVoiceContent({ mode: "expanded", voice: { active: true, phase: "listening", heard: "Привет" } })).toBe(true);
     expect(expandedStatusText("listening")).toBe("Слушаю…");
-    expect(expandedStatusText("loading")).toBe("Подключено");
+    expect(expandedStatusText("loading")).toBe("Загружаю модель…");
     expect(expandedStatusText("loading", { etaSec: 12 })).toBe("Загружаю модель… ~12 с");
     // The seconds belong to the load only.
     expect(expandedStatusText("listening", { etaSec: 12 })).toBe("Слушаю…");

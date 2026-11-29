@@ -1031,6 +1031,7 @@ export const hi: Dictionary = {
   "voice.turn_on": "आवाज़ नियंत्रण चालू करें (≈ {size} GB)",
   "voice.privacy": "सब कुछ इसी PC पर चलता है। आप जो कहते हैं वह इस डिवाइस से बाहर नहीं जाता।",
   "voice.loading": "मॉडल लोड हो रहे हैं…",
+  "voice.model_loading": "मॉडल लोड हो रहा है…",
   "voice.downloading": "{total} GB में से {done}",
   "voice.ready": "तैयार · {hotkey}",
   "voice.reply.didnt_catch": "सुनाई नहीं दिया",

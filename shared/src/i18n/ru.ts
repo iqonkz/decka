@@ -1064,6 +1064,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.turn_on": "Включить голосовое управление (≈ {size} ГБ)",
   "voice.privacy": "Всё работает на этом компьютере. Сказанное никуда не передаётся.",
   "voice.loading": "Загрузка моделей…",
+  "voice.model_loading": "Загружаю модель…",
   "voice.downloading": "{done} из {total} ГБ",
   "voice.ready": "Готово · {hotkey}",
   "voice.reply.didnt_catch": "Не расслышал",

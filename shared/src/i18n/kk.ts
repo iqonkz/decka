@@ -1038,6 +1038,7 @@ export const kk: Dictionary = {
   "voice.turn_on": "Дауыспен басқаруды қосу (≈ {size} ГБ)",
   "voice.privacy": "Барлығы осы ДК-де іске асады. Айтылған сөздер ешқайда жіберілмейді.",
   "voice.loading": "Үлгілер жүктелуде…",
+  "voice.model_loading": "Үлгі жүктелуде…",
   "voice.downloading": "{total} ГБ ішінен {done}",
   "voice.ready": "Дайын · {hotkey}",
   "voice.reply.didnt_catch": "Естілмеді",

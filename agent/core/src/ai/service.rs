@@ -657,7 +657,8 @@ impl VoiceService {
             match sup {
                 SupState::Loading => (VoiceState::Loading, None, None),
                 SupState::Stopped(f) => {
-                    let detail = format!("Voice control stopped: {}", f.detail);
+                    // A phrase, never the line of the server (that one is in the log).
+                    let detail = format!("Voice control stopped: {}", crate::voice::pipeline::failure_msg(f.reason));
                     failure = Some(f);
                     (VoiceState::Error, None, Some(detail))
                 }
