@@ -4,21 +4,24 @@
     "tool": "volume",
     "args": {
       "op": "up"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "आवाज़ थोड़ी कम करो",
     "tool": "volume",
     "args": {
       "op": "down"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "आवाज़ पूरी तरह बंद करो",
     "tool": "volume",
     "args": {
       "op": "mute"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "आवाज़ पचास प्रतिशत पर सेट करो",
@@ -26,87 +29,100 @@
     "args": {
       "op": "set",
       "value": 50
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "संगीत को रोकें",
     "tool": "media",
     "args": {
       "op": "play_pause"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "अगला गाना चलाओ",
     "tool": "media",
     "args": {
       "op": "next"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "पिछला गाना बजाओ",
     "tool": "media",
     "args": {
       "op": "prev"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "कैलकुलेटर ऐप खोलो",
     "tool": "open_app",
     "args": {
       "name": "calculator"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "spotify शुरू करो",
     "tool": "open_app",
     "args": {
       "name": "spotify"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "discord बंद कर दो",
     "tool": "close_app",
     "args": {
       "name": "discord"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "chrome ब्राउज़र पर जाओ",
     "tool": "switch_app",
     "args": {
       "name": "chrome"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "विंडो को दूसरे मॉनिटर पर भेजो",
     "tool": "window_other_monitor",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "यह कौन सा मॉनिटर है",
     "tool": "which_monitor",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "स्ट्रीमिंग पेज पर जाओ",
     "tool": "go_page",
     "args": {
       "name": "streaming"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "मुख्य पेज खोलो",
     "tool": "go_page",
     "args": {
       "name": "main"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "माइक म्यूट बटन दबाओ",
     "tool": "press_button",
     "args": {
       "label": "mute mic"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "इंटरनेट पर मौसम का हाल खोजें",
@@ -114,7 +130,8 @@
     "args": {
       "site": "web",
       "query": "weather forecast"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "यूट्यूब पर लो-फाई गाने ढूँढो",
@@ -122,7 +139,8 @@
     "args": {
       "site": "youtube",
       "query": "lofi hip hop"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "नक्शे पर नज़दीकी कैफ़े ढूँढें",
@@ -130,96 +148,110 @@
     "args": {
       "site": "maps",
       "query": "nearby cafes"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "वेबसाइट github.com खोलो",
     "tool": "open_site",
     "args": {
       "domain": "github.com"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "नमस्ते दुनिया टाइप करो",
     "tool": "type_text",
     "args": {
       "text": "नमस्ते दुनिया"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "बोलकर टाइप करना शुरू करो",
     "tool": "dictate",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "दस मिनट का टाइमर लगाओ",
     "tool": "timer",
     "args": {
       "minutes": 10
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "स्क्रीन लॉक कर दो",
     "tool": "system",
     "args": {
       "op": "lock"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "कंप्यूटर को स्लीप कर दो",
     "tool": "system",
     "args": {
       "op": "sleep"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "कृपया इस ईमेल को थोड़े शिष्ट और आदरणीय लहजे में बदलें",
     "tool": "text_transform",
     "args": {
       "op": "polite"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "इस अनुच्छेद से अनावश्यक बातें हटाकर सीमित करें",
     "tool": "text_transform",
     "args": {
       "op": "shorter"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "चुने हुए हिस्से की वर्तनी और व्याकरण की गलतियों को ठीक करें",
     "tool": "text_transform",
     "args": {
       "op": "fix"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "इस संदेश को आधिकारिक कार्यालय शैली में ढालें",
     "tool": "text_transform",
     "args": {
       "op": "formal"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "इसे दोस्तों के बीच की सामान्य बातचीत की तरह लिखें",
     "tool": "text_transform",
     "args": {
       "op": "casual"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "इस लंबे लेख के बुनियादी निष्कर्ष निकालकर बताएं",
     "tool": "text_transform",
     "args": {
       "op": "summarize"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "इस कठिन वाक्य का सरल अर्थ समझा दीजिए",
     "tool": "text_transform",
     "args": {
       "op": "explain"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "इस गद्यांश का अंग्रेजी भाषा में रूपांतरण कीजिए",
@@ -227,14 +259,16 @@
     "args": {
       "op": "translate",
       "lang": "en"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "स्क्रीन देखकर बताएं कि प्रोग्राम में यह एरर क्यों आया",
     "tool": "screen_ask",
     "args": {
       "question": "प्रोग्राम में यह एरर क्यों आया"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "मुझे चालीस मिनट के उपरांत दवा लेने की सूचना दें",
@@ -242,7 +276,8 @@
     "args": {
       "text": "दवा लेना",
       "inMinutes": 40
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "दोपहर 12:30 बजे डॉक्टर के पास जाने की चेतावनी सेट करें",
@@ -250,12 +285,14 @@
     "args": {
       "text": "डॉक्टर के पास जाना",
       "time": "12:30"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "मेरे द्वारा दर्ज की गई सभी आगामी सूचनाएं दिखाएं",
     "tool": "reminders_show",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "सब्जी की तालिका में ताज़ा पालक भी दर्ज कर लें",
@@ -263,14 +300,16 @@
     "args": {
       "list": "सब्जी",
       "item": "ताज़ा पालक"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "इस महीने के ज़रूरी कामों का विवरण पेश करें",
     "tool": "list_show",
     "args": {
       "list": "ज़रूरी काम"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "सामानों की सूची से सरसों का तेल हटा दीजिए",
@@ -278,110 +317,126 @@
     "args": {
       "list": "सामान",
       "item": "सरसों का तेल"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "आज के मुख्य कार्यक्रमों और कार्यसूची की समीक्षा प्रस्तुत करें",
     "tool": "day_brief",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "याद रखें कि मेरी गाड़ी की सर्विसिंग की तारीख 20 दिसंबर है",
     "tool": "memory_add",
     "args": {
       "text": "गाड़ी की सर्विसिंग की तारीख 20 दिसंबर है"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "पुराने कमरे के नंबर से जुड़ी जानकारी मस्तिष्क से हटा दें",
     "tool": "memory_remove",
     "args": {
       "text": "पुराने कमरे का नंबर"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "54 को 114 से गुणा करने पर क्या होगा",
     "tool": "calc",
     "args": {
       "expr": "54 * 114"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "तीन सौ पचास में आठ सौ बीस जोड़ो",
     "tool": "calc",
     "args": {
       "expr": "350 + 820"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "600 में से 175 घटाओ",
     "tool": "calc",
     "args": {
       "expr": "600 - 175"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "नौ सौ साठ को आठ से भाग दो",
     "tool": "calc",
     "args": {
       "expr": "960 / 8"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "240 का 15 प्रतिशत कितना होता है",
     "tool": "calc",
     "args": {
       "expr": "15% * 240"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "दिन में आसमान नीला क्यों दिखाई देता है",
     "tool": "ask",
     "args": {
       "question": "दिन में आसमान नीला क्यों दिखाई देता है"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "लीप वर्ष में कुल कितने दिन होते हैं",
     "tool": "ask",
     "args": {
       "question": "लीप वर्ष में कुल कितने दिन होते हैं"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "पानी कितने डिग्री सेल्सियस पर उबलता है",
     "tool": "ask",
     "args": {
       "question": "पानी कितने डिग्री सेल्सियस पर उबलता है"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "हैमलेट नाटक के लेखक कौन हैं",
     "tool": "ask",
     "args": {
       "question": "हैमलेट नाटक के लेखक कौन हैं"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "ऑस्ट्रेलिया की राजधानी कौन सा शहर है",
     "tool": "ask",
     "args": {
       "question": "ऑस्ट्रेलिया की राजधानी कौन सा शहर है"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "आज की ताज़ा मुख्य खबरें क्या हैं",
     "tool": "ask",
     "args": {
       "question": "आज की ताज़ा मुख्य खबरें क्या हैं"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "वर्तमान डॉलर और रुपये की विनिमय दर क्या है",
     "tool": "ask",
     "args": {
       "question": "वर्तमान डॉलर और रुपये की विनिमय दर क्या है"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "मुझे हर दिन सुबह 08:30 पर विटामिन लेने की याद दिलाना",
@@ -390,7 +445,8 @@
       "text": "विटामिन लेना",
       "time": "08:30",
       "repeat": "daily"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "प्रतिदिन रात 21:30 बजे स्ट्रेचिंग करने का रिमाइंडर लगाना",
@@ -399,7 +455,8 @@
       "text": "स्ट्रेचिंग करना",
       "time": "21:30",
       "repeat": "daily"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "हफ्ते के कामकाजी दिनों में 09:15 पर टीम स्टैंडअप की याद दिलाएं",
@@ -408,7 +465,8 @@
       "text": "टीम स्टैंडअप",
       "time": "09:15",
       "repeat": "weekdays"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "हर सोमवार सुबह 10:00 पर रिपोर्ट भेजने की याद दिलाना",
@@ -418,7 +476,8 @@
       "day": "mon",
       "time": "10:00",
       "repeat": "weekly"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "प्रत्येक शुक्रवार शाम 19:00 बजे प्रोजेक्ट बैकअप का रिमाइंडर सेट करें",
@@ -428,7 +487,8 @@
       "day": "fri",
       "time": "19:00",
       "repeat": "weekly"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "एक दिन छोड़कर 11:00 बजे पौधों को पानी देने की याद दिलाना",
@@ -436,35 +496,40 @@
     "args": {
       "text": "पौधों को पानी देना",
       "time": "11:00"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "मौसम कैसा है",
     "tool": "status",
     "args": {
       "topic": "weather"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "रैम उपयोग",
     "tool": "status",
     "args": {
       "topic": "ram"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "लिरिक्स छिपाएं",
     "tool": "lyrics_window",
     "args": {
       "show": false
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "लिरिक्स दिखाएं",
     "tool": "lyrics_window",
     "args": {
       "show": true
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "धन्यवाद का english में अनुवाद करें",
@@ -473,14 +538,16 @@
       "op": "translate",
       "text": "धन्यवाद",
       "lang": "en"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "जवाब लिखें",
     "tool": "text_transform",
     "args": {
       "op": "reply"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "और spanish में",
@@ -488,49 +555,56 @@
     "args": {
       "op": "translate",
       "lang": "es"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "एक और विकल्प",
     "tool": "reply_action",
     "args": {
       "kind": "again"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "उत्तर कॉपी करें",
     "tool": "reply_action",
     "args": {
       "kind": "copy"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "इसे डालें",
     "tool": "reply_action",
     "args": {
       "kind": "insert"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "बोलकर सुनाएं",
     "tool": "reply_action",
     "args": {
       "kind": "speak"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "स्क्रीन पर सेव ढूंढें",
     "tool": "find_on_screen",
     "args": {
       "query": "सेव"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "यह नहीं",
     "tool": "find_on_screen",
     "args": {
       "next": true
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "इस पर क्लिक करें",
@@ -538,45 +612,52 @@
     "args": {
       "action": "click",
       "target": "this"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "नीचे स्क्रॉल करें",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "टैब बंद करें",
     "tool": "ui_act",
     "args": {
       "action": "close_tab"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "दिखाओ कि पीडीएफ सेव कैसे करें",
     "tool": "guide",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "ज़ोर से पढ़ें",
     "tool": "read_aloud",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "मोड कोडिंग शुरू करें",
     "tool": "mode_run",
     "args": {
       "name": "कोडिंग"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "मौसम बताओ",
     "tool": "status",
     "args": {
       "topic": "weather"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "पेरिस में मौसम कैसा है",
@@ -584,93 +665,1708 @@
     "args": {
       "query": "पेरिस में मौसम",
       "site": "web"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "गाना चलाओ",
     "tool": "media",
     "args": {
       "op": "play"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "स्क्रीनशॉट लो",
     "tool": "screenshot",
     "args": {
       "area": "screen"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "बटन Spotify जोड़ो",
     "tool": "add_button",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "विंडोज़ डार्क थीम चालू करो",
     "tool": "system_theme",
     "args": {
       "mode": "dark"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "मीटिंग नोट शुरू करें",
     "tool": "notes_record",
     "args": {
       "op": "start"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "मेमोरी कौन खा रहा है",
     "tool": "memory_top",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "बेडरूम की लाइट चालू करें",
     "tool": "ha",
     "args": {
       "service": "turn_on"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "फ़ोन की बैटरी कितनी है",
     "tool": "status",
     "args": {
       "topic": "battery"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "कल कैलेंडर में क्या है",
     "tool": "calendar",
     "args": {
       "when": "tomorrow"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "मेरी अगली मीटिंग कब है",
     "tool": "calendar",
     "args": {
       "when": "next"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "तेज़ बोलो",
     "tool": "read_aloud",
     "args": {
       "op": "faster"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "धीरे बोलो",
     "tool": "read_aloud",
     "args": {
       "op": "slower"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "आवाज़ बदलो",
     "tool": "read_aloud",
     "args": {
       "op": "change_voice"
-    }
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka संगीत शुरू करो",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "प्लेबैक जारी रखो",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "गाना रोको",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka पॉज़ करो",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "संगीत बंद करो",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "गाना रोको न",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "अगला गाना",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka नेक्स्ट ट्रैक",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "अगला बजाओ",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पिछला गाना",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka पीछे वाला गाना",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पहले वाला चलाओ",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "गाने शफल करो",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka शफल चालू करो",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "मिलाकर चलाओ",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "गाना रिपीट करो",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka लूप पर लगाओ",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "दोहराओ यह गाना",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आवाज़ बढ़ाओ",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka थोड़ा तेज़ करो",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "वॉल्यूम ऊपर करो",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आवाज बढ़ाओ",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आवाज़ कम करो",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka थोड़ा धीमा करो",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "वॉल्यूम नीचे करो",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आवाज़ बंद करो",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka म्यूट कर दो",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "साउंड म्यूट",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "वॉल्यूम 40 पर सेट करो",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka आवाज़ 40 प्रतिशत करो",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "साउंड 40 रखो",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "गाने के बोल दिखाओ",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka लिरिक्स खोलो",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "बोल दिखाना",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "गाना 30 सेकंड आगे बढ़ाओ",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka ट्रैक पीछे करो",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "गाने को आगे खिसकाओ",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "डेस्कटॉप दिखाओ",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka सारी विंडो मिनिमाइज करो",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "सब कुछ छुपाओ",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "विंडो दूसरे मॉनिटर पर ले जाओ",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka दूसरी स्क्रीन पर भेजो",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "दूसरे डिस्प्ले पर रखो",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "यह किस मॉनिटर पर है",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka विंडो कहाँ खुली है",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "कौन सी स्क्रीन है",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "क्रोम पर जाओ",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka ब्राउज़र दिखाओ",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "गूगल क्रोम लाओ",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "नोटपैड बंद करो",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka notepad से बाहर आओ",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "नोटपैड हटाओ",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "नोटपेड बंद करो",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "विंडो बड़ी करो",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka फुल स्क्रीन कर दो",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "विंडो मैक्सिमाइज करो",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "कैलकुलेटर खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka कैलकुलेटर चालू करो",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "हिसाब वाला खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "कैलकुलेट खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ब्राउज़र खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka क्रोम चलाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "गूगल क्रोम खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "फ़ाइल एक्सप्लोरर खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka फ़ोल्डर दिखाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "एक्सप्लोरर चलाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "नोटपैड खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka टेक्स्ट पैड खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "नोटपैड चलाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "विंडोज सेटिंग्स खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka सिस्टम सेटिंग्स दिखाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "सेटिंग्स खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "टास्क मैनेजर खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka प्रोसेस दिखाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "टास्क मैनेजर चलाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "टेलीग्राम खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka telegram चालू करो",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "टेलीग्राम दिखाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्पॉटिफ़ाई खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka spotify चलाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्पॉटिफ़ाई लगाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "यूट्यूब खोलो",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka youtube पर जाओ",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "यूट्यूब साइट खोलो",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "इंटरनेट पर पास्ता रेसिपी खोजो",
+    "tool": "web_search",
+    "args": {
+      "query": "pasta recipe",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka पास्ता रेसिपी गूगल करो",
+    "tool": "web_search",
+    "args": {
+      "query": "pasta recipe",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पास्ता बनाने की विधि ढूंढो",
+    "tool": "web_search",
+    "args": {
+      "query": "pasta recipe",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पीसी लॉक करो",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka स्क्रीन लॉक कर दो",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "कंप्यूटर लॉक",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पीसी स्लीप पर डालो",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka स्लीप मोड लगाओ",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "कंप्यूटर सुला दो",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "कंप्यूटर बंद करो",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka पीसी शटडाउन करो",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "सिस्टम बंद करो",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पीसी रीस्टार्ट करो",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka कंप्यूटर रीबूट करो",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "फिर से चालू करो",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka स्क्रीन की फोटो लो",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्क्रीन कैप्चर करो",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्क्रीनशोट लो",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "डार्क थीम चालू करो",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka विंडोज डार्क मोड लगाओ",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "डार्क थीम कर दो",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "माइक बंद करो",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka माइक्रोफ़ोन म्यूट करो",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "माइक टॉगल करो",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "स्क्रीन की चमक बढ़ाओ",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka ब्राइटनेस कम करो",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "रोशनी घटाओ",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "कितने बजे हैं",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka समय बताओ",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "अभी क्या टाइम हुआ",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आज क्या तारीख है",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka आज कौन सा दिन है",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "तारीख बताओ",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आज मौसम कैसा है",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka बाहर कैसा मौसम है",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आज का मौसम",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "कल मौसम कैसा रहेगा",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka कल का मौसम बताओ",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "क्या कल बारिश होगी",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "सीपीयू लोड कितना है",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka प्रोसेसर उपयोग बताओ",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "सीपीयू स्टेटस",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka रैम कौन ले रहा है",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "मेमोरी लिस्ट दिखाओ",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "आज का सारांश बताओ",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka दिन का ब्रीफ दो",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "आज क्या योजना है",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "आज कौन सी मीटिंग हैं",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka कैलेंडर देखो",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आज का शेड्यूल",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "25 गुना 4 कितना होता है",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 25 को 4 से गुणा करो",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "हिसाब लगाओ 25*4",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "10 मिनट का टाइमर लगाओ",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 10 मिनट गिनो",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "टाइमर 10 मिनट",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "15 मिनट बाद डॉक्टर को कॉल करने की याद दिलाओ",
+    "tool": "remind",
+    "args": {
+      "text": "call doctor",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 15 मिनट में रिमाइंडर डॉक्टर कॉल",
+    "tool": "remind",
+    "args": {
+      "text": "call doctor",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "15 मिनट बाद याद दिलाना डॉक्टर",
+    "tool": "remind",
+    "args": {
+      "text": "call doctor",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "मेरे रिमाइंडर दिखाओ",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka क्या याद दिलाना है",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "रिमाइंडर खोलो",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "खरीदारी सूची में दूध जोड़ो",
+    "tool": "list_add",
+    "args": {
+      "list": "groceries",
+      "item": "milk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka शॉपिंग लिस्ट में दूध लिखो",
+    "tool": "list_add",
+    "args": {
+      "list": "groceries",
+      "item": "milk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "दूध जोड़ो",
+    "tool": "list_add",
+    "args": {
+      "list": "groceries",
+      "item": "milk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "याद रखो ऑफिस पिन 4821 है",
+    "tool": "memory_add",
+    "args": {
+      "text": "office pin is 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka सेव करो ऑफिस पिन 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "office pin is 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "दिमाग में रखो पिन 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "office pin is 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "मीटिंग नोट रिकॉर्डिंग शुरू करो",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka नोट रिकॉर्ड करो",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "रिकॉर्डिंग चालू करो",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "डिक्टेशन शुरू करो",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka जो बोलूं वो टाइप करो",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "बोलकर लिखो",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "ज़ोर से पढ़ो",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka यह पढ़कर सुनाओ",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "चयनित टेक्स्ट बोलो",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "स्पैनिश में अनुवाद करो",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "es"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka इसे स्पैनिश में बदलो",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "es"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्पैनिश ट्रांसलेट",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "es"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "टेक्स्ट की गलतियाँ सुधारो",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka स्पेलिंग ठीक करो",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "व्याकरण सुधारो",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्क्रीन पर क्या है",
+    "tool": "screen_ask",
+    "args": {
+      "question": "what is on screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka विंडो के बारे में बताओ",
+    "tool": "screen_ask",
+    "args": {
+      "question": "what is on screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्क्रीन पढ़ो",
+    "tool": "screen_ask",
+    "args": {
+      "question": "what is on screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "नीचे स्क्रॉल करो",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka पेज नीचे ले जाओ",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "नीचे खिसकाओ",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "मीडिया पेज पर जाओ",
+    "tool": "go_page",
+    "args": {
+      "name": "Media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka मीडिया टैब खोलो",
+    "tool": "go_page",
+    "args": {
+      "name": "Media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "डेक पर मीडिया दिखाओ",
+    "tool": "go_page",
+    "args": {
+      "name": "Media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "बेडरूम की लाइट चालू करो",
+    "tool": "ha",
+    "args": {
+      "name": "bedroom light",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka कमरे की बत्ती जलाओ",
+    "tool": "ha",
+    "args": {
+      "name": "bedroom light",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "बेडरूम लाइट ऑन",
+    "tool": "ha",
+    "args": {
+      "name": "bedroom light",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आसमान नीला क्यों है",
+    "tool": "ask",
+    "args": {
+      "question": "why is the sky blue"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka बताओ आसमान नीला क्यों दिखता है",
+    "tool": "ask",
+    "args": {
+      "question": "why is the sky blue"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आकाश नीला क्यों होता है",
+    "tool": "ask",
+    "args": {
+      "question": "why is the sky blue"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "तुम क्या कर सकते हो",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka अपने कमांड बताओ",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "कैसे मदद कर सकते हो",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "सभी विंडो मिनिमाइज करो",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ज़ोर से पढ़ो",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "नोटिफिकेशन ब्लॉक करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "मॉनिटर स्लीप बंद करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "मौजूदा टैब बंद करो",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "वेब पेज रीलोड करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "बेडरूम की लाइट बंद करो",
+    "tool": "ha",
+    "args": {
+      "name": "बेडरूम लाइट",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "नोट रिकॉर्डिंग रोको",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "आवाज़ म्यूट करो",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "लिरिक्स विंडो छुपाओ",
+    "tool": "lyrics_window",
+    "args": {
+      "show": false
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "पढ़ना बंद करो",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "डार्क थीम बंद करो",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "पीसी बंद मत करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "कंप्यूटर रीस्टार्ट मत करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "स्क्रीन लॉक मत करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "20 मिनट का स्लीप टाइमर लगाओ",
+    "tool": "timer",
+    "args": {
+      "minutes": 20
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "रात को राउटर रीस्टार्ट करने की याद दिलाना",
+    "tool": "remind",
+    "args": {
+      "text": "राउटर रीस्टार्ट",
+      "day": "today",
+      "time": "20:00"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "ब्लूटूथ बंद करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "वीपीएन बंद करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "गाइड रोको",
+    "tool": "guide_control",
+    "args": {
+      "kind": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "गाना पॉज़ करो",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "विंडोज अपने आप स्लीप में क्यों जाता है",
+    "tool": "ask",
+    "args": {
+      "question": "विंडोज अपने आप स्लीप में क्यों जाता है"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "शफल बंद करो",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "रिपीट बंद करो",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "negative"
   }
 ]

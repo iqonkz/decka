@@ -4,21 +4,24 @@
     "tool": "volume",
     "args": {
       "op": "up"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "音量を下げてください",
     "tool": "volume",
     "args": {
       "op": "down"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "音声をミュートにして",
     "tool": "volume",
     "args": {
       "op": "mute"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "音量を50パーセントに設定",
@@ -26,87 +29,100 @@
     "args": {
       "op": "set",
       "value": 50
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "音楽を一時停止",
     "tool": "media",
     "args": {
       "op": "play_pause"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "次のトラックへスキップ",
     "tool": "media",
     "args": {
       "op": "next"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "前の曲を再生",
     "tool": "media",
     "args": {
       "op": "prev"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "電卓を開く",
     "tool": "open_app",
     "args": {
       "name": "calculator"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "spotifyを起動して",
     "tool": "open_app",
     "args": {
       "name": "spotify"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "discordを閉じて",
     "tool": "close_app",
     "args": {
       "name": "discord"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "chromeに切り替える",
     "tool": "switch_app",
     "args": {
       "name": "chrome"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "ウィンドウをもう一つのモニターへ移動",
     "tool": "window_other_monitor",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "これはどのモニターですか",
     "tool": "which_monitor",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "配信ページを開いて",
     "tool": "go_page",
     "args": {
       "name": "streaming"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "メインページに移動",
     "tool": "go_page",
     "args": {
       "name": "main"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "マイクミュートキーを押す",
     "tool": "press_button",
     "args": {
       "label": "mute mic"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "ウェブで天気予報を検索",
@@ -114,7 +130,8 @@
     "args": {
       "site": "web",
       "query": "天気予報"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "youtubeでlofi音楽を検索",
@@ -122,7 +139,8 @@
     "args": {
       "site": "youtube",
       "query": "lofi hip hop"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "マップで近くのカフェを検索",
@@ -130,96 +148,110 @@
     "args": {
       "site": "maps",
       "query": "近くのカフェ"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "github.comを開いて",
     "tool": "open_site",
     "args": {
       "domain": "github.com"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "こんにちは世界と入力して",
     "tool": "type_text",
     "args": {
       "text": "こんにちは世界"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "音声入力を開始",
     "tool": "dictate",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "10分のタイマーをセットして",
     "tool": "timer",
     "args": {
       "minutes": 10
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "パソコンをロックして",
     "tool": "system",
     "args": {
       "op": "lock"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "パソコンをスリープ状態にする",
     "tool": "system",
     "args": {
       "op": "sleep"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "この文面を角が立たない丁寧な言葉遣いに直してください",
     "tool": "text_transform",
     "args": {
       "op": "polite"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "選択範囲の文章をコンパクトに凝縮してください",
     "tool": "text_transform",
     "args": {
       "op": "shorter"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "この段落の誤字脱字や助詞の誤りを校正して",
     "tool": "text_transform",
     "args": {
       "op": "fix"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "ビジネスメールにふさわしい改まった文体に変換して",
     "tool": "text_transform",
     "args": {
       "op": "formal"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "チャットで送りやすい親しみのある口調に変えて",
     "tool": "text_transform",
     "args": {
       "op": "casual"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "この記事の核心となる論点を箇条書きでまとめて",
     "tool": "text_transform",
     "args": {
       "op": "summarize"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "この技術用語が指し示す概念を分かりやすく説いて",
     "tool": "text_transform",
     "args": {
       "op": "explain"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "この日本語のフレーズを英語に変換してください",
@@ -227,14 +259,16 @@
     "args": {
       "op": "translate",
       "lang": "en"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "コンソールに出力された異常終了の原因を教えて",
     "tool": "screen_ask",
     "args": {
       "question": "コンソールの異常終了の原因"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "30分が経過したら洗濯物を取り込むよう教えて",
@@ -242,7 +276,8 @@
     "args": {
       "text": "洗濯物を取り込む",
       "inMinutes": 30
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "16時45分に来客がある旨のアラートを入れて",
@@ -250,12 +285,14 @@
     "args": {
       "text": "来客",
       "time": "16:45"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "登録されている通知予定を全部並べてみせて",
     "tool": "reminders_show",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "買い物メモにオーガニック卵を付け足しておいて",
@@ -263,14 +300,16 @@
     "args": {
       "list": "買い物メモ",
       "item": "オーガニック卵"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "本日の進行案件リストの中身を確認したい",
     "tool": "list_show",
     "args": {
       "list": "進行案件"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "食材調達メモから牛乳の項目を取り消して",
@@ -278,110 +317,126 @@
     "args": {
       "list": "食材調達メモ",
       "item": "牛乳"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "今日一日のスケジュールと優先課題をブリーフィングして",
     "tool": "day_brief",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "私の好物は抹茶アイスクリームだと記憶しておいて",
     "tool": "memory_add",
     "args": {
       "text": "好物は抹茶アイスクリーム"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "以前記録した旧住所のデータを記憶から消去して",
     "tool": "memory_remove",
     "args": {
       "text": "旧住所"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "54掛ける114はいくつ",
     "tool": "calc",
     "args": {
       "expr": "54 * 114"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "三百五十たす八百二十を計算して",
     "tool": "calc",
     "args": {
       "expr": "350 + 820"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "600から175を引いて",
     "tool": "calc",
     "args": {
       "expr": "600 - 175"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "九百六十を八で割って",
     "tool": "calc",
     "args": {
       "expr": "960 / 8"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "240の15パーセントはいくら",
     "tool": "calc",
     "args": {
       "expr": "15% * 240"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "昼間の空はなぜ青いのですか",
     "tool": "ask",
     "args": {
       "question": "昼間の空はなぜ青いのですか"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "うるう年は何日ありますか",
     "tool": "ask",
     "args": {
       "question": "うるう年は何日ありますか"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "水は摂氏何度で沸騰しますか",
     "tool": "ask",
     "args": {
       "question": "水は摂氏何度で沸騰しますか"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "戯曲ハムレットを書いたのは誰ですか",
     "tool": "ask",
     "args": {
       "question": "戯曲ハムレットを書いたのは誰ですか"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "オーストラリアの首都はどこですか",
     "tool": "ask",
     "args": {
       "question": "オーストラリアの首都はどこですか"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "今日の最新ニュース速報は何ですか",
     "tool": "ask",
     "args": {
       "question": "今日の最新ニュース速報は何ですか"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "現在のドル円の為替レート",
     "tool": "ask",
     "args": {
       "question": "現在のドル円の為替レート"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "毎日08:30にビタミンを飲むようリマインドして",
@@ -390,7 +445,8 @@
       "text": "ビタミンを飲む",
       "time": "08:30",
       "repeat": "daily"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "毎晩21:30にストレッチすることを通知に入れて",
@@ -399,7 +455,8 @@
       "text": "ストレッチする",
       "time": "21:30",
       "repeat": "daily"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "平日の09:15に朝会のリマインダーを設定して",
@@ -408,7 +465,8 @@
       "text": "朝会",
       "time": "09:15",
       "repeat": "weekdays"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "毎週月曜日の10:00に週報を送るよう教えて",
@@ -418,7 +476,8 @@
       "day": "mon",
       "time": "10:00",
       "repeat": "weekly"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "毎金曜19:00にコードのバックアップをリマインドして",
@@ -428,7 +487,8 @@
       "day": "fri",
       "time": "19:00",
       "repeat": "weekly"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "一日おきに11:00で観葉植物に水をやるよう教えて",
@@ -436,35 +496,40 @@
     "args": {
       "text": "観葉植物に水をやる",
       "time": "11:00"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "今の天気は",
     "tool": "status",
     "args": {
       "topic": "weather"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "メモリ使用量",
     "tool": "status",
     "args": {
       "topic": "ram"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "歌詞を隠して",
     "tool": "lyrics_window",
     "args": {
       "show": false
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "歌詞を表示して",
     "tool": "lyrics_window",
     "args": {
       "show": true
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "ありがとうを英語に翻訳して",
@@ -473,14 +538,16 @@
       "op": "translate",
       "text": "ありがとう",
       "lang": "en"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "返信を書いて",
     "tool": "text_transform",
     "args": {
       "op": "reply"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "次はスペイン語で",
@@ -488,49 +555,56 @@
     "args": {
       "op": "translate",
       "lang": "es"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "別の案",
     "tool": "reply_action",
     "args": {
       "kind": "again"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "回答をコピー",
     "tool": "reply_action",
     "args": {
       "kind": "copy"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "回答を挿入",
     "tool": "reply_action",
     "args": {
       "kind": "insert"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "回答を読み上げて",
     "tool": "reply_action",
     "args": {
       "kind": "speak"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "画面で書き出しを探して",
     "tool": "find_on_screen",
     "args": {
       "query": "書き出し"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "これじゃない",
     "tool": "find_on_screen",
     "args": {
       "next": true
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "これをクリック",
@@ -538,45 +612,52 @@
     "args": {
       "action": "click",
       "target": "this"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "下にスクロール",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "タブを閉じて",
     "tool": "ui_act",
     "args": {
       "action": "close_tab"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "pdf保存のやり方を教えて",
     "tool": "guide",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "音読して",
     "tool": "read_aloud",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "モード作業を開始",
     "tool": "mode_run",
     "args": {
       "name": "作業"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "天気はどう",
     "tool": "status",
     "args": {
       "topic": "weather"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "パリの天気はどう",
@@ -584,93 +665,1697 @@
     "args": {
       "query": "パリの天気",
       "site": "web"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "音楽をかけて",
     "tool": "media",
     "args": {
       "op": "play"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "スクリーンショットを撮って",
     "tool": "screenshot",
     "args": {
       "area": "screen"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "ボタン Spotify を追加",
     "tool": "add_button",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "windowsをダークテーマにして",
     "tool": "system_theme",
     "args": {
       "mode": "dark"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "会議ノートを開始",
     "tool": "notes_record",
     "args": {
       "op": "start"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "何がメモリを使っている",
     "tool": "memory_top",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "寝室の電気をつけて",
     "tool": "ha",
     "args": {
       "service": "turn_on"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "スマホのバッテリー残量は",
     "tool": "status",
     "args": {
       "topic": "battery"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "明日の予定は何ですか",
     "tool": "calendar",
     "args": {
       "when": "tomorrow"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "次の会議はいつですか",
     "tool": "calendar",
     "args": {
       "when": "next"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "もっと速く話して",
     "tool": "read_aloud",
     "args": {
       "op": "faster"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "もっとゆっくり話して",
     "tool": "read_aloud",
     "args": {
       "op": "slower"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "声を変えて",
     "tool": "read_aloud",
     "args": {
       "op": "change_voice"
-    }
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "音楽を再生して",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 音楽かけて",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "再生を続けて",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "一時停止して",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka ポーズ",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "音楽止めて",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "いちじていし",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "次の曲",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka スキップして",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "次のトラックにして",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "前の曲",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 前のトラックに戻して",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "さっきの曲",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "シャッフル再生",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka シャッフルオン",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "曲を混ぜて",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "リピート再生",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka この曲をリピート",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "繰り返し再生",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "音量を上げて",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka もっと大きく",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "音上げて",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "おんりょうあげて",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "音量を下げて",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 少し小さく",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "音下げて",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ミュートにして",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 音消して",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "消音して",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "音量を40にして",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka ボリューム40パーセント",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "音40にして",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 歌詞ウィンドウ開いて",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "歌詞見せて",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "30秒早送りして",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka 曲を巻き戻して",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "サビまで飛ばして",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "デスクトップを表示",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka ウィンドウ全部最小化",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "全部隠して",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "ウィンドウを別のモニターへ移動",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka サブ画面に送って",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "隣のモニターへ",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "これどのモニターにある",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka ウィンドウどこ",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "今どの画面",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "chromeに切り替えて",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka ブラウザ出して",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "グーグルクロームへ",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "メモ帳を閉じて",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka notepad終了して",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "メモ帳消して",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "めもちょう閉じて",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ウィンドウを最大化",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka 全画面にして",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "画面いっぱいに",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "電卓を開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 電卓起動して",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "計算機出して",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "でんたく開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ブラウザを開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka chrome起動",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "クローム開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "エクスプローラーを開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka フォルダ開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ファイル見せて",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "メモ帳を開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka notepad起動",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "テキストエディタ開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "windows設定を開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 設定画面出して",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "システム設定",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "タスクマネージャーを開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka プロセス見せて",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "タスマネ起動",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "telegramを開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka テレグラム起動",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "telegram出して",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "spotifyを開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka スポティファイ起動",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "spotifyかけて",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "youtubeを開いて",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka ユーチューブ行って",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "youtube開いて",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "パスタのレシピをネットで検索",
+    "tool": "web_search",
+    "args": {
+      "query": "pasta recipe",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka パスタレシピをググって",
+    "tool": "web_search",
+    "args": {
+      "query": "pasta recipe",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "パスタの作り方調べて",
+    "tool": "web_search",
+    "args": {
+      "query": "pasta recipe",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 画面ロック",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ロックかけて",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "スリープにして",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka パソコン寝かせて",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "スリープモード",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "シャットダウンして",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka パソコン消して",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "電源切って",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "再起動して",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka パソコンリブート",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "やり直して",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "スクショ撮って",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka スクリーンショット",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "画面撮って",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "すくしょ撮って",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ダークモードにして",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka windowsをダークテーマに",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "暗いテーマにして",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "マイクをミュート",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka マイク切って",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "マイク切り替え",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "画面を明るくして",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka 明るさ下げて",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "輝度調整",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "今何時",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 時間教えて",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "何時ですか",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今日何日",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 今日は何曜日",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "日付教えて",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今日の天気は",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 外の天気どう",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "天気教えて",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "明日の天気は",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 明日の予報",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "明日雨降る",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "cpu使用率は",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka プロセッサ負荷どう",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "cpu見て",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "メモリ食ってるのは何",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka ram消費トップ",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "重いアプリ教えて",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "今日のブリーフ",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka 今日の予定まとめて",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "デイリーブリーフ",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "今日の会議は",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka カレンダー見せて",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今日のスケジュール",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "25かける4を計算して",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 25掛ける4はいくつ",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "25*4計算",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "10分のタイマーをかけて",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 10分測って",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "タイマー10分",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "15分後に医者に電話するようリマインド",
+    "tool": "remind",
+    "args": {
+      "text": "call doctor",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 15分後リマインダー医者",
+    "tool": "remind",
+    "args": {
+      "text": "call doctor",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "15分後に医者へ電話を通知",
+    "tool": "remind",
+    "args": {
+      "text": "call doctor",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "リマインダーを見せて",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka 予定通知ある",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "リマインダー一覧",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "買い物リストに牛乳を追加",
+    "tool": "list_add",
+    "args": {
+      "list": "groceries",
+      "item": "milk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 買い物に牛乳入れて",
+    "tool": "list_add",
+    "args": {
+      "list": "groceries",
+      "item": "milk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "牛乳をリストへ",
+    "tool": "list_add",
+    "args": {
+      "list": "groceries",
+      "item": "milk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "オフィスの暗証番号は4821と覚えて",
+    "tool": "memory_add",
+    "args": {
+      "text": "office pin is 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 記憶してピン4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "office pin is 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "4821をメモリーへ",
+    "tool": "memory_add",
+    "args": {
+      "text": "office pin is 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "会議メモを録音開始",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka ノート記録始めて",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "議事録スタート",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ディクテーション開始",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka 音声入力して",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "話した文字打って",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "読み上げて",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka 声に出して読んで",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "選択テキスト読み上げ",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "スペイン語に翻訳して",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "es"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka スペイン語訳して",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "es"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "これスペイン語にして",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "es"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "文章のミスを直して",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 誤字脱字直して",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "テキスト校正して",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "画面に何がある",
+    "tool": "screen_ask",
+    "args": {
+      "question": "what is on screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka この画面説明して",
+    "tool": "screen_ask",
+    "args": {
+      "question": "what is on screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ウィンドウ読んで",
+    "tool": "screen_ask",
+    "args": {
+      "question": "what is on screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka ページ下げて",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "下へスクロール",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "メディアページに移動",
+    "tool": "go_page",
+    "args": {
+      "name": "Media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka メディアタブ開いて",
+    "tool": "go_page",
+    "args": {
+      "name": "Media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "メディア画面へ",
+    "tool": "go_page",
+    "args": {
+      "name": "Media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 寝室ライトオン",
+    "tool": "ha",
+    "args": {
+      "name": "bedroom light",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "部屋明るくして",
+    "tool": "ha",
+    "args": {
+      "name": "bedroom light",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "空はどうして青いの",
+    "tool": "ask",
+    "args": {
+      "question": "why is the sky blue"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 空が青い理由教えて",
+    "tool": "ask",
+    "args": {
+      "question": "why is the sky blue"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "なぜ空は青い",
+    "tool": "ask",
+    "args": {
+      "question": "why is the sky blue"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "何ができるの",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka コマンド一覧教えて",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "できること教えて",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "すべてのウィンドウを最小化",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "読み上げて",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "通知をブロックして",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "モニターのスリープをオフ",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "現在のタブを閉じる",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "ページを再読み込み",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "寝室の電気を消して",
+    "tool": "ha",
+    "args": {
+      "name": "寝室の電気",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "ノート録音を停止",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "音声をミュート",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "歌詞ウィンドウを隠す",
+    "tool": "lyrics_window",
+    "args": {
+      "show": false
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "読み上げを止めて",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "ダークモードをオフ",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "シャットダウンしないで",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "再起動しないで",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ロックしないで",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "20分のスリープタイマー",
+    "tool": "timer",
+    "args": {
+      "minutes": 20
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "今夜ルーターを再起動するようリマインド",
+    "tool": "remind",
+    "args": {
+      "text": "ルーター再起動",
+      "day": "today",
+      "time": "20:00"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "bluetoothをオフ",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "vpnを切断",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ガイドを止めて",
+    "tool": "guide_control",
+    "args": {
+      "kind": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "音楽を一時停止",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "なぜwindowsはスリープになるの",
+    "tool": "ask",
+    "args": {
+      "question": "なぜwindowsはスリープになるの"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "シャッフルをオフ",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "リピートをオフ",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "negative"
   }
 ]

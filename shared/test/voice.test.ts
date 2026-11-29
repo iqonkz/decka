@@ -102,20 +102,34 @@ describe("Voice phrase tables (T21.3b)", () => {
       }
     });
 
-    it(`validates eval set for ${lang} (T21.4b)`, () => {
+    it(`validates eval set for ${lang} (T21.4b + T36.4b)`, () => {
       const filePath = path.join(evalDir, `${lang}.json`);
       expect(fs.existsSync(filePath)).toBe(true);
 
       const evalSet = JSON.parse(fs.readFileSync(filePath, "utf-8"));
       expect(Array.isArray(evalSet)).toBe(true);
-      expect(evalSet.length).toBeGreaterThanOrEqual(25);
+      expect(evalSet.length).toBeGreaterThanOrEqual(lang === "ru" ? 580 : 220);
+
+      const DANGEROUS_TOOLS = new Set(["system", "close_app", "memory_remove", "list_remove"]);
+      let positives = 0;
+      let negatives = 0;
 
       for (const item of evalSet) {
         expect(typeof item.say).toBe("string");
         expect(item.say.trim().length).toBeGreaterThan(0);
-        expect(VALID_TOOLS.has(item.tool)).toBe(true);
+        expect(item.tool === "none" || VALID_TOOLS.has(item.tool)).toBe(true);
         expect(typeof item.args).toBe("object");
+        expect(item.kind === "positive" || item.kind === "negative").toBe(true);
+        if (item.kind === "negative") {
+          expect(DANGEROUS_TOOLS.has(item.tool)).toBe(false);
+          negatives++;
+        } else {
+          positives++;
+        }
       }
+
+      expect(positives).toBeGreaterThanOrEqual(lang === "ru" ? 480 : 200);
+      expect(negatives).toBeGreaterThanOrEqual(lang === "ru" ? 100 : 20);
     });
 
     it(`validates M27 screen/ui_act/guide/controls/danger_words phrases and slots for ${lang}`, () => {

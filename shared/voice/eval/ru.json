@@ -4,21 +4,24 @@
     "tool": "volume",
     "args": {
       "op": "up"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "сделай звук потише",
     "tool": "volume",
     "args": {
       "op": "down"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "отключи звук",
     "tool": "volume",
     "args": {
       "op": "mute"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "установи громкость на 50 процентов",
@@ -26,87 +29,100 @@
     "args": {
       "op": "set",
       "value": 50
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "поставь музыку на паузу",
     "tool": "media",
     "args": {
       "op": "play_pause"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "переключи на следующий трек",
     "tool": "media",
     "args": {
       "op": "next"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "включи предыдущую песню",
     "tool": "media",
     "args": {
       "op": "prev"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "открой калькулятор",
     "tool": "open_app",
     "args": {
       "name": "калькулятор"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "запусти spotify",
     "tool": "open_app",
     "args": {
       "name": "spotify"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "закрой discord",
     "tool": "close_app",
     "args": {
       "name": "discord"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "переключись на браузер chrome",
     "tool": "switch_app",
     "args": {
       "name": "chrome"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "перемести окно на другой монитор",
     "tool": "window_other_monitor",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "какой это монитор",
     "tool": "which_monitor",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "перейди на страницу стриминг",
     "tool": "go_page",
     "args": {
       "name": "streaming"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "открой главную страницу",
     "tool": "go_page",
     "args": {
       "name": "main"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "нажми кнопку заглушить микрофон",
     "tool": "press_button",
     "args": {
       "label": "mute mic"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "найди в интернете прогноз погоды",
@@ -114,7 +130,8 @@
     "args": {
       "site": "web",
       "query": "прогноз погоды"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "найди на ютубе lofi hip hop",
@@ -122,7 +139,8 @@
     "args": {
       "site": "youtube",
       "query": "lofi hip hop"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "найди на картах кофейни рядом",
@@ -130,96 +148,110 @@
     "args": {
       "site": "maps",
       "query": "кофейни рядом"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "открой сайт github.com",
     "tool": "open_site",
     "args": {
       "domain": "github.com"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "напечатай Привет мир",
     "tool": "type_text",
     "args": {
       "text": "Привет мир"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "включи диктовку",
     "tool": "dictate",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "поставь таймер на 10 минут",
     "tool": "timer",
     "args": {
       "minutes": 10
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "заблокируй компьютер",
     "tool": "system",
     "args": {
       "op": "lock"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "переведи компьютер в спящий режим",
     "tool": "system",
     "args": {
       "op": "sleep"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "перефразируй это письмо более мягким тоном",
     "tool": "text_transform",
     "args": {
       "op": "polite"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "убери лишнюю воду из этого абзаца",
     "tool": "text_transform",
     "args": {
       "op": "shorter"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "проверь пунктуацию и орфографию в выделенном фрагменте",
     "tool": "text_transform",
     "args": {
       "op": "fix"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "приведи это сообщение к строгому деловому стилю",
     "tool": "text_transform",
     "args": {
       "op": "formal"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "перепиши этот текст простыми словами как для друга",
     "tool": "text_transform",
     "args": {
       "op": "casual"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "выдели главные тезисы из этой статьи",
     "tool": "text_transform",
     "args": {
       "op": "summarize"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "поясни простыми словами что значит эта фраза",
     "tool": "text_transform",
     "args": {
       "op": "explain"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "переложи этот отрывок на немецкий язык",
@@ -227,14 +259,16 @@
     "args": {
       "op": "translate",
       "lang": "de"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "посмотри почему упала сборка проекта в консоли",
     "tool": "screen_ask",
     "args": {
       "question": "почему упала сборка проекта в консоли"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "подай сигнал выключить духовку через сорок пять минут",
@@ -242,7 +276,8 @@
     "args": {
       "text": "выключить духовку",
       "inMinutes": 45
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "создай напоминание зайти к врачу в 16:30",
@@ -250,12 +285,14 @@
     "args": {
       "text": "зайти к врачу",
       "time": "16:30"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "выведи список всех моих запланированных напоминалок",
     "tool": "reminders_show",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "внеси свежие круассаны в список покупок",
@@ -263,14 +300,16 @@
     "args": {
       "list": "покупки",
       "item": "свежие круассаны"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "взглянем на пункты в списке текущих задач",
     "tool": "list_show",
     "args": {
       "list": "текущие задачи"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "вычеркни стиральный порошок из хозяйственного перечня",
@@ -278,110 +317,126 @@
     "args": {
       "list": "хозяйственный перечень",
       "item": "стиральный порошок"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "расскажи как выглядит мое расписание и дела на сегодня",
     "tool": "day_brief",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "зафиксируй что день рождения мамы пятнадцатого мая",
     "tool": "memory_add",
     "args": {
       "text": "день рождения мамы пятнадцатого мая"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "сотри запись о старом пароле от гостевого вайфая",
     "tool": "memory_remove",
     "args": {
       "text": "старый пароль от гостевого вайфая"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "сколько будет 54 умножить на 114",
     "tool": "calc",
     "args": {
       "expr": "54 * 114"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "посчитай триста пятьдесят плюс восемьсот двадцать",
     "tool": "calc",
     "args": {
       "expr": "350 + 820"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "вычти 175 из 600",
     "tool": "calc",
     "args": {
       "expr": "600 - 175"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "раздели девятьсот шестьдесят на восемь",
     "tool": "calc",
     "args": {
       "expr": "960 / 8"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "сколько составляет 15 процентов от 240",
     "tool": "calc",
     "args": {
       "expr": "15% * 240"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "почему днем небо кажется синим",
     "tool": "ask",
     "args": {
       "question": "почему днем небо кажется синим"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "сколько всего дней в високосном году",
     "tool": "ask",
     "args": {
       "question": "сколько всего дней в високосном году"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "при какой температуре по цельсию закипает вода",
     "tool": "ask",
     "args": {
       "question": "при какой температуре по цельсию закипает вода"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "кто написал пьесу гамлет",
     "tool": "ask",
     "args": {
       "question": "кто написал пьесу гамлет"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "какой город является столицей австралии",
     "tool": "ask",
     "args": {
       "question": "какой город является столицей австралии"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "какие главные мировые новости на сегодня",
     "tool": "ask",
     "args": {
       "question": "какие главные мировые новости на сегодня"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "какой сейчас курс доллара к рублю",
     "tool": "ask",
     "args": {
       "question": "какой сейчас курс доллара к рублю"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "напомни принимать витамины каждый день в 08:30",
@@ -390,7 +445,8 @@
       "text": "принимать витамины",
       "time": "08:30",
       "repeat": "daily"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "ежедневно в 21:30 ставь напоминание сделать растяжку",
@@ -399,7 +455,8 @@
       "text": "сделать растяжку",
       "time": "21:30",
       "repeat": "daily"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "напоминай про утреннюю планёрку по будням в 09:15",
@@ -408,7 +465,8 @@
       "text": "утренняя планёрка",
       "time": "09:15",
       "repeat": "weekdays"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "напомни отправить отчёт каждый понедельник в 10:00",
@@ -418,7 +476,8 @@
       "day": "mon",
       "time": "10:00",
       "repeat": "weekly"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "каждую пятницу в 19:00 напоминай сделать бэкап проекта",
@@ -428,7 +487,8 @@
       "day": "fri",
       "time": "19:00",
       "repeat": "weekly"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "напомни поливать цветы через день в 11:00",
@@ -436,49 +496,56 @@
     "args": {
       "text": "поливать цветы",
       "time": "11:00"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "какая погода",
     "tool": "status",
     "args": {
       "topic": "weather"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "сколько памяти занято",
     "tool": "status",
     "args": {
       "topic": "ram"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "что сейчас играет",
     "tool": "status",
     "args": {
       "topic": "media"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "когда следующее напоминание",
     "tool": "status",
     "args": {
       "topic": "next_reminder"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "скрой текст песни",
     "tool": "lyrics_window",
     "args": {
       "show": false
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "покажи текст песни",
     "tool": "lyrics_window",
     "args": {
       "show": true
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "переведи спасибо за помощь на английский",
@@ -487,14 +554,16 @@
       "op": "translate",
       "text": "спасибо за помощь",
       "lang": "en"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "напиши ответ",
     "tool": "text_transform",
     "args": {
       "op": "reply"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "а на французский",
@@ -502,49 +571,56 @@
     "args": {
       "op": "translate",
       "lang": "fr"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "ещё вариант",
     "tool": "reply_action",
     "args": {
       "kind": "again"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "вставь",
     "tool": "reply_action",
     "args": {
       "kind": "insert"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "скопируй",
     "tool": "reply_action",
     "args": {
       "kind": "copy"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "озвучь",
     "tool": "reply_action",
     "args": {
       "kind": "speak"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "где кнопка экспорт",
     "tool": "find_on_screen",
     "args": {
       "query": "кнопка экспорт"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "не то",
     "tool": "find_on_screen",
     "args": {
       "next": true
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "нажми это",
@@ -552,45 +628,52 @@
     "args": {
       "action": "click",
       "target": "this"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "прокрути вниз",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "закрой вкладку",
     "tool": "ui_act",
     "args": {
       "action": "close_tab"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "покажи как сохранить в pdf",
     "tool": "guide",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "прочитай вслух",
     "tool": "read_aloud",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "включи режим работа",
     "tool": "mode_run",
     "args": {
       "name": "работа"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "какая сейчас погода",
     "tool": "status",
     "args": {
       "topic": "weather"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "погода в Париже",
@@ -598,93 +681,4516 @@
     "args": {
       "query": "погода в Париже",
       "site": "web"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "поставь музыку",
     "tool": "media",
     "args": {
       "op": "play"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "сделай скриншот",
     "tool": "screenshot",
     "args": {
       "area": "screen"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "добавь кнопку Spotify",
     "tool": "add_button",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "включи тёмную тему windows",
     "tool": "system_theme",
     "args": {
       "mode": "dark"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "начни заметку",
     "tool": "notes_record",
     "args": {
       "op": "start"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "что ест память",
     "tool": "memory_top",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "включи свет в спальне",
     "tool": "ha",
     "args": {
       "service": "turn_on"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "сколько заряда на телефоне",
     "tool": "status",
     "args": {
       "topic": "battery"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "что у меня завтра",
     "tool": "calendar",
     "args": {
       "when": "tomorrow"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "когда следующая встреча",
     "tool": "calendar",
     "args": {
       "when": "next"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "говори быстрее",
     "tool": "read_aloud",
     "args": {
       "op": "faster"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "говори медленнее",
     "tool": "read_aloud",
     "args": {
       "op": "slower"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "смени голос",
     "tool": "read_aloud",
     "args": {
       "op": "change_voice"
-    }
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи музыку",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка поставь музыку",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "продолжи воспроизведение пожалуйста",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти трек",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка давай музыку",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "вруби музон",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "возобнови песню",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включ музыку",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "поставь на паузу",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка пауза",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "стоп музыка пожалуйста",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "тормозни трек",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пауза воспроизведения",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка поставь песню на паузу",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "приостанови музыку",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пазуа",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "следующий трек",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка дальше",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "переключи песню пожалуйста",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "скипни трек",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка следующая песня",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "давай следующий",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "мотай на следующий трек",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "следущий трек",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "предыдущий трек",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка назад",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "верни прошлую песню",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи предыдущую пожалуйста",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка прошлый трек",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "обратно на ту песню",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "откати трек назад",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "предыдущий тэк",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перемешай треки",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка включи шаффл",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "вперемешку пожалуйста",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перемешать плейлист",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка случайный порядок",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи перемешивание",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "шафл музыки",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перемишай треки",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "повтор трека",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка включи повтор",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "повторяй эту песню",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "зацикли трек пожалуйста",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка на репит",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "режим повтора",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "крути по кругу",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "повтар трека",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сделай громче",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка прибавь звук",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "погромче пожалуйста",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "добавь громкости",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка громче",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "подними звук",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "чуть громче сделай",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "зделай громче",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сделай тише",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка убавь звук",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "потише пожалуйста",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "снизь громкость",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка тише",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "приглуши звук",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "уменьши громкость",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "зделой тише",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выключи звук",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка без звука",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "заглуши звук пожалуйста",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка мут",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "убери звук полностью",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сделай бесшумно",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "отключ звук",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "громкость на 40",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка поставь звук на 40 процентов",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сделай громкость 40 пожалуйста",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "установи 40 процентов громкости",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка звук 40",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выстави громкость на сорок",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "громкость 40 процентов",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "громкост на 40",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка открой слова песни",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "текст трека пожалуйста",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выведи текст песни на экран",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка покажи слова",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "хочу видеть текст песни",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой окно текста",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пакажи текст песни",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перемотай песню на минуту вперёд",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка отмотай трек назад",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "промотай середину песни",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "перемотай на 30 секунд",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка перемотка вперёд",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "сдвинь трек на припев",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "отмотай назад на 10 секунд",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "пиремотай песню вперёд",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "сверни все окна",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка покажи рабочий стол",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "сверни всё пожалуйста",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "на рабочий стол",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка сверни окна",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "очисти экран от окон",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "покажи стол",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "свирни все окна",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "перенеси окно на другой монитор",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка перекинь окно на второй экран",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "окно на соседний монитор пожалуйста",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "сдвинь окно на другой дисплей",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка на второй монитор",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "перемести активное окно на другой экран",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "кинь это окно туда",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "перениси окно на другой монитор",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "на каком мониторе окно",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка где сейчас это окно",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "на каком экране программа",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "подскажи какой это монитор",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка какой монитор активен",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "где открыто окно",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "на каком дисплее оно",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "на коком мониторе окно",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "переключись на хром",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка перейди в браузер",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой окно хрома пожалуйста",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "вернись в гугл хром",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка переключи на chrome",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "покажи окно браузера",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перейди на хром",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пиреключись на хром",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "закрой блокнот",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка выйди из блокнота",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "заверши блокнот пожалуйста",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "убери блокнот",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка закрой notepad",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выключи блокнот",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "закрой окно блокнота",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "за крой блокнот",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "разверни окно на весь экран",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка распахни это окно",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "сделай окно во весь экран пожалуйста",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "максимизируй окно",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка разверни на полный экран",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "растяни окно на весь монитор",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "сделай на весь экран",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "розверни окно на весь экран",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка запусти калькулятор",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "нужен калькулятор пожалуйста",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи калькулятор",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка калькулятор",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открыть калькулятор",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запуск калькулятора",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "аткрой калькулятор",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой браузер",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка запусти хром",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой гугл хром пожалуйста",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи браузер",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка хром",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти google chrome",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открыть браузер",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "отк рой браузер",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой проводник",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка запусти проводник",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "покажи файлы пожалуйста",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой папки",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка проводник",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти explorer",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой мой компьютер",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "аткрой проводник",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой блокнот",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка запусти блокнот",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "нужен блокнот пожалуйста",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой notepad",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка блокнот",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запустить блокнот",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой текстовый блокнот",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "аткрой блокнот",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой параметры",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка настройки windows",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой настройки системы пожалуйста",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти параметры",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка открой настройки",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "параметры windows",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открыть системные настройки",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "аткрой параметры",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой диспетчер задач",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка запусти диспетчер задач",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "диспетчер задач пожалуйста",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "покажи процессы",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка диспетчер",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой task manager",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти диспетчер",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "диспечер задач",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой телеграм",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка запусти телегу",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой telegram пожалуйста",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи телеграм",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка телеграм",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "покажи телегу",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти telegram",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "аткрой телеграм",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой спотифай",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка запусти spotify",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи спотифай пожалуйста",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти спотифай",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка spotify",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открыть спотифай",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "давай спотифай",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запости спотифай",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой ютуб",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка зайди на youtube",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой youtube.com пожалуйста",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи ютуб в браузере",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка открой сайт youtube",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перейди на ютуб",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти ютуб",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой йутуб",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "найди в интернете рецепт пасты",
+    "tool": "web_search",
+    "args": {
+      "query": "рецепт пасты",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка погугли рецепт пасты",
+    "tool": "web_search",
+    "args": {
+      "query": "рецепт пасты",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "поищи в сети рецепт пасты пожалуйста",
+    "tool": "web_search",
+    "args": {
+      "query": "рецепт пасты",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "загугли рецепт пасты",
+    "tool": "web_search",
+    "args": {
+      "query": "рецепт пасты",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка поиск рецепт пасты",
+    "tool": "web_search",
+    "args": {
+      "query": "рецепт пасты",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "найди рецепт пасты",
+    "tool": "web_search",
+    "args": {
+      "query": "рецепт пасты",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пробей в поиске рецепт пасты",
+    "tool": "web_search",
+    "args": {
+      "query": "рецепт пасты",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "наиди в интернете рецепт пасты",
+    "tool": "web_search",
+    "args": {
+      "query": "рецепт пасты",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка блокировка экрана",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "заблокируй пк пожалуйста",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "поставь блокировку",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка заблокируй систему",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "закрой экран на пароль",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "залочь комп",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "заблакируй компьютер",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "усыпи компьютер",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка спящий режим",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "отправь пк в сон пожалуйста",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "положи комп спать",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка переведи в сон",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "режим сна",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "усыпи кампутер",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выключи компьютер",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка выключение пк",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выключи комп пожалуйста",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "заверши работу компьютера",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка выруби пк",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "отключи компьютер полностью",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "потуши комп",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выключи кампутер",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перезагрузи компьютер",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка рестарт пк",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перезагрузи комп пожалуйста",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сделай перезагрузку",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка перезапусти систему",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перезапуск компьютера",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ребутни пк",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пирезагрузи компьютер",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка снимок экрана",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сфоткай экран пожалуйста",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "скринь экран",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка сделай снимок",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сохрани скрин экрана",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "скриншот всего экрана",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "зделай скриншот",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка поставь тёмную тему",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "переключи на тёмную тему пожалуйста",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сделай тёмную тему системы",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка ночная тема windows",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "темная тема в винде",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перейди на тёмную тему",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи темную тему виндовс",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выключи микрофон",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка отключи микрофон",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "замуть микрофон пожалуйста",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "включи микрофон",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка мут микрофона",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "переключи микрофон",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "убери звук микрофона",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "выключ микрофон",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "сделай экран ярче",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка убавь яркость",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "подними яркость монитора пожалуйста",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "снизь яркость экрана",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка яркость на половину",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "уменьши подсветку экрана",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "добавь яркости",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "зделой ярче",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "который час",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка сколько времени",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "скажи время пожалуйста",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сколько сейчас времени",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка какое время",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "подскажи который час",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "текущее время",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "каторый час",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какое сегодня число",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка какая дата",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какой сегодня день пожалуйста",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "назови сегодняшнюю дату",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка какое число",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "день недели и число",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сегодняшняя дата",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какоя сегодня число",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какая сегодня погода",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка что на улице",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "погода сейчас пожалуйста",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сколько градусов на улице",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка прогноз на сегодня",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "расскажи про погоду",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "дождь сегодня будет",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какая севодня погода",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какая погода завтра",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка прогноз на завтра",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "что по погоде завтра пожалуйста",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сколько градусов завтра",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка погода на завтра",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "завтра тепло будет",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "расскажи погоду на завтра",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какая погада завтра",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какая загрузка процессора",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка сколько цп занято",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "нагрузка на проц пожалуйста",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "как там процессор",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка статус цпу",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "проверь загрузку проца",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сколько процентов процессор",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какая загрузка процесора",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка кто жрёт оперативку",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "покажи что занимает озу пожалуйста",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "что больше всего ест память",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка топ по памяти",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "кто грузит память",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "список программ по памяти",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "што ест память",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "сводка дня",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка расскажи планы на день",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "утренняя сводка пожалуйста",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "что у меня сегодня",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка сводка на сегодня",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "краткий обзор дня",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "что запланировано на сегодня",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "сводка дна",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "какие встречи сегодня",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка что в календаре",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "покажи расписание на сегодня пожалуйста",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "есть звонки сегодня",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка календарь на сегодня",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "мои встречи сегодня",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "что по календарю",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какие встечи сегодня",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "посчитай 25 умножить на 4",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка сколько будет 25 на 4",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "вычисли 25 умножить на 4 пожалуйста",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сколько выйдет 25 на 4",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка посчитай 25*4",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "калькулятор 25 на 4",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "умножь 25 на 4",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пощитай 25 на 4",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка засеки 10 минут",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "таймер 10 минут пожалуйста",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "напомни через 10 минут таймером",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка таймер на десять минут",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи таймер на 10 мин",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти отсчёт 10 минут",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "постав таймер на 10 минут",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "напомни через 15 минут позвонить врачу",
+    "tool": "remind",
+    "args": {
+      "text": "позвонить врачу",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка напомни позвонить врачу через 15 минут",
+    "tool": "remind",
+    "args": {
+      "text": "позвонить врачу",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "поставь напоминание позвонить врачу через 15 мин",
+    "tool": "remind",
+    "args": {
+      "text": "позвонить врачу",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "через 15 минут напомни позвонить врачу",
+    "tool": "remind",
+    "args": {
+      "text": "позвонить врачу",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка напоминалка через 15 минут позвонить врачу",
+    "tool": "remind",
+    "args": {
+      "text": "позвонить врачу",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запиши напоминание позвонить врачу через четверть часа",
+    "tool": "remind",
+    "args": {
+      "text": "позвонить врачу",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "напомни мне позвонить врачу через 15 минут",
+    "tool": "remind",
+    "args": {
+      "text": "позвонить врачу",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "напамни через 15 минут позвонить врачу",
+    "tool": "remind",
+    "args": {
+      "text": "позвонить врачу",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "покажи напоминания",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка какие у меня напоминания",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "список напоминаний пожалуйста",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "что я просил напомнить",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка открой напоминания",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "мои напоминалки",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "прочитай напоминания",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "пакажи напоминания",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "добавь молоко в список покупки",
+    "tool": "list_add",
+    "args": {
+      "list": "покупки",
+      "item": "молоко"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка запиши в покупки молоко",
+    "tool": "list_add",
+    "args": {
+      "list": "покупки",
+      "item": "молоко"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "внеси молоко в список покупок пожалуйста",
+    "tool": "list_add",
+    "args": {
+      "list": "покупки",
+      "item": "молоко"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "в список покупки добавь молоко",
+    "tool": "list_add",
+    "args": {
+      "list": "покупки",
+      "item": "молоко"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка добавь в покупки молоко",
+    "tool": "list_add",
+    "args": {
+      "list": "покупки",
+      "item": "молоко"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пополни покупки молоком",
+    "tool": "list_add",
+    "args": {
+      "list": "покупки",
+      "item": "молоко"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запиши молоко в покупки",
+    "tool": "list_add",
+    "args": {
+      "list": "покупки",
+      "item": "молоко"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "дабавь молоко в покупки",
+    "tool": "list_add",
+    "args": {
+      "list": "покупки",
+      "item": "молоко"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запомни пин код от офиса 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "пин код от офиса 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка сохрани в память пин код от офиса 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "пин код от офиса 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запиши что пин код от офиса 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "пин код от офиса 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "не забудь пин код от офиса 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "пин код от офиса 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка запомни это пин код от офиса 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "пин код от офиса 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "в память пин код от офиса 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "пин код от офиса 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сохрани факт пин код от офиса 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "пин код от офиса 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запомны пин код от офиса 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "пин код от офиса 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "начни запись заметки",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка запиши заметку встречи",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "старт аудиозаметки пожалуйста",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи запись заметки",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка новая заметка",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "начинай писать заметку",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти диктофон для заметки",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ночни запись заметки",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "диктовка",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка включи диктовку",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "надиктуй текст пожалуйста",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "режим диктовки",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка пиши под диктовку",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "начни диктовку",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "вводи текст голосом",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "диктовко",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка озвучь выделенный текст",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "прочти это вслух пожалуйста",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "зачитай текст",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка читай вслух",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "озвучь текст на экране",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "прочитай то что выделено",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "прачитай вслух",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "переведи на английский",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "en"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка перевод на английский",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "en"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "переведи выделенное на английский пожалуйста",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "en"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сделай перевод на английский",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "en"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка переведи этот текст на английский",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "en"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перевод текста на английский",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "en"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "переведи по английски",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "en"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пиреведи на английский",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "en"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "исправь ошибки в тексте",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка поправь текст",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "проверь орфографию пожалуйста",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "исправь опечатки",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка вычитай текст",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "подправь выделенный текст",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "исправь грамматику",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "исправ ошибки в тексте",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "что на экране",
+    "tool": "screen_ask",
+    "args": {
+      "question": "что на экране"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка посмотри на экран",
+    "tool": "screen_ask",
+    "args": {
+      "question": "что на экране"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "расскажи что открыто на экране пожалуйста",
+    "tool": "screen_ask",
+    "args": {
+      "question": "что на экране"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "что сейчас в активном окне",
+    "tool": "screen_ask",
+    "args": {
+      "question": "что на экране"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка объясни что на экране",
+    "tool": "screen_ask",
+    "args": {
+      "question": "что на экране"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "прочитай экран",
+    "tool": "screen_ask",
+    "args": {
+      "question": "что на экране"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "что тут написано на экране",
+    "tool": "screen_ask",
+    "args": {
+      "question": "что на экране"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "што на экране",
+    "tool": "screen_ask",
+    "args": {
+      "question": "что на экране"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка листай вниз",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "скролл вниз пожалуйста",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пролистай страницу вниз",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка вниз по странице",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "крути ниже",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "промотай вниз",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пракрути вниз",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перейди на страницу медиа",
+    "tool": "go_page",
+    "args": {
+      "name": "Медиа"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка открой страницу медиа",
+    "tool": "go_page",
+    "args": {
+      "name": "Медиа"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "страница медиа пожалуйста",
+    "tool": "go_page",
+    "args": {
+      "name": "Медиа"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "переключи панель на медиа",
+    "tool": "go_page",
+    "args": {
+      "name": "Медиа"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка вкладка медиа",
+    "tool": "go_page",
+    "args": {
+      "name": "Медиа"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой экран медиа",
+    "tool": "go_page",
+    "args": {
+      "name": "Медиа"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "давай страницу медиа",
+    "tool": "go_page",
+    "args": {
+      "name": "Медиа"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пирейди на страницу медиа",
+    "tool": "go_page",
+    "args": {
+      "name": "Медиа"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка зажги свет в спальне",
+    "tool": "ha",
+    "args": {
+      "name": "свет в спальне",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "свет в спальне включи пожалуйста",
+    "tool": "ha",
+    "args": {
+      "name": "свет в спальне",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "вруби лампу в спальне",
+    "tool": "ha",
+    "args": {
+      "name": "свет в спальне",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка свет спальня",
+    "tool": "ha",
+    "args": {
+      "name": "свет в спальне",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи освещение в спальне",
+    "tool": "ha",
+    "args": {
+      "name": "свет в спальне",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "дай свет в спальне",
+    "tool": "ha",
+    "args": {
+      "name": "свет в спальне",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включ свет в спальне",
+    "tool": "ha",
+    "args": {
+      "name": "свет в спальне",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "почему небо голубое",
+    "tool": "ask",
+    "args": {
+      "question": "почему небо голубое"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка объясни почему небо голубое",
+    "tool": "ask",
+    "args": {
+      "question": "почему небо голубое"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "скажи почему небо голубое пожалуйста",
+    "tool": "ask",
+    "args": {
+      "question": "почему небо голубое"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "подскажи почему небо голубое",
+    "tool": "ask",
+    "args": {
+      "question": "почему небо голубое"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка вопрос почему небо голубое",
+    "tool": "ask",
+    "args": {
+      "question": "почему небо голубое"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ответь почему небо голубое",
+    "tool": "ask",
+    "args": {
+      "question": "почему небо голубое"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "почему оно голубое небо",
+    "tool": "ask",
+    "args": {
+      "question": "почему небо голубое"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "почиму небо голубое",
+    "tool": "ask",
+    "args": {
+      "question": "почему небо голубое"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "что ты умеешь",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка какие у тебя команды",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "помощь по командам пожалуйста",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "что ты можешь делать",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка расскажи что умеешь",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "список твоих возможностей",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "чем ты можешь помочь",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "што ты умеешь",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "сверни все окна",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "декка сверни окна пожалуйста",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "прочитай вслух",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "декка зачитай этот абзац",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "заблокируй уведомления",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выключи спящий режим монитора",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "удали слово из списка",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "закрой вкладку в браузере",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "перезагрузи страницу",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выключи свет в комнате",
+    "tool": "ha",
+    "args": {
+      "name": "свет в комнате",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "останови запись заметки",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "усыпи звук на время",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "закрой панель текста песни",
+    "tool": "lyrics_window",
+    "args": {
+      "show": false
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "отключи микрофон",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выключи повтор трека",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "выключи перемешивание музыки",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "выключи тёмную тему",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "закрой текст песни",
+    "tool": "lyrics_window",
+    "args": {
+      "show": false
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "останови чтение вслух",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "перезагрузи плейлист с начала",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "заблокируй рекламу на сайте",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "удали последнюю букву",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "сбрось громкость в ноль",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "выключи будильник",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "закрой подсказку на экране",
+    "tool": "guide_control",
+    "args": {
+      "kind": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "останови гид",
+    "tool": "guide_control",
+    "args": {
+      "kind": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "спрячь все окна",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "убери окна с экрана",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выключи музыку",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "останови музыку",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "поставь песню на стоп",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "выключи звук на компьютере",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "убери звук",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "закрой меню",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "закрой всплывающее окно",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "удали лишние пробелы в тексте",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "сократи этот текст",
+    "tool": "text_transform",
+    "args": {
+      "op": "shorter"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "выключи ночной свет",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "заблокируй поворот экрана",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "перезагрузи ленту новостей",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "удали этот абзац мысленно",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выключи розетку на кухне",
+    "tool": "ha",
+    "args": {
+      "name": "розетка на кухне",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "закрой шторы в спальне",
+    "tool": "ha",
+    "args": {
+      "name": "шторы в спальне",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "выключи лампу на столе",
+    "tool": "ha",
+    "args": {
+      "name": "лампа на столе",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "отключи уведомления",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "удали старый черновик в голове",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "сверни браузер",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "закрой глаза на это",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "не выключай компьютер",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "не перезагружай пк",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "не блокируй экран",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "не усыпляй компьютер",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "пока не выключай комп",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "подожди не закрывай ничего",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "расскажи что делает кнопка выключения",
+    "tool": "ask",
+    "args": {
+      "question": "что делает кнопка выключения"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "почему компьютер сам уходит в сон",
+    "tool": "ask",
+    "args": {
+      "question": "почему компьютер сам уходит в сон"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "как отключить спящий режим в windows",
+    "tool": "ask",
+    "args": {
+      "question": "как отключить спящий режим в windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "сколько времени до сна",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "какая погода перед сном",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "поставь таймер перед сном на 20 минут",
+    "tool": "timer",
+    "args": {
+      "minutes": 20
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "напомни выключить утюг через 15 минут",
+    "tool": "remind",
+    "args": {
+      "text": "выключить утюг",
+      "inMinutes": 15
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "напомни перезагрузить роутер вечером",
+    "tool": "remind",
+    "args": {
+      "text": "перезагрузить роутер",
+      "day": "today",
+      "time": "20:00"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "добавь в покупки лампочку для сна",
+    "tool": "list_add",
+    "args": {
+      "list": "покупки",
+      "item": "лампочка"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "запомни что я не люблю перезагружать пк",
+    "tool": "memory_add",
+    "args": {
+      "text": "не люблю перезагружать пк"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "найди в интернете почему экран блокируется",
+    "tool": "web_search",
+    "args": {
+      "query": "почему экран блокируется",
+      "site": "web"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "переведи на английский выключи компьютер",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "en",
+      "text": "выключи компьютер"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "что на экране в окне блокировки",
+    "tool": "screen_ask",
+    "args": {
+      "question": "что на экране"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "сделай скриншот окна",
+    "tool": "screenshot",
+    "args": {
+      "area": "window"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "посчитай сколько минут в 8 часах сна",
+    "tool": "calc",
+    "args": {
+      "expr": "8*60"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "открой параметры питания",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "покажи сводку дня",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "покажи напоминания на сегодня",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "какие встречи завтра",
+    "tool": "calendar",
+    "args": {
+      "when": "tomorrow"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "что ест память прямо сейчас",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "на каком мониторе окно",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "перенеси окно на другой монитор",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "открой калькулятор",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "открой проводник",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "открой блокнот",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "открой диспетчер задач",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "сделай громкость на 30",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 30
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "переключи на следующий трек",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "включи предыдущий трек",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "покажи текст песни",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "включи диктовку",
+    "tool": "dictate",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "прокрути страницу вниз",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "прокрути страницу вверх",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_up"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "найди кнопку сохранить на экране",
+    "tool": "find_on_screen",
+    "args": {
+      "query": "сохранить"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "запусти рабочий режим",
+    "tool": "mode_run",
+    "args": {
+      "name": "работа"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "перейди на главную страницу",
+    "tool": "go_page",
+    "args": {
+      "name": "Главная"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "выключи блютуз",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выключи вайфай",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "отключи впн",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "закрой диалог",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "удали кэш браузера",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "очисти корзину",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "перезапусти роутер",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "заблокируй спам",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "убери баннер",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "отмени выключение",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "останови таймер",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выключи субтитры",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "закрой уведомление",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выключи подсветку клавиатуры",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "усыпи уведомления на час",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
   }
 ]
