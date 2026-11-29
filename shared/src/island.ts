@@ -96,8 +96,8 @@ export interface IslandEvent {
   barPosition?: "left" | "center" | "right";
   lyrics?: IslandLyricsState | null;
   voice?: IslandVoiceState | null;
-  /** T26.F.10: the track on the PC (title and artist from the media section); absent when nothing is loaded. */
-  track?: { title: string; artist?: string };
+  /** T26.F.10 / T35.1b: the track on the PC (title, artist, optional cover data URL); absent when nothing is loaded. */
+  track?: { title: string; artist?: string; art?: string };
   /** T26.F.10: a song is playing (with or without a lyrics line). */
   playing?: boolean;
   /** The output of the PC is muted. */

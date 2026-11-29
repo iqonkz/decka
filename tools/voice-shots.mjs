@@ -335,6 +335,18 @@ function m33Shots() {
   };
 }
 
+function m35Shots() {
+  const box = { w: 520, h: 170, scale: 2 };
+  return {
+    "m35-island-song-dark": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&musicLevel=0.72&lang=ru&theme=dark"],
+    "m35-island-song-light": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&musicLevel=0.72&lang=ru&theme=light"],
+    "m35-island-song-wall": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&musicLevel=0.72&lang=ru&theme=dark&wall=1"],
+    "m35-island-song-hover": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&musicLevel=0.72&lang=ru&theme=dark&hover=1"],
+    "m35-island-song-long-dark": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=long&musicLevel=0.72&lang=ru&theme=dark"],
+    "m35-island-song-long-light": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=long&musicLevel=0.72&lang=ru&theme=light"],
+  };
+}
+
 const SHOTS = {
   "theme-amoled": [DECK, "scene=deck&theme=amoled"],
   "theme-studio": [DECK, "scene=deck&theme=studio"],
@@ -355,6 +367,7 @@ const SHOTS = {
   ...m26Shots(),
   ...m27Shots(),
   ...m33Shots(),
+  ...m35Shots(),
   "t29-tab-notch-light": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=light"],
   "t29-tab-notch-dark": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=dark"],
   "t29-dictation-orb-light": [{ w: 320, h: 120, scale: 2 }, "scene=island&dictation=1&state=error&error=1&lang=ru&theme=light"],

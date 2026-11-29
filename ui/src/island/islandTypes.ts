@@ -23,6 +23,7 @@ export interface SongView {
   muted: boolean;
   title?: string;
   artist?: string;
+  art?: string;
   /** Seconds until the first line; `null` when the time is unknown. */
   nextInSec?: number | null;
   lyricsPending?: boolean;
@@ -42,6 +43,7 @@ export function songView(event: IslandEvent): SongView | null {
     muted: Boolean(event.muted),
     title: track?.title,
     artist: track?.artist,
+    art: track?.art,
     nextInSec: typeof ms === "number" ? ms / 1000 : undefined,
     lyricsPending: lyrics?.status === "loading",
   };

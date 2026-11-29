@@ -6,12 +6,12 @@
   width: 100%;
   box-sizing: border-box;
   font-family: "Segoe UI Variable", system-ui, -apple-system, sans-serif;
-  --island-bg: rgba(24, 24, 30, 0.96);
-  --island-border: rgba(255, 255, 255, 0.12);
-  --island-divider: rgba(255, 255, 255, 0.06);
+  --island-bg: rgba(14, 14, 18, 0.8);
+  --island-border: rgba(255, 255, 255, 0.14);
+  --island-divider: rgba(255, 255, 255, 0.08);
   --island-btn-hover: rgba(255, 255, 255, 0.08);
   --island-text: #ffffff;
-  --island-muted: rgba(255, 255, 255, 0.6);
+  --island-muted: rgba(255, 255, 255, 0.72);
   --island-surface: rgba(255, 255, 255, 0.1);
   --island-surface-hover: rgba(255, 255, 255, 0.18);
   --island-card: rgba(255, 255, 255, 0.08);
@@ -23,13 +23,13 @@
 }
 
 .island-host[data-island-theme="light"] {
-  --island-bg: rgba(248, 248, 250, 0.96);
+  --island-bg: rgba(248, 248, 250, 0.8);
   /* A light panel must stand out on a light wallpaper: a clearer edge and a ring under the shadow (T26.F.2). */
   --island-border: rgba(0, 0, 0, 0.18);
   --island-divider: rgba(0, 0, 0, 0.06);
   --island-btn-hover: rgba(0, 0, 0, 0.05);
   --island-text: #111116;
-  --island-muted: rgba(17, 17, 22, 0.72);
+  --island-muted: rgba(17, 17, 22, 0.78);
   --island-surface: rgba(0, 0, 0, 0.06);
   --island-surface-hover: rgba(0, 0, 0, 0.12);
   --island-card: rgba(17, 17, 22, 0.05);
@@ -123,28 +123,48 @@
 }
 
 .island-compact {
+  position: relative;
   width: 360px;
   height: 56px;
   border-radius: 22px;
-  padding: 0 14px 0 12px;
+  padding: 0 12px 0 10px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+
+.island-compact.island-notch {
+  border-top: 0;
+  border-radius: 0 0 20px 20px;
+}
+
+.island-notch-ear {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  display: block;
+}
+
+.island-notch-ear.is-left {
+  left: -14px;
+}
+
+.island-notch-ear.is-right {
+  right: -14px;
 }
 
 .island-compact.two-lines {
   height: 72px;
 }
 
-/* T27.F.1: the resting dim touches only the text and the orb. An opacity on the panel itself would multiply the
-   background alpha (0.96 * 0.8 = 0.77) and let the wallpaper through; the panel background stays >= 0.92. */
+/* T35.1b: text and album art stay fully opaque over the 0.8 alpha background. */
 .island-compact.is-lyrics .island-compact-text,
 .island-compact.is-lyrics .island-orb-wrap {
-  opacity: 0.8;
+  opacity: 1;
   transition: opacity 150ms ease, filter 200ms ease;
 }
 
-/* T28.5b: two-column song compact (fixed 440px; left col 48px orb with hover overlay; right col 3-line centered text). */
+/* T35.1b: top-screen notch with song: top bar (left cover r=8, center orb -15% padding area, right 4-bar muted eq) + centered 3-line lyrics. */
 .island-compact-left {
   display: flex;
   flex-direction: column;
@@ -154,28 +174,81 @@
 
 .island-compact.wraps {
   height: auto;
-  min-height: 86px;
+  min-height: 112px;
 }
 
 .island-compact.is-song {
   width: var(--cw, 440px);
-  height: 86px;
-  min-height: 86px;
-  flex-direction: row;
+  height: auto;
+  min-height: 112px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 8px 12px 12px;
+}
+
+.island-song-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 14px;
-  padding: 12px;
+  width: 100%;
+  min-height: 44px;
+}
+
+.island-song-cover-slot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.island-song-cover {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  opacity: 1;
+  flex: none;
+  display: block;
+}
+
+.island-song-cover.is-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--island-surface);
+  color: var(--island-text);
+  opacity: 1;
+}
+
+.island-song-eq-slot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.island-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+}
+
+.island-eq-bar {
+  width: 3px;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--island-muted);
+  transform-origin: bottom;
+  will-change: transform;
 }
 
 .island-compact.is-song .island-compact-left {
   position: relative;
   width: 48px;
   height: 48px;
+  justify-self: center;
   overflow: visible;
-}
-
-.island-compact.is-song .island-orb-wrap {
-  transition: opacity 150ms ease, filter 200ms ease;
 }
 
 .island-compact.is-song:hover .island-orb-wrap,
@@ -185,7 +258,8 @@
 }
 
 .island-compact.is-song .island-compact-text {
-  height: 62px;
+  width: 100%;
+  min-height: 54px;
   padding-top: 0;
   justify-content: center;
   align-items: center;
@@ -413,10 +487,10 @@
   outline-offset: 1px;
 }
 
-/* Expanded: Solo (260x230, 140px center) & Content (520x<=360, 72px left + content col) */
+/* Expanded: Solo (260x230, 140px center) & Content (520x<=360, 72px left + content col); T35.1b orb-area padding reduced by 15% */
 .island-expanded {
   border-radius: 24px;
-  padding: 20px;
+  padding: 17px;
   position: relative;
 }
 
@@ -427,8 +501,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 16px;
-  padding-top: 26px;
+  gap: 14px;
+  padding-top: 22px;
   overflow: hidden;
 }
 
@@ -438,7 +512,7 @@
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 16px;
+  gap: 14px;
 }
 
 .island-expanded.is-transitioning {

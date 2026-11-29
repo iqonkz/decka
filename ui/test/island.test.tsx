@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import { setLanguage } from "@decka/shared";
-import Island, { chipIconKind, expandedStatusText, hasCodeBlock, hasVoiceContent, visibleChips } from "../src/island/Island";
+import Island, { chipIconKind, COMPACT_ORB_FPS, expandedStatusText, hasCodeBlock, hasVoiceContent, visibleChips } from "../src/island/Island";
 import DictationOrb from "../src/island/DictationOrb";
 import { compactWidth, currentWraps } from "../src/island/compactWidth";
 import ParticlesOrb, { particleCountForSize } from "../src/island/ParticlesOrb";
@@ -139,7 +139,9 @@ describe("T26.5b ParticlesOrb & Island", () => {
         event={{ mode: "compact", lyrics: { playing: true, current: "Line 1", next: "Line 2" } }}
       />,
     );
-    expect(compactLyricsHtml).toContain("island-compact two-lines is-lyrics");
+    expect(compactLyricsHtml).toContain("island-compact");
+    expect(compactLyricsHtml).toContain("island-notch");
+    expect(compactLyricsHtml).toContain("two-lines is-lyrics");
     expect(compactLyricsHtml).toContain("Line 1");
     expect(compactLyricsHtml).toContain("Line 2");
 
@@ -281,7 +283,9 @@ describe("T26.5b ParticlesOrb & Island", () => {
         }}
       />,
     );
-    expect(countdownHtml).toContain("island-compact two-lines is-lyrics is-song");
+    expect(countdownHtml).toContain("island-compact");
+    expect(countdownHtml).toContain("island-notch");
+    expect(countdownHtml).toContain("two-lines is-lyrics is-song");
     expect(countdownHtml).toContain("island-song-icon");
     expect(countdownHtml).toContain("Midnight City — M83");
     expect(countdownHtml).toContain("Текст через 0:12");
@@ -478,5 +482,29 @@ describe("T26.5b ParticlesOrb & Island", () => {
     );
     expect(actionHtml).toContain("data-tooltip=");
     expect(actionHtml).toContain("island-reply");
+  });
+
+  it("T35.1b: renders top-screen notch with concave ears, left cover (r=8), center orb at 5 fps, and 4-bar muted equalizer", () => {
+    setLanguage("ru");
+    expect(COMPACT_ORB_FPS).toBe(5);
+    const html = renderToString(
+      <Island
+        event={{
+          mode: "compact",
+          playing: true,
+          musicLevel: 0.72,
+          track: { title: "Midnight City", artist: "M83", art: "data:image/svg+xml,<svg/>" },
+          lyrics: { playing: true, prev: "Prev line", current: "Current lyric", next: "Next line" },
+        }}
+      />,
+    );
+    expect(html).toContain("island-notch");
+    expect(html).toContain("island-notch-ear is-left");
+    expect(html).toContain("island-notch-ear is-right");
+    expect(html).toContain("island-song-header");
+    expect(html).toContain('class="island-song-cover"');
+    expect(html).toContain("island-eq");
+    expect((html.match(/island-eq-bar/g) ?? []).length).toBe(4);
+    expect(html).toContain("Current lyric");
   });
 });
