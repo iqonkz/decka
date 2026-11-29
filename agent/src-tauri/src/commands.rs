@@ -49,13 +49,25 @@ pub fn lyrics_set(app: AppHandle, enabled: bool) -> Result<LyricsStatus, String>
 /// The mode of the window of the words on the PC: `off`, `auto` or `always` (anything else is refused).
 #[tauri::command]
 pub fn lyrics_overlay_set(app: AppHandle, mode: String) -> Result<LyricsStatus, String> {
-    let parsed = match mode.as_str() {
-        "off" | "auto" | "always" => decka_core::lyrics_overlay::PcOverlay::parse(Some(&mode)),
-        _ => return Err("unknown mode".into()),
-    };
-    let agent = agent(&app)?;
-    agent.set_lyrics_overlay_mode(parsed)?;
+    let agent = set_lyrics_mode(&app, &mode)?;
     Ok(lyrics_status(&agent))
+}
+
+/// T35.8: the buttons "Text" and "pin" of the island: the same setting as in the settings window
+/// (`media.lyrics.pcOverlay`), shown at once. A command of the window of the PC only; any other value is refused.
+#[tauri::command]
+pub fn island_lyrics_mode(app: AppHandle, mode: String) -> Result<(), String> {
+    set_lyrics_mode(&app, &mode).map(|_| ())
+}
+
+fn set_lyrics_mode(app: &AppHandle, mode: &str) -> Result<Agent, String> {
+    let parsed = decka_core::lyrics_overlay::PcOverlay::named(mode).ok_or_else(|| "unknown mode".to_string())?;
+    let agent = agent(app)?;
+    agent.set_lyrics_overlay_mode(parsed)?;
+    if let Some(island) = app.try_state::<std::sync::Arc<crate::island::Shared>>() {
+        island.look_again();
+    }
+    Ok(agent)
 }
 
 #[tauri::command]

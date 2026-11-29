@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use decka_core::island::{add_stop_hint, voice_view, Align, Inputs, Machine, Mode, Settings, VoiceInput};
-use decka_core::lyrics_overlay::{foreground_is_fullscreen, ms_until_first_line, previous_line, synced_lines, two_lines, visible, Inputs as LyricsInputs};
+use decka_core::lyrics_overlay::{foreground_is_fullscreen, island_lyrics, ms_until_first_line, previous_line, song_stays, synced_lines, two_lines, visible, Inputs as LyricsInputs, Words};
 use decka_core::model::MediaInfo;
 use decka_core::overlay;
 use decka_core::voice::host::Host;
@@ -91,6 +91,8 @@ pub struct Shared {
     voice: Mutex<Option<Value>>,
     /// A guide is running: the window stays up to show its card even when the island itself has nothing to say (T27.5).
     guide: std::sync::atomic::AtomicBool,
+    /// A setting of the song changed: it is looked at again at the next step, not at the next turn (T35.8).
+    resample: std::sync::atomic::AtomicBool,
     /// Where the window stands now.
     spot: Mutex<Spot>,
 }
@@ -111,7 +113,7 @@ enum Spot {
 
 impl Default for Shared {
     fn default() -> Shared {
-        Shared { rect: Mutex::default(), size: Mutex::new((WIDTH, HEIGHT)), voice: Mutex::default(), guide: Default::default(), spot: Mutex::default() }
+        Shared { rect: Mutex::default(), size: Mutex::new((WIDTH, HEIGHT)), voice: Mutex::default(), guide: Default::default(), resample: Default::default(), spot: Mutex::default() }
     }
 }
 
@@ -143,6 +145,10 @@ impl Shared {
 
     fn spot(&self) -> Spot {
         *self.spot.lock().unwrap()
+    }
+
+    pub fn look_again(&self) {
+        self.resample.store(true, std::sync::atomic::Ordering::Relaxed);
     }
 
     pub fn set_voice(&self, payload: Option<Value>) {
@@ -207,9 +213,9 @@ fn sample(agent: &Agent, paused_since: &mut Option<Instant>) -> Sample {
     }
     let lines = media.as_ref().and_then(|m| lines_now(m, &lyrics, now_ms()));
     let wanted = mode != decka_core::lyrics_overlay::PcOverlay::Off && agent.lyrics_enabled() && !agent.lyrics_hidden() && lines.is_some();
-    let allowed = mode != decka_core::lyrics_overlay::PcOverlay::Off && !agent.lyrics_hidden();
     let paused_ms = paused_since.map_or(0, |t| t.elapsed().as_millis() as u64);
-    let music = allowed && media.as_ref().is_some_and(|m| !m.title.is_empty() && (m.playing || paused_ms < PAUSE_LINGER_MS));
+    // T35.8: `off` hides the words, the player stays.
+    let music = !agent.lyrics_hidden() && media.as_ref().is_some_and(|m| !m.title.is_empty() && song_stays(mode, m.playing, paused_ms, PAUSE_LINGER_MS));
     let fullscreen = (wanted || music) && foreground_is_fullscreen();
     let inputs = LyricsInputs {
         mode,
@@ -223,11 +229,8 @@ fn sample(agent: &Agent, paused_since: &mut Option<Instant>) -> Sample {
     let shown = wanted && visible(&inputs);
     // A song without lines still reports its lyrics state: three dots while the search runs, then just the track (T26.F.13).
     let status = decka_core::island::lyrics_status(lines.is_some(), agent.lyrics_enabled() && agent.lyrics_loading());
-    let current = match &lines {
-        Some(l) => Some(json!({ "playing": playing, "status": status, "prev": l.prev, "current": l.current, "next": l.next, "firstLineInMs": l.first_in_ms })),
-        None if media.is_some() => Some(json!({ "playing": playing, "status": status })),
-        None => None,
-    };
+    let words = lines.as_ref().map(|l| Words { prev: l.prev.clone(), current: l.current.clone(), next: l.next.clone(), first_in_ms: l.first_in_ms });
+    let current = (media.is_some() || words.is_some()).then(|| island_lyrics(mode, playing, status, words.as_ref()));
     let muted = store.get("vars").get("audio.muted").and_then(Value::as_bool).unwrap_or(false);
     let song = media.as_ref().filter(|m| !m.title.is_empty()).map(|m| track_info(m, decka_core::collectors::media::can_seek()));
     let next_line = lines.and_then(|l| l.next_change_ms).map(|ms| Instant::now() + Duration::from_millis(ms));
@@ -547,7 +550,7 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
         loop {
             tokio::time::sleep(Duration::from_millis(LEVEL_MS)).await;
             tick += 1;
-            if tick % SAMPLE_EVERY == 1 || sampled.next_line.is_some_and(|t| Instant::now() >= t) {
+            if loop_shared.resample.swap(false, std::sync::atomic::Ordering::Relaxed) || tick % SAMPLE_EVERY == 1 || sampled.next_line.is_some_and(|t| Instant::now() >= t) {
                 sampled = match &fake {
                     Some(f) => f.sample(started.elapsed()),
                     None => sample(&agent, &mut paused_since),
@@ -706,6 +709,7 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
                 "lyrics": if voice == VoiceInput::Idle || sampled.visible { sampled.lyrics.clone() } else { None },
                 "voice": voice_json,
                 "playing": sampled.playing,
+                "lyricsMode": sampled.mode.as_str(),
                 "muted": sampled.muted,
                 "track": sampled.track_info,
                 "recording": note.active.then(|| json!({ "active": true, "elapsedSec": note.elapsed_sec })),

@@ -2,7 +2,7 @@
 //! Pure functions over the sections that already exist (`media`, `lyrics`, `layout`): no network, no new data. The window
 //! itself lives in the Tauri crate; the rules are here so they can be tested without a screen.
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 /// A paused song keeps the window this long, then it goes away (DESIGN.md 4.17).
 pub const PAUSE_HIDE_MS: u64 = 3_000;
@@ -23,6 +23,11 @@ impl PcOverlay {
             Some("always") => PcOverlay::Always,
             _ => PcOverlay::Auto,
         }
+    }
+
+    /// A value a command may set: exactly one of the three names (`parse` is lenient, for a hand-edited file).
+    pub fn named(value: &str) -> Option<PcOverlay> {
+        [PcOverlay::Off, PcOverlay::Auto, PcOverlay::Always].into_iter().find(|m| m.as_str() == value)
     }
 
     pub fn as_str(self) -> &'static str {
@@ -56,15 +61,40 @@ pub fn visible(i: &Inputs) -> bool {
     if i.hidden || i.mode == PcOverlay::Off || !i.lyrics_enabled || !i.synced {
         return false;
     }
-    // Always: whenever a synced song plays, over full-screen programs too (DESIGN.md 4.17).
+    // Always (T35.8, "pinned"): as long as the player has the synced song, paused too, over full-screen programs as well.
     if i.mode == PcOverlay::Always {
-        return i.playing;
+        return true;
     }
     // Auto: a full-screen program (game, video) hides it; a paused song keeps it for 3 s, then it goes.
     if i.fullscreen {
         return false;
     }
     i.playing || i.paused_for_ms < PAUSE_HIDE_MS
+}
+
+/// Whether the island keeps the player of a song: while it plays and for `linger_ms` of a pause; pinned words (`always`)
+/// keep it as long as the player's session lives (T35.8). `off` hides only the words, not the player.
+pub fn song_stays(mode: PcOverlay, playing: bool, paused_for_ms: u64, linger_ms: u64) -> bool {
+    playing || mode == PcOverlay::Always || paused_for_ms < linger_ms
+}
+
+/// The words of the island at this moment.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Words {
+    pub prev: Option<String>,
+    pub current: Option<String>,
+    pub next: Option<String>,
+    /// Until the first line of the song; `None` once it has started.
+    pub first_in_ms: Option<u64>,
+}
+
+/// The `lyrics` of the island: whether the song plays, the state of the lookup (`ready`: synced words exist) and the
+/// words - none of them while they are hidden (`off`).
+pub fn island_lyrics(mode: PcOverlay, playing: bool, status: &str, words: Option<&Words>) -> Value {
+    match words.filter(|_| mode != PcOverlay::Off) {
+        Some(w) => json!({ "playing": playing, "status": status, "prev": w.prev, "current": w.current, "next": w.next, "firstLineInMs": w.first_in_ms }),
+        None => json!({ "playing": playing, "status": status }),
+    }
 }
 
 /// Whether a full-screen program (game, video, presentation) owns the screen: Windows' own answer to "may I show a
@@ -139,7 +169,6 @@ mod tests {
     }
 
     use super::*;
-    use serde_json::json;
 
     fn base() -> Inputs {
         Inputs {
@@ -193,8 +222,36 @@ mod tests {
     fn pause_keeps_the_window_for_three_seconds() {
         assert!(visible(&Inputs { playing: false, paused_for_ms: 2_999, ..base() }));
         assert!(!visible(&Inputs { playing: false, paused_for_ms: 3_000, ..base() }));
-        // `Always` means while it plays: a pause ends it at once.
-        assert!(!visible(&Inputs { playing: false, paused_for_ms: 0, mode: PcOverlay::Always, ..base() }));
+    }
+
+    /// T35.8: pinned words stay through a pause of any length, and so does the player.
+    #[test]
+    fn always_stays_on_a_pause() {
+        let paused = Inputs { playing: false, paused_for_ms: 60 * 60 * 1000, mode: PcOverlay::Always, ..base() };
+        assert!(visible(&paused));
+        assert!(visible(&Inputs { fullscreen: true, ..paused }));
+        assert!(!visible(&Inputs { hidden: true, ..paused }));
+        assert!(!visible(&Inputs { synced: false, ..paused }));
+        assert!(song_stays(PcOverlay::Always, false, 60 * 60 * 1000, 5_000));
+        for mode in [PcOverlay::Auto, PcOverlay::Off] {
+            assert!(song_stays(mode, true, 0, 5_000) && song_stays(mode, false, 4_999, 5_000), "{mode:?}");
+            assert!(!song_stays(mode, false, 5_000, 5_000), "{mode:?}");
+        }
+    }
+
+    /// T35.8: `off` takes the words away and keeps the state the player and its "Text" button need.
+    #[test]
+    fn off_has_no_words_on_the_island() {
+        let words = Words { prev: Some("a".into()), current: Some("b".into()), next: Some("c".into()), first_in_ms: None };
+        assert_eq!(island_lyrics(PcOverlay::Off, true, "ready", Some(&words)), json!({ "playing": true, "status": "ready" }));
+        assert_eq!(island_lyrics(PcOverlay::Auto, false, "ready", Some(&words)), json!({ "playing": false, "status": "ready", "prev": "a", "current": "b", "next": "c", "firstLineInMs": null }));
+        assert_eq!(island_lyrics(PcOverlay::Always, true, "none", None), json!({ "playing": true, "status": "none" }));
+    }
+
+    #[test]
+    fn a_command_takes_the_three_names_only() {
+        assert_eq!([PcOverlay::named("off"), PcOverlay::named("auto"), PcOverlay::named("always")], [Some(PcOverlay::Off), Some(PcOverlay::Auto), Some(PcOverlay::Always)]);
+        assert_eq!([PcOverlay::named(""), PcOverlay::named("Off"), PcOverlay::named("pinned")], [None, None, None]);
     }
 
     #[test]

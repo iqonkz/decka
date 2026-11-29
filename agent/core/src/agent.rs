@@ -1495,11 +1495,11 @@ impl Agent {
     /// The collectors the current layout and actions need (DATA_MODEL.md 10.1).
     fn needed_now(&self) -> crate::collectors::needed::Needed {
         let mut needed = crate::collectors::needed::needed_collectors(&self.layout(), &self.actions());
-        needed.media |= self.inner.island.load(Ordering::SeqCst) && self.lyrics_overlay_mode() != crate::lyrics_overlay::PcOverlay::Off;
+        needed.media |= self.inner.island.load(Ordering::SeqCst);
         needed
     }
 
-    /// The application shows the island of the PC: what plays is read for it (unless its overlay is off).
+    /// The application shows the island of the PC: what plays is read for it (T35.8: with the words hidden too, for the player).
     pub fn set_island_present(&self) {
         self.inner.island.store(true, Ordering::SeqCst);
         self.restart_if_needed_changed();

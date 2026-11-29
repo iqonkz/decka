@@ -112,6 +112,9 @@ export interface IslandEvent {
   voice?: IslandVoiceState | null;
   /** T26.F.10 / T35.1b: the track on the PC (title, artist, optional cover data URL); absent when nothing is loaded. */
   track?: IslandTrack;
+  /** T35.8: `media.lyrics.pcOverlay`. `off`: `lyrics` carries no lines (only `playing` and `status`; `status: "ready"` =
+   *  synced words exist, so the "Text" button is shown). `always`: the words and the player stay on a pause. */
+  lyricsMode?: "off" | "auto" | "always";
   /** T26.F.10: a song is playing (with or without a lyrics line). */
   playing?: boolean;
   /** The output of the PC is muted. */

@@ -290,6 +290,7 @@ export interface IpcCommands {
   voice_chip(args: { command: "translate" | "explain" | "reply" | "error" }): void; // a tap on a hint chip; the PC decides what it does
   media_control(args: { kind: "prev" | "play_pause" | "next" | "mute" }): void;         // T26.F.10: a media button of the island; same operations as the deck buttons
   island_media_seek(args: { positionSec: number }): boolean;      // T35.7: moves the current media session (clamped to the track); false = the player did not take it
+  island_lyrics_mode(args: { mode: LyricsPcOverlay }): void;      // T35.8: `media.lyrics.pcOverlay` from the island; the island shows it at once
   island_rect(args: { x: number; y: number; width: number; height: number }): void;                          // T26.4: the visible panel of the island; the rest of its window lets clicks through
   voice_stop(args: Record<string, never>): void;               // the stop button of the PC pill: end the recording now (12.6a)
   voice_remove(): VoiceStatus;
