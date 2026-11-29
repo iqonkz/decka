@@ -4,6 +4,18 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+### Added
+- **Neural voices for the answers and "read aloud"** (Settings → Voice → Reply voice): Russian, Kazakh, English, German, French, Spanish and Portuguese, one or two voices each, 28–63 MB, downloaded when asked, "Listen" before using one. Where no voice is downloaded, the voice of Windows reads, as before. The first voice also brings espeak-ng (GPL-3.0, a separate program from its author's releases).
+- "What time is it", "what is the date today / the day of the week" are answered at once, without the model.
+- "Minimize all windows" and "show the desktop" work without an action of their own (Win+D); your own action still comes first.
+- Holding the microphone button on the phone keeps the recording open through pauses until you let go (at most 30 seconds). Update the phone app for this.
+
+### Changed
+- **Voice understands more everyday phrases in all 11 languages**, with and without "Decka" and "please"; many common commands no longer need the model.
+- A question or a negation ("how do I turn off sleep mode", "don't lock my screen") never runs a dangerous command. Closing a program, pressing something on the screen, removing from a list and forgetting a fact now also need their word in the phrase.
+- When voice starts, speech recognition loads first and the model after it. A slow start is waited for as long as the helper keeps working (up to 10 minutes); it counts as failed after a minute of silence.
+- The settings window: larger orientation cards, centred accent colours.
+
 ## 0.71.2 — 2026-11-29
 
 ### Changed

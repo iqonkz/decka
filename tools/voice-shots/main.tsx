@@ -358,11 +358,11 @@ if (scene === "deck" || scene === "settings") {
       reply_voice_get: {
         engine: "piper",
         espeakInstalled: false,
-        selectedByLang: { ru: "ru_RU-irina-medium" },
+        selectedByLang: { ru: "ru_RU-denis-medium" },
         voices: [
-          { id: "ru_RU-irina-medium", lang: "ru", name: "Irina (medium)", sizeMb: 63, installed: false },
-          { id: "ru_RU-dmitri-medium", lang: "ru", name: "Dmitri (medium)", sizeMb: 63, installed: true },
-          { id: "en_US-amy-medium", lang: "en", name: "Amy (medium)", sizeMb: 61, installed: true },
+          { id: "ru_RU-denis-medium", lang: "ru", name: "Denis", sizeMb: 63, installed: false },
+          { id: "ru_RU-dmitri-medium", lang: "ru", name: "Dmitri", sizeMb: 63, installed: true },
+          { id: "en_US-joe-medium", lang: "en", name: "Joe (US)", sizeMb: 63, installed: true },
         ],
       },
     };
