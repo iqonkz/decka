@@ -1570,4 +1570,5 @@ export const de: Dictionary = {
   "m33.no_voices": "Stimmenliste noch nicht vom PC geladen",
   "m33.espeak_notice": "espeak-ng, GPL-3.0, separates Programm",
   "m33.espeak_source": "Quellcode",
+  "m33.offer_download": "Neuronale Stimme ({language}, {mb} MB) herunterladen, damit Antworten natürlich klingen?",
 };

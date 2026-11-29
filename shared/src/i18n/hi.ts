@@ -1570,4 +1570,5 @@ export const hi: Dictionary = {
   "m33.no_voices": "पीसी से आवाज़ सूची अभी लोड नहीं हुई",
   "m33.espeak_notice": "espeak-ng, GPL-3.0, अलग प्रोग्राम",
   "m33.espeak_source": "स्रोत कोड",
+  "m33.offer_download": "जवाब स्वाभाविक लगें, इसके लिए न्यूरल आवाज़ ({language}, {mb} MB) डाउनलोड करें?",
 };

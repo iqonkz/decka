@@ -1581,4 +1581,5 @@ export const en = {
   "m33.no_voices": "Voice list not loaded from PC yet",
   "m33.espeak_notice": "espeak-ng, GPL-3.0, separate program",
   "m33.espeak_source": "Source code",
+  "m33.offer_download": "Download the neural voice ({language}, {mb} MB) so that answers sound natural?",
 } as const;

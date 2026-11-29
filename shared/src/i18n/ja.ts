@@ -1570,4 +1570,5 @@ export const ja: Dictionary = {
   "m33.no_voices": "PC から音声一覧が読み込まれていません",
   "m33.espeak_notice": "espeak-ng、GPL-3.0、別プログラム",
   "m33.espeak_source": "ソースコード",
+  "m33.offer_download": "回答を自然な声にするため、ニューラル音声（{language}、{mb} MB）をダウンロードしますか？",
 };

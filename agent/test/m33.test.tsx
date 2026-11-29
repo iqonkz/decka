@@ -61,6 +61,18 @@ describe("M33 reply voice", () => {
     expect(winHtml).toContain("Built-in Windows speech without downloading voice models");
   });
 
+  it("offers the voice of the interface language when answers are spoken and none of it is there (T33.1)", () => {
+    setLanguage("ru");
+    const render = (speak: boolean, engine: ReplyVoiceState["engine"] = "piper") =>
+      renderToStaticMarkup(<ReplyVoiceBlock percent={105} onChange={() => {}} speak={speak} initialState={{ ...SAMPLE_STATE, engine }} />);
+    expect(render(true)).toContain("Скачать нейросетевой голос (Русский, 63 МБ)");
+    expect(render(false)).not.toContain("Скачать нейросетевой голос");
+    expect(render(true, "windows")).not.toContain("Скачать нейросетевой голос");
+    setLanguage("en");
+    // The English voice of the sample is installed: nothing to offer.
+    expect(render(true)).not.toContain("Download the neural voice");
+  });
+
   it("does not use localStorage or hardcoded voice tables in ReplyVoiceBlock", () => {
     const src = readFileSync(new URL("../src/tabs/ReplyVoiceBlock.tsx", import.meta.url), "utf8");
     expect(src).not.toContain("localStorage");

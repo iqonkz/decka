@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { LANGUAGE_NAMES, t, type Language } from "@decka/shared";
+import { getLanguage, LANGUAGE_NAMES, t, type Language } from "@decka/shared";
 import { invoke } from "@tauri-apps/api/core";
 import Banner from "../ui/Banner";
 import Button from "../ui/Button";
@@ -37,6 +37,8 @@ export interface ReplyVoiceState {
 export interface ReplyVoiceBlockProps {
   percent: number;
   onChange: (percent: number) => void;
+  /** "Answer aloud" is on: a missing neural voice of the interface language is then offered. */
+  speak?: boolean;
   /** Deterministic state for unit tests and visual previews. */
   initialState?: ReplyVoiceState;
 }
@@ -49,7 +51,7 @@ const EMPTY_STATE: ReplyVoiceState = {
 };
 
 /** T33.1b: reply voice engine (Piper / Windows), per-language manifest voice picker, and speech speed (0.80-1.30). */
-export default function ReplyVoiceBlock({ percent, onChange, initialState }: ReplyVoiceBlockProps) {
+export default function ReplyVoiceBlock({ percent, onChange, speak, initialState }: ReplyVoiceBlockProps) {
   // The slider moves at once; the PC is told when it is let go.
   const [shown, setShown] = useState(percent);
   useEffect(() => setShown(percent), [percent]);
@@ -59,8 +61,8 @@ export default function ReplyVoiceBlock({ percent, onChange, initialState }: Rep
 
   const [state, setState] = useState<ReplyVoiceState>(initialState ?? EMPTY_STATE);
   const [activeLang, setActiveLang] = useState<string>(() => {
-    const first = initialState?.voices[0]?.lang;
-    return first ?? "ru";
+    const mine = getLanguage();
+    return initialState && !initialState.voices.some((v) => v.lang === mine) ? (initialState.voices[0]?.lang ?? mine) : mine;
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +110,28 @@ export default function ReplyVoiceBlock({ percent, onChange, initialState }: Rep
   const selectedId = state.selectedByLang[currentLang] ?? voicesForLang[0]?.id ?? "";
   const activeVoice = voicesForLang.find((v) => v.id === selectedId) ?? voicesForLang[0];
 
+  // While a download runs, the PC is asked how far it is.
+  const [fetching, setFetching] = useState<string | null>(null);
+  useEffect(() => {
+    if (!fetching) return;
+    const timer = window.setInterval(() => {
+      invoke<ReplyVoiceState>("reply_voice_get").then(
+        (res) => res && setState(res),
+        () => {},
+      );
+    }, 700);
+    return () => window.clearInterval(timer);
+  }, [fetching]);
+  const download = (id: string) => {
+    setFetching(id);
+    void runIpc("reply_voice_download", { id }).finally(() => setFetching(null));
+  };
+  const downloading = fetching ?? state.downloadingId ?? null;
+
+  // T33.1: with "answer aloud" on, the voice of the language of the interface is offered while none of it is there.
+  const ofInterface = state.voices.filter((v) => v.lang === getLanguage());
+  const offered = speak && state.engine === "piper" && !ofInterface.some((v) => v.installed) ? ofInterface[0] : undefined;
+
   async function runIpc<T>(cmd: string, args?: Record<string, unknown>, applyState = true): Promise<T | undefined> {
     setBusy(true);
     setError(null);
@@ -129,6 +153,14 @@ export default function ReplyVoiceBlock({ percent, onChange, initialState }: Rep
     <div id="voice-reply-voice" style={{ marginTop: 28 }}>
       <SectionHeader title={t("m33.reply_voice_title")} />
       {error && <Banner kind="error">{error}</Banner>}
+      {offered && (
+        <Banner kind="info">
+          <span>{t("m33.offer_download", { language: LANGUAGE_NAMES[getLanguage()], mb: offered.sizeMb })}</span>{" "}
+          <Button variant="primary" disabled={downloading !== null} onClick={() => download(offered.id)}>
+            {downloading === offered.id ? t("m33.downloading", { pct: state.downloadPct ?? 0 }) : t("m33.download")}
+          </Button>
+        </Banner>
+      )}
       <Group>
         <Row id="section-reply-engine" title={t("m33.engine_label")} icon="speaker-high">
           <Segmented<ReplyVoiceEngine>
@@ -203,10 +235,10 @@ export default function ReplyVoiceBlock({ percent, onChange, initialState }: Rep
                     {activeVoice && !activeVoice.installed && (
                       <Button
                         variant="primary"
-                        disabled={busy || state.downloadingId === activeVoice.id}
-                        onClick={() => void runIpc("reply_voice_download", { id: activeVoice.id })}
+                        disabled={busy || downloading !== null}
+                        onClick={() => download(activeVoice.id)}
                       >
-                        {state.downloadingId === activeVoice.id
+                        {downloading === activeVoice.id
                           ? t("m33.downloading", { pct: state.downloadPct ?? 0 })
                           : t("m33.download")}
                       </Button>

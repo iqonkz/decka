@@ -544,7 +544,7 @@ export default function VoiceSection({
       )}
 
       {status.state !== "off" && status.state !== "downloading" && <VoiceCheckPanel initialSteps={initialCheckSteps} />}
-      <ReplyVoiceBlock percent={status.speechPercent} onChange={(speechPercent) => void setConfig({ speechPercent })} />
+      <ReplyVoiceBlock percent={status.speechPercent} speak={status.speak} onChange={(speechPercent) => void setConfig({ speechPercent })} />
       <WakeWordBlock initialStatus={initialWakeWord} />
       <DictationBlock />
       <div className="voice-tri-grid">

@@ -1577,4 +1577,5 @@ export const kk: Dictionary = {
   "m33.no_voices": "Дауыстар тізімі ДК-ден жүктелмеді",
   "m33.espeak_notice": "espeak-ng, GPL-3.0, бөлек бағдарлама",
   "m33.espeak_source": "Бастапқы код",
+  "m33.offer_download": "Жауаптар табиғи естілуі үшін нейрондық дауысты ({language}, {mb} МБ) жүктеу керек пе?",
 };

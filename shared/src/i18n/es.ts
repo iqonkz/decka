@@ -1570,4 +1570,5 @@ export const es: Dictionary = {
   "m33.no_voices": "Lista de voces aún no cargada desde el PC",
   "m33.espeak_notice": "espeak-ng, GPL-3.0, programa independiente",
   "m33.espeak_source": "Código fuente",
+  "m33.offer_download": "¿Descargar la voz neuronal ({language}, {mb} MB) para que las respuestas suenen naturales?",
 };

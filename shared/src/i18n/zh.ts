@@ -1570,4 +1570,5 @@ export const zh: Dictionary = {
   "m33.no_voices": "尚未从电脑加载声音列表",
   "m33.espeak_notice": "espeak-ng，GPL-3.0，独立程序",
   "m33.espeak_source": "源代码",
+  "m33.offer_download": "下载神经网络语音（{language}，{mb} MB），让回答听起来更自然？",
 };

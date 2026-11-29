@@ -1614,4 +1614,5 @@ export const ar: Dictionary = {
   "m33.no_voices": "لم تُحمَّل قائمة الأصوات من الكمبيوتر بعد",
   "m33.espeak_notice": "espeak-ng، رخصة GPL-3.0، برنامج منفصل",
   "m33.espeak_source": "الكود المصدري",
+  "m33.offer_download": "هل تنزّل الصوت العصبي ({language}، {mb} ميغابايت) لتبدو الإجابات طبيعية؟",
 };

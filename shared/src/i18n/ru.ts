@@ -1605,4 +1605,5 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "m33.no_voices": "Список голосов ещё не загружен с ПК",
   "m33.espeak_notice": "espeak-ng, GPL-3.0, отдельная программа",
   "m33.espeak_source": "Исходники",
+  "m33.offer_download": "Скачать нейросетевой голос ({language}, {mb} МБ), чтобы ответы звучали живее?",
 };
