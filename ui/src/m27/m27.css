@@ -133,8 +133,9 @@
 
 /* Island Guide card */
 .m27-guide-card {
+  /* The window of the island follows the card, with 1 px around it (T35.7): a width taken from the window would shrink
+     it, or keep it as narrow as the window was before. */
   width: 440px;
-  max-width: calc(100vw - 24px);
   box-sizing: border-box;
   border-radius: 24px;
   padding: 14px 16px;
@@ -146,7 +147,6 @@
   --m27-btn-hover: rgba(255, 255, 255, 0.14);
   background: var(--m27-surface);
   border: 1px solid var(--m27-border);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   color: var(--m27-fg);
