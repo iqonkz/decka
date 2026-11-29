@@ -584,7 +584,7 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .settings-section-header + .settings-pair-grid,
@@ -853,7 +853,7 @@ select.settings-select,
 }
 
 .page-container.integrations-page {
-  max-width: 1060px;
+  max-width: 1120px;
 }
 
 .integrations-toolbar {
@@ -935,7 +935,7 @@ select.settings-select,
   gap: 12px;
 }
 
-@media (min-width: 1000px) {
+@container settings-page (min-width: 1000px) {
   .integrations-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1046,6 +1046,10 @@ select.settings-select,
   min-width: 0;
 }
 
+.island-bar-field .settings-row-title {
+  white-space: nowrap;
+}
+
 @container settings-page (max-width: 719px) {
   .island-bar-fields-row {
     grid-template-columns: 1fr;
@@ -1087,9 +1091,14 @@ select.settings-select,
   align-items: stretch;
 }
 
+.notes-split > .settings-group-card + .settings-group-card {
+  margin-top: 0;
+}
+
 .notes-list-card,
 .notes-doc {
   height: 100%;
+  padding: 0;
   overflow-y: auto;
 }
 
@@ -1922,8 +1931,8 @@ textarea { width: 100%; box-sizing: border-box; font: inherit; }
 .swatches-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
 }
 .color-swatch-circle {
   width: 28px;

@@ -23,11 +23,15 @@ const WHEN_LINE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} · \d+ \S+$/;
  * Everything before the heading of the full text is the summary (with the decisions, tasks and questions); the full text is
  * folded. The line with the date and the length is left out when the header of the note shows both.
  */
-export function splitNoteSections(markdown: string, lengthShown = true): { summaryMd: string; transcriptMd: string } {
+export function splitNoteSections(markdown: string, lengthShown = true, title?: string): { summaryMd: string; transcriptMd: string } {
   const lines = markdown.split(/\r?\n/);
   const found = lines.findIndex((line) => TRANSCRIPT_HEADING.test(line.trim()));
   const cut = found < 0 ? lines.length : found;
   const head = lines.slice(0, cut).filter((line) => !(lengthShown && WHEN_LINE.test(line.trim())));
+  while (head.length > 0 && head[0]!.trim() === "") head.shift();
+  if (title && head.length > 0 && head[0]!.trim().toLowerCase() === `# ${title.trim().toLowerCase()}`) {
+    head.shift();
+  }
   return {
     summaryMd: head.join("\n").trim(),
     transcriptMd: lines.slice(cut).join("\n").trim(),
@@ -104,7 +108,7 @@ export default function NotesTab({ initialNotes }: NotesTabProps = {}) {
   );
 
   const sections = useMemo(
-    () => (selected ? splitNoteSections(selected.markdown, selected.durationSec !== undefined) : null),
+    () => (selected ? splitNoteSections(selected.markdown, selected.durationSec !== undefined, selected.title) : null),
     [selected],
   );
   const durationMin = selected?.durationSec === undefined ? null : Math.max(1, Math.ceil(selected.durationSec / 60));

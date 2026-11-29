@@ -1375,7 +1375,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "m29.island_rest": "Покой острова",
   "m29.island_rest_bar": "Полоса",
   "m29.island_rest_lyrics": "Текст песни всегда",
-  "m29.island_bar_height": "Высота полосы (px)",
+  "m29.island_bar_height": "Высота полосы",
   "m29.island_bar_pos": "Позиция полосы",
   "m29.island_pos_left": "Слева",
   "m29.island_pos_center": "По центру",

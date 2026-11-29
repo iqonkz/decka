@@ -420,7 +420,7 @@ export default function VoiceSection({
               />
             </Row>
 
-            {island.restingMode === "bar" && (
+            {island.restingMode === "bar" ? (
               <div className="settings-row island-bar-fields-row">
                 <div id="section-island-bar-height" className="island-bar-field">
                   <span className="settings-row-title">{t("m29.island_bar_height")}</span>
@@ -457,6 +457,21 @@ export default function VoiceSection({
                   />
                 </div>
               </div>
+            ) : (
+              <Row id="section-island-bar-pos" title={t("m29.island_bar_pos")}>
+                <Select
+                  aria-label={t("m29.island_bar_pos")}
+                  value={island.barPosition}
+                  options={[
+                    { value: "left", label: t("m29.island_pos_left") },
+                    { value: "center", label: t("m29.island_pos_center") },
+                    { value: "right", label: t("m29.island_pos_right") },
+                  ]}
+                  onChange={(val) => {
+                    changeIsland({ barPosition: val as IslandSettings["barPosition"] });
+                  }}
+                />
+              </Row>
             )}
           </Group>
 
