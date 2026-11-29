@@ -11,6 +11,7 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ### Fixed
 - **The first start of voice on a slow PC no longer ends in errors.** While the model loads, the phone and the island say "Loading the model…" and the request waits for it. A start that ran out of time is tried again at the next request (not sooner than a minute later) instead of waiting for "Retry".
+- The note of an older version that the model runs on the processor is forgotten once at the update: the video card is tried again.
 - A video card that was only too slow is no longer remembered as one that cannot run the model; the processor is kept only after two errors of the card in a row.
 - The first voice request from a phone is no longer refused with "too many voice chunks" when the PC was busy for a moment.
 - "Check voice" says a microphone that sends silence works and is quiet, instead of reporting no sound.

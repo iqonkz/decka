@@ -229,6 +229,36 @@ pub fn protect_secrets(config: &mut ConfigFile) -> bool {
     changed
 }
 
+/// Written once the layers of versions before 0.71.2 have been looked at.
+const GPU_LAYERS_MARK: &str = "gpu-layers-0.71.2";
+
+/// T35.R (BLOCKERS 2026-11-29, decision 2): versions before 0.71.2 wrote "this model runs on the processor" also after a
+/// start that only ran out of time, and nothing told such a note apart. It is forgotten once; the mark keeps what 0.71.2
+/// writes itself, after two errors of the card (T35.6).
+fn forget_processor_layers_once(dir: &Path, config: &mut ConfigFile) {
+    let mark = dir.join(GPU_LAYERS_MARK);
+    if mark.exists() {
+        return;
+    }
+    let processor = |ai: &AiConfig| ai.gpu_layers.as_ref().is_some_and(|g| g.layers == 0);
+    if config.ai.as_ref().is_some_and(processor) {
+        let mut next = config.clone();
+        if let Some(ai) = next.ai.as_mut() {
+            ai.gpu_layers = None;
+        }
+        // Without the file rewritten the mark is not set: the next start tries again.
+        if let Err(e) = save_json_atomic(&dir.join("config.json"), &next) {
+            tracing::warn!("cannot rewrite config.json without ai.gpuLayers: {e}");
+            return;
+        }
+        *config = next;
+        tracing::info!("config.json: forgot that the model runs on the processor (ai.gpuLayers of an older version)");
+    }
+    if let Err(e) = save_text_atomic(&mark, "ai.gpuLayers of versions before 0.71.2 was looked at once\n") {
+        tracing::warn!("cannot write {GPU_LAYERS_MARK}: {e}");
+    }
+}
+
 pub fn load_or_init(dir: &Path) -> Loaded {
     let mut issues = Vec::new();
     if let Err(e) = fs::create_dir_all(dir) {
@@ -238,11 +268,14 @@ pub fn load_or_init(dir: &Path) -> Loaded {
     // Secrets written by hand are encrypted before the file is validated (the validator accepts blobs only), and written back;
     // a config.json that could not be used is never rewritten.
     let protected = std::cell::Cell::new(false);
-    let config = load_file(dir, "config.json", default_config, default_config, |c| protected.set(protect_secrets(c)), validate_config, &mut issues);
-    if protected.get() && !issues.iter().any(|(file, _)| file == "config.json") {
-        if let Err(e) = save_json_atomic(&dir.join("config.json"), &config) {
-            tracing::warn!("cannot rewrite config.json with protected secrets: {e}");
+    let mut config = load_file(dir, "config.json", default_config, default_config, |c| protected.set(protect_secrets(c)), validate_config, &mut issues);
+    if !issues.iter().any(|(file, _)| file == "config.json") {
+        if protected.get() {
+            if let Err(e) = save_json_atomic(&dir.join("config.json"), &config) {
+                tracing::warn!("cannot rewrite config.json with protected secrets: {e}");
+            }
         }
+        forget_processor_layers_once(dir, &mut config);
     }
     // T29.P: webhook headers that are still plain text (an older version, a hand edit) are protected and written back.
     let protected = std::cell::Cell::new(false);
@@ -266,4 +299,52 @@ pub fn load_or_init(dir: &Path) -> Loaded {
     }, &mut issues);
 
     Loaded { config, actions, layout, devices, issues }
+}
+
+#[cfg(test)]
+mod gpu_layers_tests {
+    use super::*;
+
+    fn with_layers(config: &mut ConfigFile, layers: u32) {
+        let mut value = serde_json::to_value(&*config).expect("config serializes");
+        value["ai"] = serde_json::json!({ "claude": { "enabled": false, "approvals": true, "timeoutSec": 120 }, "codex": { "enabled": false },
+            "gpuLayers": { "model": "Qwen3.5-4B-Q4_K_M.gguf", "gpu": "NVIDIA GeForce RTX 2060 SUPER|7.8", "layers": layers } });
+        *config = serde_json::from_value(value).expect("a config of 0.71.1");
+    }
+
+    fn layers_on_disk(dir: &Path) -> Option<u32> {
+        let text = fs::read_to_string(dir.join("config.json")).expect("config.json");
+        let value: serde_json::Value = serde_json::from_str(&text).expect("json");
+        value.pointer("/ai/gpuLayers/layers").and_then(|l| l.as_u64()).map(|l| l as u32)
+    }
+
+    fn start(dir: &Path) -> Option<u32> {
+        let loaded = load_or_init(dir);
+        assert_eq!(loaded.issues, [], "the config is a good one");
+        let held = loaded.config.ai.and_then(|a| a.gpu_layers).map(|g| g.layers);
+        assert_eq!(held, layers_on_disk(dir), "memory and file agree");
+        held
+    }
+
+    /// T35.R: the note "on the processor" of an older version goes at the first start of 0.71.2, and only then.
+    #[test]
+    fn the_processor_note_of_an_older_version_is_forgotten_once() {
+        let dir = std::env::temp_dir().join(format!("decka-gpu-layers-{}", random_bytes(8).iter().map(|b| format!("{b:02x}")).collect::<String>()));
+        fs::create_dir_all(&dir).unwrap();
+        let mut old = default_config();
+        with_layers(&mut old, 0);
+        save_json_atomic(&dir.join("config.json"), &old).unwrap();
+        assert_eq!(start(&dir), None);
+        // What 0.71.2 writes after two errors of the card stays.
+        save_json_atomic(&dir.join("config.json"), &old).unwrap();
+        assert_eq!(start(&dir), Some(0));
+        assert_eq!(start(&dir), Some(0));
+        // A note that leaves layers on the card is no note of a failure.
+        fs::remove_file(dir.join(GPU_LAYERS_MARK)).unwrap();
+        with_layers(&mut old, 18);
+        save_json_atomic(&dir.join("config.json"), &old).unwrap();
+        assert_eq!(start(&dir), Some(18));
+        assert!(dir.join(GPU_LAYERS_MARK).exists());
+        fs::remove_dir_all(&dir).unwrap();
+    }
 }
