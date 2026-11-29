@@ -1,5 +1,10 @@
-import { useEffect, useState } from "react";
-import { t } from "@decka/shared";
+import { useEffect, useMemo, useState } from "react";
+import { LANGUAGE_NAMES, t, type Language } from "@decka/shared";
+import { invoke } from "@tauri-apps/api/core";
+import Banner from "../ui/Banner";
+import Button from "../ui/Button";
+import Segmented from "../ui/Segmented";
+import Select from "../ui/Select";
 import { Group, Row, SectionHeader } from "../ui/SettingsGroup";
 
 /** The speed of speech in percent of the normal one, as the PC keeps it (`voice_set`). */
@@ -7,41 +12,246 @@ export const MIN_SPEECH_PERCENT = 80;
 export const MAX_SPEECH_PERCENT = 130;
 export const DEFAULT_SPEECH_PERCENT = 105;
 const STEP = 5;
+const ESPEAK_SOURCE_URL = "https://github.com/espeak-ng/espeak-ng";
+
+export type ReplyVoiceEngine = "piper" | "windows";
+
+export interface ReplyVoiceEntry {
+  id: string;
+  lang: string;
+  name: string;
+  sizeMb: number;
+  installed: boolean;
+}
+
+export interface ReplyVoiceState {
+  engine: ReplyVoiceEngine;
+  /** Voices from the PC manifest via IPC (never hardcoded in the UI). */
+  voices: ReplyVoiceEntry[];
+  selectedByLang: Record<string, string>;
+  espeakInstalled: boolean;
+  downloadingId?: string | null;
+  downloadPct?: number | null;
+}
 
 export interface ReplyVoiceBlockProps {
   percent: number;
   onChange: (percent: number) => void;
+  /** Deterministic state for unit tests and visual previews. */
+  initialState?: ReplyVoiceState;
 }
 
-/** T33.1b, T33.2: the voice that reads the answers (the one of Windows) and how fast it speaks. */
-export default function ReplyVoiceBlock({ percent, onChange }: ReplyVoiceBlockProps) {
+const EMPTY_STATE: ReplyVoiceState = {
+  engine: "windows",
+  voices: [],
+  selectedByLang: {},
+  espeakInstalled: false,
+};
+
+/** T33.1b: reply voice engine (Piper / Windows), per-language manifest voice picker, and speech speed (0.80-1.30). */
+export default function ReplyVoiceBlock({ percent, onChange, initialState }: ReplyVoiceBlockProps) {
   // The slider moves at once; the PC is told when it is let go.
   const [shown, setShown] = useState(percent);
   useEffect(() => setShown(percent), [percent]);
-  const save = () => {
+  const saveSpeed = () => {
     if (shown !== percent) onChange(shown);
   };
 
+  const [state, setState] = useState<ReplyVoiceState>(initialState ?? EMPTY_STATE);
+  const [activeLang, setActiveLang] = useState<string>(() => {
+    const first = initialState?.voices[0]?.lang;
+    return first ?? "ru";
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialState) {
+      setState(initialState);
+      if (initialState.voices.length > 0 && !initialState.voices.some((v) => v.lang === activeLang)) {
+        setActiveLang(initialState.voices[0]!.lang);
+      }
+      return;
+    }
+    let alive = true;
+    invoke<ReplyVoiceState>("reply_voice_get").then(
+      (res) => {
+        if (!alive || !res) return;
+        setState(res);
+        if (res.voices.length > 0 && !res.voices.some((v) => v.lang === activeLang)) {
+          setActiveLang(res.voices[0]!.lang);
+        }
+      },
+      (err) => {
+        if (alive) setError(String(err));
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [initialState]);
+
+  const languages = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const v of state.voices) {
+      if (!seen.has(v.lang)) {
+        seen.add(v.lang);
+        list.push(v.lang);
+      }
+    }
+    return list;
+  }, [state.voices]);
+
+  const currentLang = languages.includes(activeLang) ? activeLang : (languages[0] ?? activeLang);
+  const voicesForLang = useMemo(() => state.voices.filter((v) => v.lang === currentLang), [state.voices, currentLang]);
+  const selectedId = state.selectedByLang[currentLang] ?? voicesForLang[0]?.id ?? "";
+  const activeVoice = voicesForLang.find((v) => v.id === selectedId) ?? voicesForLang[0];
+
+  async function runIpc<T>(cmd: string, args?: Record<string, unknown>, applyState = true): Promise<T | undefined> {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await invoke<T>(cmd, args);
+      if (applyState && res && typeof res === "object" && "engine" in res) {
+        setState(res as unknown as ReplyVoiceState);
+      }
+      return res;
+    } catch (err) {
+      setError(String(err));
+      return undefined;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <div id="voice-reply-voice" style={{ marginTop: 16 }}>
+    <div id="voice-reply-voice" style={{ marginTop: 28 }}>
       <SectionHeader title={t("m33.reply_voice_title")} />
+      {error && <Banner kind="error">{error}</Banner>}
       <Group>
+        <Row id="section-reply-engine" title={t("m33.engine_label")} icon="speaker-high">
+          <Segmented<ReplyVoiceEngine>
+            aria-label={t("m33.engine_label")}
+            value={state.engine}
+            options={[
+              { value: "piper", label: t("m33.engine_piper") },
+              { value: "windows", label: t("m33.engine_windows") },
+            ]}
+            onChange={(engine) => {
+              const prev = state.engine;
+              setState((s) => ({ ...s, engine }));
+              if (!initialState) {
+                void runIpc<ReplyVoiceState>("reply_voice_set_engine", { engine }).then((res) => {
+                  if (!res) setState((s) => ({ ...s, engine: prev }));
+                });
+              }
+            }}
+          />
+        </Row>
+
+        {state.engine === "piper" ? (
+          <>
+            {!state.espeakInstalled && (
+              <Row id="section-reply-espeak" title={t("m33.espeak_notice")} icon="info">
+                <a
+                  href={ESPEAK_SOURCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "var(--accent)", fontSize: "var(--fs-sm)", fontWeight: 500 }}
+                >
+                  {t("m33.espeak_source")}
+                </a>
+              </Row>
+            )}
+
+            {voicesForLang.length === 0 ? (
+              <Row title={t("m33.voice_pick")} description={t("m33.no_voices")} />
+            ) : (
+              <>
+                <Row id="section-reply-lang" title={t("m33.voice_lang")}>
+                  <Select
+                    aria-label={t("m33.voice_lang")}
+                    value={currentLang}
+                    options={languages.map((code) => ({
+                      value: code,
+                      label: LANGUAGE_NAMES[code as Language] ?? code.toUpperCase(),
+                    }))}
+                    onChange={(lang) => setActiveLang(lang)}
+                  />
+                </Row>
+
+                <Row
+                  id="section-reply-voice-pick"
+                  title={t("m33.voice_pick")}
+                  description={activeVoice ? t("m33.voice_size", { mb: activeVoice.sizeMb }) : undefined}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <Select
+                      aria-label={t("m33.voice_pick")}
+                      value={activeVoice?.id ?? ""}
+                      options={voicesForLang.map((v) => ({
+                        value: v.id,
+                        label: `${v.name} (${t("m33.voice_size", { mb: v.sizeMb })})`,
+                      }))}
+                      onChange={(id) => {
+                        setState((s) => ({ ...s, selectedByLang: { ...s.selectedByLang, [currentLang]: id } }));
+                        if (!initialState) void runIpc("reply_voice_select", { lang: currentLang, id });
+                      }}
+                    />
+
+                    {activeVoice && !activeVoice.installed && (
+                      <Button
+                        variant="primary"
+                        disabled={busy || state.downloadingId === activeVoice.id}
+                        onClick={() => void runIpc("reply_voice_download", { id: activeVoice.id })}
+                      >
+                        {state.downloadingId === activeVoice.id
+                          ? t("m33.downloading", { pct: state.downloadPct ?? 0 })
+                          : t("m33.download")}
+                      </Button>
+                    )}
+
+                    {activeVoice && (
+                      <Button
+                        disabled={busy || !activeVoice.installed}
+                        onClick={() => void runIpc("reply_voice_preview", { id: activeVoice.id }, false)}
+                      >
+                        {t("m33.preview")}
+                      </Button>
+                    )}
+
+                    {activeVoice?.installed && (
+                      <Button
+                        variant="danger"
+                        disabled={busy}
+                        onClick={() => void runIpc("reply_voice_remove", { id: activeVoice.id })}
+                      >
+                        {t("m33.remove")}
+                      </Button>
+                    )}
+                  </div>
+                </Row>
+              </>
+            )}
+          </>
+        ) : (
+          <Row title={t("m33.engine_windows")} description={t("m33.engine_windows_hint")} />
+        )}
+
         <Row
           id="section-reply-speed"
           title={t("m33.speed_label")}
           description={
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-              <span>{t("m33.engine_windows_hint")}</span>
-              {percent !== DEFAULT_SPEECH_PERCENT && (
-                <button
-                  type="button"
-                  onClick={() => onChange(DEFAULT_SPEECH_PERCENT)}
-                  style={{ background: "none", border: 0, padding: 0, color: "var(--accent)", cursor: "pointer", font: "inherit", fontSize: "var(--font-xs)" }}
-                >
-                  {t("m33.speed_reset")}
-                </button>
-              )}
-            </span>
+            percent !== DEFAULT_SPEECH_PERCENT ? (
+              <button
+                type="button"
+                onClick={() => onChange(DEFAULT_SPEECH_PERCENT)}
+                style={{ background: "none", border: 0, padding: 0, color: "var(--accent)", cursor: "pointer", font: "inherit", fontSize: "var(--font-xs)" }}
+              >
+                {t("m33.speed_reset")}
+              </button>
+            ) : undefined
           }
           icon="gauge"
         >
@@ -54,9 +264,9 @@ export default function ReplyVoiceBlock({ percent, onChange }: ReplyVoiceBlockPr
               step={STEP}
               value={shown}
               onChange={(e) => setShown(Number(e.target.value))}
-              onPointerUp={save}
-              onKeyUp={save}
-              onBlur={save}
+              onPointerUp={saveSpeed}
+              onKeyUp={saveSpeed}
+              onBlur={saveSpeed}
               style={{ accentColor: "var(--accent)" }}
             />
             <span style={{ fontSize: "var(--font-sm)", fontVariantNumeric: "tabular-nums", minWidth: 44, textAlign: "right", color: "var(--text-muted)" }}>
