@@ -4,6 +4,13 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+### Fixed
+- **A headset that sends pure silence is no longer taken for a broken microphone** in dictation, voice commands and meeting notes: a command in silence ends with "Didn't catch that", a note goes on through a pause. A microphone fails only when it sends nothing at all for 3 seconds or Windows reports an error.
+- **Reading aloud on speakers no longer stops itself**: "stop", "enough" or "Decka" in the sentence being read is ignored; the other words still end the reading.
+- **The settings window and the island come back by themselves** when the browser component of Windows (WebView2) crashes, which overlays of other programs can cause (for example RivaTuner Statistics Server): Decka restarts once.
+- The brief of the day, reminders and lists are answered with the data of the PC only; the model could replace it with words of its own, such as a time it made up.
+- The log has a line for every permission request of Claude Code and Codex, also when it is not shown on a phone.
+
 ## 0.71.1 — 2026-11-28
 
 ### Added

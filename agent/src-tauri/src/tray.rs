@@ -1,6 +1,7 @@
 //! System tray icon and its menu.
 
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use decka_core::tray_text::{agent_language, tray_text, update_available_text, TrayKey};
@@ -88,6 +89,45 @@ pub fn quit(app: &AppHandle) {
         tracing::warn!("quit did not finish in time, leaving now");
         std::process::exit(0);
     });
+    stop_all(app);
+    app.exit(0);
+}
+
+/// A copy that has already recovered does it again only after this long: a browser that keeps dying must not make the app
+/// start over and over.
+const RECOVER_AGAIN: Duration = Duration::from_secs(300);
+const RECOVERED: &str = "DECKA_RECOVERED";
+/// When the tray appeared, which is when the app was ready.
+static STARTED: OnceLock<Instant> = OnceLock::new();
+
+/// Whether a dead browser process restarts the app: always the first time, then only after a long healthy run.
+fn may_recover(recovered_before: bool, up: Duration) -> bool {
+    !recovered_before || up >= RECOVER_AGAIN
+}
+
+/// T35.S: the browser process of WebView2 died, the app starts itself anew (once, see `may_recover`).
+pub fn recover(app: &AppHandle) {
+    static RUNNING: AtomicBool = AtomicBool::new(false);
+    let up = STARTED.get().map_or(Duration::ZERO, Instant::elapsed);
+    if !may_recover(std::env::var_os(RECOVERED).is_some(), up) {
+        tracing::error!("webview: the browser process died again; restart Decka by hand");
+        return;
+    }
+    if RUNNING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    tracing::warn!("webview: the browser process died, Decka starts anew");
+    // The new process inherits it.
+    std::env::set_var(RECOVERED, "1");
+    let app = app.clone();
+    // Not on the thread of the event: stopping waits for work that may need it.
+    std::thread::spawn(move || {
+        stop_all(&app);
+        app.restart();
+    });
+}
+
+fn stop_all(app: &AppHandle) {
     let host = app.try_state::<Host>().map(|h| h.inner().clone());
     let agent = app.try_state::<Agent>().map(|a| a.inner().clone());
     tauri::async_runtime::block_on(async {
@@ -102,7 +142,6 @@ pub fn quit(app: &AppHandle) {
             }
         }
     });
-    app.exit(0);
 }
 
 /// The language of the tray now: `display.language` of the layout, `auto` following Windows.
@@ -172,6 +211,7 @@ pub fn show_wake(app: &AppHandle, on: bool) {
 }
 
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
+    let _ = STARTED.set(Instant::now());
     let lang = current_language(app);
     let open = MenuItem::with_id(app, "open", tray_text(lang, TrayKey::OpenSettings), true, None::<&str>)?;
     let pair = MenuItem::with_id(app, "pair", tray_text(lang, TrayKey::PairDevice), true, None::<&str>)?;
@@ -213,4 +253,16 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
         show_update(app, agent.update_status().available.as_ref().map(|a| a.version.as_str()));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_dead_browser_restarts_the_app_once_and_again_only_after_a_long_run() {
+        assert!(may_recover(false, Duration::ZERO));
+        assert!(!may_recover(true, Duration::from_secs(10)));
+        assert!(may_recover(true, RECOVER_AGAIN));
+    }
 }

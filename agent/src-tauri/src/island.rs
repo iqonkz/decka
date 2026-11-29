@@ -276,7 +276,45 @@ fn create(app: &AppHandle) -> Option<tauri::WebviewWindow> {
         overlay::guard(hwnd);
         overlay::set_click_through(hwnd, true);
     });
+    watch_browser(app, &window);
     Some(window)
+}
+
+/// T35.S: all windows share one browser process of WebView2. When it dies (an overlay of another program that is injected
+/// into it can crash it) every window stays empty for good, so the app starts itself anew. The island is the window that
+/// always exists.
+fn watch_browser(app: &AppHandle, window: &tauri::WebviewWindow) {
+    #[cfg(windows)]
+    {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{COREWEBVIEW2_PROCESS_FAILED_KIND, COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED};
+        use webview2_com::ProcessFailedEventHandler;
+        let app = app.clone();
+        let done = window.with_webview(move |webview| {
+            let handler = ProcessFailedEventHandler::create(Box::new(move |_, args| {
+                let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND::default();
+                if let Some(args) = args {
+                    // SAFETY: the arguments of the event, read while it is handled.
+                    unsafe { args.ProcessFailedKind(&mut kind)? };
+                    tracing::warn!("webview process failed: kind={}", kind.0);
+                    if kind == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED {
+                        crate::tray::recover(&app);
+                    }
+                }
+                Ok(())
+            }));
+            let mut token = 0;
+            // SAFETY: calls on the COM objects of this window, on the thread that owns them.
+            let added = unsafe { webview.controller().CoreWebView2().and_then(|core| core.add_ProcessFailed(&handler, &mut token)) };
+            if let Err(e) = added {
+                tracing::warn!("webview process watch: {e}");
+            }
+        });
+        if let Err(e) = done {
+            tracing::warn!("webview: {e}");
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = (app, window);
 }
 
 /// T29.1: an overlay window is shown, hidden and made click-through by `decka_core::overlay` on its own thread; the calls of

@@ -501,7 +501,8 @@ fn executing(mut s: State, v: &Validated) -> (State, Vec<Effect>) {
         s.activity = Some("screen");
     }
     // The result of arithmetic and of a question is the answer itself, not the few words the model said with the call.
-    if matches!(call, ToolCall::Calc { .. } | ToolCall::Ask { .. } | ToolCall::Status { .. } | ToolCall::Calendar { .. } | ToolCall::TextTransform { .. } | ToolCall::ReplyAction { .. }) {
+    // The same for what is read from the PC (T35.S: the model said a time of its own instead of the brief of the day).
+    if matches!(call, ToolCall::Calc { .. } | ToolCall::Ask { .. } | ToolCall::Status { .. } | ToolCall::Calendar { .. } | ToolCall::TextTransform { .. } | ToolCall::ReplyAction { .. } | ToolCall::DayBrief | ToolCall::RemindersShow | ToolCall::ListShow { .. } | ToolCall::MemoryTop) {
         s.say = None;
     }
     // An answer that is shown (not pasted) can be continued; the flag only counts when the result is not empty.
@@ -1174,6 +1175,18 @@ mod tests {
         let events = vec![start(Source::Phone), Event::AudioEnd, said("hm"), Event::LlmAnswer(Some((zero, None))), Event::Executed(Err(msg::DIV_ZERO.into()))];
         let (s, _) = run(events);
         assert_eq!((s.phase.clone(), s.info().reply_key), (Phase::Failed(msg::DIV_ZERO.into()), Some("voice.reply.div_zero")));
+    }
+
+    #[test]
+    fn what_is_read_from_the_pc_is_the_reply_not_the_words_of_the_model() {
+        for tool in [ToolCall::DayBrief, ToolCall::RemindersShow, ToolCall::ListShow { list: "Shopping".into() }, ToolCall::MemoryTop] {
+            let (mut s, env_table) = (State::idle(), (table(), ctx()));
+            s.say = Some("It is 14:32.".into());
+            let running = executing(s, &Validated { call: tool.clone(), confirm: false, summary: String::new(), key: None, args: Default::default() }).0;
+            let env = Env { table: &env_table.0, ctx: &env_table.1, confirm_ms: CONFIRM_TIMEOUT_MS, dictate: false };
+            let (done, _) = step(&running, Event::Executed(Ok("The facts of the PC".into())), 5, &env);
+            assert_eq!(done.phase, Phase::Done("The facts of the PC".into()), "{tool:?}");
+        }
     }
 
     #[test]
