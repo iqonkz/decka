@@ -128,6 +128,231 @@
       "sha256": "93bbbc0bae6b78c0bbb743d4aa9fded3bb5ff3aac5f0200e3a769a5a05e0fdf6",
       "size": 6388,
       "license": "Apache-2.0"
+    },
+    {
+      "id": "tts-runtime",
+      "kind": "tts-runtime",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-win-x64-shared-MT-Release.tar.bz2",
+      "sha256": "1d2414ac8921f718ba3188782f80475f525a3d82eeb59cef75ceb9360fbf8182",
+      "size": 32180449,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "espeak-ng",
+      "kind": "tool",
+      "url": "https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi",
+      "sha256": "7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9",
+      "size": 12765862,
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "ru_RU-denis-medium",
+      "kind": "tts-voice",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx",
+      "sha256": "879bc365cb14d1380e3f5ed6044162ccf54c99f6161871569b7f830aec3ce841",
+      "size": 63221984,
+      "license": "CC0-1.0",
+      "lang": "ru",
+      "name": "Denis",
+      "credit": "OHF-Voice voice-datasets (CC0); base model rdh by r-dh (CC0)"
+    },
+    {
+      "id": "ru_RU-denis-medium-config",
+      "kind": "tts-config",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx.json",
+      "sha256": "5891b94580ae739a8cdc5d17591db6800333f85164d13599aca893883d99b9eb",
+      "size": 6196,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "ru_RU-dmitri-medium",
+      "kind": "tts-voice",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx",
+      "sha256": "9ed9941bac7373f2ec1be36627e0e71a349a59ca5522d4363fd50701db05193a",
+      "size": 63221984,
+      "license": "CC-BY-4.0",
+      "lang": "ru",
+      "name": "Dmitri",
+      "credit": "OHF-Voice voice-datasets (CC0); base model hifi_tts_92 from Hi-Fi TTS, reader Cori Samuel (CC BY 4.0)"
+    },
+    {
+      "id": "ru_RU-dmitri-medium-config",
+      "kind": "tts-config",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx.json",
+      "sha256": "c3741c9c1558fc38e902fd80d39155c32a7d019d7d17e3a43eac66b7bd3fbe09",
+      "size": 6197,
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "kk_KZ-raya-x_low",
+      "kind": "tts-voice",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/kk/kk_KZ/raya/x_low/kk_KZ-raya-x_low.onnx",
+      "sha256": "75552af00254baee9f85b976877e039f9530ea86ddb83d70262b72925785a0aa",
+      "size": 28130791,
+      "license": "CC-BY-4.0",
+      "lang": "kk",
+      "name": "Raya",
+      "credit": "Kazakh_TTS dataset by ISSAI, Nazarbayev University (CC BY 4.0)"
+    },
+    {
+      "id": "kk_KZ-raya-x_low-config",
+      "kind": "tts-config",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/kk/kk_KZ/raya/x_low/kk_KZ-raya-x_low.onnx.json",
+      "sha256": "b8a239282afd4094e19a1aab0d44623e3bc4c7b4150d57c39ce972193c9e70e3",
+      "size": 4167,
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "kk_KZ-iseke-x_low",
+      "kind": "tts-voice",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/kk/kk_KZ/iseke/x_low/kk_KZ-iseke-x_low.onnx",
+      "sha256": "dcf526e1c089823c9f896f8f7fddd9b05d538752e139c8a2b4cf4fba41c9715c",
+      "size": 28130791,
+      "license": "CC-BY-4.0",
+      "lang": "kk",
+      "name": "Iseke",
+      "credit": "Kazakh_TTS dataset by ISSAI, Nazarbayev University (CC BY 4.0)"
+    },
+    {
+      "id": "kk_KZ-iseke-x_low-config",
+      "kind": "tts-config",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/kk/kk_KZ/iseke/x_low/kk_KZ-iseke-x_low.onnx.json",
+      "sha256": "7af909edcbec3d595cb8cfb810dbf19ea3d6bed5edc18ed9e5ed80631fd5e3a9",
+      "size": 4168,
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "en_US-joe-medium",
+      "kind": "tts-voice",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/en/en_US/joe/medium/en_US-joe-medium.onnx",
+      "sha256": "abf4b998e34045cbd00eaf050de2de620f81ded6eb8b85a24b022a1c2b3f08d2",
+      "size": 63221984,
+      "license": "CC0-1.0",
+      "lang": "en",
+      "name": "Joe (US)",
+      "credit": "OHF-Voice voice-datasets (CC0); base model rdh by r-dh (CC0)"
+    },
+    {
+      "id": "en_US-joe-medium-config",
+      "kind": "tts-config",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/en/en_US/joe/medium/en_US-joe-medium.onnx.json",
+      "sha256": "9b91a652090ffa8a49e36569afa9acc8ead2b3a22a950e8e6ca11914f3e85d56",
+      "size": 6284,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "en_GB-alba-medium",
+      "kind": "tts-voice",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/en/en_GB/alba/medium/en_GB-alba-medium.onnx",
+      "sha256": "1f9da809b6da1ef4190bb5dd6cce4f4af803274539e9cf9e0693085150bac3d7",
+      "size": 63221984,
+      "license": "CC-BY-4.0",
+      "lang": "en",
+      "name": "Alba (Scotland)",
+      "credit": "Alba corpus, University of Edinburgh (CC BY 4.0); base model hifi_tts_92 from Hi-Fi TTS, reader Cori Samuel (CC BY 4.0)"
+    },
+    {
+      "id": "en_GB-alba-medium-config",
+      "kind": "tts-config",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/en/en_GB/alba/medium/en_GB-alba-medium.onnx.json",
+      "sha256": "ed4b1f015a8aae5eb26d4bdeed7b712c660f5698a0dd954aa6df9c8be60b900b",
+      "size": 6295,
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "de_DE-thorsten-medium",
+      "kind": "tts-voice",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
+      "sha256": "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",
+      "size": 63221984,
+      "license": "CC0-1.0",
+      "lang": "de",
+      "name": "Thorsten",
+      "credit": "Thorsten-Voice by Thorsten Mueller (CC0); base model rdh by r-dh (CC0)"
+    },
+    {
+      "id": "de_DE-thorsten-medium-config",
+      "kind": "tts-config",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json",
+      "sha256": "e5bb7410dcbbcc0be6f4544f6bc66612b315ab5cb3099ec44bb46d860bc7cca9",
+      "size": 6455,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "fr_FR-siwis-medium",
+      "kind": "tts-voice",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+      "sha256": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",
+      "size": 63221984,
+      "license": "CC-BY-4.0",
+      "lang": "fr",
+      "name": "Siwis",
+      "credit": "SIWIS French speech database, University of Edinburgh (CC BY 4.0); base model hifi_tts_92 from Hi-Fi TTS, reader Cori Samuel (CC BY 4.0)"
+    },
+    {
+      "id": "fr_FR-siwis-medium-config",
+      "kind": "tts-config",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json",
+      "sha256": "3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43",
+      "size": 6369,
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "es_ES-davefx-medium",
+      "kind": "tts-voice",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
+      "sha256": "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07",
+      "size": 63221984,
+      "license": "CC0-1.0",
+      "lang": "es",
+      "name": "Davefx",
+      "credit": "OHF-Voice voice-datasets (CC0); base model rdh by r-dh (CC0)"
+    },
+    {
+      "id": "es_ES-davefx-medium-config",
+      "kind": "tts-config",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json",
+      "sha256": "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256",
+      "size": 6175,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "pt_BR-faber-medium",
+      "kind": "tts-voice",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx",
+      "sha256": "75e913eb463db0b6ac7ddf68d3e4c9ac19ace36dc3b710a81039b448352b8ffc",
+      "size": 63221984,
+      "license": "CC-BY-4.0",
+      "lang": "pt",
+      "name": "Faber (Brasil)",
+      "credit": "OHF-Voice voice-datasets (CC0); base model hifi_tts_92 from Hi-Fi TTS, reader Cori Samuel (CC BY 4.0)"
+    },
+    {
+      "id": "pt_BR-faber-medium-config",
+      "kind": "tts-config",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json",
+      "sha256": "6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261",
+      "size": 6257,
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "pt_BR-jeff-medium",
+      "kind": "tts-voice",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx",
+      "sha256": "82ddcdb01a0342f078bd89ce2815eda27185818d15e15f06fb9a72ac3bce94e1",
+      "size": 63221984,
+      "license": "CC0-1.0",
+      "lang": "pt",
+      "name": "Jeff (Brasil)",
+      "credit": "OHF-Voice voice-datasets (CC0); base model rdh by r-dh (CC0)"
+    },
+    {
+      "id": "pt_BR-jeff-medium-config",
+      "kind": "tts-config",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058/pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx.json",
+      "sha256": "8dc6e33760a02bc217ae83f8a8ede973c08b0e46c240f48f7f9fb9f0dbe45e0b",
+      "size": 6256,
+      "license": "CC0-1.0"
     }
   ]
 }

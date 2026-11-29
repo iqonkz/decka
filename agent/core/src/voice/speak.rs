@@ -123,8 +123,9 @@ pub fn read_aloud(text: &str, hint: &str, style: Style) -> Result<(), String> {
 /// T29.8: an answer in the voice of Windows for `lang`, at most `MAX_ANSWER` characters; ends early on `stop()`. Blocking.
 pub fn answer(text: &str, lang: &str, style: Style) -> Result<(), String> {
     let text: String = text.chars().take(MAX_ANSWER).collect();
-    let said = super::spoken::for_speech(&text, super::spoken::language_of(&text, lang));
-    read(&said, language_id(lang), style)
+    let of_text = super::spoken::language_of(&text, lang);
+    let said = super::spoken::for_speech(&text, of_text);
+    read(&said, of_text, language_id(lang), style)
 }
 
 /// A text of any language: its numbers are said in the language its letters show, and a voice of that language is
@@ -132,7 +133,7 @@ pub fn answer(text: &str, lang: &str, style: Style) -> Result<(), String> {
 fn read_any(text: &str, hint: &str, style: Style) -> Result<(), String> {
     let lang = super::spoken::language_of(text, hint);
     let own = matches!(lang, "ru" | "kk") || (lang == "en" && matches!(hint, "ru" | "kk"));
-    read(&super::spoken::for_speech(text, lang), own.then(|| language_id(lang)).flatten(), style)
+    read(&super::spoken::for_speech(text, lang), lang, own.then(|| language_id(lang)).flatten(), style)
 }
 
 /// The Windows language id (hexadecimal, as the voices are labelled) of an interface language.
@@ -153,16 +154,67 @@ pub fn language_id(lang: &str) -> Option<&'static str> {
     })
 }
 
-fn read(text: &str, language: Option<&str>, style: Style) -> Result<(), String> {
+/// `lang` is the language of the text (it picks a neural voice), `language` the Windows voice if that one reads.
+fn read(text: &str, lang: &str, language: Option<&str>, style: Style) -> Result<(), String> {
     let turn = next_turn();
     // Nothing of the text is to be said (code, signs).
     if text.is_empty() {
         return Ok(());
     }
     SPEAKING.fetch_add(1, Ordering::SeqCst);
-    let done = read_aloud_impl(text, language, style, turn);
+    let neural = super::piper_host::current().and_then(|p| p.voice_for(lang).map(|id| (p, id)));
+    let done = match neural {
+        Some((piper, id)) => match read_neural(&piper, &id, text, style, turn) {
+            Ok(()) => Ok(()),
+            // T33.1: no sound came: the voice of Windows reads instead, without a word on the screen.
+            Err(f) if !f.heard => {
+                tracing::warn!("neural voice: {}; the voice of Windows reads", f.why);
+                read_aloud_impl(text, language, style, turn)
+            }
+            Err(f) => {
+                tracing::warn!("neural voice broke off: {}", f.why);
+                Ok(())
+            }
+        },
+        None => read_aloud_impl(text, language, style, turn),
+    };
     SPEAKING.fetch_sub(1, Ordering::SeqCst);
     done
+}
+
+/// A reading with a neural voice; the sentences it says count as Decka's own words (T35.2).
+fn read_neural(piper: &super::piper_host::Piper, id: &str, text: &str, style: Style, turn: u64) -> Result<(), super::piper_host::Failed> {
+    echo(|e| e.start(text, Instant::now()));
+    let speed = style.speed.clamp(MIN_SPEED, MAX_SPEED) as f32 / 100.0;
+    let done = piper.read(id, text, speed, &|| still(turn), &mut |sentence| echo(|e| e.sentence(sentence, Instant::now())));
+    // A newer reading has put its own text there already.
+    if still(turn) {
+        echo(|e| e.finish(Instant::now()));
+    }
+    done
+}
+
+/// "Listen" in the settings: a sample sentence in one neural voice, whatever the engine in use. Blocking.
+pub fn preview(piper: &super::piper_host::Piper, id: &str, style: Style) -> Result<(), String> {
+    let voice = piper.voices().into_iter().find(|v| v.id == id).ok_or("There is no such voice")?;
+    let turn = next_turn();
+    SPEAKING.fetch_add(1, Ordering::SeqCst);
+    let done = read_neural(piper, id, sample(&voice.lang), style, turn).map_err(|f| f.why);
+    SPEAKING.fetch_sub(1, Ordering::SeqCst);
+    done
+}
+
+/// What "Listen" says, in the language of the voice.
+fn sample(lang: &str) -> &'static str {
+    match lang {
+        "ru" => "Привет! Это голос Декки. Так будут звучать ответы.",
+        "kk" => "Сәлем! Бұл Декканың дауысы. Жауаптар осылай естіледі.",
+        "de" => "Hallo! Das ist die Stimme von Decka. So klingen die Antworten.",
+        "fr" => "Bonjour ! Voici la voix de Decka. Les réponses sonneront ainsi.",
+        "es" => "¡Hola! Esta es la voz de Decka. Así sonarán las respuestas.",
+        "pt" => "Olá! Esta é a voz do Decka. As respostas vão soar assim.",
+        _ => "Hello! This is the voice of Decka. Answers will sound like this.",
+    }
 }
 
 /// The installed voices of a language (the ids of `language_id`).

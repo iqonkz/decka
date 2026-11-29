@@ -1108,6 +1108,7 @@ export const kk: Dictionary = {
   "voice.reply.speed_min": "Бұдан баяу сөйлемеймін",
   "voice.reply.voice_changed": "Басқа дауыспен сөйлеймін",
   "voice.reply.one_voice": "Бұл тіл үшін Windows-та бір ғана дауыс бар. Қосу: Параметрлер → Уақыт және тіл → Сөйлеу",
+  "voice.reply.one_voice_neural": "Бұл тілдің бір ғана дауысы жүктелген. Қосу: Баптаулар → Дауыс",
   "voice.reply.no_audio": "ДК дыбыс алмады",
   "voice.reply.off_on_pc": "ДК-де дауыспен басқару өшірулі",
   "voice.reply.busy": "ДК басқа дауыс сұрауымен бос емес",

@@ -54,6 +54,13 @@ pub struct ManifestEntry {
     pub size: u64,
     #[serde(default)]
     pub license: String,
+    /// A voice that reads answers (T33.1): its language, its name and whom it is to be credited to.
+    #[serde(default)]
+    pub lang: Option<String>,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub credit: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -273,7 +280,7 @@ mod tests {
     }
 
     fn entry(url: &str, data: &[u8]) -> ManifestEntry {
-        ManifestEntry { id: "t".into(), kind: "llm".into(), url: url.into(), sha256: hex(data), size: data.len() as u64, license: "MIT".into() }
+        ManifestEntry { id: "t".into(), kind: "llm".into(), url: url.into(), sha256: hex(data), size: data.len() as u64, license: "MIT".into(), lang: None, name: None, credit: None }
     }
 
     /// A tiny HTTP/1.1 server: serves `body`, honours `Range: bytes=N-`, can ignore it, and records the Range values.

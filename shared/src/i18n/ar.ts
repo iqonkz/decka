@@ -1145,6 +1145,7 @@ export const ar: Dictionary = {
   "voice.reply.speed_min": "لا أتكلم أبطأ من هذا",
   "voice.reply.voice_changed": "سأتكلم بصوت آخر",
   "voice.reply.one_voice": "في Windows صوت واحد لهذه اللغة. للإضافة: الإعدادات ← الوقت واللغة ← الكلام",
+  "voice.reply.one_voice_neural": "نُزّل صوت واحد فقط لهذه اللغة. لإضافة صوت: الإعدادات ← الصوت",
   "voice.reply.no_audio": "لم يستلم الكمبيوتر أي صوت",
   "voice.reply.off_on_pc": "التحكم الصوتي متوقف على الكمبيوتر",
   "voice.reply.busy": "الكمبيوتر مشغول بطلب صوتي آخر",

@@ -1101,6 +1101,7 @@ export const hi: Dictionary = {
   "voice.reply.speed_min": "इससे धीमे नहीं बोलता",
   "voice.reply.voice_changed": "अब दूसरी आवाज़ में बोलूँगा",
   "voice.reply.one_voice": "इस भाषा के लिए Windows में एक ही आवाज़ है। जोड़ें: सेटिंग्स → समय और भाषा → वाक्",
+  "voice.reply.one_voice_neural": "इस भाषा की केवल एक आवाज़ डाउनलोड है। और जोड़ें: सेटिंग्स → वॉइस",
   "voice.reply.no_audio": "पीसी को आवाज़ नहीं मिली",
   "voice.reply.off_on_pc": "पीसी पर आवाज़ से नियंत्रण बंद है",
   "voice.reply.busy": "पीसी दूसरे आवाज़ अनुरोध में व्यस्त है",

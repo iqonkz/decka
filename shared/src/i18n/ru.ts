@@ -1134,6 +1134,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.reply.speed_min": "Медленнее не говорю",
   "voice.reply.voice_changed": "Буду говорить другим голосом",
   "voice.reply.one_voice": "Для этого языка в Windows один голос. Добавить: Параметры → Время и язык → Речь",
+  "voice.reply.one_voice_neural": "Скачан только один голос этого языка. Добавить: Настройки → Голос",
   "voice.reply.no_audio": "ПК не получил звук",
   "voice.reply.off_on_pc": "На ПК выключено голосовое управление",
   "voice.reply.busy": "ПК занят другим голосовым запросом",

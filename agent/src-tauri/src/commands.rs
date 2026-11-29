@@ -853,7 +853,65 @@ pub fn voice_cancel(app: AppHandle) -> Result<decka_core::ai::service::VoiceStat
 
 #[tauri::command]
 pub async fn voice_remove(app: AppHandle) -> Result<decka_core::ai::service::VoiceStatus, String> {
+    // T33.1: the process of the neural voice holds files of the folder that goes away.
+    if let Some(host) = app.try_state::<decka_core::voice::host::Host>() {
+        host.reply_voices().unload();
+    }
     Ok(voice(&app)?.remove().await)
+}
+
+// ---- T33.1: the neural voice of the answers ----------------------------------------------------------------------
+
+type ReplyVoices = decka_core::voice::piper_host::ReplyVoiceState;
+
+fn voice_host(app: &AppHandle) -> Result<decka_core::voice::host::Host, String> {
+    app.try_state::<decka_core::voice::host::Host>().map(|h| h.inner().clone()).ok_or_else(|| "voice control did not start".to_string())
+}
+
+#[tauri::command]
+pub fn reply_voice_get(app: AppHandle) -> Result<ReplyVoices, String> {
+    Ok(voice_host(&app)?.reply_voices().state())
+}
+
+#[tauri::command]
+pub fn reply_voice_set_engine(app: AppHandle, engine: String) -> Result<ReplyVoices, String> {
+    let engine = decka_core::voice::piper_host::Engine::parse(&engine).ok_or("There is no such engine")?;
+    voice(&app)?.set_reply_engine(engine);
+    reply_voice_get(app)
+}
+
+#[tauri::command]
+pub fn reply_voice_select(app: AppHandle, lang: String, id: String) -> Result<ReplyVoices, String> {
+    if !voice_host(&app)?.reply_voices().voices().iter().any(|v| v.id == id && v.lang == lang) {
+        return Err("There is no such voice".into());
+    }
+    voice(&app)?.set_reply_voice(&lang, &id);
+    reply_voice_get(app)
+}
+
+/// Returns when the download is over; `reply_voice_get` says meanwhile how far it is.
+#[tauri::command]
+pub async fn reply_voice_download(app: AppHandle, id: String) -> Result<ReplyVoices, String> {
+    let piper = voice_host(&app)?.reply_voices();
+    piper.download(&id).await?;
+    let lang = piper.voices().into_iter().find(|v| v.id == id).map(|v| v.lang);
+    // A voice that was just asked for is the one that reads.
+    if let Some(lang) = lang {
+        voice(&app)?.set_reply_voice(&lang, &id);
+    }
+    Ok(piper.state())
+}
+
+#[tauri::command]
+pub async fn reply_voice_preview(app: AppHandle, id: String) -> Result<(), String> {
+    let host = voice_host(&app)?;
+    tauri::async_runtime::spawn_blocking(move || host.preview_voice(&id)).await.map_err(|e| format!("The action did not finish: {e}"))?
+}
+
+#[tauri::command]
+pub fn reply_voice_remove(app: AppHandle, id: String) -> Result<ReplyVoices, String> {
+    voice_host(&app)?.reply_voices().remove(&id)?;
+    reply_voice_get(app)
 }
 
 #[tauri::command]

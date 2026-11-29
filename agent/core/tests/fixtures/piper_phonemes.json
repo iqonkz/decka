@@ -1,0 +1,430 @@
+{
+ "ru": [
+  {
+   "reference": "prʲivʲˈet, kˈɑk dʲˈeɭa?",
+   "same": true,
+   "text": "Привет, как дела?",
+   "espeak": [
+    [
+     "prʲivʲˈet",
+     "kˈɑk dʲˈeɭa"
+    ]
+   ]
+  },
+  {
+   "reference": "sʲijtʃʲˈɑs tʃʲitˈyrnʌttsʌtʲ tʃʲasˈof pʲˈɑtʲ mʲinˈut.",
+   "same": true,
+   "text": "Сейчас четырнадцать часов пять минут.",
+   "espeak": [
+    [
+     "sʲijtʃʲˈɑs tʃʲitˈyrnʌttsʌtʲ tʃʲasˈof pʲˈɑtʲ mʲinˈut"
+    ]
+   ]
+  },
+  {
+   "reference": "sʲivˈodnʲʌ vʌskrʲisʲˈenjjɪ, dvˈɑttsʌtʲ dʲivʲˈɑtʌjɪ nʌjabrʲˈɑ.",
+   "same": true,
+   "text": "Сегодня воскресенье, двадцать девятое ноября.",
+   "espeak": [
+    [
+     "sʲivˈodnʲʌ vʌskrʲisʲˈenjjɪ",
+     "dvˈɑttsʌtʲ dʲivʲˈɑtʌjɪ nʌjabrʲˈɑ"
+    ]
+   ]
+  },
+  {
+   "reference": "ʌtkryvˈɑju kʌɭkuɭʲˈɑtʌr.",
+   "same": true,
+   "text": "Открываю калькулятор.",
+   "espeak": [
+    [
+     "ʌtkryvˈɑju kʌɭkuɭʲˈɑtʌr"
+    ]
+   ]
+  },
+  {
+   "reference": "ɡrˈomkʌstʲ trʲˈittsʌtʲ prʌtsˈɛntʌf.",
+   "same": true,
+   "text": "Громкость тридцать процентов.",
+   "espeak": [
+    [
+     "ɡrˈomkʌstʲ trʲˈittsʌtʲ prʌtsˈɛntʌf"
+    ]
+   ]
+  },
+  {
+   "reference": "nʲɪ rassɭˈyʃʌɭ, pʌftʌrʲˈitʲi, pʌʒˈɑɭusta.",
+   "same": true,
+   "text": "Не расслышал, повторите, пожалуйста.",
+   "espeak": [
+    [
+     "nʲɪ rassɭˈyʃʌɭ",
+     "pʌftʌrʲˈitʲi",
+     "pʌʒˈɑɭusta"
+    ]
+   ]
+  },
+  {
+   "reference": "nə ˈuɭʲitsy mʲˈinus sʲˈemʲ ɡrˈɑdusʌf, vʲˈetʲir sɭˈɑbyj.",
+   "same": true,
+   "text": "На улице минус семь градусов, ветер слабый.",
+   "espeak": [
+    [
+     "nə ˈuɭʲitsy mʲˈinus sʲˈemʲ ɡrˈɑdusʌf",
+     "vʲˈetʲir sɭˈɑbyj"
+    ]
+   ]
+  },
+  {
+   "reference": "zʌbɭʌkʲˈirʌvʌtʲ kʌmʲpjˈjutɔr?",
+   "same": false,
+   "text": "Заблокировать компьютер?",
+   "espeak": [
+    [
+     "zʌbɭʌkʲˈirʌvʌtʲ kʌmʲpjˈjutɛr"
+    ]
+   ]
+  },
+  {
+   "reference": "tˈɑjmʲir nə dʲˈesʲʌtʲ mʲinˈut pʌstˈɑvɭʲin!",
+   "same": true,
+   "text": "Таймер на десять минут поставлен!",
+   "espeak": [
+    [
+     "tˈɑjmʲir nə dʲˈesʲʌtʲ mʲinˈut pʌstˈɑvɭʲin"
+    ]
+   ]
+  },
+  {
+   "reference": "nʌpʌmʲinˈɑnʲijɪ: pʌzvʌnʲˈitʲ mˈɑmʲi zˈɑftra ˈutrʌm.",
+   "same": true,
+   "text": "Напоминание: позвонить маме завтра утром.",
+   "espeak": [
+    [
+     "nʌpʌmʲinˈɑnʲijɪ",
+     "pʌzvʌnʲˈitʲ mˈɑmʲi zˈɑftra ˈutrʌm"
+    ]
+   ]
+  },
+  {
+   "reference": "prʌtsˈɛssʌr zaɡrˈuʒyn nə dvˈɑttsʌtʲ trʲˈɪ prʌtsˈɛnta.",
+   "same": true,
+   "text": "Процессор загружен на двадцать три процента.",
+   "espeak": [
+    [
+     "prʌtsˈɛssʌr zaɡrˈuʒyn nə dvˈɑttsʌtʲ trʲˈɪ prʌtsˈɛnta"
+    ]
+   ]
+  },
+  {
+   "reference": "svʌbˈodnʌ stˈo dvˈɑttsʌtʲ ɡʲiɡabˈɑjt ɪs pʲʌtʲisˈot.",
+   "same": true,
+   "text": "Свободно сто двадцать гигабайт из пятисот.",
+   "espeak": [
+    [
+     "svʌbˈodnʌ stˈo dvˈɑttsʌtʲ ɡʲiɡabˈɑjt ɪs pʲʌtʲisˈot"
+    ]
+   ]
+  },
+  {
+   "reference": "mˈuzyka pʌstˈɑvɭʲina nə pˈɑuzu.",
+   "same": true,
+   "text": "Музыка поставлена на паузу.",
+   "espeak": [
+    [
+     "mˈuzyka pʌstˈɑvɭʲina nə pˈɑuzu"
+    ]
+   ]
+  },
+  {
+   "reference": "nʲitʃʲivˈo nʲɪ nˈɑjdʲinʌ nə ɛkrˈɑnʲi.",
+   "same": true,
+   "text": "Ничего не найдено на экране.",
+   "espeak": [
+    [
+     "nʲitʃʲivˈo nʲɪ nˈɑjdʲinʌ nə ɛkrˈɑnʲi"
+    ]
+   ]
+  },
+  {
+   "reference": "spʲˈisʌk pʌkˈupʌk: mʌɭʌkˈo, xɭʲˈep ɪ bʌtarʲˈejkʲɪ.",
+   "same": true,
+   "text": "Список покупок: молоко, хлеб и батарейки.",
+   "espeak": [
+    [
+     "spʲˈisʌk pʌkˈupʌk",
+     "mʌɭʌkˈo",
+     "xɭʲˈep ɪ bʌtarʲˈejkʲɪ"
+    ]
+   ]
+  },
+  {
+   "reference": "ˈɛtʌ vˈɑʒnʌjɪ sʌʌpɕˈenʲijɪ; prʌtʃʲitˈɑjtʲi jɪvˈo.",
+   "same": true,
+   "text": "Это «важное» сообщение; прочитайте его.",
+   "espeak": [
+    [
+     "ˈɛtʌ vˈɑʒnʌjɪ sʌʌpɕˈenʲijɪ",
+     "prʌtʃʲitˈɑjtʲi jɪvˈo"
+    ]
+   ]
+  },
+  {
+   "reference": "ɡʌtˈovʌ.",
+   "same": true,
+   "text": "Готово.",
+   "espeak": [
+    [
+     "ɡʌtˈovʌ"
+    ]
+   ]
+  },
+  {
+   "reference": "skˈoɭkʌ bˌudʲit dvˈɑ pɭʲˈu\"s dvˈɑ?tʃʲitˈyrʲi.",
+   "same": true,
+   "text": "Сколько будет два плюс два? Четыре.",
+   "espeak": [
+    [
+     "skˈoɭkʌ bˌudʲit dvˈɑ pɭʲˈu\"s dvˈɑ"
+    ],
+    [
+     "tʃʲitˈyrʲi"
+    ]
+   ]
+  },
+  {
+   "reference": "zarʲˈɑt tʲiɭʲifˈona ʃystʲdʲisʲˈɑt tʃʲitˈyrʲi prʌtsˈɛnta.",
+   "same": true,
+   "text": "Заряд телефона шестьдесят четыре процента.",
+   "espeak": [
+    [
+     "zarʲˈɑt tʲiɭʲifˈona ʃystʲdʲisʲˈɑt tʃʲitˈyrʲi prʌtsˈɛnta"
+    ]
+   ]
+  },
+  {
+   "reference": "dˈo svʲidˈɑnʲija ɪ xʌrˈoʃyvʌ dnʲˈɑ!",
+   "same": true,
+   "text": "До свидания и хорошего дня!",
+   "espeak": [
+    [
+     "dˈo svʲidˈɑnʲija ɪ xʌrˈoʃyvʌ dnʲˈɑ"
+    ]
+   ]
+  }
+ ],
+ "en": [
+  {
+   "reference": "həlˈoʊ, hˈaʊ ɑːɹ juː?",
+   "same": true,
+   "text": "Hello, how are you?",
+   "espeak": [
+    [
+     "həlˈoʊ",
+     "hˈaʊ ɑːɹ juː"
+    ]
+   ]
+  },
+  {
+   "reference": "ɪɾ ɪz fˈaɪv pˈæst tˈuː.",
+   "same": true,
+   "text": "It is five past two.",
+   "espeak": [
+    [
+     "ɪɾ ɪz fˈaɪv pˈæst tˈuː"
+    ]
+   ]
+  },
+  {
+   "reference": "tədˈeɪ ɪz sˈʌndeɪ, noʊvˈɛmbɚ ðə twˈɛnti nˈaɪnθ.",
+   "same": true,
+   "text": "Today is Sunday, November the twenty ninth.",
+   "espeak": [
+    [
+     "tədˈeɪ ɪz sˈʌndeɪ",
+     "noʊvˈɛmbɚ ðə twˈɛnti nˈaɪnθ"
+    ]
+   ]
+  },
+  {
+   "reference": "ˈoʊpənɪŋ ðə kˈælkjʊlˌeɪɾɚ.",
+   "same": true,
+   "text": "Opening the calculator.",
+   "espeak": [
+    [
+     "ˈoʊpənɪŋ ðə kˈælkjʊlˌeɪɾɚ"
+    ]
+   ]
+  },
+  {
+   "reference": "vˈɑːljuːm ɪz æt θˈɜːɾi pɚsˈɛnt.",
+   "same": true,
+   "text": "Volume is at thirty percent.",
+   "espeak": [
+    [
+     "vˈɑːljuːm ɪz æt θˈɜːɾi pɚsˈɛnt"
+    ]
+   ]
+  },
+  {
+   "reference": "aɪ dˈɪdnt kˈætʃ ðˈæt, plˈiːz sˈeɪ ɪɾ ɐɡˈɛn.",
+   "same": true,
+   "text": "I didn't catch that, please say it again.",
+   "espeak": [
+    [
+     "aɪ dˈɪdnt kˈætʃ ðˈæt",
+     "plˈiːz sˈeɪ ɪɾ ɐɡˈɛn"
+    ]
+   ]
+  },
+  {
+   "reference": "ɪts mˈaɪnəs sˈɛvən dᵻɡɹˈiːz aʊtsˈaɪd, wɪð ɐ lˈaɪt wˈɪnd.",
+   "same": true,
+   "text": "It's minus seven degrees outside, with a light wind.",
+   "espeak": [
+    [
+     "ɪts mˈaɪnəs sˈɛvən dᵻɡɹˈiːz aʊtsˈaɪd",
+     "wɪð ɐ lˈaɪt wˈɪnd"
+    ]
+   ]
+  },
+  {
+   "reference": "lˈɑːk ðə kəmpjˈuːɾɚ?",
+   "same": true,
+   "text": "Lock the computer?",
+   "espeak": [
+    [
+     "lˈɑːk ðə kəmpjˈuːɾɚ"
+    ]
+   ]
+  },
+  {
+   "reference": "ɐ tˈaɪmɚ fɔːɹ tˈɛn mˈɪnɪts ɪz sˈɛt!",
+   "same": true,
+   "text": "A timer for ten minutes is set!",
+   "espeak": [
+    [
+     "ɐ tˈaɪmɚ fɔːɹ tˈɛn mˈɪnɪts ɪz sˈɛt"
+    ]
+   ]
+  },
+  {
+   "reference": "ɹᵻmˈaɪndɚ: kˈɔːl mˈɑːm təmˈɑːɹoʊ mˈɔːɹnɪŋ.",
+   "same": true,
+   "text": "Reminder: call mom tomorrow morning.",
+   "espeak": [
+    [
+     "ɹᵻmˈaɪndɚ",
+     "kˈɔːl mˈɑːm təmˈɑːɹoʊ mˈɔːɹnɪŋ"
+    ]
+   ]
+  },
+  {
+   "reference": "ðə pɹˈɑːsɛsɚɹ ɪz twˈɛnti θɹˈiː pɚsˈɛnt bˈɪzi.",
+   "same": true,
+   "text": "The processor is twenty three percent busy.",
+   "espeak": [
+    [
+     "ðə pɹˈɑːsɛsɚɹ ɪz twˈɛnti θɹˈiː pɚsˈɛnt bˈɪzi"
+    ]
+   ]
+  },
+  {
+   "reference": "wˈʌn hˈʌndɹɪd ænd twˈɛnti ʌv fˈaɪv hˈʌndɹɪd ɡˈɪɡəbˌaɪts ɑːɹ fɹˈiː.",
+   "same": true,
+   "text": "One hundred and twenty of five hundred gigabytes are free.",
+   "espeak": [
+    [
+     "wˈʌn hˈʌndɹɪd ænd twˈɛnti ʌv fˈaɪv hˈʌndɹɪd ɡˈɪɡəbˌaɪts ɑːɹ fɹˈiː"
+    ]
+   ]
+  },
+  {
+   "reference": "ðə mjˈuːzɪk ɪz pˈɔːzd.",
+   "same": true,
+   "text": "The music is paused.",
+   "espeak": [
+    [
+     "ðə mjˈuːzɪk ɪz pˈɔːzd"
+    ]
+   ]
+  },
+  {
+   "reference": "nˈʌθɪŋ wʌz fˈaʊnd ɔnðə skɹˈiːn.",
+   "same": true,
+   "text": "Nothing was found on the screen.",
+   "espeak": [
+    [
+     "nˈʌθɪŋ wʌz fˈaʊnd ɔnðə skɹˈiːn"
+    ]
+   ]
+  },
+  {
+   "reference": "ʃˈɑːpɪŋ lˈɪst: mˈɪlk, bɹˈɛd ænd bˈæɾɚɹiz.",
+   "same": true,
+   "text": "Shopping list: milk, bread and batteries.",
+   "espeak": [
+    [
+     "ʃˈɑːpɪŋ lˈɪst",
+     "mˈɪlk",
+     "bɹˈɛd ænd bˈæɾɚɹiz"
+    ]
+   ]
+  },
+  {
+   "reference": "ðɪs ɪz æn ɪmpˈoːɹtənt mˈɛsɪdʒ; plˈiːz ɹˈiːd ɪt.",
+   "same": false,
+   "text": "This is an \"important\" message; please read it.",
+   "espeak": [
+    [
+     "ðɪs ɪz æn ɪmpˈɔːɹtənt mˈɛsɪdʒ",
+     "plˈiːz ɹˈiːd ɪt"
+    ]
+   ]
+  },
+  {
+   "reference": "dˈʌn.",
+   "same": true,
+   "text": "Done.",
+   "espeak": [
+    [
+     "dˈʌn"
+    ]
+   ]
+  },
+  {
+   "reference": "wˌʌt ɪz tˈuː plˈʌs tˈuː?fˈoːɹ.",
+   "same": false,
+   "text": "What is two plus two? Four.",
+   "espeak": [
+    [
+     "wˌʌt ɪz tˈuː plˈʌs tˈuː"
+    ],
+    [
+     "fˈɔːɹ"
+    ]
+   ]
+  },
+  {
+   "reference": "ðə fˈoʊn bˈæɾɚɹi ɪz æt sˈɪksti fˈoːɹ pɚsˈɛnt.",
+   "same": false,
+   "text": "The phone battery is at sixty four percent.",
+   "espeak": [
+    [
+     "ðə fˈoʊn bˈæɾɚɹi ɪz æt sˈɪksti fˈɔːɹ pɚsˈɛnt"
+    ]
+   ]
+  },
+  {
+   "reference": "ɡʊdbˈaɪ, ænd hæv ɐ nˈaɪs dˈeɪ!",
+   "same": true,
+   "text": "Goodbye, and have a nice day!",
+   "espeak": [
+    [
+     "ɡʊdbˈaɪ",
+     "ænd hæv ɐ nˈaɪs dˈeɪ"
+    ]
+   ]
+  }
+ ]
+}

@@ -39,6 +39,10 @@ pub fn run() {
     if let Some(worker) = decka_core::voice::wake_engine::WorkerArgs::parse(&args) {
         std::process::exit(decka_core::voice::wake_engine::run_worker(&worker));
     }
+    // T33.1: the same executable is the process of the neural voice.
+    if let Some(voice) = decka_core::voice::piper_engine::VoiceFiles::parse(&args) {
+        std::process::exit(decka_core::voice::piper_engine::run_worker(&voice));
+    }
     decka_core::logging::init_file_logging(&decka_core::paths::config_dir(None));
 
     let mut builder = tauri::Builder::default();
@@ -159,6 +163,12 @@ pub fn run() {
             commands::backup_preview,
             commands::backup_apply,
             commands::voice_set,
+            commands::reply_voice_get,
+            commands::reply_voice_set_engine,
+            commands::reply_voice_select,
+            commands::reply_voice_download,
+            commands::reply_voice_preview,
+            commands::reply_voice_remove,
             commands::voice_confirm,
             commands::voice_stop,
             commands::voice_action,

@@ -420,6 +420,7 @@ const ALL_KEYS: &[&str] = &[
     "voice.reply.speed_min",
     "voice.reply.voice_changed",
     "voice.reply.one_voice",
+    "voice.reply.one_voice_neural",
     "voice.reply.button_added",
     "voice.reply.screenshot",
     "voice.reply.shot_area",

@@ -1110,6 +1110,7 @@ export const en = {
   "voice.reply.speed_min": "This is as slow as I speak",
   "voice.reply.voice_changed": "I will speak with another voice",
   "voice.reply.one_voice": "Windows has one voice for this language. Add one: Settings → Time & language → Speech",
+  "voice.reply.one_voice_neural": "Only one voice of this language is downloaded. Add one: Settings → Voice",
   "voice.reply.no_audio": "The PC got no sound from the phone",
   "voice.reply.off_on_pc": "Voice control is off on the PC",
   "voice.reply.busy": "The PC is busy with another voice request",

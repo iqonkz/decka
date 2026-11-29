@@ -1101,6 +1101,7 @@ export const es: Dictionary = {
   "voice.reply.speed_min": "No hablo más despacio",
   "voice.reply.voice_changed": "Hablaré con otra voz",
   "voice.reply.one_voice": "Windows tiene una sola voz para este idioma. Añadir: Configuración → Hora e idioma → Voz",
+  "voice.reply.one_voice_neural": "Solo hay una voz descargada de este idioma. Añade otra: Ajustes → Voz",
   "voice.reply.no_audio": "El PC no recibió sonido",
   "voice.reply.off_on_pc": "El control por voz está desactivado en el PC",
   "voice.reply.busy": "El PC está ocupado con otra petición de voz",

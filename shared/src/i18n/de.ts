@@ -1101,6 +1101,7 @@ export const de: Dictionary = {
   "voice.reply.speed_min": "Langsamer spreche ich nicht",
   "voice.reply.voice_changed": "Ich spreche jetzt mit einer anderen Stimme",
   "voice.reply.one_voice": "Windows hat nur eine Stimme für diese Sprache. Hinzufügen: Einstellungen → Zeit und Sprache → Spracherkennung",
+  "voice.reply.one_voice_neural": "Für diese Sprache ist nur eine Stimme heruntergeladen. Weitere: Einstellungen → Sprachsteuerung",
   "voice.reply.no_audio": "Der PC hat keinen Ton erhalten",
   "voice.reply.off_on_pc": "Die Sprachsteuerung ist am PC ausgeschaltet",
   "voice.reply.busy": "Der PC bearbeitet gerade eine andere Sprachanfrage",

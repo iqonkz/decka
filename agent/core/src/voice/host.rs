@@ -496,6 +496,18 @@ fn change_reply_voice(service: &VoiceService, lang: &str, change: super::tools::
         super::status::encode(&super::status::Answer { key, args: args.iter().map(|(k, v)| (k.to_string(), v.clone())).collect(), text })
     };
     if change == VoiceChange::Another {
+        // T33.1: a neural voice reads this language: the next downloaded one of it.
+        if let Some((piper, now)) = super::piper_host::current().and_then(|p| p.voice_for(lang).map(|id| (p, id))) {
+            let there: Vec<String> = piper.voices().into_iter().filter(|v| v.lang == lang && piper.installed(&v.id)).map(|v| v.id).collect();
+            let next = there.iter().position(|id| *id == now).map(|i| there[(i + 1) % there.len()].clone()).filter(|id| *id != now);
+            return Ok(match next {
+                Some(id) => {
+                    service.set_reply_voice(lang, &id);
+                    reply("voice.reply.voice_changed", &[], "I will speak with another voice".into())
+                }
+                None => reply("voice.reply.one_voice_neural", &[], "Only one voice of this language is downloaded. Add one: Settings → Voice".into()),
+            });
+        }
         if super::speak::voices_of(lang) < 2 {
             return Ok(reply("voice.reply.one_voice", &[], "Windows has one voice for this language. Add one: Settings → Time & language → Speech".into()));
         }
@@ -740,6 +752,8 @@ struct Inner {
     settings: OnceLock<SettingsHook>,
     /// T32.1: the wake word.
     wake: Wake,
+    /// T33.1: the neural voices of the answers.
+    piper: Arc<super::piper_host::Piper>,
 }
 
 #[derive(Clone)]
@@ -761,6 +775,12 @@ impl Host {
         let config_dir = agent.config_dir().to_path_buf();
         let (root, manifest, downloader) = service.package();
         let exe = std::env::current_exe().unwrap_or_else(|_| "decka-agent.exe".into());
+        // T33.1: the neural voice of the answers, with the same files list and downloader.
+        let settings = service.clone();
+        let piper = Arc::new(super::piper_host::Piper::new(super::piper_host::Dirs::of(&root), manifest.clone(), downloader.clone(), Box::new(move || settings.reply_settings())));
+        if !cfg!(test) {
+            super::piper_host::set_current(Some(piper.clone()));
+        }
         let wake = Wake::new(handle.clone(), WakeDeps { config_dir: config_dir.clone(), root, manifest, downloader, exe });
         let inner = Arc::new(Inner {
             handle: handle.clone(),
@@ -803,6 +823,7 @@ impl Host {
             focus_timer: Arc::default(),
             settings: OnceLock::new(),
             wake,
+            piper,
         });
         let driver = Driver::new(handle.clone(), inner.clone());
         let _ = inner.driver.set(driver);
@@ -1206,6 +1227,8 @@ impl Host {
 
     /// "Quit": the helpers are asked to end (T32.H.4); what does not is taken by the job objects when the process is gone.
     pub async fn stop_helpers(&self) {
+        super::speak::stop();
+        self.inner.piper.unload();
         self.inner.wake.stop();
         self.inner.service.supervisor().stop().await;
     }
@@ -1214,6 +1237,16 @@ impl Host {
     pub fn quit(&self) {
         self.inner.wake.stop();
         self.inner.ducker.quit();
+    }
+
+    /// T33.1: the neural voices, for the settings window.
+    pub fn reply_voices(&self) -> Arc<super::piper_host::Piper> {
+        self.inner.piper.clone()
+    }
+
+    /// T33.1: "Listen" next to a voice. Blocking.
+    pub fn preview_voice(&self, id: &str) -> Result<(), String> {
+        super::speak::preview(&self.inner.piper, id, self.inner.service.speech_style())
     }
 
     /// T32.1: the wake word, for the settings window and the tray.
@@ -2131,6 +2164,10 @@ impl Ports for Inner {
         }
         if info.state == "idle" {
             super::speak::stop();
+        }
+        // T33.1: an answer that will be spoken finds its voice loaded.
+        if info.state == "listening" && !was_listening && self.service.status().speak {
+            self.piper.warm(self.language());
         }
         // Warm-up: the servers start while the phrase is still being recorded (a no-op when they run already).
         if info.state == "listening" && !was_listening {

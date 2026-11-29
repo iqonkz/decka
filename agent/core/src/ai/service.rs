@@ -114,6 +114,10 @@ pub struct VoiceSettings {
     pub speech_percent: u32,
     /// "Change the voice": which of the installed voices of a language reads, counted round.
     pub speech_voice: u32,
+    /// T33.1: `piper` (the neural voice where one is downloaded) or `windows`.
+    pub reply_engine: String,
+    /// T33.1: the chosen neural voice of a language.
+    pub reply_voices: std::collections::BTreeMap<String, String>,
     pub phone_button: bool,
     pub mic: Option<String>,
     pub light_stt: bool,
@@ -145,6 +149,8 @@ impl Default for VoiceSettings {
             speak: false,
             speech_percent: crate::voice::speak::DEFAULT_SPEED,
             speech_voice: 0,
+            reply_engine: "piper".into(),
+            reply_voices: Default::default(),
             phone_button: true,
             mic: None,
             light_stt: false,
@@ -629,6 +635,23 @@ impl VoiceService {
         crate::voice::speak::Style { speed: st.settings.speech_percent, voice: st.settings.speech_voice }
     }
 
+    /// T33.1: the chosen engine of the answers and the chosen neural voices.
+    pub fn reply_settings(&self) -> crate::voice::piper_host::ReplySettings {
+        let st = self.inner.state.lock().unwrap();
+        let engine = crate::voice::piper_host::Engine::parse(&st.settings.reply_engine).unwrap_or_default();
+        crate::voice::piper_host::ReplySettings { engine, selected: st.settings.reply_voices.clone() }
+    }
+
+    pub fn set_reply_engine(&self, engine: crate::voice::piper_host::Engine) {
+        self.inner.state.lock().unwrap().settings.reply_engine = engine.name().to_string();
+        self.save_settings();
+    }
+
+    pub fn set_reply_voice(&self, lang: &str, id: &str) {
+        self.inner.state.lock().unwrap().settings.reply_voices.insert(lang.to_string(), id.to_string());
+        self.save_settings();
+    }
+
     /// "Change the voice": the next of the installed voices reads from now on.
     pub fn next_speech_voice(&self) {
         {
@@ -971,7 +994,7 @@ mod tests {
 
     fn entry(id: &str, kind: &str, url: &str, data: &[u8]) -> ManifestEntry {
         let sha256 = Sha256::digest(data).iter().map(|b| format!("{b:02x}")).collect();
-        ManifestEntry { id: id.into(), kind: kind.into(), url: url.into(), sha256, size: data.len() as u64, license: "MIT".into() }
+        ManifestEntry { id: id.into(), kind: kind.into(), url: url.into(), sha256, size: data.len() as u64, license: "MIT".into(), lang: None, name: None, credit: None }
     }
 
     fn manifest() -> Vec<ManifestEntry> {

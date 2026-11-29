@@ -33,6 +33,28 @@ Voice control ideas inspired by Nixi (heynixi); no code copied. llama.cpp and wh
 | | `tokens.txt` | Apache-2.0 | `93bbbc0bae6b78c0bbb743d4aa9fded3bb5ff3aac5f0200e3a769a5a05e0fdf6` |
 | Runtime | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.3, `win-x64-shared-MT-Release-no-tts-lib` (k2-fsa) | Apache-2.0; contains ONNX Runtime (MIT, Microsoft) | `06bfa330d96cba1963fc7f43df1049db785e0662724a15ff8eb8467d3086db16` |
 
+## Neural voices of the answers (downloaded when the user asks for a voice)
+
+Speech synthesis: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.3, `win-x64-shared-MT-Release` (k2-fsa), Apache-2.0; contains ONNX Runtime (MIT, Microsoft). SHA-256 `1d2414ac8921f718ba3188782f80475f525a3d82eeb59cef75ceb9360fbf8182`.
+
+**espeak-ng** 1.52.0, **GPL-3.0**, a separate program: the official `espeak-ng.msi` is downloaded from the author's releases (<https://github.com/espeak-ng/espeak-ng/releases/tag/1.52.0>, source in the same repository), unpacked without installing into `%LOCALAPPDATA%\Decka\tools\espeak-ng\` and run as its own process that turns text into phonemes. Decka neither links to it nor contains any of its code or data. SHA-256 `7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9`.
+
+Voices: [Piper voices](https://huggingface.co/rhasspy/piper-voices), revision `7d191292`. The license is that of the recordings and of the base model the voice was trained from; each file is pinned by its SHA-256 in `shared/ai/manifest.json`. The model gets a few metadata entries appended on the PC so that sherpa-onnx can read it.
+
+| Voice | Language | License | Size, MB | Credit |
+|---|---|---|---|---|
+| ru_RU-denis-medium | ru | CC0-1.0 | 63 | OHF-Voice voice-datasets (CC0); base model rdh by r-dh (CC0) |
+| ru_RU-dmitri-medium | ru | CC-BY-4.0 | 63 | OHF-Voice voice-datasets (CC0); base model hifi_tts_92 from Hi-Fi TTS, reader Cori Samuel (CC BY 4.0) |
+| kk_KZ-raya-x_low | kk | CC-BY-4.0 | 28 | Kazakh_TTS dataset by ISSAI, Nazarbayev University (CC BY 4.0) |
+| kk_KZ-iseke-x_low | kk | CC-BY-4.0 | 28 | Kazakh_TTS dataset by ISSAI, Nazarbayev University (CC BY 4.0) |
+| en_US-joe-medium | en | CC0-1.0 | 63 | OHF-Voice voice-datasets (CC0); base model rdh by r-dh (CC0) |
+| en_GB-alba-medium | en | CC-BY-4.0 | 63 | Alba corpus, University of Edinburgh (CC BY 4.0); base model hifi_tts_92 (CC BY 4.0) |
+| de_DE-thorsten-medium | de | CC0-1.0 | 63 | Thorsten-Voice by Thorsten Mueller (CC0); base model rdh by r-dh (CC0) |
+| fr_FR-siwis-medium | fr | CC-BY-4.0 | 63 | SIWIS French speech database, University of Edinburgh (CC BY 4.0); base model hifi_tts_92 (CC BY 4.0) |
+| es_ES-davefx-medium | es | CC0-1.0 | 63 | OHF-Voice voice-datasets (CC0); base model rdh by r-dh (CC0) |
+| pt_BR-faber-medium | pt | CC-BY-4.0 | 63 | OHF-Voice voice-datasets (CC0); base model hifi_tts_92 (CC BY 4.0) |
+| pt_BR-jeff-medium | pt | CC0-1.0 | 63 | OHF-Voice voice-datasets (CC0); base model rdh by r-dh (CC0) |
+
 ## Main dependencies
 
 | Dependency | License |
