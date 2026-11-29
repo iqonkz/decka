@@ -39,8 +39,34 @@
     "alle fenster minimieren",
     "minimiere alle fenster",
     "zeige den desktop",
-    "desktop anzeigen"
+    "desktop anzeigen",
+    "alle fenster ausblenden",
+    "alles minimieren"
   ],
+  "hedges": ["nicht", "kein", "keine", "wie", "was", "warum", "wieso", "wo", "wann", "welche"],
+  "fillers": ["decka", "hey decka", "bitte", "kannst du", "könntest du"],
+  "microphone_words": ["mikrofon", "mikro"],
+  "seek_words": ["im track springen", "spule", "vorspulen", "zurückspulen", "sekunden", "minute", "minuten"],
+  "model_examples": [
+    ["stell die helligkeit runter", "ask", {"question": "stell die helligkeit runter"}],
+    ["maximiere dieses fenster", "ask", {"question": "maximiere dieses fenster"}],
+    ["schreib batterien auf die einkaufsliste", "list_add", {"list": "Einkaufsliste", "item": "Batterien"}],
+    ["spring rüber zu chrome", "switch_app", {"name": "Google Chrome"}],
+    ["geh auf die youtube seite", "open_site", {"domain": "youtube.com"}],
+    ["welche programme fressen den arbeitsspeicher", "memory_top", {}],
+    ["gib mir die tagesübersicht", "day_brief", {}],
+    ["verbessere die fehler im markierten text", "text_transform", {"op": "fix"}],
+    ["erklär mir diesen absatz", "text_transform", {"op": "explain"}],
+    ["formuliere das lockerer", "text_transform", {"op": "casual"}],
+    ["was steht gerade auf dem bildschirm", "screen_ask", {"question": "was steht auf dem bildschirm"}],
+    ["merk dir dass mein auto rot ist", "memory_add", {"text": "mein Auto ist rot"}],
+    ["lies mir das markierte vor", "read_aloud", {}],
+    ["auf welchem bildschirm ist das fenster", "which_monitor", {}],
+    ["welche termine habe ich heute", "calendar", {"when": "today"}],
+    ["warum schlug der build in diesem fenster fehl", "screen_ask", {"question": "warum schlug der build in diesem fenster fehl"}],
+    ["spul das lied eine minute vor", "ask", {"question": "spul das lied eine minute vor"}]
+  ],
+  "power_phrases": ["computer ausschalten", "pc ausschalten", "computer herunterfahren", "fahr den computer herunter", "computer neu starten", "pc neu starten", "windows neu starten"],
   "intents": [
     {
       "tool": "volume",
@@ -50,7 +76,8 @@
       "patterns": [
         "lauter",
         "lautstärke erhöhen",
-        "ton lauter"
+        "ton lauter",
+        "mehr lautstärke"
       ]
     },
     {
@@ -61,7 +88,8 @@
       "patterns": [
         "leiser",
         "lautstärke verringern",
-        "ton leiser"
+        "ton leiser",
+        "lautstärke runter"
       ]
     },
     {
@@ -72,7 +100,9 @@
       "patterns": [
         "stummschalten",
         "stumm",
-        "ton einschalten"
+        "ton einschalten",
+        "ton aus",
+        "audio muten"
       ]
     },
     {
@@ -82,7 +112,9 @@
       },
       "patterns": [
         "mach musik an",
-        "musik abspielen"
+        "musik abspielen",
+        "spiel musik",
+        "wiedergabe fortsetzen"
       ]
     },
     {
@@ -94,7 +126,9 @@
         "abspielen",
         "pause",
         "pausieren",
-        "wiedergabe"
+        "wiedergabe",
+        "pausiren",
+        "lied anhalten"
       ]
     },
     {
@@ -105,7 +139,8 @@
       "patterns": [
         "nächster titel",
         "nächstes lied",
-        "überspringen"
+        "überspringen",
+        "skip"
       ]
     },
     {
@@ -115,7 +150,10 @@
       },
       "patterns": [
         "vorheriger titel",
-        "vorheriges lied"
+        "vorheriges lied",
+        "letzter song",
+        "vorherigen titel abspielen",
+        "zurück zum letzten lied"
       ]
     },
     {
@@ -191,7 +229,9 @@
       "patterns": [
         "timer auf {n} minuten",
         "timer für {n} minuten stellen",
-        "stell einen timer auf {n} minuten"
+        "stell einen timer auf {n} minuten",
+        "{n} minuten wecker",
+        "stell {n} minuten timer"
       ]
     },
     {
@@ -213,7 +253,11 @@
       "patterns": [
         "energie sparen",
         "pc in den ruhezustand",
-        "computer schlafen"
+        "computer schlafen",
+        "energiesparmodus",
+        "computer in ruhezustand versetzen",
+        "pc in ruhezustand",
+        "schlafmodus"
       ]
     },
     {
@@ -227,7 +271,8 @@
         "schreibe höflicher",
         "mehr höflich",
         "noch höflicher",
-        "höflicher"
+        "höflicher",
+        "diese nachricht etwas freundlicher formulieren"
       ]
     },
     {
@@ -241,7 +286,8 @@
         "kürze den text",
         "kürzer formulieren",
         "noch kürzer",
-        "kürzer"
+        "kürzer",
+        "kürze diesen abschnitt auf das wesentliche"
       ]
     },
     {
@@ -253,7 +299,11 @@
         "korrigiere fehler",
         "korrigiere die grammatik",
         "korrigiere den text",
-        "fehler beheben"
+        "fehler beheben",
+        "rechtschreibung prüfen",
+        "fehler im text korrigieren",
+        "text korrigieren",
+        "überprüfe diesen text auf rechtschreibfehler und kommafehler"
       ]
     },
     {
@@ -265,7 +315,8 @@
         "mache es formeller",
         "formeller formulieren",
         "schreibe förmlich",
-        "formeller stil"
+        "formeller stil",
+        "wandle diese notiz in ein förmliches geschäftsanschreiben um"
       ]
     },
     {
@@ -277,7 +328,8 @@
         "mache es lockerer",
         "lockerer formulieren",
         "informeller schreiben",
-        "mache es umgangssprachlich"
+        "mache es umgangssprachlich",
+        "schreibe das um als wäre es eine nachricht an einen kumpel"
       ]
     },
     {
@@ -289,7 +341,8 @@
         "fasse das zusammen",
         "zusammenfassung",
         "fasse den text zusammen",
-        "kurze zusammenfassung"
+        "kurze zusammenfassung",
+        "fasse die kernaussagen dieses dokuments stichpunktartig zusammen"
       ]
     },
     {
@@ -301,7 +354,8 @@
         "erkläre das",
         "erkläre den text",
         "was bedeutet das",
-        "erkläre mir das"
+        "erkläre mir das",
+        "erläutere mir bitte was dieser fachbegriff im text bedeutet"
       ]
     },
     {
@@ -345,7 +399,10 @@
         "zeige erinnerungen",
         "meine erinnerungen",
         "öffne erinnerungen",
-        "erinnerungsliste"
+        "erinnerungsliste",
+        "erinnerungen anzeigen",
+        "was steht auf der liste",
+        "zeige mir alle anstehenden weckrufe und erinnerungen an"
       ]
     },
     {
@@ -378,7 +435,9 @@
         "tagesübersicht",
         "was steht heute an",
         "tagesbriefing",
-        "mein tag"
+        "mein tag",
+        "gib mir ein kurzes briefing über meine termine und das wetter heute",
+        "kurzer überblick"
       ]
     },
     {
@@ -405,7 +464,9 @@
         "when": "today"
       },
       "patterns": [
-        "kalender für heute"
+        "kalender für heute",
+        "termine heute",
+        "zeig meinen kalender"
       ]
     },
     {
@@ -453,7 +514,11 @@
       "patterns": [
         "wie ist das wetter",
         "wie wird das wetter",
-        "wie ist das wetter heute"
+        "wie ist das wetter heute",
+        "regnet es morgen",
+        "wetter draußen",
+        "aktuelles wetter",
+        "wettervorhersage morgen"
       ]
     },
     {
@@ -464,7 +529,8 @@
       "patterns": [
         "cpu auslastung",
         "prozessorlast",
-        "wie stark ist die cpu ausgelastet"
+        "wie stark ist die cpu ausgelastet",
+        "cpu checken"
       ]
     },
     {
@@ -565,7 +631,8 @@
         "wie spät ist es",
         "wie viel uhr ist es",
         "wieviel uhr ist es",
-        "uhrzeit"
+        "uhrzeit",
+        "wie viel uhr haben wir"
       ]
     },
     {
@@ -577,7 +644,8 @@
         "welcher tag ist heute",
         "welches datum ist heute",
         "der wievielte ist heute",
-        "welcher wochentag ist heute"
+        "welcher wochentag ist heute",
+        "heutiges datum"
       ]
     },
     {
@@ -599,7 +667,9 @@
       "patterns": [
         "songtext anzeigen",
         "liedtext zeigen",
-        "text einblenden"
+        "text einblenden",
+        "liedtext einblenden",
+        "lyrics öffnen"
       ]
     },
     {
@@ -692,7 +762,9 @@
       },
       "patterns": [
         "nach unten scrollen",
-        "runterscrollen"
+        "runterscrollen",
+        "runter scrollen",
+        "weiter runter"
       ]
     },
     {
@@ -733,7 +805,9 @@
       "tool": "read_aloud",
       "patterns": [
         "laut vorlesen",
-        "markierung vorlesen"
+        "markierung vorlesen",
+        "vorlesen",
+        "lies das vor"
       ]
     },
     {
@@ -758,7 +832,10 @@
       },
       "patterns": [
         "mach einen screenshot",
-        "bildschirmfoto"
+        "bildschirmfoto",
+        "screenshot machen",
+        "mach einen screen",
+        "screnshot machen"
       ]
     },
     {
@@ -773,7 +850,8 @@
         "mode": "light"
       },
       "patterns": [
-        "helles windows design aktivieren"
+        "helles windows design aktivieren",
+        "dunkles design ausschalten"
       ]
     },
     {
@@ -782,7 +860,10 @@
         "mode": "dark"
       },
       "patterns": [
-        "dunkles windows design aktivieren"
+        "dunkles windows design aktivieren",
+        "dunkler modus",
+        "dunkles design einschalten",
+        "windows dark mode"
       ]
     },
     {
@@ -791,7 +872,9 @@
         "op": "start"
       },
       "patterns": [
-        "besprechungsnotiz starten"
+        "besprechungsnotiz starten",
+        "aufnahme starten",
+        "notiz aufnehmen"
       ]
     },
     {
@@ -800,14 +883,18 @@
         "op": "stop"
       },
       "patterns": [
-        "notiz stoppen"
+        "notiz stoppen",
+        "notizaufnahme stoppen"
       ]
     },
     {
       "tool": "memory_top",
       "patterns": [
         "was verbraucht speicher",
-        "ram auslastung zeigen"
+        "ram auslastung zeigen",
+        "was braucht so viel ram",
+        "was frisst arbeitsspeicher",
+        "top ram programme"
       ]
     },
     {
@@ -857,6 +944,60 @@
         "stimme wechseln",
         "andere stimme"
       ]
+    },
+    {
+      "tool": "media",
+      "args": {"op": "shuffle"},
+      "patterns": [
+        "shuffle an",
+        "shuffle ausschalten",
+        "zufallswiedergabe",
+        "titel mischen"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {"op": "repeat"},
+      "patterns": [
+        "titel wiederholen",
+        "song in dauerschleife",
+        "repeat ausschalten",
+        "repeat einschalten"
+      ]
+    },
+    {
+      "tool": "which_monitor",
+      "patterns": [
+        "welcher bildschirm",
+        "welcher monitor ist das",
+        "auf welchem monitor ist das",
+        "wo ist das fenster"
+      ]
+    },
+    {
+      "tool": "dictate",
+      "patterns": [
+        "diktieren",
+        "diktat starten",
+        "sprache zu text"
+      ]
+    },
+    {
+      "tool": "volume",
+      "args": {"op": "set"},
+      "patterns": [
+        "ton auf {n} prozent",
+        "mach {n} prozent",
+        "lautstärke auf {n}"
+      ]
+    },
+    {
+      "tool": "window_other_monitor",
+      "patterns": [
+        "auf zweiten bildschirm schieben",
+        "fenster auf anderen monitor",
+        "rüber auf den anderen monitor"
+      ]
     }
   ],
   "guide_controls": {
@@ -869,6 +1010,9 @@
       "vorheriger schritt"
     ],
     "stop": [
+      "anleitung stoppen",
+      "anleitung beenden",
+      "anleitung schließen",
       "stopp",
       "abbrechen"
     ],

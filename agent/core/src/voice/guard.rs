@@ -16,16 +16,21 @@ pub enum Danger {
     SignOut,
     Note,
     Mode,
+    /// T36.4: closing a program, pressing something on the screen, removing from a list, forgetting a fact.
+    Close,
+    Press,
+    Remove,
+    Forget,
 }
 
 /// The words a phrase has to have, in the languages of the interface. `*x`: `x` anywhere in the phrase (prefixes of
 /// Russian verbs, scripts without spaces); `x$`: the whole word; otherwise the start of a word.
 fn roots(danger: Danger) -> &'static [&'static str] {
     match danger {
-        Danger::Lock => &["*блок", "lock", "sperr", "bloque", "verrouill", "tranca", "*锁", "*鎖", "*ロック", "*लॉक", "*قفل", "*құлып", "*бұғатта"],
+        Danger::Lock => &["*блок", "*залоч", "lock", "sperr", "abschlie", "bloque", "verrouill", "tranca", "trava", "*锁", "*鎖", "*ロック", "*लॉक", "*قفل", "*құлып", "*бұғатта"],
         Danger::Sleep => &[
             "*спящ", "*спать", "*усып", "*усни", "*уснуть", "*засни", "*заснуть", "сон$", "сна$", "sleep", "suspen", "hibernat", "schlaf", "ruhezustand", "energiespar", "*energie spar", "dormir",
-            "duerme", "reposo", "hiberna", "veille", "*睡", "*休眠", "*スリープ", "*休止", "*स्लीप", "*सुला", "*سكون", "*نوم", "*إسبات", "*ұйқы", "*ұйықта",
+            "duerme", "reposo", "hiberna", "veille", "endor", "*睡", "*休眠", "*スリープ", "*休止", "*स्लीप", "*सुला", "*سكون", "*نوم", "*إسبات", "*ұйқы", "*ұйықта",
         ],
         Danger::Shutdown => &[
             "*выключ", "shut", "power", "off$", "herunterfahr", "fahr", "ausschalt", "abschalt", "apag", "étein", "eteindre", "arrêt", "arret", "deslig", "*关机", "*关闭", "*シャットダウン",
@@ -39,6 +44,23 @@ fn roots(danger: Danger) -> &'static [&'static str] {
             "*ملاحظ", "*تسجيل", "*سجل", "*اجتماع", "*жазба", "*жазып", "*кездесу",
         ],
         Danger::Mode => &["*режим", "mode", "*modus", "modo", "*模式", "*モード", "*मोड", "*وضع", "күй"],
+        Danger::Close => &[
+            "*закр", "*выйд", "*выход", "*заверш", "*убер", "*выключ", "*выруб", "*прибей", "close", "quit", "exit", "kill", "shut", "end$", "schlie", "beend", "zumach", "mach", "cierr", "cerrar", "sal", "quita", "termina",
+            "ferm", "quitt", "arrêt", "arret", "termine", "fech", "encerr", "sai", "mata", "*关", "*退出", "*结束", "*閉じ", "*閉め", "*終了", "*消し", "*落と", "*बंद", "*निकल", "*أغلق", "*اغلق", "*سكر", "*اقفل", "*أنه", "*إنهاء", "*انهاء", "*жап", "*жау", "*шық", "*шығ", "*таста", "*өшір", "*тоқтат",
+        ],
+        Danger::Press => &[
+            "*нажм", "*нажа", "*клик", "*тыкн", "*ткни", "*вкладк", "click", "press", "tap", "hit", "close", "klick", "drück", "druck", "schlie", "clic", "puls", "presion", "cierr", "cliqu", "appui", "ferm", "clica", "aperta", "press", "fech",
+            "*点击", "*点一下", "*按", "*单击", "*关闭", "*关掉", "*クリック", "*押し", "*押す", "*閉じ", "*タップ", "*क्लिक", "*दबा", "*बंद", "*اضغط", "*انقر", "*أغلق", "*اغلق", "*бас", "*жап", "*шерт",
+        ],
+        Danger::Remove => &[
+            "*удал", "*вычерк", "*вычеркн", "*убер", "*сотр", "*стер", "*очист", "*выкин", "remove", "delete", "cross", "clear", "erase", "take", "scratch", "drop", "check", "lösch", "entfern", "streich", "nimm", "quita", "borra", "elimina", "tacha", "saca",
+            "supprim", "retir", "efface", "enlèv", "enlev", "raye", "barre", "vire", "remov", "apag", "tira", "tire", "exclu", "risc", "*删", "*去掉", "*划掉", "*移除", "*清除", "*清空", "*削除", "*消", "*外し", "*外す", "*हटा", "*मिटा", "*निकाल", "*काट",
+            "*احذف", "*امسح", "*ازل", "*أزل", "*شيل", "*اشطب", "*امح", "*өшір", "*жой", "*алып таста", "*сыз",
+        ],
+        Danger::Forget => &[
+            "*забуд", "*забыв", "*сотр", "*стер", "*удал", "*выкин", "forget", "delete", "erase", "remove", "vergiss", "vergess", "lösch", "olvid", "borra", "elimina", "oubli", "efface", "supprim", "esque", "esquec", "apag", "exclu", "remov",
+            "*忘", "*删", "*不要记", "*别记", "*忘れ", "*削除", "*消し", "*भूल", "*हटा", "*मिटा", "*انس", "*امسح", "*احذف", "*ұмыт", "*өшір", "*жой",
+        ],
     }
 }
 
@@ -61,15 +83,21 @@ fn dangers(call: &ToolCall, ctx: &Context) -> Vec<Danger> {
         ToolCall::System(SystemOp::Sleep) => vec![Danger::Sleep],
         ToolCall::NotesRecord { .. } => vec![Danger::Note],
         ToolCall::ModeRun { .. } | ToolCall::ModeSave { .. } => vec![Danger::Mode],
+        ToolCall::CloseApp { .. } | ToolCall::CloseHeavy { .. } => vec![Danger::Close],
+        ToolCall::UiAct { action: super::screenhelp::UiAction::Click | super::screenhelp::UiAction::CloseTab, .. } => vec![Danger::Press],
+        ToolCall::ListRemove { .. } => vec![Danger::Remove],
+        ToolCall::MemoryRemove { .. } => vec![Danger::Forget],
         ToolCall::RunAction { action_id } => ctx.guarded.iter().filter(|(id, _)| id == action_id).map(|(_, d)| *d).collect(),
         _ => Vec::new(),
     }
 }
 
-/// A choice of the model that the phrase does not allow.
-pub fn refused(v: &Validated, phrase: &str, ctx: &Context) -> bool {
+/// A choice of the model that the phrase does not allow: a dangerous one without its word, or one on a phrase that
+/// negates or asks (T36.4).
+pub fn refused(v: &Validated, phrase: &str, ctx: &Context, table: &Table) -> bool {
+
     let d = dangers(&v.call, ctx);
-    !d.is_empty() && !d.iter().any(|d| said(*d, phrase))
+    !d.is_empty() && (!d.iter().any(|d| said(*d, phrase)) || table.hedged(phrase))
 }
 
 /// The one action whose name or button the phrase says, with or without "show", "open", "start"; or the action that shows
@@ -101,7 +129,8 @@ pub fn named(phrase: &str, ctx: &Context, table: &Table) -> Option<RawCall> {
             _ => return None,
         }
     }
-    if !table.desktop_phrases().iter().any(|p| readings.contains(p)) {
+    let bare = table.without_fillers(phrase).map(|b| tokens(&b));
+    if !table.desktop_phrases().iter().any(|p| readings.contains(p) || bare.as_ref() == Some(p)) {
         return None;
     }
     // T36.1: without an action of the user for it, the built-in Win+D.
@@ -304,6 +333,7 @@ mod tests {
     /// Every command of the tables that is dangerous has the word the model would need for it.
     #[test]
     fn the_dangerous_commands_of_every_table_say_their_word() {
+        let mut silent = Vec::new();
         for lang in ["en", "ru", "zh", "hi", "es", "ar", "fr", "pt", "de", "ja", "kk"] {
             let table: serde_json::Value = serde_json::from_str(table_text(lang)).unwrap();
             for intent in table["intents"].as_array().unwrap() {
@@ -312,13 +342,19 @@ mod tests {
                     ("system", Some("sleep")) => Danger::Sleep,
                     ("notes_record", _) => Danger::Note,
                     ("mode_run", _) => Danger::Mode,
+                    ("close_app", _) => Danger::Close,
+                    ("list_remove", _) => Danger::Remove,
+                    ("memory_remove", _) => Danger::Forget,
                     _ => continue,
                 };
                 for pattern in intent["patterns"].as_array().unwrap() {
                     let phrase = pattern.as_str().unwrap().replace("{name}", "x");
-                    assert!(said(danger, &phrase), "{lang} {danger:?}: {phrase}");
+                    if !said(danger, &phrase) {
+                        silent.push(format!("{lang} {danger:?}: {phrase}"));
+                    }
                 }
             }
         }
+        assert!(silent.is_empty(), "{}", silent.join("\n"));
     }
 }

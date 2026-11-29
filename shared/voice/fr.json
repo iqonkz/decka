@@ -44,6 +44,30 @@
     "affiche le bureau",
     "montre le bureau"
   ],
+  "hedges": ["ne", "pas", "jamais", "comment", "pourquoi", "quoi", "qu est", "où", "quand", "quel", "quelle", "est ce que"],
+  "fillers": ["decka", "hé decka", "s il te plaît", "sil te plaît", "sil vous plaît", "s il vous plaît", "peux tu", "pourrais tu", "stp"],
+  "microphone_words": ["micro", "microphone"],
+  "seek_words": ["avance rapide", "rembobine", "secondes", "minute", "minutes"],
+  "model_examples": [
+    ["baisse la luminosité de l'écran", "ask", {"question": "baisse la luminosité de l'écran"}],
+    ["agrandis cette fenêtre en grand", "ask", {"question": "agrandis cette fenêtre"}],
+    ["ajoute des piles à la liste de courses", "list_add", {"list": "courses", "item": "piles"}],
+    ["passe sur chrome", "switch_app", {"name": "Google Chrome"}],
+    ["va sur le site youtube", "open_site", {"domain": "youtube.com"}],
+    ["quels logiciels remplissent la mémoire", "memory_top", {}],
+    ["donne-moi le résumé de la journée", "day_brief", {}],
+    ["corrige les fautes de la sélection", "text_transform", {"op": "fix"}],
+    ["explique-moi ce paragraphe", "text_transform", {"op": "explain"}],
+    ["dis-le de façon plus décontractée", "text_transform", {"op": "casual"}],
+    ["qu'est-ce qui est affiché à l'écran", "screen_ask", {"question": "qu'est-ce qui est affiché à l'écran"}],
+    ["retiens que ma voiture est rouge", "memory_add", {"text": "ma voiture est rouge"}],
+    ["lis-moi la sélection", "read_aloud", {}],
+    ["sur quel écran est cette fenêtre", "which_monitor", {}],
+    ["quelles réunions ai-je aujourd'hui", "calendar", {"when": "today"}],
+    ["pourquoi la compilation a échoué dans cette fenêtre", "screen_ask", {"question": "pourquoi la compilation a échoué dans cette fenêtre"}],
+    ["avance la chanson d'une minute", "ask", {"question": "avance la chanson d'une minute"}]
+  ],
+  "power_phrases": ["éteins l ordinateur", "éteins le pc", "arrête le pc", "arrête l ordinateur", "redémarre l ordinateur", "redémarre le pc", "redémarrage windows"],
   "intents": [
     {
       "tool": "volume",
@@ -55,7 +79,8 @@
         "plus fort",
         "augmente le volume",
         "monter le volume",
-        "monte le volume"
+        "monte le volume",
+        "monte le sons"
       ]
     },
     {
@@ -68,7 +93,9 @@
         "moins fort",
         "diminue le volume",
         "baisse un peu le son",
-        "baisser le son"
+        "baisser le son",
+        "réduis le volume",
+        "baisse un peu le volume"
       ]
     },
     {
@@ -79,7 +106,10 @@
       "patterns": [
         "coupe le son",
         "silence",
-        "activer le son"
+        "activer le son",
+        "mode muet",
+        "désactive le son",
+        "mets le pc en silencieux"
       ]
     },
     {
@@ -89,7 +119,8 @@
       },
       "patterns": [
         "mets de la musique",
-        "lance la musique"
+        "lance la musique",
+        "reprends la lecture"
       ]
     },
     {
@@ -101,7 +132,8 @@
         "lecture",
         "pause",
         "reprendre",
-        "arrêter"
+        "arrêter",
+        "mets en pose"
       ]
     },
     {
@@ -112,7 +144,8 @@
       "patterns": [
         "piste suivante",
         "morceau suivant",
-        "chanson suivante"
+        "chanson suivante",
+        "passe cette chanson"
       ]
     },
     {
@@ -122,7 +155,10 @@
       },
       "patterns": [
         "piste précédente",
-        "morceau précédent"
+        "morceau précédent",
+        "reviens à la chanson précédente",
+        "reviens à la piste davant",
+        "chanson précédente"
       ]
     },
     {
@@ -201,7 +237,10 @@
       "patterns": [
         "minuteur de {n} minutes",
         "mets un minuteur de {n} minutes",
-        "programme un minuteur de {n} minutes"
+        "programme un minuteur de {n} minutes",
+        "minuteur {n} min",
+        "minuteur de sommeil {n} minutes",
+        "chrono {n} minutes"
       ]
     },
     {
@@ -212,7 +251,8 @@
       "patterns": [
         "verrouille le pc",
         "verrouille l'ordinateur",
-        "verrouiller l'écran"
+        "verrouiller l'écran",
+        "mets le verrouillage"
       ]
     },
     {
@@ -224,7 +264,8 @@
         "mets en veille le pc",
         "veille ordinateur",
         "mets le pc en veille maintenant",
-        "mets le pc en veille"
+        "mets le pc en veille",
+        "mode veille"
       ]
     },
     {
@@ -238,7 +279,8 @@
         "écris plus poliment",
         "reformule poliment",
         "encore plus poli",
-        "plus courtois"
+        "plus courtois",
+        "reformuler cet email de manière plus chaleureuse"
       ]
     },
     {
@@ -252,7 +294,8 @@
         "raccourcis le texte",
         "plus concis",
         "encore plus court",
-        "raccourcis"
+        "raccourcis",
+        "élague ce paragraphe pour aller droit au but"
       ]
     },
     {
@@ -264,7 +307,10 @@
         "corrige les fautes",
         "corrige les erreurs",
         "corrige la grammaire",
-        "corrige ce texte"
+        "corrige ce texte",
+        "corrige l'orthographe",
+        "relis ce texte",
+        "vérifie l'orthographe et la grammaire de ce message sélectionné"
       ]
     },
     {
@@ -276,7 +322,8 @@
         "rends-le plus formel",
         "plus formel",
         "style formel",
-        "écris formellement"
+        "écris formellement",
+        "adapte ce brouillon au registre d'une communication d'entreprise"
       ]
     },
     {
@@ -288,7 +335,8 @@
         "rends-le plus familier",
         "plus décontracté",
         "style informel",
-        "écris plus simplement"
+        "écris plus simplement",
+        "tourne cette phrase comme une discussion informelle entre collègues"
       ]
     },
     {
@@ -300,7 +348,8 @@
         "résume ceci",
         "fais un résumé",
         "résume le texte",
-        "résumé court"
+        "résumé court",
+        "dégage les idées directrices de ce long article"
       ]
     },
     {
@@ -312,7 +361,8 @@
         "explique ceci",
         "explique le texte",
         "qu'est-ce que cela veut dire",
-        "explique-moi"
+        "explique-moi",
+        "méclairer sur la signification de ce passage"
       ]
     },
     {
@@ -355,7 +405,8 @@
         "affiche les rappels",
         "mes rappels",
         "ouvre les rappels",
-        "liste des rappels"
+        "liste des rappels",
+        "donne-moi la liste de toutes les alertes programmées"
       ]
     },
     {
@@ -388,7 +439,10 @@
         "résumé du jour",
         "qu'ai-je aujourd'hui",
         "briefing du jour",
-        "ma journée"
+        "ma journée",
+        "résumé de la journée",
+        "mon programme du jour",
+        "fais-moi un point rapide sur ma journée et mes notifications"
       ]
     },
     {
@@ -415,7 +469,10 @@
         "when": "today"
       },
       "patterns": [
-        "calendrier du jour"
+        "calendrier du jour",
+        "regarde mon agenda",
+        "quoi dans le calendrier",
+        "mes réunions aujourd'hui"
       ]
     },
     {
@@ -463,7 +520,12 @@
       "patterns": [
         "quel temps fait-il",
         "quelle est la météo",
-        "météo actuelle"
+        "météo actuelle",
+        "il pleut aujourd'hui",
+        "météo de demain",
+        "météo du jour",
+        "prévisions pour demain",
+        "quel temps fera t il demain"
       ]
     },
     {
@@ -474,7 +536,10 @@
       "patterns": [
         "charge du processeur",
         "utilisation cpu",
-        "état du processeur"
+        "état du processeur",
+        "combien prend le cpu",
+        "utilisation du processeur",
+        "charge cpu"
       ]
     },
     {
@@ -586,7 +651,8 @@
         "quel jour sommes-nous",
         "quelle est la date",
         "on est quel jour",
-        "quelle date sommes-nous"
+        "quelle date sommes-nous",
+        "date du jour"
       ]
     },
     {
@@ -608,7 +674,8 @@
       "patterns": [
         "affiche les paroles",
         "montre les paroles",
-        "afficher les paroles"
+        "afficher les paroles",
+        "ouvre les paroles"
       ]
     },
     {
@@ -701,7 +768,8 @@
       },
       "patterns": [
         "défile vers le bas",
-        "descends la page"
+        "descends la page",
+        "scroll en bas"
       ]
     },
     {
@@ -721,7 +789,8 @@
       },
       "patterns": [
         "ferme longlet",
-        "fermer cet onglet"
+        "fermer cet onglet",
+        "fermer l'onglet actif"
       ]
     },
     {
@@ -742,7 +811,9 @@
       "tool": "read_aloud",
       "patterns": [
         "lis à voix haute",
-        "lire à haute voix"
+        "lire à haute voix",
+        "fais la lecture vocale",
+        "lis ce texte"
       ]
     },
     {
@@ -767,7 +838,10 @@
       },
       "patterns": [
         "fais une capture d'écran",
-        "capture écran"
+        "capture écran",
+        "capture decran",
+        "screenshot",
+        "prends une capture"
       ]
     },
     {
@@ -782,7 +856,8 @@
         "mode": "light"
       },
       "patterns": [
-        "active le thème clair windows"
+        "active le thème clair windows",
+        "désactiver le thème sombre"
       ]
     },
     {
@@ -791,7 +866,10 @@
         "mode": "dark"
       },
       "patterns": [
-        "active le thème sombre windows"
+        "active le thème sombre windows",
+        "windows en mode sombre",
+        "passe au thème noir",
+        "active le thème sombre"
       ]
     },
     {
@@ -800,7 +878,10 @@
         "op": "start"
       },
       "patterns": [
-        "démarrer la note de réunion"
+        "démarrer la note de réunion",
+        "enregistre une note",
+        "démarre la prise de note",
+        "commence une note de réunion"
       ]
     },
     {
@@ -809,14 +890,18 @@
         "op": "stop"
       },
       "patterns": [
-        "arrêter la note"
+        "arrêter la note",
+        "arrêter l'enregistrement de note"
       ]
     },
     {
       "tool": "memory_top",
       "patterns": [
         "qu'est-ce qui consomme la mémoire",
-        "utilisation de la ram"
+        "utilisation de la ram",
+        "top ram",
+        "qui mange la ram",
+        "qu'est ce qui prend la mémoire"
       ]
     },
     {
@@ -866,6 +951,59 @@
         "change de voix",
         "autre voix"
       ]
+    },
+    {
+      "tool": "dictate",
+      "patterns": [
+        "lance la dictée",
+        "écris ce que je dis",
+        "commence la dictée",
+        "dicte du texte"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {"op": "shuffle"},
+      "patterns": [
+        "lecture aléatoire",
+        "mélange les titres",
+        "désactiver le shuffle"
+      ]
+    },
+    {
+      "tool": "volume",
+      "args": {"op": "set"},
+      "patterns": [
+        "mets le volume à {n}",
+        "règle le volume sur {n}",
+        "son à {n} pour cent"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {"op": "repeat"},
+      "patterns": [
+        "mets en boucle",
+        "désactiver la répétition",
+        "répéter le titre"
+      ]
+    },
+    {
+      "tool": "which_monitor",
+      "patterns": [
+        "sur quel écran suis-je",
+        "quel moniteur est actif",
+        "c'est sur quel écran",
+        "sur quel écran est cette fenêtre"
+      ]
+    },
+    {
+      "tool": "window_other_monitor",
+      "patterns": [
+        "passe sur l'autre écran",
+        "déplace la fenêtre sur l'autre écran",
+        "envoie sur le deuxième moniteur"
+      ]
     }
   ],
   "guide_controls": {
@@ -878,6 +1016,9 @@
       "précédent"
     ],
     "stop": [
+      "arrêter le guide",
+      "arrête le guide",
+      "ferme le guide",
       "stop",
       "arrêter"
     ],

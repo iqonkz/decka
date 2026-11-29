@@ -710,8 +710,15 @@ mod tests {
         assert_eq!(done, Ok(()));
         let took = asked.unwrap();
         assert!(took >= Duration::from_millis(1500) && took < Duration::from_millis(1700), "{took:?}");
-        std::thread::sleep(Duration::from_millis(500));
-        let told = std::fs::read_to_string(dir.path().join("told.txt")).unwrap();
+        // The stand-in writes what it is told a moment later.
+        let until = Instant::now() + Duration::from_secs(10);
+        let told = loop {
+            let told = std::fs::read_to_string(dir.path().join("told.txt")).unwrap_or_default();
+            if told.lines().count() >= 3 || Instant::now() >= until {
+                break told;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        };
         assert_eq!(told.lines().collect::<Vec<_>>(), ["start 5 1", "finish 5", "stop"]);
     }
 

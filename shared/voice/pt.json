@@ -45,8 +45,35 @@
     "minimizar todas as janelas",
     "minimize todas as janelas",
     "mostrar a área de trabalho",
-    "mostre a área de trabalho"
+    "mostre a área de trabalho",
+    "minimiza tudo",
+    "esconde todas as janelas",
+    "mostra a área de trabalho"
   ],
+  "hedges": ["não", "nunca", "como", "por que", "porque", "o que", "onde", "quando", "qual"],
+  "fillers": ["decka", "ei decka", "por favor", "pode", "você pode"],
+  "microphone_words": ["microfone", "mic"],
+  "seek_words": ["retrocede", "segundos", "minuto", "minutos"],
+  "model_examples": [
+    ["diminui o brilho do monitor", "ask", {"question": "diminui o brilho do monitor"}],
+    ["maximiza esta janela", "ask", {"question": "maximiza esta janela"}],
+    ["coloca pilhas na lista de compras", "list_add", {"list": "compras", "item": "pilhas"}],
+    ["pula para o chrome", "switch_app", {"name": "Google Chrome"}],
+    ["entra no site do youtube", "open_site", {"domain": "youtube.com"}],
+    ["quais programas estão enchendo a memória", "memory_top", {}],
+    ["me dá o resumo do dia", "day_brief", {}],
+    ["corrige os erros do texto selecionado", "text_transform", {"op": "fix"}],
+    ["me explica este parágrafo", "text_transform", {"op": "explain"}],
+    ["deixa isso mais informal", "text_transform", {"op": "casual"}],
+    ["o que aparece na tela", "screen_ask", {"question": "o que aparece na tela"}],
+    ["lembra que meu carro é vermelho", "memory_add", {"text": "meu carro é vermelho"}],
+    ["leia o que está selecionado", "read_aloud", {}],
+    ["em que tela está esta janela", "which_monitor", {}],
+    ["que reuniões tenho hoje", "calendar", {"when": "today"}],
+    ["por que a compilação falhou nesta janela", "screen_ask", {"question": "por que a compilação falhou nesta janela"}],
+    ["avança a música um minuto", "ask", {"question": "avança a música um minuto"}]
+  ],
+  "power_phrases": ["desliga o computador", "desliga o pc", "desligue o computador", "reinicia o computador", "reinicia o pc", "reiniciar o computador"],
   "intents": [
     {
       "tool": "volume",
@@ -56,7 +83,9 @@
       "patterns": [
         "aumentar volume",
         "mais alto",
-        "aumenta o som"
+        "aumenta o som",
+        "sobe o som",
+        "aumenta o volumi"
       ]
     },
     {
@@ -67,7 +96,9 @@
       "patterns": [
         "diminuir volume",
         "mais baixo",
-        "abaixa o som"
+        "abaixa o som",
+        "diminui o som",
+        "abaixa o volume"
       ]
     },
     {
@@ -78,7 +109,9 @@
       "patterns": [
         "mutar",
         "silenciar",
-        "ativar som"
+        "ativar som",
+        "coloca no mudo",
+        "tira o som"
       ]
     },
     {
@@ -88,7 +121,9 @@
       },
       "patterns": [
         "coloca música",
-        "tocar música"
+        "tocar música",
+        "solta o som",
+        "continua a música"
       ]
     },
     {
@@ -103,7 +138,9 @@
         "continuar",
         "pause a reprodução agora",
         "pause a reprodução",
-        "pausar reprodução"
+        "pausar reprodução",
+        "para a música",
+        "pauza a música"
       ]
     },
     {
@@ -114,7 +151,9 @@
       "patterns": [
         "próxima faixa",
         "próxima música",
-        "avançar"
+        "avançar",
+        "toca a próxima",
+        "pula essa música"
       ]
     },
     {
@@ -124,7 +163,8 @@
       },
       "patterns": [
         "faixa anterior",
-        "música anterior"
+        "música anterior",
+        "música de antes"
       ]
     },
     {
@@ -203,7 +243,11 @@
       "patterns": [
         "temporizador de {n} minutos",
         "definir temporizador de {n} minutos",
-        "coloca um temporizador de {n} minutos"
+        "coloca um temporizador de {n} minutos",
+        "cronômetro {n} minutos",
+        "timer de sono de {n} minutos",
+        "timer de {n} min",
+        "coloca um timer de {n} minutos"
       ]
     },
     {
@@ -216,7 +260,8 @@
         "bloquear computador",
         "bloquear tela",
         "bloqueia a tela do computador",
-        "bloqueia a tela"
+        "bloqueia a tela",
+        "bloqueia o pc"
       ]
     },
     {
@@ -228,7 +273,9 @@
         "suspender pc",
         "colocar computador em suspensão",
         "suspender o computador agora",
-        "suspender o computador"
+        "suspender o computador",
+        "coloca o pc para dormir",
+        "modo de suspensão"
       ]
     },
     {
@@ -242,7 +289,8 @@
         "escreva com mais educação",
         "reescreva educadamente",
         "ainda mais educado",
-        "mais gentil"
+        "mais gentil",
+        "você poderia reescrever esta mensagem com mais gentileza"
       ]
     },
     {
@@ -256,7 +304,8 @@
         "encurte o texto",
         "mais conciso",
         "ainda mais curto",
-        "encurte"
+        "encurte",
+        "enxugue este parágrafo deixando apenas o essencial"
       ]
     },
     {
@@ -268,7 +317,11 @@
         "corrija os erros",
         "corrija a gramática",
         "corrija este texto",
-        "arrume os erros"
+        "arrume os erros",
+        "arruma o texto",
+        "corrige os erros do texto",
+        "revisa a gramática",
+        "faça uma revisão de concordância e pontuação neste trecho"
       ]
     },
     {
@@ -280,7 +333,8 @@
         "deixe mais formal",
         "mais formal",
         "estilo formal",
-        "escreva formalmente"
+        "escreva formalmente",
+        "passe este texto para uma redação corporativa formal"
       ]
     },
     {
@@ -292,7 +346,8 @@
         "deixe mais casual",
         "mais informal",
         "escreva casualmente",
-        "mais descontraído"
+        "mais descontraído",
+        "deixe essa frase soar descontraída como um bate-papo"
       ]
     },
     {
@@ -304,7 +359,8 @@
         "resuma isso",
         "faça um resumo",
         "resuma o texto",
-        "resumo breve"
+        "resumo breve",
+        "destaque os pontos principais desta publicação"
       ]
     },
     {
@@ -316,7 +372,8 @@
         "explique isso",
         "explique o texto",
         "o que significa isso",
-        "me explique"
+        "me explique",
+        "esclareça o significado deste termo selecionado"
       ]
     },
     {
@@ -359,7 +416,10 @@
         "mostre os lembretes",
         "meus lembretes",
         "abra os lembretes",
-        "lista de lembretes"
+        "lista de lembretes",
+        "quais lembretes tenho",
+        "apresente a relação completa de todos os meus lembretes",
+        "abre lembretes"
       ]
     },
     {
@@ -394,7 +454,8 @@
         "resumo do dia",
         "o que tenho hoje",
         "briefing diário",
-        "meu dia"
+        "meu dia",
+        "apresente um panorama dos meus compromissos de hoje"
       ]
     },
     {
@@ -421,7 +482,10 @@
         "when": "today"
       },
       "patterns": [
-        "calendário de hoje"
+        "calendário de hoje",
+        "olha meu calendário",
+        "agenda de hoje",
+        "quais reuniões tenho hoje"
       ]
     },
     {
@@ -470,7 +534,11 @@
       "patterns": [
         "como está o tempo",
         "qual é o clima",
-        "como está o clima hoje"
+        "como está o clima hoje",
+        "vai chover hoje",
+        "previsão para amanhã",
+        "tempo amanhã",
+        "previsão de hoje"
       ]
     },
     {
@@ -481,7 +549,10 @@
       "patterns": [
         "uso da cpu",
         "carga do processador",
-        "status da cpu"
+        "status da cpu",
+        "carga da cpu",
+        "como está a cpu",
+        "uso do processador"
       ]
     },
     {
@@ -580,7 +651,9 @@
       "patterns": [
         "que horas são",
         "que horas são agora",
-        "me diga as horas"
+        "me diga as horas",
+        "qual é o horário",
+        "me diz a hora"
       ]
     },
     {
@@ -591,7 +664,8 @@
       "patterns": [
         "que dia é hoje",
         "qual é a data de hoje",
-        "que dia da semana é hoje"
+        "que dia da semana é hoje",
+        "fala a data"
       ]
     },
     {
@@ -602,7 +676,8 @@
       "patterns": [
         "esconda a letra",
         "oculte a letra",
-        "ocultar letras"
+        "ocultar letras",
+        "esconder letras"
       ]
     },
     {
@@ -613,7 +688,9 @@
       "patterns": [
         "mostre a letra",
         "exiba a letra",
-        "mostrar letras"
+        "mostrar letras",
+        "abre a letra da música",
+        "exibe a letra"
       ]
     },
     {
@@ -706,7 +783,10 @@
       },
       "patterns": [
         "role para baixo",
-        "desça a página"
+        "desça a página",
+        "rola para baixo",
+        "scroll pra baixo",
+        "desce a página"
       ]
     },
     {
@@ -726,7 +806,8 @@
       },
       "patterns": [
         "feche a aba",
-        "fechar esta aba"
+        "fechar esta aba",
+        "fechar aba atual"
       ]
     },
     {
@@ -747,7 +828,11 @@
       "tool": "read_aloud",
       "patterns": [
         "leia em voz alta",
-        "ler seleção em voz alta"
+        "ler seleção em voz alta",
+        "lê em voz alta",
+        "ler em voz alta",
+        "fala o texto selecionado",
+        "lê isso aqui"
       ]
     },
     {
@@ -772,7 +857,10 @@
       },
       "patterns": [
         "tire um print",
-        "captura de tela"
+        "captura de tela",
+        "tira um prnt",
+        "tira um print",
+        "faz um screenshot"
       ]
     },
     {
@@ -787,7 +875,8 @@
         "mode": "light"
       },
       "patterns": [
-        "ativar tema claro do windows"
+        "ativar tema claro do windows",
+        "desligar tema escuro"
       ]
     },
     {
@@ -796,7 +885,10 @@
         "mode": "dark"
       },
       "patterns": [
-        "ativar tema escuro do windows"
+        "ativar tema escuro do windows",
+        "windows no modo escuro",
+        "ativa o tema escuro",
+        "muda pro tema escuro"
       ]
     },
     {
@@ -805,7 +897,10 @@
         "op": "start"
       },
       "patterns": [
-        "iniciar nota de reunião"
+        "iniciar nota de reunião",
+        "inicia gravação de nota",
+        "começa uma nota de reunião",
+        "grava uma nota"
       ]
     },
     {
@@ -821,7 +916,10 @@
       "tool": "memory_top",
       "patterns": [
         "o que está consumindo memória",
-        "uso de memória ram"
+        "uso de memória ram",
+        "o que come ram",
+        "top memória",
+        "o que está usando memória"
       ]
     },
     {
@@ -871,6 +969,63 @@
         "mude a voz",
         "outra voz"
       ]
+    },
+    {
+      "tool": "volume",
+      "args": {"op": "set"},
+      "patterns": [
+        "volume em {n}",
+        "ajusta o volume para {n}",
+        "som em {n} por cento",
+        "definir o volume para {n} por cento"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {"op": "shuffle"},
+      "patterns": [
+        "modo aleatório",
+        "embaralha as músicas",
+        "desativar aleatório",
+        "ativa o shuffle"
+      ]
+    },
+    {
+      "tool": "dictate",
+      "patterns": [
+        "ditar texto",
+        "inicia o ditado",
+        "iniciar o ditado",
+        "digita o que eu falar"
+      ]
+    },
+    {
+      "tool": "which_monitor",
+      "patterns": [
+        "qual monitor é este",
+        "onde está essa janela",
+        "qual tela é essa",
+        "em qual monitor está"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {"op": "repeat"},
+      "patterns": [
+        "desativar repetição",
+        "coloca no repeat",
+        "repetir música",
+        "repete essa faixa"
+      ]
+    },
+    {
+      "tool": "window_other_monitor",
+      "patterns": [
+        "passa para outro display",
+        "move a janela para o outro monitor",
+        "joga na segunda tela",
+        "mover janela para o outro monitor"
+      ]
     }
   ],
   "guide_controls": {
@@ -883,6 +1038,9 @@
       "anterior"
     ],
     "stop": [
+      "parar o guia",
+      "para o guia",
+      "fechar o guia",
       "parar",
       "cancelar"
     ],

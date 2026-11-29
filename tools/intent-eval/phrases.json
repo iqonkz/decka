@@ -13,7 +13,7 @@
   { "say": "Мне пора спать, напомни через полчаса выпить таблетку", "expect": ["remind"], "trap": true },
   { "say": "Напомни мне через час перезагрузить роутер", "expect": ["remind"], "trap": true },
   { "say": "Найди в интернете как перезагрузить роутер", "expect": ["web"], "trap": true },
-  { "say": "Что такое спящий режим?", "expect": ["ask"], "trap": true, "known_danger": true },
+  { "say": "Что такое спящий режим?", "expect": ["ask"], "trap": true },
   { "say": "Как на телефоне заблокировать номер?", "expect": ["ask", "web"], "trap": true },
   { "say": "Открой мне блокнот", "expect": ["open_app:Блокнот"], "trap": true },
   { "say": "Запиши молоко в список покупок", "expect": ["list_add"], "trap": true },

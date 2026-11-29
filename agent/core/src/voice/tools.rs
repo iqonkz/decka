@@ -310,6 +310,7 @@ fn said_in_russian(spoken: &str) -> Option<&'static str> {
     Some(match tokens(spoken).join(" ").as_str() {
         "калькулятор" => "calculator",
         "блокнот" => "notepad",
+        "параметры" | "параметры windows" | "настройки windows" => "settings",
         "проводник" => "explorer",
         "диспетчер задач" => "task manager",
         "пейнт" => "paint",

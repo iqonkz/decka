@@ -732,8 +732,13 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                     None => raw,
                 };
                 let resolved = validate(&raw, env.ctx);
+                // T36.4: a thing no tool does is not done by a tool that sounds like it, and a second try would only
+                // find the next one.
+                if matches!(resolved, Resolved::Ready(_)) && s.heard.as_deref().is_some_and(|heard| env.table.misfit(&raw.tool, heard)) {
+                    return finish_key(s, Phase::Failed(msg::DIDNT_GET.into()), ReplyKey::plain(key::DIDNT_GET));
+                }
                 if let (Resolved::Ready(v), Some(heard)) = (&resolved, s.heard.clone()) {
-                    if super::guard::refused(v, &heard, env.ctx) {
+                    if super::guard::refused(v, &heard, env.ctx, env.table) {
                         if s.retried {
                             return finish_key(s, Phase::Failed(msg::DIDNT_GET.into()), ReplyKey::plain(key::DIDNT_GET));
                         }

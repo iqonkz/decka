@@ -1,70 +1,124 @@
-//! T36.4: how often the local model ends a Russian phrase in the right command (`tools/intent-eval/phrases.json`).
-//! Every phrase is measured twice: through the whole path of a request (table, names, model, checks) and with the model
-//! alone. Nothing is run. The `llama-server` is started by hand (see `tools/intent-eval/README.md`):
+//! T36.4: how often a phrase ends in the right command, on the local model: every set of `shared/voice/eval` and the
+//! owner's set of `tools/intent-eval/phrases.json` through the whole path of a request. Nothing is run. The
+//! `llama-server` is started by hand (see `tools/intent-eval/README.md`):
 //!
-//!   cargo run -p decka-core --release --example intent_eval -- --port <p> --key <k> [--record] [--verbose]
+//!   cargo run -p decka-core --release --example intent_eval -- --port <p> --key <k> [--lang ru,en,...] [--no-ai]
+//!       [--record] [--report <file.json>] [--verbose]
+//!
+//! `--set owner` measures only the owner's set; `--record` writes the answers of the model for it to `recorded.json`;
+//! `--request "<phrase>"` prints the request that would be sent for a phrase of the owner's PC.
 
 use std::collections::BTreeMap;
+use std::time::{Duration, Instant};
 
-use decka_core::voice::intent_eval::{cases, context, model_alone, run, table, Outcome, LANG};
+use decka_core::voice::intent_eval::{cases, context, eval_cases, eval_context, intent, run, table_for, Case, Outcome};
 use decka_core::voice::llm::ask_at;
+
+const LANGS: [&str; 11] = ["ru", "en", "es", "de", "fr", "pt", "zh", "hi", "ar", "ja", "kk"];
+
+fn percentile(times: &mut [Duration], p: f64) -> f64 {
+    if times.is_empty() {
+        return 0.0;
+    }
+    times.sort_unstable();
+    times[((times.len() - 1) as f64 * p).round() as usize].as_secs_f64() * 1000.0
+}
 
 #[tokio::main(flavor = "multi_thread")]
 async fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let get = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned();
-    let port: u16 = get("--port").and_then(|p| p.parse().ok()).expect("--port");
-    let key = get("--key").unwrap_or_default();
     let flag = |name: &str| args.iter().any(|a| a == name);
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/intent-eval");
-    let cases = cases(&std::fs::read_to_string(dir.join("phrases.json")).expect("phrases")).expect("phrases parse");
-    let (table, ctx) = (table(), context());
-    // The request of one phrase as JSON, to try descriptions against the server by hand.
     if let Some(phrase) = get("--request") {
-        println!("{}", decka_core::voice::llm::request_body(&phrase, &ctx, LANG));
+        println!("{}", decka_core::voice::llm::request_body(&phrase, &context(), "ru"));
         return;
+    }
+    let no_ai = flag("--no-ai");
+    let port: u16 = get("--port").and_then(|p| p.parse().ok()).unwrap_or(0);
+    let key = get("--key").unwrap_or_default();
+    assert!(no_ai || port != 0, "--port <p> or --no-ai");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let wanted = get("--lang");
+    let asked_for = |l: &str| wanted.as_deref().is_none_or(|w| w.split(',').any(|x| x == l));
+    let mut sets: Vec<(String, &str, Vec<Case>)> = Vec::new();
+    if get("--set").as_deref() != Some("owner") {
+        for lang in LANGS.iter().filter(|l| asked_for(l)) {
+            let text = std::fs::read_to_string(root.join(format!("shared/voice/eval/{lang}.json"))).expect("the set");
+            sets.push((lang.to_string(), lang, eval_cases(&text).expect("the set parses")));
+        }
+    }
+    if asked_for("ru") {
+        let text = std::fs::read_to_string(root.join("tools/intent-eval/phrases.json")).expect("phrases");
+        sets.push(("owner (ru)".into(), "ru", cases(&text).expect("phrases parse")));
     }
     let handle = tokio::runtime::Handle::current();
     let mut recorded: BTreeMap<String, Vec<serde_json::Value>> = BTreeMap::new();
-    let mut totals = [(0usize, 0usize, 0usize, 0usize); 2]; // correct, dangerous, traps correct, by table
-    let mut slowest = std::time::Duration::ZERO;
-    for case in &cases {
-        let mut answers = Vec::new();
-        let whole: Outcome = tokio::task::block_in_place(|| {
-            run(case, &table, &ctx, |text, ctx| {
-                let began = std::time::Instant::now();
-                let answer = handle.block_on(ask_at(port, &key, text, ctx, LANG));
-                slowest = slowest.max(began.elapsed());
-                answers.push(answer.as_ref().map_or_else(|| serde_json::json!({}), |(c, _)| serde_json::json!({ "tool": c.tool, "args": c.args })));
-                answer
-            })
-        });
-        if !answers.is_empty() {
-            recorded.insert(case.say.clone(), answers);
-        }
-        let raw = ask_at(port, &key, &case.say, &ctx, LANG).await.map(|(c, _)| c);
-        let alone = model_alone(case, &table, &ctx, raw.clone());
-        for (i, out) in [&whole, &alone].into_iter().enumerate() {
-            totals[i].0 += usize::from(out.correct);
-            totals[i].1 += usize::from(out.dangerous);
-            totals[i].2 += usize::from(case.trap && out.correct);
-            totals[i].3 += usize::from(out.asked == 0);
-        }
-        if flag("--verbose") && (!whole.correct || !alone.correct) {
-            let mark = |o: &Outcome| format!("{}{}", if o.correct { "ok" } else if o.dangerous { "DANGER " } else { "wrong " }, if o.correct { String::new() } else { o.label.clone().unwrap_or_else(|| "nothing".into()) });
-            println!("{} | asked {} | whole: {} | model: {} | wanted {:?} | raw {:?}", case.say, whole.asked, mark(&whole), mark(&alone), case.expect, raw.map(|c| format!("{} {}", c.tool, c.args)));
-        }
-    }
-    let n = cases.len();
-    let traps = cases.iter().filter(|c| c.trap).count();
-    println!("\n| path | phrases | correct | accuracy | traps correct | dangerous errors | without the model |");
+    let mut per_intent: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut failures = Vec::new();
+    let (mut table_times, mut model_times): (Vec<Duration>, Vec<Duration>) = (Vec::new(), Vec::new());
+    println!("| set | phrases | correct | accuracy | without the model | negatives right | dangerous errors |");
     println!("|---|---|---|---|---|---|---|");
-    for (name, (correct, danger, trap_ok, by_table)) in ["whole request", "model alone"].into_iter().zip(totals) {
-        println!("| {name} | {n} | {correct} | {:.1}% | {trap_ok}/{traps} | {danger} | {by_table} |", correct as f64 * 100.0 / n as f64);
+    for (name, lang, set) in &sets {
+        let owner = name.starts_with("owner");
+        let table = table_for(lang);
+        let ctx = if owner { context() } else { eval_context(lang) };
+        let (mut correct, mut by_table, mut danger, mut negatives, mut negatives_right) = (0, 0, 0, 0, 0);
+        for case in set {
+            let mut answers = Vec::new();
+            let began = Instant::now();
+            let mut model = Duration::ZERO;
+            let out: Outcome = tokio::task::block_in_place(|| {
+                run(case, &table, &ctx, |text, ctx| {
+                    if no_ai {
+                        return None;
+                    }
+                    let asked = Instant::now();
+                    let answer = handle.block_on(ask_at(port, &key, text, ctx, lang));
+                    model += asked.elapsed();
+                    answers.push(answer.as_ref().map_or_else(|| serde_json::json!({}), |(c, _)| serde_json::json!({ "tool": c.tool, "args": c.args })));
+                    answer
+                })
+            });
+            if out.asked == 0 {
+                table_times.push(began.elapsed());
+            } else if !no_ai {
+                model_times.push(model);
+            }
+            if owner && !answers.is_empty() {
+                recorded.insert(case.say.clone(), answers.clone());
+            }
+            correct += usize::from(out.correct);
+            by_table += usize::from(out.asked == 0);
+            danger += usize::from(out.dangerous);
+            negatives += usize::from(case.trap);
+            negatives_right += usize::from(case.trap && out.correct);
+            if !owner {
+                let slot = per_intent.entry(intent(&case.expect)).or_default();
+                slot.0 += usize::from(out.correct);
+                slot.1 += 1;
+            }
+            if !out.correct {
+                failures.push(serde_json::json!({ "set": name, "say": case.say, "expect": format!("{:?}", case.expect), "got": out.label, "asked": out.asked, "dangerous": out.dangerous, "model": answers }));
+                if flag("--verbose") {
+                    println!("  [{name}] {} -> {:?}{} (asked {}), wanted {:?}", case.say, out.label, if out.dangerous { " DANGER" } else { "" }, out.asked, case.expect);
+                }
+            }
+        }
+        println!("| {name} | {} | {correct} | {:.1}% | {by_table} | {negatives_right}/{negatives} | {danger} |", set.len(), correct as f64 * 100.0 / set.len().max(1) as f64);
     }
-    println!("slowest answer of the model: {} ms", slowest.as_millis());
-    if flag("--record") {
-        std::fs::write(dir.join("recorded.json"), serde_json::to_string_pretty(&recorded).expect("json") + "\n").expect("recorded.json");
+    let mut worst: Vec<(&String, &(usize, usize))> = per_intent.iter().filter(|(_, v)| v.1 >= 5).collect();
+    worst.sort_by(|a, b| (a.1 .0 * b.1 .1).cmp(&(b.1 .0 * a.1 .1)).then(b.1 .1.cmp(&a.1 .1)));
+    println!("\nworst intents (all languages):");
+    for (name, (ok, n)) in worst.into_iter().take(10) {
+        println!("  {name}: {ok}/{n}");
+    }
+    println!("\nwithout the model: {} requests, p50 {:.2} ms, p95 {:.2} ms", table_times.len(), percentile(&mut table_times.clone(), 0.5), percentile(&mut table_times, 0.95));
+    println!("with the model: {} requests, p50 {:.0} ms, p95 {:.0} ms", model_times.len(), percentile(&mut model_times.clone(), 0.5), percentile(&mut model_times, 0.95));
+    if let Some(path) = get("--report") {
+        std::fs::write(path, serde_json::to_string_pretty(&failures).expect("json")).expect("report");
+    }
+    if flag("--record") && !recorded.is_empty() {
+        std::fs::write(root.join("tools/intent-eval/recorded.json"), serde_json::to_string_pretty(&recorded).expect("json") + "\n").expect("recorded.json");
         println!("recorded.json: {} phrases", recorded.len());
     }
 }

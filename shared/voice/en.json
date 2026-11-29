@@ -47,9 +47,71 @@
     "minimize all windows",
     "minimize all",
     "show me the desktop",
-    "minimize everything"
+    "minimize everything",
+    "hide all windows"
   ],
+  "hedges": ["monitor", "guide", "dont", "do not", "never", "how", "what", "why", "can i", "should i", "is it", "does", "where", "when", "which", "without"],
+  "fillers": ["decka", "deca", "hey decka", "please", "could you", "can you", "would you"],
+  "microphone_words": ["microphone", "mic"],
+  "seek_words": ["rewind", "skip ahead", "seek", "forward a", "back a", "seconds", "minute", "minutes"],
+  "model_examples": [
+    ["turn the screen brightness down", "ask", {"question": "turn the screen brightness down"}],
+    ["maximize this window", "ask", {"question": "maximize this window"}],
+    ["put batteries on the shopping list", "list_add", {"list": "shopping", "item": "batteries"}],
+    ["jump over to chrome", "switch_app", {"name": "Google Chrome"}],
+    ["bring up the youtube website", "open_site", {"domain": "youtube.com"}],
+    ["which apps are hogging my memory", "memory_top", {}],
+    ["give me my daily summary", "day_brief", {}],
+    ["make the selected text sound relaxed", "text_transform", {"op": "casual"}],
+    ["what does this paragraph mean", "text_transform", {"op": "explain"}],
+    ["show the media page", "go_page", {"name": "Media"}],
+    ["read this out for me", "read_aloud", {}],
+    ["which screen is this window on", "which_monitor", {}],
+    ["what meetings do i have today", "calendar", {"when": "today"}],
+    ["why did the build fail in this window", "screen_ask", {"question": "why did the build fail in this window"}],
+    ["wind the song forward a minute", "ask", {"question": "wind the song forward a minute"}]
+  ],
+  "power_phrases": ["shut down", "shutdown", "turn off the computer", "turn off my computer", "turn off the pc", "power off", "restart the computer", "restart my computer", "restart the pc", "reboot"],
   "intents": [
+    {
+      "tool": "open_site",
+      "args": {"domain": "youtube.com"},
+      "patterns": [
+        "open youtube",
+        "go to youtube",
+        "open youtube dot com",
+        "open youtube com"
+      ]
+    },
+    {
+      "tool": "switch_app",
+      "patterns": [
+        "bring up google {name}"
+      ]
+    },
+    {
+      "tool": "open_app",
+      "patterns": [
+        "open google {name}"
+      ]
+    },
+    {
+      "tool": "which_monitor",
+      "patterns": [
+        "where is this window",
+        "where is the window",
+        "what screen is active"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {"op": "next"},
+      "patterns": [
+        "play the next one",
+        "play next one",
+        "next trak"
+      ]
+    },
     {
       "tool": "volume",
       "args": {
@@ -59,7 +121,9 @@
         "volume up",
         "louder",
         "turn it up",
-        "increase volume"
+        "increase volume",
+        "bump up the sound",
+        "volume app"
       ]
     },
     {
@@ -71,7 +135,8 @@
         "volume down",
         "quieter",
         "turn it down",
-        "lower volume"
+        "lower volume",
+        "lower the sound"
       ]
     },
     {
@@ -99,7 +164,9 @@
         "start the music",
         "put on music",
         "put some music on",
-        "start music"
+        "start music",
+        "resume playback",
+        "ply music"
       ]
     },
     {
@@ -113,7 +180,9 @@
         "pause the music",
         "pause music",
         "play pause",
-        "stop playback"
+        "stop playback",
+        "stop the song",
+        "paws music"
       ]
     },
     {
@@ -136,7 +205,10 @@
       "patterns": [
         "previous track",
         "previous song",
-        "prev track"
+        "prev track",
+        "play the last track",
+        "previus track",
+        "go back a song"
       ]
     },
     {
@@ -208,7 +280,9 @@
       "patterns": [
         "timer for {n} minutes",
         "set timer for {n} minutes",
-        "set a timer for {n} minutes"
+        "set a timer for {n} minutes",
+        "timer {n} min",
+        "{n} minute timer"
       ]
     },
     {
@@ -231,7 +305,9 @@
       "patterns": [
         "sleep computer",
         "sleep pc",
-        "put computer to sleep"
+        "put computer to sleep",
+        "sleep mode",
+        "put pc to sleep"
       ]
     },
     {
@@ -245,7 +321,8 @@
         "more polite",
         "rewrite politely",
         "politer",
-        "even more polite"
+        "even more polite",
+        "rewrite this email in a softer tone"
       ]
     },
     {
@@ -260,7 +337,8 @@
         "shorten text",
         "more concise",
         "shorter",
-        "even shorter"
+        "even shorter",
+        "trim down this paragraph"
       ]
     },
     {
@@ -274,7 +352,9 @@
         "fix grammar",
         "fix spelling",
         "correct mistakes",
-        "fix punctuation"
+        "fix punctuation",
+        "fix typos",
+        "proofread this"
       ]
     },
     {
@@ -332,7 +412,8 @@
         "explain this",
         "explain text",
         "explain selection",
-        "what does this mean"
+        "what does this mean",
+        "clarify the meaning of this selected sentence"
       ]
     },
     {
@@ -380,7 +461,8 @@
         "switch to light theme",
         "switch to light mode",
         "enable windows light theme",
-        "switch windows to light theme"
+        "switch windows to light theme",
+        "turn off dark mode"
       ]
     },
     {
@@ -416,7 +498,8 @@
         "take a screenshot",
         "screenshot",
         "capture the screen",
-        "capture screen"
+        "capture screen",
+        "take a screnshot"
       ]
     },
     {
@@ -482,7 +565,9 @@
         "show my reminders",
         "list reminders",
         "open reminders",
-        "what are my reminders"
+        "what are my reminders",
+        "let me see everything i need to be reminded of",
+        "what reminders do i have"
       ]
     },
     {
@@ -526,7 +611,10 @@
         "whats my day",
         "what do i have today",
         "morning briefing",
-        "daily briefing"
+        "daily briefing",
+        "what is on today",
+        "give me an overview of my agenda and alerts for today",
+        "give me my day brief"
       ]
     },
     {
@@ -553,7 +641,10 @@
         "when": "today"
       },
       "patterns": [
-        "calendar for today"
+        "calendar for today",
+        "check my calendar",
+        "meetings today",
+        "any calls today"
       ]
     },
     {
@@ -615,7 +706,8 @@
         "start dictation",
         "begin dictation",
         "dictation mode",
-        "dictate"
+        "dictate",
+        "type what I say"
       ]
     },
     {
@@ -639,7 +731,10 @@
         "whats the weather",
         "what is the weather",
         "how is the weather",
-        "whats the weather today"
+        "whats the weather today",
+        "tomorrow forecast",
+        "weather outside",
+        "will it rain tomorrow"
       ]
     },
     {
@@ -651,7 +746,8 @@
         "whats the cpu load",
         "cpu usage",
         "how loaded is the cpu",
-        "processor load"
+        "processor load",
+        "how is cpu load"
       ]
     },
     {
@@ -663,7 +759,8 @@
         "how much ram is free",
         "ram usage",
         "memory usage",
-        "how much memory is used"
+        "how much memory is used",
+        "how much ram is used"
       ]
     },
     {
@@ -779,7 +876,8 @@
         "what is today's date",
         "what date is it",
         "what day of the week is it",
-        "what is the date today"
+        "what is the date today",
+        "tell me the date"
       ]
     },
     {
@@ -803,7 +901,9 @@
         "show lyrics",
         "show the lyrics",
         "show song lyrics",
-        "bring back lyrics"
+        "bring back lyrics",
+        "display the lyrics",
+        "open song lyrics"
       ]
     },
     {
@@ -861,7 +961,9 @@
         "move this window to the other monitor",
         "move window to next monitor",
         "send window to the other screen",
-        "move this window to the other screen"
+        "move this window to the other screen",
+        "send this to second screen",
+        "put window on other display"
       ]
     },
     {
@@ -925,7 +1027,8 @@
       "patterns": [
         "scroll down",
         "page down",
-        "scroll down on screen"
+        "scroll down on screen",
+        "scroll lower"
       ]
     },
     {
@@ -947,7 +1050,8 @@
       "patterns": [
         "close tab",
         "close this tab",
-        "close current tab"
+        "close current tab",
+        "close current browser tab"
       ]
     },
     {
@@ -972,7 +1076,8 @@
         "read aloud",
         "read this aloud",
         "read selection aloud",
-        "read under cursor"
+        "read under cursor",
+        "speak selected text"
       ]
     },
     {
@@ -998,7 +1103,8 @@
       },
       "patterns": [
         "start meeting note",
-        "record a note"
+        "record a note",
+        "begin meeting recording"
       ]
     },
     {
@@ -1016,7 +1122,10 @@
       "patterns": [
         "what is eating memory",
         "what uses the most ram",
-        "show memory hogs"
+        "show memory hogs",
+        "top ram apps",
+        "what is eating ram",
+        "what uses the memory"
       ]
     },
     {
@@ -1078,6 +1187,35 @@
         "switch voice",
         "another voice"
       ]
+    },
+    {
+      "tool": "media",
+      "args": {"op": "shuffle"},
+      "patterns": [
+        "shuffle music",
+        "turn off shuffle",
+        "play songs randomly",
+        "turn on shuffle"
+      ]
+    },
+    {
+      "tool": "volume",
+      "args": {"op": "set"},
+      "patterns": [
+        "put sound at {n}",
+        "set volume to {n}",
+        "volume {n} percent"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {"op": "repeat"},
+      "patterns": [
+        "loop this song",
+        "repeat track",
+        "turn off repeat",
+        "turn on repeat"
+      ]
     }
   ],
   "guide_controls": {
@@ -1092,6 +1230,11 @@
       "previous step"
     ],
     "stop": [
+      "close guide overlay",
+      "close the guide overlay",
+      "stop the guide",
+      "close the guide",
+      "stop guide",
       "stop",
       "cancel",
       "end guide"

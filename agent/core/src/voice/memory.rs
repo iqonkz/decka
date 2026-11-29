@@ -76,7 +76,10 @@ pub fn select(facts: &[Fact], phrase: &str) -> Vec<String> {
 
 /// The phrases that ask to remember something, in the 11 languages of the interface (word starts, lower case). The model may
 /// only call `memory_add` after one of them was said.
-const CUES: [&str; 22] = [
+const CUES: &[&str] = &[
+    // T36.4: other plain ways to ask for the same.
+    "зафиксируй", "в памят", "запиши что", "не забудь", "сохрани факт", "take note", "keep in mind", "note that", "dont forget", "don't forget", "memoriz", "guarda el dato", "no olvides",
+    "behalte", "speicher", "merken", "gedächtnis", "garde en", "mémoris", "en mémoire", "n'oublie pas", "não esque", "记一下", "保存事实", "别忘", "दिमाग में", "याद", "خزن", "لا تنس", "記憶", "メモリー", "жадыңда", "жадыңа", "ұмытпа",
     "remember", "запомни", "запомн", "есте сақта", "есіңде сақта", "есіңде болсын", "记住", "记得", "याद रख", "recuerda", "recuérda", "retiens", "rappelle-toi",
     "souviens", "lembra", "lembre", "merk dir", "merke dir", "تذكر", "احفظ", "覚えて", "覚えておいて",
 ];
