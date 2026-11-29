@@ -85,21 +85,29 @@ export default function ModesBlock({ initialModes, onSaveMode, onDeleteMode }: M
     }
   };
 
+  const add = (
+    <Button onClick={openNew}>
+      <PhIcon name="plus" size={14} /> {t("m27.mode_add")}
+    </Button>
+  );
+
   return (
     <div id="voice-modes" className={modes.length === 0 ? "voice-tri-item is-empty" : "voice-tri-item is-full"}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <SectionHeader id="section-voice-modes" title={t("m27.modes_title")} subtitle={t("m27.modes_hint")} />
-        <Button onClick={openNew}>
-          <PhIcon name="plus" size={14} /> {t("m27.mode_add")}
-        </Button>
+        {modes.length > 0 && add}
       </div>
       {modes.length === 0 ? (
-        <Group>
-          <div className="voice-empty-row">
-            <PhIcon name="sliders-horizontal" size={16} color="var(--muted)" />
-            <span>{t("m27.modes_empty")}</span>
-          </div>
-        </Group>
+        <>
+          <Group>
+            <div className="voice-empty-row">
+              <PhIcon name="sliders-horizontal" size={16} color="var(--muted)" />
+              <span>{t("m27.modes_empty")}</span>
+            </div>
+          </Group>
+          {/* In a narrow column the button would squeeze the title: it stands under the card. */}
+          <div style={{ marginTop: 8 }}>{add}</div>
+        </>
       ) : (
         <Group>
           {modes.map((m) => {
