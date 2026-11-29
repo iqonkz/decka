@@ -4,7 +4,14 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+### Changed
+- **A new look of the island on the PC**: a black notch at the top edge of the screen with the cover of the track on the left, the orb in the middle and a quiet four-bar equalizer on the right; the background lets the screen show through.
+
 ### Fixed
+- **The first start of voice on a slow PC no longer ends in errors.** While the model loads, the phone and the island say "Loading the model…" and the request waits for it. A start that ran out of time is tried again at the next request (not sooner than a minute later) instead of waiting for "Retry".
+- A video card that was only too slow is no longer remembered as one that cannot run the model; the processor is kept only after two errors of the card in a row.
+- The first voice request from a phone is no longer refused with "too many voice chunks" when the PC was busy for a moment.
+- "Check voice" says a microphone that sends silence works and is quiet, instead of reporting no sound.
 - **A headset that sends pure silence is no longer taken for a broken microphone** in dictation, voice commands and meeting notes: a command in silence ends with "Didn't catch that", a note goes on through a pause. A microphone fails only when it sends nothing at all for 3 seconds or Windows reports an error.
 - **Reading aloud on speakers no longer stops itself**: "stop", "enough" or "Decka" in the sentence being read is ignored; the other words still end the reading.
 - **The settings window and the island come back by themselves** when the browser component of Windows (WebView2) crashes, which overlays of other programs can cause (for example RivaTuner Statistics Server): Decka restarts once.
