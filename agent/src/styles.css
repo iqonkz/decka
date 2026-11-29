@@ -1126,9 +1126,9 @@ select.settings-select,
 .modal-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); }
 /* Appearance, first-run guide, side menu (T13.10) */
 .tab { display: flex; align-items: center; gap: 10px; }
-.theme-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 899px) {
-  .theme-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.theme-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@container settings-page (max-width: 719px) {
+  .theme-cards { grid-template-columns: 1fr; }
 }
 .theme-card {
   position: relative;
@@ -1156,7 +1156,7 @@ select.settings-select,
 }
 .theme-card { min-width: 0; }
 /* The preview takes the whole width of its card; a portrait phone stays within its height, in the middle. */
-.theme-card-preview { display: flex; justify-content: center; align-self: stretch; min-width: 0; overflow: hidden; padding: 1px; }
+.theme-card-preview { display: flex; justify-content: center; align-self: stretch; min-width: 0; max-height: 120px; overflow: hidden; padding: 1px; }
 .theme-card .phone-frame { flex: none; border-radius: 8px; box-shadow: 0 0 0 1px var(--border); }
 .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
 .swatch.selected { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg) inset; }
