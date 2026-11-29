@@ -1249,6 +1249,7 @@ export const zh: Dictionary = {
   "island.media_play": "播放",
   "island.media_pause": "暂停",
   "island.media_next": "下一首",
+  "island.media_seek": "进度调节",
   "island.media_mute": "静音",
   "island.media_unmute": "取消静音",
   "island.lyrics_in": "{time} 后显示歌词",

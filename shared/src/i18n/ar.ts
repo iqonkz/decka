@@ -1293,6 +1293,7 @@ export const ar: Dictionary = {
   "island.media_play": "تشغيل",
   "island.media_pause": "إيقاف مؤقت",
   "island.media_next": "المقطع التالي",
+  "island.media_seek": "تقديم",
   "island.media_mute": "كتم الصوت",
   "island.media_unmute": "إلغاء الكتم",
   "island.lyrics_in": "الكلمات خلال {time}",

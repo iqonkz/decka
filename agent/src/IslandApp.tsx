@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { t, tVoice, type IslandEvent, type LanguageSetting } from "@decka/shared";
 import { createLevels, DictationOrb, GuidePanel, Island, useApplyLanguage, type GuideStepEvent, type Levels } from "@decka/ui";
 import { applyAccent } from "./accent";
@@ -158,6 +159,7 @@ export default function IslandApp() {
         barHeight={event.barHeight}
         barPosition={event.barPosition}
         onMediaControl={(kind) => void call("media_control", { kind }).catch(() => {})}
+        onSeek={(positionSec) => void invoke("island_media_seek", { positionSec }).catch((e) => console.warn("island_media_seek:", e))}
         onAction={(kind) => void call("voice_action", { kind: kind as never }).catch(() => {})}
         onChipClick={(command) => void call("voice_chip", { command: command as never }).catch(() => {})}
         onStopSlow={() => void call("voice_cancel").catch(() => {})}

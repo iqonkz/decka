@@ -242,14 +242,10 @@ describe("T26.5b ParticlesOrb & Island", () => {
         }}
       />,
     );
-    expect(playingHtml).toContain('data-particles="160"');
-    expect(playingHtml).toContain("width:48px;height:48px");
-    expect(playingHtml).toContain("island-compact-left");
-    expect(playingHtml).toContain("island-compact-controls");
-    expect(playingHtml).toContain("is-play");
-    expect(playingHtml).not.toContain("is-prev");
-    expect(playingHtml).toContain("is-next");
-    expect(playingHtml).not.toContain('aria-label="Previous track"');
+    expect(playingHtml).not.toContain('data-particles="160"');
+    expect(playingHtml).toContain("island-player-row");
+    expect(playingHtml).toContain("island-player-controls");
+    expect(playingHtml).toContain('aria-label="Previous track"');
     expect(playingHtml).toContain('aria-label="Pause"');
     expect(playingHtml).toContain('aria-label="Next track"');
     expect(playingHtml).not.toContain('aria-label="Mute"');
@@ -266,7 +262,7 @@ describe("T26.5b ParticlesOrb & Island", () => {
         }}
       />,
     );
-    expect(mutedPausedHtml).toContain('data-particles="160"');
+    expect(mutedPausedHtml).not.toContain('data-particles="160"');
     expect(mutedPausedHtml).toContain('aria-label="Воспроизвести"');
     expect(mutedPausedHtml).not.toContain('aria-label="Включить звук"');
   });
@@ -286,8 +282,8 @@ describe("T26.5b ParticlesOrb & Island", () => {
     expect(countdownHtml).toContain("island-compact");
     expect(countdownHtml).toContain("island-notch");
     expect(countdownHtml).toContain("two-lines is-lyrics is-song");
-    expect(countdownHtml).toContain("island-song-icon");
-    expect(countdownHtml).toContain("Midnight City — M83");
+    expect(countdownHtml).toContain("Midnight City");
+    expect(countdownHtml).toContain("M83");
     expect(countdownHtml).toContain("Текст через 0:12");
     expect(countdownHtml).not.toContain("Слушаю");
 
@@ -302,7 +298,7 @@ describe("T26.5b ParticlesOrb & Island", () => {
         }}
       />,
     );
-    expect(unknownHtml).toContain("Midnight City — M83");
+    expect(unknownHtml).toContain("Midnight City");
     expect(unknownHtml).toContain("island-lyrics-dots");
     expect(unknownHtml.match(/class="island-lyrics-dot"/g)?.length).toBe(3);
     expect(unknownHtml).not.toContain("Listening");
@@ -316,7 +312,7 @@ describe("T26.5b ParticlesOrb & Island", () => {
         }}
       />,
     );
-    expect(noLyricsHtml).toContain("island-song-icon");
+    expect(noLyricsHtml).toContain("island-player-title");
     expect(noLyricsHtml).toContain(">Midnight City<");
     expect(noLyricsHtml).toContain(">M83<");
     expect(noLyricsHtml).not.toContain("Listening");
@@ -484,7 +480,7 @@ describe("T26.5b ParticlesOrb & Island", () => {
     expect(actionHtml).toContain("island-reply");
   });
 
-  it("T35.1b: renders top-screen notch with concave ears, left cover (r=8), center orb at 5 fps, and 4-bar muted equalizer", () => {
+  it("T35.1c: renders 3-row mini-player with seek slider, 40px cover, track meta, 3 controls, and lyrics", () => {
     setLanguage("ru");
     expect(COMPACT_ORB_FPS).toBe(5);
     const html = renderToString(
@@ -493,7 +489,15 @@ describe("T26.5b ParticlesOrb & Island", () => {
           mode: "compact",
           playing: true,
           musicLevel: 0.72,
-          track: { title: "Midnight City", artist: "M83", art: "data:image/svg+xml,<svg/>" },
+          track: {
+            title: "Midnight City",
+            artist: "M83",
+            art: "data:image/svg+xml,<svg/>",
+            durationSec: 225,
+            positionSec: 83,
+            positionAt: Date.now(),
+            canSeek: true,
+          },
           lyrics: { playing: true, prev: "Prev line", current: "Current lyric", next: "Next line" },
         }}
       />,
@@ -501,10 +505,60 @@ describe("T26.5b ParticlesOrb & Island", () => {
     expect(html).toContain("island-notch");
     expect(html).toContain("island-notch-ear is-left");
     expect(html).toContain("island-notch-ear is-right");
-    expect(html).toContain("island-song-header");
-    expect(html).toContain('class="island-song-cover"');
-    expect(html).toContain("island-eq");
-    expect((html.match(/island-eq-bar/g) ?? []).length).toBe(4);
+    expect(html).toContain("island-seek-row");
+    expect(html).toContain('role="slider"');
+    expect(html).toContain("1:23");
+    expect(html).toContain("3:45");
+    expect(html).toContain("1:23 из 3:45");
+    expect(html).toContain("island-seek-thumb");
+    expect(html).toContain("island-player-row");
+    expect(html).toContain('width="40" height="40"');
+    expect(html).toContain("Midnight City");
+    expect(html).toContain("M83");
+    expect((html.match(/island-player-btn/g) ?? []).length).toBe(3);
     expect(html).toContain("Current lyric");
+    expect(html).not.toContain("island-eq");
+  });
+
+  it("T35.1c: hides lyrics row when no lyrics, hides seek row when no duration, uses progressbar when canSeek=false, and swaps cover for 40px orb on voice", () => {
+    setLanguage("ru");
+    const noLyricsHtml = renderToString(
+      <Island
+        event={{
+          mode: "compact",
+          playing: false,
+          track: { title: "Live Radio", artist: "FM", canSeek: false },
+        }}
+      />,
+    );
+    expect(noLyricsHtml).toContain("island-player-row");
+    expect(noLyricsHtml).not.toContain("island-seek-row");
+    expect(noLyricsHtml).not.toContain("island-compact-text");
+
+    const noSeekHtml = renderToString(
+      <Island
+        event={{
+          mode: "compact",
+          playing: true,
+          track: { title: "Stream", artist: "Artist", durationSec: 180, positionSec: 30, positionAt: Date.now(), canSeek: false },
+        }}
+      />,
+    );
+    expect(noSeekHtml).toContain('role="progressbar"');
+    expect(noSeekHtml).not.toContain("island-seek-thumb");
+
+    const voiceOverSongHtml = renderToString(
+      <Island
+        event={{
+          mode: "compact",
+          playing: true,
+          track: { title: "Midnight City", artist: "M83", art: "data:image/svg+xml,<svg/>", durationSec: 225, positionSec: 83, positionAt: Date.now(), canSeek: true },
+          voice: { active: true, phase: "listening", level: 0.5, heard: "Потише" },
+        }}
+      />,
+    );
+    expect(voiceOverSongHtml).toContain("island-player-orb");
+    expect(voiceOverSongHtml).not.toContain('class="island-song-cover"');
+    expect(voiceOverSongHtml).toContain("Потише");
   });
 });

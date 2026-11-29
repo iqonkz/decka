@@ -25,4 +25,10 @@ describe("island panel opacity (T35.1b)", () => {
       if (panelLevel) expect(body, selector).not.toMatch(/(^|;|\s)opacity\s*:/);
     }
   });
+
+  it("island panel and tab have no box-shadow and use 1px muted border (T35.1c)", () => {
+    expect(css).toContain("--island-border: color-mix(in srgb, var(--island-muted) 14%, transparent)");
+    expect(css).toMatch(/\.island-panel\s*\{[^}]*box-shadow:\s*none/s);
+    expect(css).not.toMatch(/\.island-host\[data-island-theme="light"\]\s+\.island-panel\s*\{[^}]*box-shadow/s);
+  });
 });

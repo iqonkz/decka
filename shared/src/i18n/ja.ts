@@ -1249,6 +1249,7 @@ export const ja: Dictionary = {
   "island.media_play": "再生",
   "island.media_pause": "一時停止",
   "island.media_next": "次の曲",
+  "island.media_seek": "シーク",
   "island.media_mute": "ミュート",
   "island.media_unmute": "ミュート解除",
   "island.lyrics_in": "{time} 後に歌詞",

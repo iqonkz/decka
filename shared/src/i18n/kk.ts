@@ -1256,6 +1256,7 @@ export const kk: Dictionary = {
   "island.media_play": "Ойнату",
   "island.media_pause": "Кідірту",
   "island.media_next": "Келесі ән",
+  "island.media_seek": "Айналдыру",
   "island.media_mute": "Дыбысты өшіру",
   "island.media_unmute": "Дыбысты қосу",
   "island.lyrics_in": "Мәтін {time} кейін",

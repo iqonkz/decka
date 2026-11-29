@@ -7,11 +7,12 @@
   box-sizing: border-box;
   font-family: "Segoe UI Variable", system-ui, -apple-system, sans-serif;
   --island-bg: rgba(14, 14, 18, 0.8);
-  --island-border: rgba(255, 255, 255, 0.14);
-  --island-divider: rgba(255, 255, 255, 0.08);
-  --island-btn-hover: rgba(255, 255, 255, 0.08);
+  --island-solid: #0e0e12;
   --island-text: #ffffff;
   --island-muted: rgba(255, 255, 255, 0.72);
+  --island-border: color-mix(in srgb, var(--island-muted) 14%, transparent);
+  --island-divider: rgba(255, 255, 255, 0.08);
+  --island-btn-hover: rgba(255, 255, 255, 0.08);
   --island-surface: rgba(255, 255, 255, 0.1);
   --island-surface-hover: rgba(255, 255, 255, 0.18);
   --island-card: rgba(255, 255, 255, 0.08);
@@ -24,8 +25,7 @@
 
 .island-host[data-island-theme="light"] {
   --island-bg: rgba(248, 248, 250, 0.8);
-  /* A light panel must stand out on a light wallpaper: a clearer edge and a ring under the shadow (T26.F.2). */
-  --island-border: rgba(0, 0, 0, 0.18);
+  --island-solid: #f8f8fa;
   --island-divider: rgba(0, 0, 0, 0.06);
   --island-btn-hover: rgba(0, 0, 0, 0.05);
   --island-text: #111116;
@@ -36,9 +36,6 @@
 }
 
 /* T26.F.3: acrylic variant - the system draws the glass, the page only tints it; the window cut hides the shadow anyway. */
-.island-host[data-island-theme="light"] .island-panel {
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 10px 32px rgba(0, 0, 0, 0.3);
-}
 
 [data-island-glass="acrylic"] .island-host {
   --island-bg: rgba(24, 24, 30, 0.38);
@@ -78,7 +75,7 @@
   background: var(--island-bg);
   border: 1px solid var(--island-border);
   border-top: 0;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  box-shadow: none;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -110,7 +107,7 @@
   box-sizing: border-box;
   background: var(--island-bg);
   border: 1px solid var(--island-border);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: none;
   color: var(--island-text);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -175,42 +172,132 @@
 
 .island-compact.wraps {
   height: auto;
-  min-height: 112px;
+  min-height: 0;
 }
 
+/* T35.1c: mini-player song island (440px, padding 10 14 12, row gap 8px). */
 .island-compact.is-song {
   width: var(--cw, 440px);
   height: auto;
-  min-height: 112px;
+  min-height: 0;
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 6px;
-  padding: 8px 12px 12px;
+  gap: 8px;
+  padding: 10px 14px 12px;
 }
 
-.island-song-header {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  width: 100%;
-  min-height: 44px;
-}
-
-.island-song-cover-slot {
+.island-seek-row {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  gap: 8px;
+  height: 16px;
+  width: 100%;
+}
+
+.island-seek-time {
+  flex: none;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--island-muted);
+}
+
+.island-seek-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+  display: flex;
+  align-items: center;
+}
+
+.island-seek-wrap.is-seekable {
+  cursor: pointer;
+}
+
+.island-seek-track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--island-muted) 22%, transparent);
+  overflow: hidden;
+  transition: height 120ms ease;
+}
+
+.island-seek-wrap.is-seekable:hover .island-seek-track,
+.island-seek-wrap.is-seekable:focus-visible .island-seek-track,
+.island-seek-wrap.is-seekable.is-hovered .island-seek-track,
+.island-seek-wrap.is-seekable.is-dragging .island-seek-track {
+  height: 5px;
+}
+
+.island-seek-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--island-text);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.island-seek-thumb {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--island-text);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.island-seek-wrap.is-seekable:hover .island-seek-thumb,
+.island-seek-wrap.is-seekable:focus-visible .island-seek-thumb,
+.island-seek-wrap.is-seekable.is-hovered .island-seek-thumb,
+.island-seek-wrap.is-seekable.is-dragging .island-seek-thumb {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.island-seek-wrap:focus-visible {
+  outline: 2px solid var(--island-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.island-player-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  width: 100%;
+  min-width: 0;
+}
+
+.island-player-media {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .island-song-cover {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 8px;
   object-fit: cover;
   opacity: 1;
   flex: none;
   display: block;
+  transition: opacity 150ms ease;
 }
 
 .island-song-cover.is-placeholder {
@@ -222,45 +309,98 @@
   opacity: 1;
 }
 
-.island-song-eq-slot {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.island-eq {
+.island-player-orb {
+  width: 40px;
+  height: 40px;
   display: inline-flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 18px;
+  align-items: center;
+  justify-content: center;
+  animation: island-fade-in 150ms ease;
 }
 
-.island-eq-bar {
-  width: 3px;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--island-muted);
-  transform-origin: bottom;
-  will-change: transform;
+@keyframes island-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.island-compact.is-song .island-compact-left {
-  position: relative;
-  width: 48px;
-  height: 48px;
-  justify-self: center;
-  overflow: visible;
+.island-player-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
 }
 
-.island-compact.is-song:hover .island-orb-wrap,
-.island-compact.is-song.is-hovered .island-orb-wrap,
-.island-compact.is-song:focus-within .island-orb-wrap {
-  opacity: 0.35;
+.island-player-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--island-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.island-player-artist {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--island-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.island-player-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.island-player-btn {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--island-muted);
+  font: inherit;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.island-player-btn:hover {
+  color: var(--island-text);
+  background: var(--island-btn-hover);
+}
+
+.island-player-btn.is-play {
+  width: 34px;
+  height: 34px;
+  background: var(--island-text);
+  color: var(--island-solid);
+}
+
+.island-player-btn.is-play:hover {
+  background: var(--island-text);
+  color: var(--island-solid);
+  opacity: 0.92;
+}
+
+.island-player-btn:focus-visible {
+  outline: 2px solid var(--island-accent);
+  outline-offset: 1px;
 }
 
 .island-compact.is-song .island-compact-text {
   width: 100%;
-  min-height: 54px;
+  min-height: 0;
   padding-top: 0;
   justify-content: center;
   align-items: center;

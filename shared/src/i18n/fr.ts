@@ -1249,6 +1249,7 @@ export const fr: Dictionary = {
   "island.media_play": "Lecture",
   "island.media_pause": "Pause",
   "island.media_next": "Piste suivante",
+  "island.media_seek": "Aller à",
   "island.media_mute": "Couper le son",
   "island.media_unmute": "Rétablir le son",
   "island.lyrics_in": "Paroles dans {time}",

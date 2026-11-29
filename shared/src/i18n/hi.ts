@@ -1249,6 +1249,7 @@ export const hi: Dictionary = {
   "island.media_play": "चलाएं",
   "island.media_pause": "रोकें",
   "island.media_next": "अगला ट्रैक",
+  "island.media_seek": "सीक",
   "island.media_mute": "म्यूट करें",
   "island.media_unmute": "अनम्यूट करें",
   "island.lyrics_in": "बोल {time} में",
