@@ -39,8 +39,9 @@ pub const WATCHDOG_MS: u64 = 30_000;
 pub fn watchdog_ms(phase: &Phase) -> u64 {
     match phase {
         Phase::Listening => 30_000,
-        // Two starts of the model (on the card, then on the processor, T28.1) of up to `READY_TIMEOUT` each.
-        Phase::Loading => 250_000,
+        // T36.3: the recognition, then two starts of the model (on the card, then on the processor, T28.1), each up to
+        // `START_LIMIT`; the supervisor ends a silent one much sooner.
+        Phase::Loading => 3 * crate::ai::supervisor::START_LIMIT.as_millis() as u64 + 60_000,
         // The request has its own limit (15 s on a GPU, up to 60 s on a CPU, `supervisor::stt_timeout`): this is the backstop.
         Phase::Transcribing => 61_000,
         Phase::Thinking => 20_000,
@@ -1648,8 +1649,9 @@ impl Ports for Inner {
             if pcm.len() < super::MAX_CHUNK_BYTES / 2 {
                 return Ok(String::new());
             }
-            // The warm-up of the recognition has not finished by the end of the phrase: only now the pill says so.
-            if sup.state() == SupState::Loading && !sup.is_up(Server::Stt) {
+            // The recognition is not there by the end of the phrase (still starting, or started now): only now the pill
+            // says so, and the request waits as long as the start may take (T36.3).
+            if !sup.is_up(Server::Stt) && sup.can_start(Server::Stt) {
                 driver.handle_event(Event::ModelLoading);
             }
             // A recognition that could not start has a fixed reason (T28.2); anything else keeps its own text.
