@@ -4,21 +4,24 @@
     "tool": "volume",
     "args": {
       "op": "up"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "turn the volume down",
     "tool": "volume",
     "args": {
       "op": "down"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "mute the sound",
     "tool": "volume",
     "args": {
       "op": "mute"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "set volume to 50 percent",
@@ -26,87 +29,100 @@
     "args": {
       "op": "set",
       "value": 50
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "pause the music",
     "tool": "media",
     "args": {
       "op": "play_pause"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "skip to the next track",
     "tool": "media",
     "args": {
       "op": "next"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "play previous track",
     "tool": "media",
     "args": {
       "op": "prev"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "open calculator",
     "tool": "open_app",
     "args": {
       "name": "calculator"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "launch spotify",
     "tool": "open_app",
     "args": {
       "name": "spotify"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "close discord",
     "tool": "close_app",
     "args": {
       "name": "discord"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "switch to chrome",
     "tool": "switch_app",
     "args": {
       "name": "chrome"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "move window to next monitor",
     "tool": "window_other_monitor",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "which monitor is this",
     "tool": "which_monitor",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "go to page streaming",
     "tool": "go_page",
     "args": {
       "name": "streaming"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "open main page",
     "tool": "go_page",
     "args": {
       "name": "main"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "press button mute mic",
     "tool": "press_button",
     "args": {
       "label": "mute mic"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "search for weather forecast",
@@ -114,7 +130,8 @@
     "args": {
       "site": "web",
       "query": "weather forecast"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "find lofi hip hop on youtube",
@@ -122,7 +139,8 @@
     "args": {
       "site": "youtube",
       "query": "lofi hip hop"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "search maps for coffee shops nearby",
@@ -130,96 +148,110 @@
     "args": {
       "site": "maps",
       "query": "coffee shops nearby"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "open github.com",
     "tool": "open_site",
     "args": {
       "domain": "github.com"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "type Hello world",
     "tool": "type_text",
     "args": {
       "text": "Hello world"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "start dictation",
     "tool": "dictate",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "set a timer for 10 minutes",
     "tool": "timer",
     "args": {
       "minutes": 10
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "lock my pc",
     "tool": "system",
     "args": {
       "op": "lock"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "put the computer to sleep",
     "tool": "system",
     "args": {
       "op": "sleep"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "could you rewrite this email in a softer tone",
     "tool": "text_transform",
     "args": {
       "op": "polite"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "trim down this paragraph please",
     "tool": "text_transform",
     "args": {
       "op": "shorter"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "please proofread this message for typos",
     "tool": "text_transform",
     "args": {
       "op": "fix"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "turn this note into professional business language",
     "tool": "text_transform",
     "args": {
       "op": "formal"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "make this sound like a friendly chat message",
     "tool": "text_transform",
     "args": {
       "op": "casual"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "provide the key takeaways of this article",
     "tool": "text_transform",
     "args": {
       "op": "summarize"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "can you clarify the meaning of this selected sentence",
     "tool": "text_transform",
     "args": {
       "op": "explain"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "convert this text into French please",
@@ -227,14 +259,16 @@
     "args": {
       "op": "translate",
       "lang": "fr"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "tell me why this build command failed in terminal",
     "tool": "screen_ask",
     "args": {
       "question": "tell me why this build command failed in terminal"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "prompt me to call John in forty five minutes",
@@ -242,7 +276,8 @@
     "args": {
       "text": "call John",
       "inMinutes": 45
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "set an alert to attend the team meeting at 15:00",
@@ -250,12 +285,14 @@
     "args": {
       "text": "attend the team meeting",
       "time": "15:00"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "let me see everything i need to be reminded of",
     "tool": "reminders_show",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "put organic apples on my grocery checklist",
@@ -263,14 +300,16 @@
     "args": {
       "list": "grocery",
       "item": "organic apples"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "display all entries in the project tasks checklist",
     "tool": "list_show",
     "args": {
       "list": "project tasks"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "strike off whole milk from my groceries",
@@ -278,110 +317,126 @@
     "args": {
       "list": "groceries",
       "item": "whole milk"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "give me an overview of my agenda and alerts for today",
     "tool": "day_brief",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "take note that my office door code is 4829",
     "tool": "memory_add",
     "args": {
       "text": "office door code is 4829"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "discard the note about the old office door code",
     "tool": "memory_remove",
     "args": {
       "text": "old office door code"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "what is 54 multiplied by 114",
     "tool": "calc",
     "args": {
       "expr": "54 * 114"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "calculate three hundred fifty plus eight hundred twenty",
     "tool": "calc",
     "args": {
       "expr": "350 + 820"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "subtract 175 from 600",
     "tool": "calc",
     "args": {
       "expr": "600 - 175"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "divide nine hundred sixty by eight",
     "tool": "calc",
     "args": {
       "expr": "960 / 8"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "what is 15 percent of 240",
     "tool": "calc",
     "args": {
       "expr": "15% * 240"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "why is the sky blue during the day",
     "tool": "ask",
     "args": {
       "question": "why is the sky blue during the day"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "how many days are there in a leap year",
     "tool": "ask",
     "args": {
       "question": "how many days are there in a leap year"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "what is the boiling point of water in celsius",
     "tool": "ask",
     "args": {
       "question": "what is the boiling point of water in celsius"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "who was the author of the tragedy hamlet",
     "tool": "ask",
     "args": {
       "question": "who was the author of the tragedy hamlet"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "what is the capital city of australia",
     "tool": "ask",
     "args": {
       "question": "what is the capital city of australia"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "what are the latest world news headlines today",
     "tool": "ask",
     "args": {
       "question": "what are the latest world news headlines today"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "current exchange rate of us dollar to euro",
     "tool": "ask",
     "args": {
       "question": "current exchange rate of us dollar to euro"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "remind me to take vitamins every day at 08:30",
@@ -390,7 +445,8 @@
       "text": "take vitamins",
       "time": "08:30",
       "repeat": "daily"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "schedule a daily reminder to stretch before bed at 21:30",
@@ -399,7 +455,8 @@
       "text": "stretch before bed",
       "time": "21:30",
       "repeat": "daily"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "alert me about morning standup on weekdays at 09:15",
@@ -408,7 +465,8 @@
       "text": "morning standup",
       "time": "09:15",
       "repeat": "weekdays"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "remind me to send the status report every Monday at 10:00",
@@ -418,7 +476,8 @@
       "day": "mon",
       "time": "10:00",
       "repeat": "weekly"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "every Friday at 19:00 remind me to back up the project",
@@ -428,7 +487,8 @@
       "day": "fri",
       "time": "19:00",
       "repeat": "weekly"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "remind me to water the plants every other day at 11:00",
@@ -436,49 +496,56 @@
     "args": {
       "text": "water the plants",
       "time": "11:00"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "whats the weather",
     "tool": "status",
     "args": {
       "topic": "weather"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "how much ram is used",
     "tool": "status",
     "args": {
       "topic": "ram"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "whats playing",
     "tool": "status",
     "args": {
       "topic": "media"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "when is my next reminder",
     "tool": "status",
     "args": {
       "topic": "next_reminder"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "hide lyrics",
     "tool": "lyrics_window",
     "args": {
       "show": false
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "show lyrics",
     "tool": "lyrics_window",
     "args": {
       "show": true
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "how do you say thank you in spanish",
@@ -487,14 +554,16 @@
       "op": "translate",
       "text": "thank you",
       "lang": "es"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "draft a reply",
     "tool": "text_transform",
     "args": {
       "op": "reply"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "and in french",
@@ -502,49 +571,56 @@
     "args": {
       "op": "translate",
       "lang": "fr"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "another option",
     "tool": "reply_action",
     "args": {
       "kind": "again"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "insert it",
     "tool": "reply_action",
     "args": {
       "kind": "insert"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "copy answer",
     "tool": "reply_action",
     "args": {
       "kind": "copy"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "speak it",
     "tool": "reply_action",
     "args": {
       "kind": "speak"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "where is export",
     "tool": "find_on_screen",
     "args": {
       "query": "export"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "wrong one",
     "tool": "find_on_screen",
     "args": {
       "next": true
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "click this",
@@ -552,45 +628,52 @@
     "args": {
       "action": "click",
       "target": "this"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "scroll down",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "close this tab",
     "tool": "ui_act",
     "args": {
       "action": "close_tab"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "show me how to save as pdf",
     "tool": "guide",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "read aloud",
     "tool": "read_aloud",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "start mode coding",
     "tool": "mode_run",
     "args": {
       "name": "coding"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "how is the weather",
     "tool": "status",
     "args": {
       "topic": "weather"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "what is the weather in Paris",
@@ -598,93 +681,1685 @@
     "args": {
       "query": "weather in Paris",
       "site": "web"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "play music",
     "tool": "media",
     "args": {
       "op": "play"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "take a screenshot",
     "tool": "screenshot",
     "args": {
       "area": "screen"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "add button Spotify",
     "tool": "add_button",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "enable windows dark theme",
     "tool": "system_theme",
     "args": {
       "mode": "dark"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "start meeting note",
     "tool": "notes_record",
     "args": {
       "op": "start"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "what is eating memory",
     "tool": "memory_top",
-    "args": {}
+    "args": {},
+    "kind": "positive"
   },
   {
     "say": "turn on bedroom light",
     "tool": "ha",
     "args": {
       "service": "turn_on"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "what is my phone battery",
     "tool": "status",
     "args": {
       "topic": "battery"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "what is on my calendar tomorrow",
     "tool": "calendar",
     "args": {
       "when": "tomorrow"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "when is my next meeting",
     "tool": "calendar",
     "args": {
       "when": "next"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "speak faster",
     "tool": "read_aloud",
     "args": {
       "op": "faster"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "speak slower",
     "tool": "read_aloud",
     "args": {
       "op": "slower"
-    }
+    },
+    "kind": "positive"
   },
   {
     "say": "change voice",
     "tool": "read_aloud",
     "args": {
       "op": "change_voice"
-    }
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka start the music",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "resume playback please",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ply music",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "pause music",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka pause",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "stop the song please",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "paws music",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "next track",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka skip song",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "play the next one please",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "next trak",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "previous track",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka go back a song",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "play the last track",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "previus track",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "shuffle music",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka turn on shuffle",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "play songs randomly",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "repeat track",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka loop this song",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "turn on repeat please",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "turn volume up",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka louder please",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "bump up the sound",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "volume app",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "turn volume down",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka quieter please",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "lower the sound",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mute sound",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka mute audio",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "silence the pc please",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "set volume to 40",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka volume 40 percent",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "put sound at 40",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 40
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka open song lyrics",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "display the lyrics please",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "fast forward 30 seconds",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka rewind the track",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "skip ahead in the song",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "show desktop",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka minimize everything",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "hide all windows please",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "move window to other monitor",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka send this to second screen",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "put window on other display",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "which monitor is this on",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka where is this window",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "what screen is active",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka go to browser",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "bring up google chrome",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "close notepad",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka exit notepad",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "shut notepad please",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "clos notepad",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "maximize window",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka make this full screen",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "expand window please",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka launch calc",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "start calculator please",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "opin calculator",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open browser",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka launch chrome",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open google chrome please",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open file explorer",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka open files",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "launch explorer please",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open notepad",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka start notepad",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open text pad",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "o pen notepad",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open windows settings",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka open settings",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "launch system settings",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open task manager",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka show running processes",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "launch task manager",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open telegram",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka launch telegram",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "check telegram please",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open spotify",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka start spotify",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "launch spotify app",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "lunch spotify",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open youtube",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka go to youtube",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open youtube dot com",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "search web for pasta recipe",
+    "tool": "web_search",
+    "args": {
+      "query": "pasta recipe",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka google pasta recipe",
+    "tool": "web_search",
+    "args": {
+      "query": "pasta recipe",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "look up pasta recipe",
+    "tool": "web_search",
+    "args": {
+      "query": "pasta recipe",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "lock pc",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka lock my computer",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "lock the screen please",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "put pc to sleep",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka sleep mode",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "sleep the computer",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "shut down pc",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka turn off computer",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "power off the pc",
+    "tool": "system",
+    "args": {
+      "op": "shutdown"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "restart pc",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka reboot computer",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "restart windows please",
+    "tool": "system",
+    "args": {
+      "op": "restart"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka capture screen",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "screenshot please",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "take a screnshot",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "turn on dark mode",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka switch windows to dark theme",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "dark theme please",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mute microphone",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka turn off mic",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "toggle my mic please",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "turn brightness up",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka dim the screen",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "lower display brightness",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "what time is it",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka tell me the time",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "current time please",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "what is today's date",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka what day is it",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "tell me the date",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "what is the weather today",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka weather outside",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "how is the weather now",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "what is the weather tomorrow",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka tomorrow forecast",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "will it rain tomorrow",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "how is cpu load",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka check cpu usage",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "processor load please",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "what uses the memory",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka top ram apps",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "what is eating ram",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "daily brief",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka give me my day brief",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "what is on today",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "meetings today",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka check my calendar",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "any calls today",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "calculate 25 times 4",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka what is 25 times 4",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "math 25 by 4",
+    "tool": "calc",
+    "args": {
+      "expr": "25*4"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka 10 minute timer",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "timer 10 min please",
+    "tool": "timer",
+    "args": {
+      "minutes": 10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "remind me in 15 minutes to call doctor",
+    "tool": "remind",
+    "args": {
+      "text": "call doctor",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka reminder in 15 min call doctor",
+    "tool": "remind",
+    "args": {
+      "text": "call doctor",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "set reminder call doctor in 15 minutes",
+    "tool": "remind",
+    "args": {
+      "text": "call doctor",
+      "inMinutes": 15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "show my reminders",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka what reminders do I have",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "open reminders",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "add milk to groceries",
+    "tool": "list_add",
+    "args": {
+      "list": "groceries",
+      "item": "milk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka put milk on groceries list",
+    "tool": "list_add",
+    "args": {
+      "list": "groceries",
+      "item": "milk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "groceries add milk",
+    "tool": "list_add",
+    "args": {
+      "list": "groceries",
+      "item": "milk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "remember office pin is 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "office pin is 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka save office pin 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "office pin is 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "keep in mind office pin 4821",
+    "tool": "memory_add",
+    "args": {
+      "text": "office pin is 4821"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka record a note",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "begin meeting recording",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka dictate text",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "type what I say",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka read this out loud",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "speak selected text",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "translate to spanish",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "es"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka translate this to spanish",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "es"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "spanish translation please",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "es"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "fix grammar in this text",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka proofread this",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "fix typos please",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "what is on screen",
+    "tool": "screen_ask",
+    "args": {
+      "question": "what is on screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka describe my screen",
+    "tool": "screen_ask",
+    "args": {
+      "question": "what is on screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "read active window",
+    "tool": "screen_ask",
+    "args": {
+      "question": "what is on screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka page down please",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "scroll lower",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "go to media page",
+    "tool": "go_page",
+    "args": {
+      "name": "Media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka open media tab",
+    "tool": "go_page",
+    "args": {
+      "name": "Media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "switch deck to media",
+    "tool": "go_page",
+    "args": {
+      "name": "Media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka bedroom light on",
+    "tool": "ha",
+    "args": {
+      "name": "bedroom light",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "switch on bedroom lamp",
+    "tool": "ha",
+    "args": {
+      "name": "bedroom light",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "why is the sky blue",
+    "tool": "ask",
+    "args": {
+      "question": "why is the sky blue"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "decka explain why sky is blue",
+    "tool": "ask",
+    "args": {
+      "question": "why is the sky blue"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "tell me why sky is blue",
+    "tool": "ask",
+    "args": {
+      "question": "why is the sky blue"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "what can you do",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "decka list your skills",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "how can you help me",
+    "tool": "none",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "minimize all windows",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "read aloud please",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "block notifications",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "turn off monitor sleep timer",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "close current browser tab",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "reload the web page",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "turn off bedroom light",
+    "tool": "ha",
+    "args": {
+      "name": "bedroom light",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "stop recording note",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "mute audio",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "hide lyrics window",
+    "tool": "lyrics_window",
+    "args": {
+      "show": false
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "stop reading aloud",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "turn off shuffle",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "turn off repeat",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "turn off dark mode",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "do not shut down pc",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "do not restart computer",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "don't lock my screen",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "why does windows go to sleep",
+    "tool": "ask",
+    "args": {
+      "question": "why does windows go to sleep"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "set sleep timer for 20 minutes",
+    "tool": "timer",
+    "args": {
+      "minutes": 20
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "remind me to restart router tonight",
+    "tool": "remind",
+    "args": {
+      "text": "restart router",
+      "day": "today",
+      "time": "20:00"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "turn off bluetooth",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "disconnect vpn",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "close guide overlay",
+    "tool": "guide_control",
+    "args": {
+      "kind": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "pause music",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "negative"
   }
 ]
