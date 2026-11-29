@@ -45,7 +45,9 @@
     "show desktop",
     "show the desktop",
     "minimize all windows",
-    "minimize all"
+    "minimize all",
+    "show me the desktop",
+    "minimize everything"
   ],
   "intents": [
     {
@@ -747,6 +749,37 @@
         "when is my next reminder",
         "next reminder",
         "whats my next reminder"
+      ]
+    },
+    {
+      "tool": "status",
+      "args": {
+        "topic": "time"
+      },
+      "patterns": [
+        "what time is it",
+        "what's the time",
+        "what is the time",
+        "what time is it now",
+        "tell me the time",
+        "current time"
+      ]
+    },
+    {
+      "tool": "status",
+      "args": {
+        "topic": "date"
+      },
+      "patterns": [
+        "what day is it",
+        "what day is it today",
+        "what is the date",
+        "what's the date",
+        "what's today's date",
+        "what is today's date",
+        "what date is it",
+        "what day of the week is it",
+        "what is the date today"
       ]
     },
     {

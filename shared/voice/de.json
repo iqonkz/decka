@@ -557,6 +557,30 @@
       ]
     },
     {
+      "tool": "status",
+      "args": {
+        "topic": "time"
+      },
+      "patterns": [
+        "wie spät ist es",
+        "wie viel uhr ist es",
+        "wieviel uhr ist es",
+        "uhrzeit"
+      ]
+    },
+    {
+      "tool": "status",
+      "args": {
+        "topic": "date"
+      },
+      "patterns": [
+        "welcher tag ist heute",
+        "welches datum ist heute",
+        "der wievielte ist heute",
+        "welcher wochentag ist heute"
+      ]
+    },
+    {
       "tool": "lyrics_window",
       "args": {
         "show": false

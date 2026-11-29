@@ -21,7 +21,10 @@ pub const CRASH_WINDOW_MS: u64 = 10 * 60 * 1000;
 /// More crashes than this inside `CRASH_WINDOW_MS` stop the server until a manual retry.
 pub const MAX_CRASHES: usize = 3;
 pub const IDLE_MS: u64 = 10 * 60 * 1000;
-pub const READY_TIMEOUT: Duration = Duration::from_secs(120);
+/// T36.3: a start is given up when the server has written nothing for this long (a slow disk is slow, not dead) ...
+pub const START_SILENCE: Duration = Duration::from_secs(60);
+/// ... or when it still is not ready after this long, whatever it writes.
+pub const START_LIMIT: Duration = Duration::from_secs(600);
 /// After a start that ran out of time, the next request starts the server again, but not sooner than this (T35.6).
 pub const RETRY_GAP: Duration = Duration::from_secs(60);
 /// This many starts in a row on which the card failed with an error (not by time) keep the model on the processor.
@@ -244,8 +247,18 @@ where
     }
 }
 
+/// The limits of one start and the gap before the next one (the tests shorten them).
+#[derive(Debug, Clone, Copy)]
+struct Limits {
+    silence: Duration,
+    total: Duration,
+    gap: Duration,
+}
+
 #[derive(Default)]
 struct Tail {
+    /// When the server last wrote anything; `None` before its first output.
+    heard: Option<Instant>,
     last: String,
     logged: usize,
     /// The line that says the most about a failure.
@@ -318,8 +331,8 @@ struct Inner {
     on_cpu_fallback: Mutex<Option<CpuFallbackHook>>,
     t0: Instant,
     last_used_ms: Mutex<u64>,
-    /// The limit of one start and the gap before the next one (`READY_TIMEOUT`, `RETRY_GAP`; the tests shorten them).
-    limits: Mutex<(Duration, Duration)>,
+    /// `START_SILENCE`, `START_LIMIT`, `RETRY_GAP`.
+    limits: Mutex<Limits>,
     /// Starts of the model in a row on which the card failed with an error and the processor worked.
     card_failures: std::sync::atomic::AtomicU32,
     /// The tests run a stand-in instead of the real server.
@@ -355,7 +368,7 @@ impl Supervisor {
                 on_cpu_fallback: Mutex::new(None),
                 t0: Instant::now(),
                 last_used_ms: Mutex::new(0),
-                limits: Mutex::new((READY_TIMEOUT, RETRY_GAP)),
+                limits: Mutex::new(Limits { silence: START_SILENCE, total: START_LIMIT, gap: RETRY_GAP }),
                 card_failures: Default::default(),
                 #[cfg(test)]
                 stand_in: Mutex::new(None),
@@ -389,7 +402,7 @@ impl Supervisor {
     /// A request may start this server: nothing failed, or the start ran out of time and the gap has gone by. Any other
     /// failure (the device, a file, repeated crashes) waits for a manual `retry`.
     pub fn can_start(&self, server: Server) -> bool {
-        let gap = self.inner.limits.lock().unwrap().1;
+        let gap = self.inner.limits.lock().unwrap().gap;
         let long_ago = self.slot(server).failed_at.lock().unwrap().is_none_or(|t| t.elapsed() >= gap);
         self.failure_of(server).is_none_or(|f| f.timed_out && long_ago)
     }
@@ -477,9 +490,11 @@ impl Supervisor {
         *self.inner.last_used_ms.lock().unwrap() = self.now_ms();
     }
 
-    /// Lazy start of both servers; the error is the model's when both failed.
+    /// Lazy start of both servers, one after the other (T36.3: two loads at once starve each other on a slow disk): the
+    /// recognition first, as the phrase needs it first. The error is the model's when both failed.
     pub async fn ensure_started(&self) -> Result<Endpoints, String> {
-        let (llm, stt) = tokio::join!(self.ensure_llm(), self.ensure_stt());
+        let stt = self.ensure_stt().await;
+        let llm = self.ensure_llm().await;
         let (llama_port, llama_key) = llm.map_err(|f| f.detail)?;
         let (whisper_port, whisper_gpu) = stt.map_err(|f| f.detail)?;
         Ok(Endpoints { llama_port, llama_key, whisper_port, whisper_gpu })
@@ -498,6 +513,10 @@ impl Supervisor {
     }
 
     async fn ensure(&self, server: Server) -> Result<(u16, String), Failure> {
+        // T36.3: the model waits while the recognition is starting (the lock of its slot is held for the whole start).
+        if server == Server::Llm {
+            drop(self.slot(Server::Stt).live.lock().await);
+        }
         let slot = self.slot(server);
         let mut live = slot.live.lock().await;
         self.touch();
@@ -556,9 +575,12 @@ impl Supervisor {
                         let began = Instant::now();
                         let running = self.start_server(&spec).await?;
                         // The first answer of a fresh server is the slow one: it belongs to the loading, inside the same
-                        // limit, and not to the 20 s of a request (T35.6).
-                        let limit = self.inner.limits.lock().unwrap().0;
-                        warm_llama(port, key, limit.saturating_sub(began.elapsed())).await;
+                        // limits, and not to the 20 s of a request (T35.6).
+                        let limits = *self.inner.limits.lock().unwrap();
+                        tokio::select! {
+                            _ = warm_llama(port, key, limits.total.saturating_sub(began.elapsed())) => {}
+                            _ = gone_quiet(&running.tail, Instant::now(), limits.silence) => {}
+                        }
                         Ok(running)
                     }
                 })
@@ -668,8 +690,8 @@ impl Supervisor {
             readers.push(self.handle.spawn(read_output(err, tail.clone(), name)));
         }
         let mut running = Running { child, tail, readers };
-        let limit = self.inner.limits.lock().unwrap().0;
-        match wait_healthy(spec.port, spec.health, limit, &mut running.child).await {
+        let limits = *self.inner.limits.lock().unwrap();
+        match wait_healthy(spec.port, spec.health, limits, &running.tail, &mut running.child).await {
             Ok(()) => Ok(running),
             Err(why) => {
                 let code = running.child.try_wait().ok().flatten().and_then(|s| s.code());
@@ -774,9 +796,23 @@ impl Running {
 async fn read_output(out: impl tokio::io::AsyncRead + Unpin, tail: Arc<Mutex<Tail>>, name: &'static str) {
     use tokio::io::{AsyncBufReadExt, BufReader};
     let mut reader = BufReader::new(out);
-    let mut raw = Vec::new();
-    // Bytes, not `lines()`: a path in another code page must not end the reading.
-    while reader.read_until(b'\n', &mut raw).await.is_ok_and(|n| n > 0) {
+    let mut raw: Vec<u8> = Vec::new();
+    // Bytes, not `lines()`: a path in another code page must not end the reading. Every piece counts as a sign of life,
+    // also the progress dots that end in no new line (T36.3).
+    loop {
+        let piece = reader.fill_buf().await.unwrap_or_default();
+        let end = piece.is_empty();
+        let (take, whole) = piece.iter().position(|b| *b == b'\n').map_or((piece.len(), false), |i| (i + 1, true));
+        raw.extend_from_slice(&piece[..take]);
+        reader.consume(take);
+        if !end {
+            tail.lock().unwrap().heard = Some(Instant::now());
+            if !whole && raw.len() < 8_192 {
+                continue;
+            }
+        } else if raw.is_empty() {
+            break;
+        }
         let line = String::from_utf8_lossy(&raw).trim().to_string();
         raw.clear();
         if line.is_empty() {
@@ -792,11 +828,24 @@ async fn read_output(out: impl tokio::io::AsyncRead + Unpin, tail: Arc<Mutex<Tai
     }
 }
 
-/// Polls `GET /health` (llama) or `GET /` (whisper) until it answers 200, the child exits, or `timeout` passes.
-async fn wait_healthy(port: u16, path: &str, timeout: Duration, child: &mut tokio::process::Child) -> Result<(), String> {
+/// How long the server has written nothing, counted from `since` at the earliest.
+fn quiet_for(tail: &Mutex<Tail>, since: Instant) -> Duration {
+    tail.lock().unwrap().heard.map_or(since, |h| h.max(since)).elapsed()
+}
+
+/// Returns when the server has written nothing for `silence`.
+async fn gone_quiet(tail: &Mutex<Tail>, since: Instant, silence: Duration) {
+    while quiet_for(tail, since) < silence {
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+}
+
+/// Polls `GET /health` (llama) or `GET /` (whisper) until it answers 200, the child exits, the server goes quiet or the
+/// limit of the whole start passes.
+async fn wait_healthy(port: u16, path: &str, limits: Limits, tail: &Mutex<Tail>, child: &mut tokio::process::Child) -> Result<(), String> {
     let client = reqwest::Client::builder().timeout(Duration::from_secs(3)).build().map_err(|e| e.to_string())?;
     let url = format!("http://127.0.0.1:{port}{path}");
-    let deadline = Instant::now() + timeout;
+    let began = Instant::now();
     loop {
         if let Ok(Some(status)) = child.try_wait() {
             return Err(format!("exited ({status})"));
@@ -804,7 +853,7 @@ async fn wait_healthy(port: u16, path: &str, timeout: Duration, child: &mut toki
         if client.get(&url).send().await.is_ok_and(|r| r.status().is_success()) {
             return Ok(());
         }
-        if Instant::now() >= deadline {
+        if began.elapsed() >= limits.total || quiet_for(tail, began) >= limits.silence {
             return Err(NOT_READY.into());
         }
         tokio::time::sleep(Duration::from_millis(300)).await;
@@ -948,7 +997,11 @@ impl Supervisor {
 #[cfg(test)]
 impl Supervisor {
     pub(crate) fn set_limits(&self, ready: Duration, gap: Duration) {
-        *self.inner.limits.lock().unwrap() = (ready, gap);
+        *self.inner.limits.lock().unwrap() = Limits { silence: ready, total: ready, gap };
+    }
+
+    pub(crate) fn set_start_limits(&self, silence: Duration, total: Duration, gap: Duration) {
+        *self.inner.limits.lock().unwrap() = Limits { silence, total, gap };
     }
 }
 
@@ -967,8 +1020,10 @@ pub(crate) mod stand_in {
         Hangs,
         /// Exits with an error at once.
         Dies,
-        /// Answers every request after this long.
+        /// Answers every request after this long, and keeps writing a line a second meanwhile.
         Ready(Duration),
+        /// Answers after this long and writes nothing.
+        Silent(Duration),
     }
 
     pub(crate) struct Script {
@@ -991,9 +1046,11 @@ pub(crate) mod stand_in {
                 let behaviour = queue.lock().unwrap().pop_front().expect("one more start than the test expects");
                 let (program, arguments): (&str, &[&str]) = match behaviour {
                     Behaviour::Dies => ("cmd.exe", &["/C", "exit", "1"]),
+                    // Waits for a signal nobody sends, without a word.
+                    Behaviour::Silent(_) => ("waitfor.exe", &["/t", "120", "DeckaStandInNeverSignalled"]),
                     _ => ("ping.exe", &["-n", "120", "127.0.0.1"]),
                 };
-                if let Behaviour::Ready(after) = behaviour {
+                if let Behaviour::Ready(after) | Behaviour::Silent(after) = behaviour {
                     serve(port, after, answer);
                 }
                 let mut command = std::process::Command::new(program);
@@ -1258,6 +1315,65 @@ mod tests {
         }
         sup.ensure_llm().await.unwrap();
         assert_eq!(script.layers(), [99, 0, 99, 0, 99, 0, 99, 0, 0]);
+    }
+
+    /// T36.3: a server that is slow but keeps writing is waited for, far past the limit of silence (here 6 s of loading
+    /// against 2 s of silence, as 3 minutes against 60 s).
+    #[tokio::test]
+    async fn a_slow_start_that_keeps_writing_succeeds() {
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        sup.configure(Some(card()));
+        let script = Script::install(&sup, vec![Behaviour::Ready(Duration::from_secs(6))]);
+        sup.set_start_limits(Duration::from_secs(2), Duration::from_secs(30), GAP);
+        sup.ensure_llm().await.expect("slow and alive");
+        assert_eq!(script.layers(), [99]);
+    }
+
+    /// T36.3: silence fails the start as a wait that ran out, and the next request tries again (T35.6); output alone does
+    /// not hold a start open past the limit of the whole start.
+    #[tokio::test]
+    async fn silence_or_the_whole_limit_fail_the_start_and_it_is_tried_again() {
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        sup.configure(Some(card()));
+        let late = Behaviour::Silent(Duration::from_secs(60));
+        let script = Script::install(&sup, vec![late, late, Behaviour::Ready(Duration::ZERO)]);
+        sup.set_start_limits(Duration::from_secs(1), Duration::from_secs(30), GAP);
+        let began = Instant::now();
+        assert!(sup.ensure_llm().await.expect_err("silent").timed_out);
+        assert!(began.elapsed() < Duration::from_secs(15), "given up for the silence, not for the whole limit");
+        tokio::time::sleep(GAP).await;
+        sup.ensure_llm().await.expect("the next request starts it");
+        assert_eq!(script.layers(), [99, 0, 99]);
+
+        let talks = Behaviour::Ready(Duration::from_secs(60));
+        sup.stop().await;
+        Script::install(&sup, vec![talks, talks]);
+        sup.set_start_limits(Duration::from_secs(10), Duration::from_secs(2), GAP);
+        assert!(sup.ensure_llm().await.expect_err("never ready").timed_out);
+    }
+
+    /// T36.3: the recognition is started first and the model only when it is up.
+    #[tokio::test]
+    async fn the_model_starts_after_the_recognition_is_ready() {
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        sup.configure(Some(card()));
+        let order = Arc::new(Mutex::new(Vec::new()));
+        Script::install(&sup, vec![Behaviour::Ready(Duration::from_secs(2)), Behaviour::Ready(Duration::ZERO)]);
+        let inner = sup.inner.stand_in.lock().unwrap().clone().unwrap();
+        let (seen, watched) = (order.clone(), sup.clone());
+        *sup.inner.stand_in.lock().unwrap() = Some(Arc::new(move |server, port, args: &[String]| {
+            seen.lock().unwrap().push((server, watched.is_up(Server::Stt)));
+            inner(server, port, args)
+        }));
+        sup.set_start_limits(Duration::from_secs(10), Duration::from_secs(30), GAP);
+        // The model is asked for while the recognition is still loading.
+        let (stt, llm) = tokio::join!(sup.ensure_stt(), async {
+            tokio::time::sleep(Duration::from_millis(300)).await;
+            sup.ensure_llm().await
+        });
+        stt.expect("recognition");
+        llm.expect("model");
+        assert_eq!(*order.lock().unwrap(), [(Server::Stt, false), (Server::Llm, true)]);
     }
 
     #[tokio::test]

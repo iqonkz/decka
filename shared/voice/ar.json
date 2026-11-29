@@ -553,6 +553,29 @@
       ]
     },
     {
+      "tool": "status",
+      "args": {
+        "topic": "time"
+      },
+      "patterns": [
+        "كم الساعة",
+        "كم الساعة الآن",
+        "ما الوقت الآن"
+      ]
+    },
+    {
+      "tool": "status",
+      "args": {
+        "topic": "date"
+      },
+      "patterns": [
+        "ما تاريخ اليوم",
+        "أي يوم اليوم",
+        "ما هو اليوم",
+        "كم التاريخ اليوم"
+      ]
+    },
+    {
       "tool": "lyrics_window",
       "args": {
         "show": false

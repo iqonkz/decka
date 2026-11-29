@@ -558,6 +558,30 @@
       ]
     },
     {
+      "tool": "status",
+      "args": {
+        "topic": "time"
+      },
+      "patterns": [
+        "现在几点",
+        "几点了",
+        "现在几点了",
+        "现在时间"
+      ]
+    },
+    {
+      "tool": "status",
+      "args": {
+        "topic": "date"
+      },
+      "patterns": [
+        "今天几号",
+        "今天星期几",
+        "今天是几月几号",
+        "今天日期"
+      ]
+    },
+    {
       "tool": "lyrics_window",
       "args": {
         "show": false

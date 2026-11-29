@@ -115,6 +115,7 @@ pub fn understood(v: &Validated) -> ConfirmInfo {
         ToolCall::OpenUrl { .. } => plain("voice.did.web"),
         ToolCall::TypeText { .. } | ToolCall::PasteText { .. } | ToolCall::Dictate => plain("voice.did.type"),
         ToolCall::Volume(_) => plain("voice.did.volume"),
+        ToolCall::ShowDesktop => plain("voice.did.desktop"),
         ToolCall::Media(_) | ToolCall::MediaPlay => plain("voice.did.media"),
         ToolCall::FindOnScreen { .. } | ToolCall::UiAct { .. } | ToolCall::ReadAloud => plain("voice.did.screen"),
         ToolCall::ReplyVoice(_) => plain("voice.did.speech"),
@@ -669,8 +670,10 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
             match env.table.matches(&text) {
                 Match::Hit(intent) => {
                     // "weather in Paris" is not the weather of the widget: the model searches the web for it (T26.F-6).
+                    // The same for the time or the date somewhere else (T36.1).
                     if intent.tool == "status"
-                        && intent.args.get("topic").and_then(|t| t.as_str()) == Some("weather")
+                        && matches!(intent.args.get("topic").and_then(|t| t.as_str()), Some("weather" | "time" | "date"))
+                        && !env.table.is_written(&text)
                         && env.table.names_other_place(&text, env.ctx.weather_place.as_deref())
                     {
                         s.phase = Phase::Thinking;
@@ -840,6 +843,20 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
         },
         _ => (s, Vec::new()),
     }
+}
+
+/// What the model is asked with the second time (T35.10): an action that was refused leaves the lists; any other tool
+/// leaves the schema.
+pub fn second_try(ctx: &Context, tool: String, action: Option<String>) -> Context {
+    let mut ctx = ctx.clone();
+    match action {
+        Some(id) => {
+            ctx.actions.retain(|a| a.id != id);
+            ctx.buttons.retain(|b| b.action_id != id);
+        }
+        None => ctx.without = Some(tool),
+    }
+    ctx
 }
 
 // ---- Driver -----------------------------------------------------------------------------------------------------
@@ -1031,17 +1048,7 @@ impl Driver {
             }
             Effect::AskLlm(text) => self.ask(text, ctx.clone()),
             // T35.10: an action that was refused leaves the lists; any other tool leaves the schema.
-            Effect::AskAgain { text, tool, action } => {
-                let mut ctx = ctx.clone();
-                match action {
-                    Some(id) => {
-                        ctx.actions.retain(|a| a.id != id);
-                        ctx.buttons.retain(|b| b.action_id != id);
-                    }
-                    None => ctx.without = Some(tool),
-                }
-                self.ask(text, ctx);
-            }
+            Effect::AskAgain { text, tool, action } => self.ask(text, second_try(ctx, tool, action)),
             Effect::Execute(call) => {
                 self.handle.spawn(async move {
                     let r = me.ports.execute(call).await;

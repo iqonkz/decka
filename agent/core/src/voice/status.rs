@@ -23,10 +23,13 @@ pub enum Topic {
     AiLimits,
     Focus,
     NextReminder,
+    /// T36.1: the clock and the date of the PC, answered without the model.
+    Time,
+    Date,
 }
 
 /// Names of the topics as the model and the phrase tables spell them (the `enum` of the tool schema).
-pub const TOPICS: &[&str] = &["weather", "cpu", "ram", "disk", "network", "battery", "media", "ai_limits", "focus", "next_reminder"];
+pub const TOPICS: &[&str] = &["weather", "cpu", "ram", "disk", "network", "battery", "media", "ai_limits", "focus", "next_reminder", "time", "date"];
 
 impl Topic {
     pub fn parse(name: &str) -> Option<Topic> {
@@ -41,6 +44,8 @@ impl Topic {
             "ai_limits" => Topic::AiLimits,
             "focus" => Topic::Focus,
             "next_reminder" => Topic::NextReminder,
+            "time" => Topic::Time,
+            "date" => Topic::Date,
             _ => return None,
         })
     }
@@ -60,6 +65,9 @@ impl Topic {
             Topic::AiLimits => ("voice.status.ai_limits", "voice.status.none.ai_limits"),
             Topic::Focus => ("voice.status.focus", "voice.status.none.focus"),
             Topic::NextReminder => ("voice.status.next_reminder", "voice.status.none.next_reminder"),
+            // The clock of the PC is always there: no "no data" answer.
+            Topic::Time => ("voice.status.time", "voice.status.time"),
+            Topic::Date => ("voice.status.date", "voice.status.date"),
         }
     }
 }
@@ -338,6 +346,14 @@ pub fn answer_for(topic: Topic, s: &Sections, lang: &str, now: &Local) -> Answer
             Some(app) => answer(key, &[("app", app.to_string())], format!("Active program: {app}")),
             None => none("No active program known"),
         },
+        Topic::Time => {
+            let time = format!("{:02}:{:02}", now.hour, now.minute);
+            answer(key, &[("time", time.clone())], format!("It is {time}"))
+        }
+        Topic::Date => {
+            let date = long_date(lang, now);
+            answer(key, &[("date", date.clone())], format!("Today is {}", long_date("en", now)))
+        }
         Topic::NextReminder => match &s.reminder {
             Some(r) => {
                 // Today: the time only; another day: the date too.
@@ -347,6 +363,38 @@ pub fn answer_for(topic: Topic, s: &Sections, lang: &str, now: &Local) -> Answer
             None => none("No reminders"),
         },
     }
+}
+
+/// T36.1: the day of the week, the day and the month as Windows writes them in the language of the user.
+#[cfg(windows)]
+fn long_date(lang: &str, now: &Local) -> String {
+    use windows::core::HSTRING;
+    use windows::Win32::Foundation::SYSTEMTIME;
+    use windows::Win32::Globalization::{GetDateFormatEx, ENUM_DATE_FORMATS_FLAGS};
+    // Arabic of Egypt: the Saudi locale would answer in the Hijri calendar.
+    let (locale, picture) = match lang {
+        "ru" => ("ru-RU", "dddd, d MMMM"),
+        "kk" => ("kk-KZ", "d MMMM, dddd"),
+        "de" => ("de-DE", "dddd, d. MMMM"),
+        "fr" => ("fr-FR", "dddd d MMMM"),
+        "es" => ("es-ES", "dddd, d 'de' MMMM"),
+        "pt" => ("pt-BR", "dddd, d 'de' MMMM"),
+        "zh" => ("zh-CN", "M月d日 dddd"),
+        "ja" => ("ja-JP", "M月d日 dddd"),
+        "hi" => ("hi-IN", "dddd, d MMMM"),
+        "ar" => ("ar-EG", "dddd، d MMMM"),
+        _ => ("en-US", "dddd, MMMM d"),
+    };
+    let date = SYSTEMTIME { wYear: now.year as u16, wMonth: now.month as u16, wDay: now.day as u16, ..Default::default() };
+    let mut buf = [0u16; 128];
+    // SAFETY: the date and the buffer live across the call; the strings are terminated by `HSTRING`.
+    let n = unsafe { GetDateFormatEx(&HSTRING::from(locale), ENUM_DATE_FORMATS_FLAGS(0), Some(&date), &HSTRING::from(picture), Some(&mut buf), None) };
+    if n > 1 { String::from_utf16_lossy(&buf[..n as usize - 1]) } else { now.iso()[..10].to_string() }
+}
+
+#[cfg(not(windows))]
+fn long_date(_lang: &str, now: &Local) -> String {
+    now.iso()[..10].to_string()
 }
 
 // ---- Carrying the key through the executor --------------------------------------------------------------------------
@@ -421,6 +469,8 @@ const ALL_KEYS: &[&str] = &[
     "voice.status.ai_limits",
     "voice.status.focus",
     "voice.status.next_reminder",
+    "voice.status.time",
+    "voice.status.date",
     "voice.status.none.weather",
     "voice.status.none.cpu",
     "voice.status.none.ram",
@@ -502,13 +552,30 @@ mod tests {
 
     #[test]
     fn an_empty_store_gives_the_none_answers_for_every_topic() {
-        for name in TOPICS {
+        // The clock needs no data (T36.1).
+        for name in TOPICS.iter().filter(|n| !matches!(**n, "time" | "date")) {
             let t = Topic::parse(name).unwrap();
             let a = answer_for(t, &Sections::default(), "en", &now());
             assert_eq!(a.key, format!("voice.status.none.{name}"), "{name}");
             assert!(a.args.is_empty() && !a.text.is_empty());
         }
         assert!(Topic::parse("web").is_none());
+    }
+
+    #[test]
+    fn the_time_and_the_date_come_from_the_clock_of_the_pc() {
+        let at = Local::new(2026, 11, 29, 9, 5).unwrap();
+        let time = answer_for(Topic::Time, &Sections::default(), "ru", &at);
+        assert_eq!((time.key, time.args["time"].as_str()), ("voice.status.time", "09:05"));
+        let date = |lang: &str| answer_for(Topic::Date, &Sections::default(), lang, &at).args["date"].clone();
+        if cfg!(windows) {
+            assert_eq!(date("ru"), "воскресенье, 29 ноября");
+            assert_eq!(date("en"), "Sunday, November 29");
+            for lang in ["zh", "hi", "es", "ar", "fr", "pt", "de", "ja", "kk"] {
+                let d = date(lang);
+                assert!(d.contains("29") && !d.contains("2026"), "{lang}: {d}");
+            }
+        }
     }
 
     #[test]

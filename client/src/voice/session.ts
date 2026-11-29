@@ -99,7 +99,8 @@ export class VoiceSession {
     if (this.cur) return;
     const id = this.d.newId();
     const cur: Current = { id, seq: 0, held: new Int16Array(0), capture: null, timer: null, mode, endpointer: new Endpointer(), smoother: new LevelSmoother(), decided: false, stopRequested: false };
-    if (!this.safeSend({ t: "voice_start", id })) {
+    // T36.2: while the button is held the PC must not end the recording by silence either.
+    if (!this.safeSend(mode === "hold" ? { t: "voice_start", id, hold: true } : { t: "voice_start", id })) {
       this.d.onFailed?.("voice.reply.offline_pc");
       throw new Error("voice: offline");
     }

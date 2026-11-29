@@ -549,6 +549,31 @@
       ]
     },
     {
+      "tool": "status",
+      "args": {
+        "topic": "time"
+      },
+      "patterns": [
+        "今何時",
+        "今何時ですか",
+        "何時ですか",
+        "時間を教えて"
+      ]
+    },
+    {
+      "tool": "status",
+      "args": {
+        "topic": "date"
+      },
+      "patterns": [
+        "今日は何日",
+        "今日は何日ですか",
+        "今日は何曜日",
+        "今日は何曜日ですか",
+        "今日の日付"
+      ]
+    },
+    {
       "tool": "lyrics_window",
       "args": {
         "show": false

@@ -66,7 +66,8 @@ pub enum ClientMsg {
     /// T20.4: the next piece of the new APK (`offset` is a multiple of 3000). Only inside the encrypted channel.
     ApkGet { offset: u64 },
     /// M21 (PROTOCOL.md 3): voice from the phone; audio and answers only, inside the encrypted channel.
-    VoiceStart { id: String },
+    /// `hold` (T36.2): the button is held, so silence does not end the recording. Data, not a command.
+    VoiceStart { id: String, #[serde(default)] hold: bool },
     VoiceChunk { id: String, seq: u64, data: String },
     VoiceEnd { id: String },
     VoiceCancel { id: String },

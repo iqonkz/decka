@@ -573,6 +573,28 @@
       ]
     },
     {
+      "tool": "status",
+      "args": {
+        "topic": "time"
+      },
+      "patterns": [
+        "que horas são",
+        "que horas são agora",
+        "me diga as horas"
+      ]
+    },
+    {
+      "tool": "status",
+      "args": {
+        "topic": "date"
+      },
+      "patterns": [
+        "que dia é hoje",
+        "qual é a data de hoje",
+        "que dia da semana é hoje"
+      ]
+    },
+    {
       "tool": "lyrics_window",
       "args": {
         "show": false
