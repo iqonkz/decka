@@ -503,8 +503,7 @@ describe("T26.5b ParticlesOrb & Island", () => {
       />,
     );
     expect(html).toContain("island-notch");
-    expect(html).toContain("island-notch-ear is-left");
-    expect(html).toContain("island-notch-ear is-right");
+    expect(html).not.toContain("island-notch-ear");
     expect(html).toContain("island-seek-row");
     expect(html).toContain('role="slider"');
     expect(html).toContain("1:23");
@@ -515,12 +514,16 @@ describe("T26.5b ParticlesOrb & Island", () => {
     expect(html).toContain('width="40" height="40"');
     expect(html).toContain("Midnight City");
     expect(html).toContain("M83");
-    expect((html.match(/island-player-btn/g) ?? []).length).toBe(3);
+    expect((html.match(/island-player-btn/g) ?? []).length).toBe(4);
+    expect(html).toContain("is-lyrics-toggle is-active");
+    expect(html).toContain('aria-label="Скрыть текст"');
+    expect(html).toContain("island-lyrics-pin");
+    expect(html).toContain('aria-label="Закрепить текст"');
     expect(html).toContain("Current lyric");
     expect(html).not.toContain("island-eq");
   });
 
-  it("T35.1c: hides lyrics row when no lyrics, hides seek row when no duration, uses progressbar when canSeek=false, and swaps cover for 40px orb on voice", () => {
+  it("T35.1c: hides lyrics row when no lyrics or mode=off, shows 0.6 opacity pinned on pause, and swaps cover for 40px orb on voice", () => {
     setLanguage("ru");
     const noLyricsHtml = renderToString(
       <Island
@@ -534,6 +537,41 @@ describe("T26.5b ParticlesOrb & Island", () => {
     expect(noLyricsHtml).toContain("island-player-row");
     expect(noLyricsHtml).not.toContain("island-seek-row");
     expect(noLyricsHtml).not.toContain("island-compact-text");
+    expect(noLyricsHtml).not.toContain("is-lyrics-toggle");
+    expect((noLyricsHtml.match(/island-player-btn/g) ?? []).length).toBe(3);
+
+    const hiddenLyricsHtml = renderToString(
+      <Island
+        event={{
+          mode: "compact",
+          playing: true,
+          lyricsMode: "off",
+          track: { title: "Midnight City", artist: "M83", durationSec: 225, positionSec: 83, positionAt: Date.now(), canSeek: true },
+          lyrics: { playing: true, prev: "Prev", current: "Current lyric", next: "Next" },
+        }}
+      />,
+    );
+    expect(hiddenLyricsHtml).toContain("is-lyrics-toggle");
+    expect(hiddenLyricsHtml).not.toContain("is-lyrics-toggle is-active");
+    expect(hiddenLyricsHtml).toContain('aria-label="Показать текст"');
+    expect(hiddenLyricsHtml).not.toContain("island-compact-text");
+    expect(hiddenLyricsHtml).not.toContain("Current lyric");
+
+    const pinnedPausedHtml = renderToString(
+      <Island
+        event={{
+          mode: "compact",
+          playing: false,
+          lyricsMode: "always",
+          track: { title: "Midnight City", artist: "M83", durationSec: 225, positionSec: 83, positionAt: Date.now(), canSeek: true },
+          lyrics: { playing: false, prev: "Prev", current: "Paused lyric", next: "Next" },
+        }}
+      />,
+    );
+    expect(pinnedPausedHtml).toContain("is-paused-pinned");
+    expect(pinnedPausedHtml).toContain("island-lyrics-pin is-pinned");
+    expect(pinnedPausedHtml).toContain('aria-label="Открепить текст"');
+    expect(pinnedPausedHtml).toContain("Paused lyric");
 
     const noSeekHtml = renderToString(
       <Island

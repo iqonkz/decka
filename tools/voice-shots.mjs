@@ -337,11 +337,16 @@ function m33Shots() {
 
 function m35Shots() {
   const box = { w: 520, h: 170, scale: 2 };
+  const zoom4 = { w: 520, h: 170, scale: 4 };
   return {
     "m35-island-song-dark": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&musicLevel=0.72&lang=ru&theme=dark"],
     "m35-island-song-light": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&musicLevel=0.72&lang=ru&theme=light"],
+    "m35-island-song-corners-dark": [zoom4, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&musicLevel=0.72&lang=ru&theme=dark"],
+    "m35-island-song-corners-light": [zoom4, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&musicLevel=0.72&lang=ru&theme=light"],
     "m35-island-song-wall": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&musicLevel=0.72&lang=ru&theme=dark&wall=1"],
     "m35-island-song-seek-hover": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&musicLevel=0.72&lang=ru&theme=dark&seekHover=1"],
+    "m35-island-song-hidden-dark": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&lyricsMode=off&musicLevel=0.72&lang=ru&theme=dark"],
+    "m35-island-song-pinned-paused-dark": [box, "scene=island&mode=compact&voiceOff=1&songScene=lyrics&lyrics=1line&lyricsMode=always&playing=0&musicLevel=0&lang=ru&theme=dark"],
     "m35-island-song-nolyrics-dark": [box, "scene=island&mode=compact&voiceOff=1&songScene=nolyrics&musicLevel=0.72&lang=ru&theme=dark"],
     "m35-island-song-nolyrics-light": [box, "scene=island&mode=compact&voiceOff=1&songScene=nolyrics&musicLevel=0.72&lang=ru&theme=light"],
     "m35-island-song-voice-dark": [box, "scene=island&mode=compact&state=listening&heard=Сделай%20потише&songScene=nolyrics&musicLevel=0.72&lang=ru&theme=dark"],

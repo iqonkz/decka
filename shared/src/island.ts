@@ -109,6 +109,8 @@ export interface IslandEvent {
   barHeight?: number;
   barPosition?: "left" | "center" | "right";
   lyrics?: IslandLyricsState | null;
+  /** T35.1c / T35.8: current `media.lyrics.pcOverlay` mode (`off` | `auto` | `always`). */
+  lyricsMode?: "off" | "auto" | "always";
   voice?: IslandVoiceState | null;
   /** T26.F.10 / T35.1b: the track on the PC (title, artist, optional cover data URL); absent when nothing is loaded. */
   track?: IslandTrack;

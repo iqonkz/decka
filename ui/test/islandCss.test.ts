@@ -26,9 +26,12 @@ describe("island panel opacity (T35.1b)", () => {
     }
   });
 
-  it("island panel and tab have no box-shadow and use 1px muted border (T35.1c)", () => {
+  it("island panel and tab have no box-shadow, straight top notch, and 0.6 pinned paused opacity (T35.1c)", () => {
     expect(css).toContain("--island-border: color-mix(in srgb, var(--island-muted) 14%, transparent)");
     expect(css).toMatch(/\.island-panel\s*\{[^}]*box-shadow:\s*none/s);
     expect(css).not.toMatch(/\.island-host\[data-island-theme="light"\]\s+\.island-panel\s*\{[^}]*box-shadow/s);
+    expect(css).not.toContain(".island-notch-ear");
+    expect(css).toMatch(/\.island-compact\.island-notch\s*\{[^}]*border-top:\s*0;[^}]*border-radius:\s*0 0 20px 20px/s);
+    expect(css).toMatch(/\.island-compact-text\.is-paused-pinned[\s\S]*?opacity:\s*0\.6/);
   });
 });
