@@ -845,6 +845,20 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
     }
 }
 
+/// What the model is asked with the second time (T35.10): an action that was refused leaves the lists; any other tool
+/// leaves the schema.
+pub fn second_try(ctx: &Context, tool: String, action: Option<String>) -> Context {
+    let mut ctx = ctx.clone();
+    match action {
+        Some(id) => {
+            ctx.actions.retain(|a| a.id != id);
+            ctx.buttons.retain(|b| b.action_id != id);
+        }
+        None => ctx.without = Some(tool),
+    }
+    ctx
+}
+
 // ---- Driver -----------------------------------------------------------------------------------------------------
 
 pub type BoxFut<T> = Pin<Box<dyn Future<Output = T> + Send>>;
@@ -1034,17 +1048,7 @@ impl Driver {
             }
             Effect::AskLlm(text) => self.ask(text, ctx.clone()),
             // T35.10: an action that was refused leaves the lists; any other tool leaves the schema.
-            Effect::AskAgain { text, tool, action } => {
-                let mut ctx = ctx.clone();
-                match action {
-                    Some(id) => {
-                        ctx.actions.retain(|a| a.id != id);
-                        ctx.buttons.retain(|b| b.action_id != id);
-                    }
-                    None => ctx.without = Some(tool),
-                }
-                self.ask(text, ctx);
-            }
+            Effect::AskAgain { text, tool, action } => self.ask(text, second_try(ctx, tool, action)),
             Effect::Execute(call) => {
                 self.handle.spawn(async move {
                     let r = me.ports.execute(call).await;
