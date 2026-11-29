@@ -24,6 +24,10 @@ export interface SongView {
   title?: string;
   artist?: string;
   art?: string;
+  durationSec?: number | null;
+  positionSec?: number | null;
+  positionAt?: number;
+  canSeek?: boolean;
   /** Seconds until the first line; `null` when the time is unknown. */
   nextInSec?: number | null;
   lyricsPending?: boolean;
@@ -44,6 +48,10 @@ export function songView(event: IslandEvent): SongView | null {
     title: track?.title,
     artist: track?.artist,
     art: track?.art,
+    durationSec: track?.durationSec,
+    positionSec: track?.positionSec,
+    positionAt: track?.positionAt,
+    canSeek: track?.canSeek,
     nextInSec: typeof ms === "number" ? ms / 1000 : undefined,
     lyricsPending: lyrics?.status === "loading",
   };

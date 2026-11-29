@@ -1259,6 +1259,7 @@ export const en = {
   "island.media_play": "Play",
   "island.media_pause": "Pause",
   "island.media_next": "Next track",
+  "island.media_seek": "Seek",
   "island.media_mute": "Mute",
   "island.media_unmute": "Unmute",
   "island.lyrics_in": "Lyrics in {time}",

@@ -165,6 +165,7 @@ export default function IslandApp() {
         barHeight={event.barHeight}
         barPosition={event.barPosition}
         onMediaControl={(kind) => void call("media_control", { kind }).catch(() => {})}
+        onSeek={(positionSec) => void call("island_media_seek", { positionSec }).catch(() => {})}
         onAction={(kind) => void call("voice_action", { kind: kind as never }).catch(() => {})}
         onChipClick={(command) => void call("voice_chip", { command: command as never }).catch(() => {})}
         onStopSlow={() => void call("voice_cancel").catch(() => {})}

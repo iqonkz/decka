@@ -545,7 +545,15 @@ if (scene === "deck" || scene === "settings") {
         playing: hasSong ? q.get("playing") !== "0" : undefined,
         muted: hasSong ? q.get("muted") === "1" : undefined,
         musicLevel: hasSong ? Number(q.get("musicLevel") ?? 0.7) : undefined,
-        track: hasSong ? { title: q.get("title") ?? "Midnight City", artist: q.get("artist") ?? "M83", art: SAMPLE_ART } : undefined,
+        track: hasSong ? {
+          title: q.get("title") ?? "Midnight City",
+          artist: q.get("artist") ?? "M83",
+          art: SAMPLE_ART,
+          durationSec: q.get("noDur") === "1" ? null : Number(q.get("dur") ?? 225),
+          positionSec: Number(q.get("pos") ?? 83),
+          positionAt: Date.now(),
+          canSeek: q.get("noSeek") !== "1",
+        } : undefined,
         lyrics: q.get("lyrics") === "1line" ? { playing: true, prev: isRu ? "Огни горят в ночи" : "City lights glow", current: isRu ? "В полночном городе огни" : "Waiting in a car", next: isRu ? "Ждём рассвет у реки" : "Waiting for a ride in the dark" } : q.get("lyrics") === "3lines" ? { playing: true, prev: isRu ? "Вечер стих над водой" : "Evening fades by the bay", current: isRu ? "Когда ночь опускается на старый город, и огни одно за другим гаснут в окнах, я всё ещё иду по тихой набережной навстречу рассвету" : "When the night comes down on the old quiet town and the lights go out one by one across every street, I am still walking by the river toward dawn", next: isRu ? "Ждём рассвет у реки" : "Waiting for a ride in the dark" } : q.get("lyrics") === "long" ? { playing: true, prev: isRu ? "Вечер стих над водой" : "Evening fades by the bay", current: isRu ? "Когда ночь опускается на старый город, и огни одно за другим гаснут в окнах" : "When the night comes down on the old town and the lights go out", next: isRu ? "Ждём рассвет у реки" : "Waiting for a ride in the dark" } : hasSong ? (
           songScene === "lyrics" ? {
             playing: q.get("playing") !== "0",
@@ -591,6 +599,7 @@ if (scene === "deck" || scene === "settings") {
             ] : undefined}
             onCloseProcess={() => {}}
             hovered={q.get("hover") === "1"}
+            seekHovered={q.get("seekHover") === "1"}
             transitionPreview={transitionPreview}
             hoveredAction={q.get("hoverBtn") ?? undefined}
             copiedPreview={q.get("copied") === "1"}

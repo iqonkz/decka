@@ -13,6 +13,7 @@ import {
   Play,
   RefreshCw,
   Reply,
+  SkipBack,
   SkipForward,
   Square,
   Volume2,
@@ -45,6 +46,8 @@ export interface IslandProps {
   colorTo?: string;
   /** Preview helper for hover state (normally handled via CSS :hover). */
   hovered?: boolean;
+  /** Preview helper for hover/focus state on the song seek bar (`voice-shots`). */
+  seekHovered?: boolean;
   /** Preview progress 0..1 of the solo -> content transition for deterministic inspection/snapshots. */
   transitionPreview?: number;
   /** Preview helpers for deterministic answer-toolbar screenshots. */
@@ -54,6 +57,7 @@ export interface IslandProps {
   onAction?: (kind: string) => void;
   onChipClick?: (command: string) => void;
   onMediaControl?: (action: IslandMediaKind) => void;
+  onSeek?: (positionSec: number) => void;
   onStopSlow?: () => void;
   /** The "Yes" / "No" of a question (`voice.phase === "confirm"`). */
   onConfirm?: (confirmId: string, yes: boolean) => void;
@@ -86,42 +90,145 @@ function TabMeter({ levels, level, background }: { levels?: LevelSource; level?:
   return <div ref={ref} className="island-tab-meter" style={{ transform: `scaleX(${meterScale(levels ? levels.get().music : level)})`, background }} />;
 }
 
-const EQ_BAR_WEIGHTS = [0.62, 1.0, 0.78, 0.48] as const;
-
-/** T35.1b: 4-bar single-color muted equalizer (`--island-muted`, no gradient/accents), driven by `levels` without re-rendering React. */
-function IslandEq({ levels, level, playing }: { levels?: LevelSource; level?: number; playing?: boolean }) {
-  const refs = useRef<(HTMLSpanElement | null)[]>([]);
-  const raw = playing ? (levels ? levels.get().music : (level ?? 0.45)) : 0.08;
-  const clamped = Math.max(0.15, Math.min(1, raw));
+/** T35.1c: mini-player progress/seek row (1s timer while playing, paused = static, no requestAnimationFrame). */
+function IslandSeekRow({
+  durationSec,
+  positionSec,
+  positionAt,
+  playing,
+  canSeek,
+  seekHovered,
+  onSeek,
+}: {
+  durationSec: number;
+  positionSec?: number | null;
+  positionAt?: number;
+  playing: boolean;
+  canSeek: boolean;
+  seekHovered?: boolean;
+  onSeek?: (positionSec: number) => void;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [dragSec, setDragSec] = useState<number | null>(null);
+  const [holdPos, setHoldPos] = useState<{ sec: number; until: number; baseAt: number | undefined } | null>(null);
 
   useEffect(() => {
-    if (!levels) return;
-    const draw = () => {
-      const lvl = playing ? Math.max(0.15, Math.min(1, levels.get().music)) : 0.15;
-      EQ_BAR_WEIGHTS.forEach((w, idx) => {
-        const el = refs.current[idx];
-        if (el) el.style.transform = `scaleY(${(0.22 + 0.78 * lvl * w).toFixed(3)})`;
-      });
+    if (!playing || dragSec !== null) return;
+    setNowMs(Date.now());
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [playing, dragSec, positionSec, positionAt]);
+
+  useEffect(() => {
+    if (!holdPos) return;
+    if (holdPos.baseAt !== positionAt) {
+      setHoldPos(null);
+      return;
+    }
+    const left = holdPos.until - Date.now();
+    if (left <= 0) {
+      setHoldPos(null);
+      return;
+    }
+    const id = window.setTimeout(() => setHoldPos(null), left);
+    return () => window.clearTimeout(id);
+  }, [holdPos, positionAt]);
+
+  const computePos = (): number => {
+    if (dragSec !== null) return dragSec;
+    if (holdPos && Date.now() < holdPos.until && holdPos.baseAt === positionAt) return holdPos.sec;
+    const base = Math.max(0, positionSec ?? 0);
+    if (playing && typeof positionAt === "number") {
+      return Math.min(durationSec, base + Math.max(0, Math.floor((nowMs - positionAt) / 1000)));
+    }
+    return Math.min(durationSec, base);
+  };
+
+  const shownSec = Math.max(0, Math.min(durationSec, computePos()));
+  const ratio = durationSec > 0 ? Math.max(0, Math.min(1, shownSec / durationSec)) : 0;
+
+  const secFromClientX = (clientX: number): number => {
+    const el = trackRef.current;
+    if (!el) return shownSec;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return shownSec;
+    const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return Math.round(frac * durationSec);
+  };
+
+  const commitSeek = (nextSec: number) => {
+    const clamped = Math.max(0, Math.min(Math.round(durationSec), Math.round(nextSec)));
+    setHoldPos({ sec: clamped, until: Date.now() + 2000, baseAt: positionAt });
+    onSeek?.(clamped);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!canSeek) return;
+    e.preventDefault();
+    const startSec = secFromClientX(e.clientX);
+    setDragSec(startSec);
+    let latestSec = startSec;
+
+    const onMove = (ev: PointerEvent) => {
+      latestSec = secFromClientX(ev.clientX);
+      setDragSec(latestSec);
     };
-    draw();
-    return levels.subscribe(draw);
-  }, [levels, playing]);
+    const end = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", end);
+      setDragSec(null);
+    };
+    // Only a release moves the player: a cancelled pointer ends the drag (its coordinates mean nothing).
+    const onUp = (ev: PointerEvent) => {
+      latestSec = secFromClientX(ev.clientX);
+      end();
+      commitSeek(latestSec);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", end);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!canSeek) return;
+    let target: number | null = null;
+    if (e.key === "ArrowLeft") target = shownSec - 5;
+    else if (e.key === "ArrowRight") target = shownSec + 5;
+    else if (e.key === "Home") target = 0;
+    else if (e.key === "End") target = durationSec;
+    if (target === null) return;
+    e.preventDefault();
+    commitSeek(target);
+  };
+
+  const posLabel = formatTime(shownSec);
+  const totalLabel = formatTime(durationSec);
+  const valueText = t("media.progress", { pos: posLabel, total: totalLabel });
 
   return (
-    <div className="island-eq" aria-hidden="true">
-      {EQ_BAR_WEIGHTS.map((w, idx) => {
-        const scale = playing ? 0.22 + 0.78 * clamped * w : 0.2;
-        return (
-          <span
-            key={idx}
-            ref={(el) => {
-              refs.current[idx] = el;
-            }}
-            className="island-eq-bar"
-            style={{ transform: `scaleY(${scale.toFixed(3)})` }}
-          />
-        );
-      })}
+    <div className="island-seek-row">
+      <span className="island-seek-time">{posLabel}</span>
+      <div
+        ref={trackRef}
+        className={`island-seek-wrap${canSeek ? " is-seekable" : ""}${seekHovered && canSeek ? " is-hovered" : ""}${dragSec !== null ? " is-dragging" : ""}`}
+        role={canSeek ? "slider" : "progressbar"}
+        tabIndex={canSeek ? 0 : undefined}
+        aria-label={t("island.media_seek")}
+        aria-valuemin={0}
+        aria-valuemax={Math.round(durationSec)}
+        aria-valuenow={Math.round(shownSec)}
+        aria-valuetext={valueText}
+        onPointerDown={handlePointerDown}
+        onKeyDown={handleKeyDown}
+      >
+        <div className="island-seek-track">
+          <div className="island-seek-fill" style={{ transform: `scaleX(${ratio.toFixed(4)})` }} />
+        </div>
+        {canSeek && <span className="island-seek-thumb" style={{ left: `${(ratio * 100).toFixed(2)}%` }} aria-hidden="true" />}
+      </div>
+      <span className="island-seek-time">{totalLabel}</span>
     </div>
   );
 }
@@ -238,6 +345,7 @@ export default function Island({
   colorFrom = "#22d3ee",
   colorTo = "#d946ef",
   hovered = false,
+  seekHovered = false,
   transitionPreview,
   hoveredAction,
   copiedPreview = false,
@@ -245,6 +353,7 @@ export default function Island({
   onAction,
   onChipClick,
   onMediaControl,
+  onSeek,
   onStopSlow,
   onConfirm,
   onTabHover,
@@ -469,9 +578,14 @@ export default function Island({
     // a voice request in between never leaves an old line on show.
     const prevLyric = lyrics?.prev;
     const hasActiveLyric = Boolean(lyrics?.current);
-    const hasSong = !voiceActive && Boolean(lyrics);
+    const hasSong = Boolean(lyrics);
     const countdownKnown = !hasActiveLyric && typeof lyrics?.nextInSec === "number" && lyrics.nextInSec >= 0;
     const countdownUnknown = !hasActiveLyric && Boolean(lyrics?.lyricsPending || lyrics?.nextInSec === null);
+    const hasLyricsContent = hasActiveLyric || countdownKnown || countdownUnknown;
+    const showThirdRow = !hasSong
+      || Boolean(recording?.active)
+      || voiceActive
+      || hasLyricsContent;
     const trackSummary =
       lyrics?.title && lyrics?.artist
         ? `${lyrics.title} — ${lyrics.artist}`
@@ -479,12 +593,12 @@ export default function Island({
     const hasTwoLines = hasSong
       ? hasActiveLyric
         ? Boolean(lyrics?.next)
-        : countdownKnown || countdownUnknown || Boolean(lyrics?.artist)
+        : countdownKnown || countdownUnknown
       : false;
-    // T28.5b: fixed 440px panel, 3-line centered text column (prev/current/next or 2-line wrapped current).
+    // T35.1c: fixed 440px mini-player when song is present; 3-row with lyrics, 2-row without.
     const lyricLines = hasSong && hasActiveLyric ? { current: lyrics?.current, next: lyrics?.next } : { current: trackSummary || lyrics?.title, next: lyrics?.artist };
     const wraps = hasSong && hasActiveLyric && currentWraps(lyricLines.current);
-    const panelWidth = hasSong ? compactWidth(lyricLines.current, lyricLines.next) : undefined;
+    const panelWidth = hasSong ? 440 : undefined;
     const slow = voice?.slow;
     const slowOverdue = slow && (slow.elapsedSec ?? 0) > slow.etaSec * 2;
     const slowPct = slow ? Math.min(95, Math.round(((slow.elapsedSec ?? 0) / Math.max(1, slow.etaSec)) * 100)) : 0;
@@ -499,35 +613,60 @@ export default function Island({
         >
           <IslandNotchCorners />
           {hasSong ? (
-            <div className="island-song-header">
-              <div className="island-song-cover-slot">
-                {lyrics?.art ? (
-                  <img className="island-song-cover" src={lyrics.art} alt="" width={36} height={36} />
-                ) : (
-                  <div className="island-song-cover is-placeholder" aria-hidden="true">
-                    <Music size={16} strokeWidth={1.75} />
-                  </div>
-                )}
-              </div>
-              <div className="island-compact-left">
-                <div className={`island-orb-wrap compact${isError ? " is-error" : ""}`}>
-                  <ParticlesOrb
-                    state={orbState}
-                    size={48}
-                    colorFrom={colorFrom}
-                    colorTo={colorTo}
-                    level={lyrics?.musicLevel}
-                    levelSource={levels && (() => levels.get().music)}
-                    particleCount={160}
-                    maxFps={COMPACT_ORB_FPS}
-                    amplitude={0.6}
-                    staticFrame={!lyrics?.playing}
-                  />
+            <>
+              {typeof lyrics?.durationSec === "number" && lyrics.durationSec > 0 && (
+                <IslandSeekRow
+                  durationSec={lyrics.durationSec}
+                  positionSec={lyrics.positionSec}
+                  positionAt={lyrics.positionAt}
+                  playing={lyrics.playing}
+                  canSeek={lyrics.canSeek === true}
+                  seekHovered={seekHovered}
+                  onSeek={onSeek}
+                />
+              )}
+              <div className="island-player-row">
+                <div className="island-player-media">
+                  {voiceActive ? (
+                    <div className={`island-player-orb${isError ? " is-error" : ""}`}>
+                      <ParticlesOrb
+                        state={orbState}
+                        size={40}
+                        colorFrom={colorFrom}
+                        colorTo={colorTo}
+                        level={voice?.level}
+                        levelSource={levels && (() => levels.get().voice)}
+                        particleCount={160}
+                        maxFps={COMPACT_ORB_FPS}
+                        amplitude={0.8}
+                        staticFrame={false}
+                      />
+                    </div>
+                  ) : lyrics?.art ? (
+                    <img className="island-song-cover" src={lyrics.art} alt="" width={40} height={40} />
+                  ) : (
+                    <div className="island-song-cover is-placeholder" aria-hidden="true">
+                      <Music size={16} strokeWidth={1.75} />
+                    </div>
+                  )}
                 </div>
-                <div className="island-compact-controls">
+                <div className="island-player-meta">
+                  <div className="island-player-title">{lyrics?.title ?? ""}</div>
+                  {lyrics?.artist && <div className="island-player-artist">{lyrics.artist}</div>}
+                </div>
+                <div className="island-player-controls">
                   <button
                     type="button"
-                    className="island-media-btn is-play"
+                    className="island-player-btn"
+                    title={t("island.media_prev")}
+                    aria-label={t("island.media_prev")}
+                    onClick={() => onMediaControl?.("prev")}
+                  >
+                    <SkipBack size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="island-player-btn is-play"
                     title={playPauseLabel}
                     aria-label={playPauseLabel}
                     onClick={() => onMediaControl?.("play_pause")}
@@ -540,19 +679,16 @@ export default function Island({
                   </button>
                   <button
                     type="button"
-                    className="island-media-btn is-skip is-next"
+                    className="island-player-btn"
                     title={t("island.media_next")}
                     aria-label={t("island.media_next")}
                     onClick={() => onMediaControl?.("next")}
                   >
-                    <SkipForward size={14} strokeWidth={1.75} aria-hidden="true" />
+                    <SkipForward size={16} strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </div>
               </div>
-              <div className="island-song-eq-slot">
-                <IslandEq levels={levels} level={lyrics?.musicLevel} playing={lyrics?.playing} />
-              </div>
-            </div>
+            </>
           ) : (
             <div className="island-compact-left">
               <div className={`island-orb-wrap compact${isError ? " is-error" : ""}`}>
@@ -570,34 +706,36 @@ export default function Island({
               </div>
             </div>
           )}
-          <div className="island-compact-text">
-            {recording?.active && (
-              <span className="island-rec-pill" aria-label={t("m30.rec_label")}>
-                <span className="island-rec-dot" aria-hidden="true" />
-                <span>{formatRecTimer(recording.elapsedSec)}</span>
-                {onStopRecording && (
-                  <button type="button" className="island-rec-stop" title={t("voice.chip.note_stop")} aria-label={t("voice.chip.note_stop")} onClick={onStopRecording}>
-                    <Square size={9} strokeWidth={2.5} fill="currentColor" aria-hidden="true" />
-                  </button>
-                )}
-              </span>
-            )}
-            {voiceActive && slow ? (
-              <div className="island-slow">
-                <div className="island-slow-row">
-                  <span>{slowOverdue ? t("island.slow_almost") : t("island.slow_eta", { s: Math.max(1, Math.round(slow.etaSec)) })}</span>
-                  {onStopSlow && (
-                    <button type="button" className="island-stop-btn" onClick={onStopSlow}>
-                      {t("island.stop")}
+          {showThirdRow && (
+            <div className="island-compact-text">
+              {recording?.active && (
+                <span className="island-rec-pill" aria-label={t("m30.rec_label")}>
+                  <span className="island-rec-dot" aria-hidden="true" />
+                  <span>{formatRecTimer(recording.elapsedSec)}</span>
+                  {onStopRecording && (
+                    <button type="button" className="island-rec-stop" title={t("voice.chip.note_stop")} aria-label={t("voice.chip.note_stop")} onClick={onStopRecording}>
+                      <Square size={9} strokeWidth={2.5} fill="currentColor" aria-hidden="true" />
                     </button>
                   )}
+                </span>
+              )}
+              {voiceActive && slow ? (
+                <div className="island-slow">
+                  <div className="island-slow-row">
+                    <span>{slowOverdue ? t("island.slow_almost") : t("island.slow_eta", { s: Math.max(1, Math.round(slow.etaSec)) })}</span>
+                    {onStopSlow && (
+                      <button type="button" className="island-stop-btn" onClick={onStopSlow}>
+                        {t("island.stop")}
+                      </button>
+                    )}
+                  </div>
+                  <div className="island-slow-track">
+                    <div className="island-slow-fill" style={{ width: `${Math.max(12, slowPct)}%` }} />
+                  </div>
                 </div>
-                <div className="island-slow-track">
-                  <div className="island-slow-fill" style={{ width: `${Math.max(12, slowPct)}%` }} />
-                </div>
-              </div>
-            ) : hasSong ? (
-              hasActiveLyric ? (
+              ) : voiceActive ? (
+                <div className="island-lyric-current">{compactVoiceText(voice, t("voice.listening"))}</div>
+              ) : hasActiveLyric ? (
                 <div className="island-lyrics-track" key={lyrics?.current}>
                   <div className="island-lyric-dim island-lyric-prev">{prevLyric ?? ""}</div>
                   {wraps ? (
@@ -610,40 +748,18 @@ export default function Island({
                   )}
                 </div>
               ) : countdownKnown ? (
-                <>
-                  <div className="island-lyric-current island-song-title-row">
-                    <Music size={12} strokeWidth={1.75} className="island-song-icon" aria-hidden="true" />
-                    <span className="island-song-title-text">{trackSummary}</span>
-                  </div>
-                  <div className="island-lyric-next">
-                    {t("island.lyrics_in", { time: formatTime(Math.max(0, Math.round(lyrics?.nextInSec ?? 0))) })}
-                  </div>
-                </>
+                <div className="island-lyric-next">
+                  {t("island.lyrics_in", { time: formatTime(Math.max(0, Math.round(lyrics?.nextInSec ?? 0))) })}
+                </div>
               ) : countdownUnknown ? (
-                <>
-                  <div className="island-lyric-current island-song-title-row">
-                    <Music size={12} strokeWidth={1.75} className="island-song-icon" aria-hidden="true" />
-                    <span className="island-song-title-text">{trackSummary}</span>
-                  </div>
-                  <div className="island-lyric-next island-lyrics-dots" aria-label={t("island.lyrics_waiting")}>
-                    <span className="island-lyrics-dot" />
-                    <span className="island-lyrics-dot" />
-                    <span className="island-lyrics-dot" />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="island-lyric-current island-song-title-row">
-                    <Music size={12} strokeWidth={1.75} className="island-song-icon" aria-hidden="true" />
-                    <span className="island-song-title-text">{lyrics?.title ?? ""}</span>
-                  </div>
-                  {lyrics?.artist && <div className="island-lyric-next">{lyrics.artist}</div>}
-                </>
-              )
-              ) : (
-                <div className="island-lyric-current">{compactVoiceText(voice, t("voice.listening"))}</div>
-              )}
+                <div className="island-lyric-next island-lyrics-dots" aria-label={t("island.lyrics_waiting")}>
+                  <span className="island-lyrics-dot" />
+                  <span className="island-lyrics-dot" />
+                  <span className="island-lyrics-dot" />
+                </div>
+              ) : null}
             </div>
+          )}
         </div>
       </div>
     );
