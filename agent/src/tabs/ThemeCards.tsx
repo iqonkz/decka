@@ -48,7 +48,7 @@ function Preview({ theme, display }: { theme: ThemeId; display: DisplaySettings 
   }, []);
   return (
     <span ref={box} className="theme-card-preview">
-      <PhoneFrame availableWidth={width} {...(portrait ? { maxHeight: 190 } : {})} display={shown}>
+      <PhoneFrame availableWidth={width} maxHeight={118} display={shown}>
         {theme === "glass" && <GlassLayer wallpaper={resolved.wallpaper} art={undefined} />}
         <div style={{ position: "absolute", inset: 0 }}>
           <Grid page={page} grid={portrait ? { cols: 2, rows: 3 } : { cols: 3, rows: 2 }} data={DATA} {...NOOP} />

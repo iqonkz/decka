@@ -12,10 +12,11 @@ const DATA = { ...EMPTY_DATA, online: true, preview: true };
 const NOOP = { onPress: () => Promise.resolve(), onPressError: () => {}, onNavigate: () => {}, onDismiss: () => {} };
 
 /** A silhouette of a phone, wide or tall (the two cards of `Orientation`). */
-function Silhouette({ orientation }: { orientation: Orientation }) {
+function Silhouette({ orientation, size = 48 }: { orientation: Orientation; size?: number }) {
   const portrait = orientation === "portrait";
+  const short = Math.round(size * 0.625);
   return (
-    <svg className="phone-silhouette" width={portrait ? 28 : 48} height={portrait ? 48 : 28} viewBox={portrait ? "0 0 28 48" : "0 0 48 28"} aria-hidden="true">
+    <svg className="phone-silhouette" width={portrait ? short : size} height={portrait ? size : short} viewBox={portrait ? "0 0 28 48" : "0 0 48 28"} aria-hidden="true">
       <rect x="1.5" y="1.5" width={portrait ? 25 : 45} height={portrait ? 45 : 25} rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
       <rect x={portrait ? 10 : 36} y={portrait ? 4 : 10} width={portrait ? 8 : 2} height={portrait ? 2 : 8} rx="1" fill="currentColor" />
     </svg>
@@ -104,7 +105,7 @@ export default function OrientationSection({ orientation, onChanged }: Props) {
                 <PhIcon name="check-circle" size={20} weight="fill" color="var(--accent)" />
               </span>
             )}
-            <Silhouette orientation={o} />
+            <Silhouette orientation={o} size={32} />
             <strong>{t(`orientation.${o}`)}</strong>
             <small className="muted">{t(`orientation.${o}_hint`)}</small>
           </button>

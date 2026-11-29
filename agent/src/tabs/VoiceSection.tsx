@@ -420,39 +420,44 @@ export default function VoiceSection({
               />
             </Row>
 
-            <Row id="section-island-bar-height" title={t("m29.island_bar_height")}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <input
-                  type="range"
-                  aria-label={t("m29.island_bar_height")}
-                  min={6}
-                  max={16}
-                  step={1}
-                  value={island.barHeight}
-                  onChange={(e) => {
-                    changeIsland({ barHeight: Number(e.target.value) });
-                  }}
-                />
-                <span style={{ fontSize: "var(--font-sm)", minWidth: 42, textAlign: "right", color: "var(--text-muted)" }}>
-                  {island.barHeight} px
-                </span>
+            {island.restingMode === "bar" && (
+              <div className="settings-row island-bar-fields-row">
+                <div id="section-island-bar-height" className="island-bar-field">
+                  <span className="settings-row-title">{t("m29.island_bar_height")}</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <input
+                      type="range"
+                      aria-label={t("m29.island_bar_height")}
+                      min={6}
+                      max={16}
+                      step={1}
+                      value={island.barHeight}
+                      onChange={(e) => {
+                        changeIsland({ barHeight: Number(e.target.value) });
+                      }}
+                    />
+                    <span style={{ fontSize: "var(--font-sm)", minWidth: 42, textAlign: "right", color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
+                      {island.barHeight} px
+                    </span>
+                  </div>
+                </div>
+                <div id="section-island-bar-pos" className="island-bar-field">
+                  <span className="settings-row-title">{t("m29.island_bar_pos")}</span>
+                  <Select
+                    aria-label={t("m29.island_bar_pos")}
+                    value={island.barPosition}
+                    options={[
+                      { value: "left", label: t("m29.island_pos_left") },
+                      { value: "center", label: t("m29.island_pos_center") },
+                      { value: "right", label: t("m29.island_pos_right") },
+                    ]}
+                    onChange={(val) => {
+                      changeIsland({ barPosition: val as IslandSettings["barPosition"] });
+                    }}
+                  />
+                </div>
               </div>
-            </Row>
-
-            <Row id="section-island-bar-pos" title={t("m29.island_bar_pos")}>
-              <Select
-                aria-label={t("m29.island_bar_pos")}
-                value={island.barPosition}
-                options={[
-                  { value: "left", label: t("m29.island_pos_left") },
-                  { value: "center", label: t("m29.island_pos_center") },
-                  { value: "right", label: t("m29.island_pos_right") },
-                ]}
-                onChange={(val) => {
-                  changeIsland({ barPosition: val as IslandSettings["barPosition"] });
-                }}
-              />
-            </Row>
+            )}
           </Group>
 
           <Disclosure title={t("voice.advanced")} defaultOpen={openAdvanced} style={{ marginTop: 16 }}>

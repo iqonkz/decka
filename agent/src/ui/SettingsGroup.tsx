@@ -5,22 +5,26 @@ export interface PageHeaderProps {
   icon?: string;
   title: string;
   subtitle?: string;
+  right?: ReactNode;
   className?: string;
   style?: CSSProperties;
 }
 
-export function PageHeader({ icon, title, subtitle, className, style }: PageHeaderProps) {
+export function PageHeader({ icon, title, subtitle, right, className, style }: PageHeaderProps) {
   return (
     <header className={`settings-page-header${className ? ` ${className}` : ""}`} style={style}>
-      {icon && (
-        <div className="settings-page-header-badge">
-          <PhIcon name={icon} size={24} color="var(--accent)" />
+      <div className="settings-page-header-main">
+        {icon && (
+          <div className="settings-page-header-badge">
+            <PhIcon name={icon} size={24} color="var(--accent)" />
+          </div>
+        )}
+        <div className="settings-page-header-text">
+          <h2 className="settings-page-title">{title}</h2>
+          {subtitle && <p className="settings-page-subtitle">{subtitle}</p>}
         </div>
-      )}
-      <div className="settings-page-header-text">
-        <h2 className="settings-page-title">{title}</h2>
-        {subtitle && <p className="settings-page-subtitle">{subtitle}</p>}
       </div>
+      {right && <div className="settings-page-header-right">{right}</div>}
     </header>
   );
 }

@@ -72,7 +72,7 @@ export default function ScreenHelpTab({ initialEnabled = false, initialPackReady
 
   return (
     <div className="page-container">
-      <PageHeader icon="monitor" title={t("m28.screen_help_title")} subtitle={t("m28.screen_help_desc")} />
+      <PageHeader icon="monitor" title={t("m28.screen_help_title")} />
       {error && <Banner kind="error">{error}</Banner>}
 
       <Group>
@@ -97,18 +97,22 @@ export default function ScreenHelpTab({ initialEnabled = false, initialPackReady
         </Row>
       </Group>
 
-      <SectionHeader title={t("m29.screen_what_reads")} />
-      <Group>
-        <div style={{ padding: "12px 16px", display: "flex", flexDirection: "column", gap: 6, fontSize: "var(--font-sm)", color: "var(--text-muted)" }}>
-          <div>• {t("m29.screen_rule_1")}</div>
-          <div>• {t("m29.screen_rule_2")}</div>
-          <div>• {t("m29.screen_rule_3")}</div>
+      <div className="settings-pair-grid">
+        <div>
+          <SectionHeader title={t("m29.screen_what_reads")} />
+          <Group>
+            <div style={{ padding: "12px 16px", display: "flex", flexDirection: "column", gap: 6, fontSize: "var(--font-sm)", color: "var(--text-muted)" }}>
+              <div>• {t("m29.screen_rule_1")}</div>
+              <div>• {t("m29.screen_rule_2")}</div>
+              <div>• {t("m29.screen_rule_3")}</div>
+            </div>
+          </Group>
         </div>
-      </Group>
 
-      <SectionHeader title={t("m29.screen_examples_title")} />
-      <Group>
-        <div style={{ padding: "12px 16px", display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <div>
+          <SectionHeader title={t("m29.screen_examples_title")} />
+          <Group>
+            <div style={{ padding: "12px 16px", display: "flex", flexWrap: "wrap", gap: 8 }}>
           {EXAMPLES.map((key) => (
             <span
               key={key}
@@ -125,6 +129,8 @@ export default function ScreenHelpTab({ initialEnabled = false, initialPackReady
           ))}
         </div>
       </Group>
+        </div>
+      </div>
     </div>
   );
 }
