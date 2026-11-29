@@ -173,6 +173,15 @@ impl Default for Sample {
     }
 }
 
+/// The track of the island: its names and, when the player gives one, its cover (a data URL; T35.1b).
+fn track_info(m: &MediaInfo) -> Value {
+    let mut track = json!({ "title": m.title, "artist": m.artist });
+    if let Some(art) = &m.art {
+        track["art"] = Value::from(art.as_str());
+    }
+    track
+}
+
 fn sample(agent: &Agent, paused_since: &mut Option<Instant>) -> Sample {
     let mode = agent.lyrics_overlay_mode();
     let store = agent.store();
@@ -208,7 +217,7 @@ fn sample(agent: &Agent, paused_since: &mut Option<Instant>) -> Sample {
         None => None,
     };
     let muted = store.get("vars").get("audio.muted").and_then(Value::as_bool).unwrap_or(false);
-    let song = media.as_ref().filter(|m| !m.title.is_empty()).map(|m| json!({ "title": m.title, "artist": m.artist }));
+    let song = media.as_ref().filter(|m| !m.title.is_empty()).map(track_info);
     let next_line = lines.and_then(|l| l.next_change_ms).map(|ms| Instant::now() + Duration::from_millis(ms));
     Sample { visible: shown, mode, fullscreen, lyrics: current, music, settings: agent.island_settings(), playing, muted, track_info: song, next_line }
 }
@@ -722,6 +731,14 @@ mod tests {
     fn window_is_the_panel_plus_the_shadow_margin() {
         assert_eq!(window_size(520.0, 230.0), (568.0, 278.0));
         assert_eq!(window_size(160.0, 24.0), (208.0, 72.0));
+    }
+
+    /// T35.1b: the cover of the track reaches the page; a player without one sends no field.
+    #[test]
+    fn the_track_carries_its_cover_when_there_is_one() {
+        let media = |art: Option<&str>| -> MediaInfo { serde_json::from_value(json!({ "title": "Song", "artist": "Band", "playing": true, "source": "test", "positionAt": 0, "art": art })).expect("media") };
+        assert_eq!(track_info(&media(Some("data:image/png;base64,AAAA")))["art"], "data:image/png;base64,AAAA");
+        assert!(track_info(&media(None)).get("art").is_none());
     }
 
     /// T34.4: in a second (20 steps) ten levels go to the bar, five to the compact island, twenty to the open one.
