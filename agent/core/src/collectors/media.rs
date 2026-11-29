@@ -1,9 +1,9 @@
 //! `media` collector: the current Windows media session ("Now playing": Spotify, a browser, a player).
 //!
 //! Read through the system media transport controls (WinRT). Only title, artist, album, playback state,
-//! position and the cover are taken; nothing from the session can be controlled from here.
+//! position and the cover are taken. Nothing is controlled here: commands go through `media_control`.
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -153,6 +153,36 @@ fn now_ms() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
 
+/// T35.7: whether the current session lets its position be moved (the track bar of the island). Not part of the `media`
+/// section: the phones have no use for it.
+static SEEKABLE: AtomicBool = AtomicBool::new(false);
+/// Until this moment (unix ms) any new report of the position is published: a seek of less than `SEEK_TOLERANCE_SEC`
+/// would otherwise look like ordinary playback.
+static SEEKED_UNTIL: AtomicU64 = AtomicU64::new(0);
+/// How long a player may take to report the position it was moved to.
+const SEEK_REPORT_MS: u64 = 3_000;
+
+/// The current session can be moved: it takes position commands and the length of the track is known.
+pub fn seekable(position_enabled: bool, duration_sec: Option<u64>) -> bool {
+    position_enabled && duration_sec.is_some_and(|d| d > 0)
+}
+
+/// What the latest look at the session said about `seekable`.
+pub fn can_seek() -> bool {
+    SEEKABLE.load(Ordering::Relaxed)
+}
+
+/// The position was just moved: it is read again at once and published as soon as the player reports it.
+pub fn note_seek() {
+    SEEKED_UNTIL.store(now_ms() + SEEK_REPORT_MS, Ordering::Relaxed);
+    request_refresh();
+}
+
+/// `should_publish`, or the first reports after a seek.
+fn wanted(prev: Option<&MediaInfo>, next: &MediaInfo, now_ms: u64, seeked_until: u64) -> bool {
+    should_publish(prev, next, now_ms) || (now_ms < seeked_until && prev.is_some_and(|p| (p.position_sec, p.position_at) != (next.position_sec, next.position_at)))
+}
+
 #[cfg(not(windows))]
 fn run(_store: Store, _stop: Arc<AtomicBool>) {
     // No media sessions outside Windows: the section stays null.
@@ -187,13 +217,16 @@ fn run(store: Store, stop: Arc<AtomicBool>) {
             None => None,
         };
         let now = now_ms();
+        if next.is_none() {
+            SEEKABLE.store(false, Ordering::Relaxed);
+        }
         store.update_vars(|vars| apply_vars(vars, next.as_ref()));
         match (&published, &next) {
             (Some(_), None) => {
                 store.set("media", serde_json::Value::Null);
                 published = None;
             }
-            (_, Some(info)) if should_publish(published.as_ref(), info, now) => {
+            (_, Some(info)) if wanted(published.as_ref(), info, now, SEEKED_UNTIL.load(Ordering::Relaxed)) => {
                 store.set("media", serde_json::to_value(info).expect("media serializes"));
                 published = Some(info.clone());
             }
@@ -209,6 +242,7 @@ fn run(store: Store, stop: Arc<AtomicBool>) {
             std::thread::sleep(Duration::from_millis(50));
         }
     }
+    SEEKABLE.store(false, Ordering::Relaxed);
 }
 
 #[cfg(windows)]
@@ -288,6 +322,8 @@ mod winrt {
                 .to_string()
             });
             let (position_sec, duration_sec, position_at) = timeline(&session);
+            let position_enabled = playback.Controls().and_then(|c| c.IsPlaybackPositionEnabled()).unwrap_or(false);
+            super::SEEKABLE.store(super::seekable(position_enabled, duration_sec), std::sync::atomic::Ordering::Relaxed);
             let non_empty = |s: String| (!s.is_empty()).then(|| truncate_chars(&s, MAX_TEXT));
             Ok(Some(MediaInfo {
                 source: truncate_chars(&session.SourceAppUserModelId().map(|s| s.to_string()).unwrap_or_default(), MAX_SOURCE),
@@ -366,6 +402,25 @@ mod winrt {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// T35.7: without position control, or without a length, the track bar cannot be moved.
+    #[test]
+    fn a_session_is_seekable_only_with_position_control_and_a_length() {
+        assert!(seekable(true, Some(244)));
+        assert!(!seekable(false, Some(244)));
+        assert!(!seekable(true, None) && !seekable(true, Some(0)));
+    }
+
+    /// T35.7: a seek of a second or two is published right after the command, and only then.
+    #[test]
+    fn a_small_seek_is_published_while_it_is_expected() {
+        let before = info(60, 10_000, false);
+        let moved = info(62, 12_000, false);
+        assert!(!wanted(Some(&before), &moved, 12_100, 0));
+        assert!(wanted(Some(&before), &moved, 12_100, 15_000));
+        assert!(!wanted(Some(&before), &moved, 16_000, 15_000), "too late");
+        assert!(!wanted(Some(&before), &before, 12_100, 15_000), "nothing new");
+    }
 
     fn info(position: u64, at: u64, playing: bool) -> MediaInfo {
         MediaInfo {

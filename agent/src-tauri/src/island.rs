@@ -60,11 +60,16 @@ const PAUSE_LINGER_MS: u64 = 5_000;
 const BAR_WIDTH: f64 = 140.0;
 /// The least height of the bar while a note is recorded (`island.css`).
 const RECORDING_BAR: u32 = 18;
-/// The window starts at this size and then follows the visible panel (`island_rect`) plus `PAD` on each side, logical pixels.
+/// The window starts at this size and then follows the visible panel (`island_rect`) plus its margin, logical pixels.
 const WIDTH: f64 = 480.0;
 const HEIGHT: f64 = 460.0;
-/// Room for the shadow around the panel; the page pads its host by the same amount (`IslandApp`).
-pub const PAD: f64 = 24.0;
+/// The margin around the panel: 1 px under its edge (the island casts no shadow, T35.7). The page pads its host by the
+/// same amount (`IslandApp`).
+pub const PAD: f64 = 1.0;
+/// The concave corners of the notch stand this far outside the compact panel, on each side (`island.css`).
+const EARS: f64 = 15.0;
+/// The free space a bar or a notch that stands at a side keeps to the edge of the screen.
+const SIDE_INSET: f64 = 24.0;
 /// From the top edge of the main monitor.
 const TOP_GAP: f64 = 12.0;
 /// The page needs a moment to start listening: the event is repeated for this long after the window appears.
@@ -112,9 +117,18 @@ impl Default for Shared {
     }
 }
 
-/// The window size for a panel of this size: the panel plus the shadow margin on every side.
-pub fn window_size(panel_width: f64, panel_height: f64) -> (f64, f64) {
-    (panel_width + 2.0 * PAD, panel_height + 2.0 * PAD)
+/// The window size for a panel of this size at this place: the panel plus its margin, with room for the corners of the
+/// notch beside the compact panel.
+fn window_size(spot: Spot, panel_width: f64, panel_height: f64) -> (f64, f64) {
+    (panel_width + 2.0 * side_margin(spot), panel_height + 2.0 * PAD)
+}
+
+/// The margin of the window left and right of the panel.
+fn side_margin(spot: Spot) -> f64 {
+    match spot {
+        Spot::Words(_) => PAD + EARS,
+        _ => PAD,
+    }
 }
 
 impl Shared {
@@ -173,9 +187,18 @@ impl Default for Sample {
     }
 }
 
-/// The track of the island: its names and, when the player gives one, its cover (a data URL; T35.1b).
-fn track_info(m: &MediaInfo) -> Value {
-    let mut track = json!({ "title": m.title, "artist": m.artist });
+/// The track of the island: its names, its place in time (T35.7; the page counts the running seconds itself, so these
+/// change only with what the media section publishes) and, when the player gives one, its cover (a data URL; T35.1b).
+fn track_info(m: &MediaInfo, seekable: bool) -> Value {
+    let duration = m.duration_sec.filter(|d| *d > 0);
+    let mut track = json!({
+        "title": m.title,
+        "artist": m.artist,
+        "durationSec": duration,
+        "positionSec": m.position_sec,
+        "positionAt": m.position_at,
+        "canSeek": seekable && duration.is_some(),
+    });
     if let Some(art) = &m.art {
         track["art"] = Value::from(art.as_str());
     }
@@ -217,7 +240,7 @@ fn sample(agent: &Agent, paused_since: &mut Option<Instant>) -> Sample {
         None => None,
     };
     let muted = store.get("vars").get("audio.muted").and_then(Value::as_bool).unwrap_or(false);
-    let song = media.as_ref().filter(|m| !m.title.is_empty()).map(track_info);
+    let song = media.as_ref().filter(|m| !m.title.is_empty()).map(|m| track_info(m, decka_core::collectors::media::can_seek()));
     let next_line = lines.and_then(|l| l.next_change_ms).map(|ms| Instant::now() + Duration::from_millis(ms));
     Sample { visible: shown, mode, fullscreen, lyrics: current, music, settings: agent.island_settings(), playing, muted, track_info: song, next_line }
 }
@@ -399,9 +422,9 @@ fn place(app: &AppHandle, window: &tauri::WebviewWindow, spot: Spot, size: (f64,
                 Spot::Words(align) => (align, 0.0),
                 _ => (Align::Center, TOP_GAP),
             };
-            ((width, size.1), (aligned(align, left, screen.0, width * scale, 0.0), top + (gap - PAD) * scale))
+            ((width, size.1), (aligned(align, left, screen.0, width * scale, (SIDE_INSET - side_margin(spot)) * scale), top + (gap - PAD) * scale))
         }
-        Spot::Bar(align, height) => ((BAR_WIDTH, f64::from(height)), (aligned(align, left, screen.0, BAR_WIDTH * scale, PAD * scale), top)),
+        Spot::Bar(align, height) => ((BAR_WIDTH, f64::from(height)), (aligned(align, left, screen.0, BAR_WIDTH * scale, SIDE_INSET * scale), top)),
         Spot::Orb(anchor) => {
             let px = ((ORB_SIZE.0 * scale).round() as i32, (ORB_SIZE.1 * scale).round() as i32);
             let rect = (left as i32, top as i32, (left + screen.0) as i32, (top + screen.1) as i32);
@@ -427,7 +450,7 @@ pub fn fit(app: &AppHandle, rect: Rect) {
     if matches!(spot, Spot::Bar(..) | Spot::Orb(_)) {
         return;
     }
-    let size = window_size(rect.width.ceil(), rect.height.ceil());
+    let size = window_size(spot, rect.width.ceil(), rect.height.ceil());
     let old = shared.size();
     if (size.0 - old.0).abs() < 1.0 && (size.1 - old.1).abs() < 1.0 {
         return;
@@ -475,7 +498,8 @@ impl Fake {
             playing: true,
             music: true,
             lyrics: Some(json!({ "playing": true, "status": "ready", "prev": format!("Line {line} of the test song"), "current": format!("Line {} of the test song", line + 1), "next": format!("Line {} of the test song", line + 2), "firstLineInMs": Value::Null })),
-            track_info: Some(json!({ "title": "Test song", "artist": "Decka" })),
+            // A track of an hour that began with the island, so that the track bar runs too.
+            track_info: Some(json!({ "title": "Test song", "artist": "Decka", "durationSec": 3600, "positionSec": 0, "positionAt": now_ms().saturating_sub(at.as_millis() as u64) / 1000 * 1000, "canSeek": true })),
             next_line: Some(Instant::now() + Duration::from_millis(3000 - (at.as_millis() % 3000) as u64)),
             ..Sample::default()
         }
@@ -728,17 +752,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn window_is_the_panel_plus_the_shadow_margin() {
-        assert_eq!(window_size(520.0, 230.0), (568.0, 278.0));
-        assert_eq!(window_size(160.0, 24.0), (208.0, 72.0));
+    fn window_is_the_panel_plus_its_margin() {
+        assert_eq!(window_size(Spot::Panel, 520.0, 230.0), (522.0, 232.0), "1 px, no shadow");
+        assert_eq!(window_size(Spot::Words(Align::Center), 440.0, 116.0), (472.0, 118.0), "room for the corners of the notch");
     }
 
     /// T35.1b: the cover of the track reaches the page; a player without one sends no field.
     #[test]
     fn the_track_carries_its_cover_when_there_is_one() {
         let media = |art: Option<&str>| -> MediaInfo { serde_json::from_value(json!({ "title": "Song", "artist": "Band", "playing": true, "source": "test", "positionAt": 0, "art": art })).expect("media") };
-        assert_eq!(track_info(&media(Some("data:image/png;base64,AAAA")))["art"], "data:image/png;base64,AAAA");
-        assert!(track_info(&media(None)).get("art").is_none());
+        assert_eq!(track_info(&media(Some("data:image/png;base64,AAAA")), false)["art"], "data:image/png;base64,AAAA");
+        assert!(track_info(&media(None), false).get("art").is_none());
+    }
+
+    /// T35.7: the track bar gets the length, the position and whether it may be moved.
+    #[test]
+    fn the_track_says_its_time_and_whether_it_can_be_moved() {
+        let media = |duration: Option<u64>| -> MediaInfo { serde_json::from_value(json!({ "source": "test", "title": "Song", "playing": true, "positionSec": 12, "durationSec": duration, "positionAt": 1000 })).expect("media") };
+        let known = track_info(&media(Some(200)), true);
+        assert_eq!((&known["durationSec"], &known["positionSec"], &known["positionAt"], &known["canSeek"]), (&json!(200), &json!(12), &json!(1000), &json!(true)));
+        assert_eq!(track_info(&media(Some(200)), false)["canSeek"], false, "the session takes no position commands");
+        for unknown in [None, Some(0)] {
+            let track = track_info(&media(unknown), true);
+            assert_eq!((&track["durationSec"], &track["canSeek"]), (&Value::Null, &json!(false)), "{unknown:?}");
+        }
     }
 
     /// T34.4: in a second (20 steps) ten levels go to the bar, five to the compact island, twenty to the open one.

@@ -87,6 +87,20 @@ export interface IslandLyricsState {
 export type IslandMediaKind = "prev" | "play_pause" | "next" | "mute";
 
 /** The event `island_state` (agent -> window). */
+export interface IslandTrack {
+  title: string;
+  artist?: string;
+  art?: string;
+  /** T35.7: the length in seconds; null when unknown (a live stream): no track bar. */
+  durationSec?: number | null;
+  /** The position in seconds at the moment `positionAt` (unix ms). Sent when the track, the playing state or the position
+   *  (a seek of more than 3 s) changes: while it plays the page shows `positionSec + (now - positionAt)`. */
+  positionSec?: number | null;
+  positionAt?: number;
+  /** The player lets the position be moved (`island_media_seek`) and the length is known. */
+  canSeek?: boolean;
+}
+
 export interface IslandEvent {
   mode: IslandMode;
   /** Only in `mode: "orb"`. */
@@ -97,7 +111,7 @@ export interface IslandEvent {
   lyrics?: IslandLyricsState | null;
   voice?: IslandVoiceState | null;
   /** T26.F.10 / T35.1b: the track on the PC (title, artist, optional cover data URL); absent when nothing is loaded. */
-  track?: { title: string; artist?: string; art?: string };
+  track?: IslandTrack;
   /** T26.F.10: a song is playing (with or without a lyrics line). */
   playing?: boolean;
   /** The output of the PC is muted. */

@@ -1,6 +1,6 @@
 //! Play/pause/next/previous through the current Windows media session (T12.0, DATA_MODEL.md 2.3).
 //! Synthetic media keys are not reliable (Spotify ignores them in some setups); the session is asked first and
-//! the key path stays as the fallback.
+//! the key path stays as the fallback. T35.7: the track bar of the island moves the position (the session only).
 
 use crate::model::MediaOp;
 
@@ -92,6 +92,25 @@ pub fn resume() -> SessionOutcome {
     }
 }
 
+/// The second a seek goes to: within the track. `None`: the length is unknown (a live stream), there is nowhere to move.
+pub fn clamp_seek(position_sec: u64, duration_sec: Option<u64>) -> Option<u64> {
+    duration_sec.filter(|d| *d > 0).map(|d| position_sec.min(d))
+}
+
+/// Moves the current session to `position_sec` (clamped to the track). `Refused`: the player takes no position commands,
+/// the length is unknown, or it said no. Blocks for at most about 2 s. Other platforms: `NoSession`.
+pub fn seek(position_sec: u64) -> SessionOutcome {
+    #[cfg(windows)]
+    {
+        win::seek(position_sec)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = position_sec;
+        SessionOutcome::NoSession
+    }
+}
+
 #[cfg(windows)]
 mod win {
     use std::sync::mpsc::{self, Sender};
@@ -102,15 +121,22 @@ mod win {
     use windows::Media::MediaPlaybackAutoRepeatMode;
     use windows::Win32::System::WinRT::{RoInitialize, RO_INIT_MULTITHREADED};
 
-    use super::{next_repeat, MediaOp, SessionOutcome};
+    use super::{clamp_seek, next_repeat, MediaOp, SessionOutcome};
 
     const TIMEOUT: Duration = Duration::from_secs(2);
     /// The session needs a moment to report the new state before it is read again.
     const SETTLE: Duration = Duration::from_millis(150);
 
+    #[derive(Clone, Copy)]
+    enum Request {
+        Resume,
+        Op(MediaOp),
+        /// To this second of the track.
+        Seek(u64),
+    }
+
     struct Job {
-        /// `None`: resume.
-        op: Option<MediaOp>,
+        request: Request,
         reply: Sender<SessionOutcome>,
     }
 
@@ -129,11 +155,14 @@ mod win {
                         }
                         let mut manager: Option<GlobalSystemMediaTransportControlsSessionManager> = None;
                         for job in rx {
-                            let outcome = run(&mut manager, job.op);
+                            let outcome = run(&mut manager, job.request);
                             let _ = job.reply.send(outcome);
                             if outcome == SessionOutcome::Done {
                                 std::thread::sleep(SETTLE);
-                                crate::collectors::media::request_refresh();
+                                match job.request {
+                                    Request::Seek(_) => crate::collectors::media::note_seek(),
+                                    _ => crate::collectors::media::request_refresh(),
+                                }
                             }
                         }
                     })
@@ -145,7 +174,7 @@ mod win {
             .clone()
     }
 
-    fn run(manager: &mut Option<GlobalSystemMediaTransportControlsSessionManager>, op: Option<MediaOp>) -> SessionOutcome {
+    fn run(manager: &mut Option<GlobalSystemMediaTransportControlsSessionManager>, request: Request) -> SessionOutcome {
         if manager.is_none() {
             match GlobalSystemMediaTransportControlsSessionManager::RequestAsync().and_then(|r| r.join()) {
                 Ok(m) => *manager = Some(m),
@@ -158,14 +187,23 @@ mod win {
         let Ok(session) = manager.as_ref().expect("set above").GetCurrentSession() else {
             return SessionOutcome::NoSession;
         };
-        let started = match op {
-            None => {
+        let started = match request {
+            Request::Seek(wanted) => {
+                let enabled = session.GetPlaybackInfo().and_then(|i| i.Controls()).and_then(|c| c.IsPlaybackPositionEnabled()).unwrap_or(false);
+                // In 100 ns ticks, like the position the collector reads.
+                let duration = session.GetTimelineProperties().and_then(|t| t.EndTime()).ok().map(|e| (e.Duration.max(0) / 10_000_000) as u64);
+                let Some(to) = clamp_seek(wanted, duration).filter(|_| enabled) else {
+                    return SessionOutcome::Refused;
+                };
+                session.TryChangePlaybackPositionAsync(to as i64 * 10_000_000)
+            }
+            Request::Resume => {
                 if session.GetPlaybackInfo().and_then(|i| i.PlaybackStatus()).is_ok_and(|s| s == Playback::Playing) {
                     return SessionOutcome::Done;
                 }
                 session.TryPlayAsync()
             }
-            Some(op) => match op {
+            Request::Op(op) => match op {
             MediaOp::PlayPause => session.TryTogglePlayPauseAsync(),
             MediaOp::Next => session.TrySkipNextAsync(),
             MediaOp::Prev => session.TrySkipPreviousAsync(),
@@ -218,16 +256,20 @@ mod win {
     }
 
     pub fn try_session(op: MediaOp) -> SessionOutcome {
-        send(Some(op))
+        send(Request::Op(op))
     }
 
     pub fn resume() -> SessionOutcome {
-        send(None)
+        send(Request::Resume)
     }
 
-    fn send(op: Option<MediaOp>) -> SessionOutcome {
+    pub fn seek(position_sec: u64) -> SessionOutcome {
+        send(Request::Seek(position_sec))
+    }
+
+    fn send(request: Request) -> SessionOutcome {
         let (reply, answer) = mpsc::channel();
-        if worker().send(Job { op, reply }).is_err() {
+        if worker().send(Job { request, reply }).is_err() {
             return SessionOutcome::Error;
         }
         answer.recv_timeout(TIMEOUT + Duration::from_millis(500)).unwrap_or(SessionOutcome::Error)
@@ -256,6 +298,12 @@ mod tests {
         assert!(session_only(MediaOp::Shuffle) && session_only(MediaOp::Repeat));
         assert!(!uses_session(MediaOp::Shuffle) && !uses_session(MediaOp::Repeat));
         assert!(!session_only(MediaOp::PlayPause) && !session_only(MediaOp::Mute));
+    }
+
+    #[test]
+    fn a_seek_stays_within_the_track_and_needs_its_length() {
+        assert_eq!([clamp_seek(0, Some(200)), clamp_seek(90, Some(200)), clamp_seek(200, Some(200)), clamp_seek(u64::from(u32::MAX), Some(200))], [Some(0), Some(90), Some(200), Some(200)]);
+        assert_eq!((clamp_seek(5, None), clamp_seek(5, Some(0))), (None, None));
     }
 
     #[test]

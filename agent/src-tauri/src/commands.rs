@@ -1036,6 +1036,14 @@ pub async fn media_control(app: AppHandle, kind: String) -> Result<(), String> {
     Ok(())
 }
 
+/// T35.7: the track bar of the island moves the current media session to this second (kept within the track). A command of
+/// the window of the PC only: no message of a phone leads here. `false`: the player did not take it.
+#[tauri::command]
+pub async fn island_media_seek(position_sec: u32) -> Result<bool, String> {
+    let outcome = tokio::task::spawn_blocking(move || decka_core::media_control::seek(u64::from(position_sec))).await.map_err(|e| format!("The action did not finish: {e}"))?;
+    Ok(outcome == decka_core::media_control::SessionOutcome::Done)
+}
+
 /// A button under the shown answer (T26.3): `copy`, `insert`, `speak`, `again`, `lang:<code>`. The window only names the action;
 /// what it does is decided by the PC, and a name outside this list is refused.
 #[tauri::command]

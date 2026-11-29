@@ -35,6 +35,13 @@ export function unionRect(a: DOMRect | undefined, b: DOMRect | undefined): { x: 
   return { x, y, width: Math.max(a.right, b.right) - x, height: Math.max(a.bottom, b.bottom) - y };
 }
 
+/** The margin of the window around the panel, the same as `island.rs` gives it (T35.7): none for the bar, 1 px for a panel,
+ *  and beside the compact notch room for its concave corners (15 px more). */
+export function hostPadding(mode: IslandEvent["mode"]): number | string {
+  if (mode === "tab") return 0;
+  return mode === "compact" ? "1px 16px" : 1;
+}
+
 /**
  * The root of the island window (`index.html?island=1`, T26.4/T26.R): draws the state the agent sends (`island_state`), reports the
  * rectangle of the visible panel (`island_rect`) so that the rest of the window lets clicks through, and names the action a button
@@ -138,7 +145,7 @@ export default function IslandApp() {
   const orb = event.mode === "orb" ? event.orb : null;
   // T29.4: during a dictation the window is a small orb at the text cursor.
   return (
-    <div ref={host} className={event.mode === "tab" ? "island-bar-host" : undefined} data-island-glass={GLASS} style={{ width: "100%", boxSizing: "border-box", padding: orb ? 4 : event.mode === "tab" ? 0 : 24 }}>
+    <div ref={host} className={event.mode === "tab" ? "island-bar-host" : undefined} data-island-glass={GLASS} style={{ width: "100%", boxSizing: "border-box", padding: orb ? 4 : hostPadding(event.mode) }}>
       {orb && (
         <div className="island-orb-host">
           {/* T30.1: a recording stays visible while the island is the orb of a dictation. */}

@@ -163,6 +163,7 @@ pub fn run() {
             commands::voice_stop,
             commands::voice_action,
             commands::island_rect,
+            commands::island_media_seek,
             commands::media_control,
             commands::voice_notices_get,
             commands::voice_notices_set,
