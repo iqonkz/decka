@@ -1,16 +1,20 @@
 /// <reference types="node" />
-// T27.F.1: the island panel background must stay >= 0.92 opaque; the resting dim never touches the panel itself.
+// T35.1b: the island background is ~0.8 translucent without blur; text and cover stay opaque.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("../src/island/island.css", import.meta.url), "utf8");
 
-describe("island panel opacity (T27.F.1)", () => {
-  it("theme backgrounds have alpha >= 0.92 (acrylic variant excluded)", () => {
+describe("island panel opacity (T35.1b)", () => {
+  it("theme backgrounds have alpha ~0.8 (acrylic variant excluded) and no backdrop-filter blur", () => {
     const base = css.split("T26.F.3: acrylic")[0] ?? "";
     const alphas = [...base.matchAll(/--island-bg:\s*rgba\([^)]*,\s*([\d.]+)\)/g)].map((m) => Number(m[1]));
     expect(alphas.length).toBe(2);
-    for (const a of alphas) expect(a).toBeGreaterThanOrEqual(0.92);
+    for (const a of alphas) {
+      expect(a).toBeGreaterThanOrEqual(0.75);
+      expect(a).toBeLessThanOrEqual(0.85);
+    }
+    expect(css).toContain("backdrop-filter: none");
   });
 
   it("no opacity declaration on a panel-level compact rule", () => {

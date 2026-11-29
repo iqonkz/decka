@@ -545,7 +545,7 @@ if (scene === "deck" || scene === "settings") {
         playing: hasSong ? q.get("playing") !== "0" : undefined,
         muted: hasSong ? q.get("muted") === "1" : undefined,
         musicLevel: hasSong ? Number(q.get("musicLevel") ?? 0.7) : undefined,
-        track: hasSong ? { title: q.get("title") ?? "Midnight City", artist: q.get("artist") ?? "M83" } : undefined,
+        track: hasSong ? { title: q.get("title") ?? "Midnight City", artist: q.get("artist") ?? "M83", art: SAMPLE_ART } : undefined,
         lyrics: q.get("lyrics") === "1line" ? { playing: true, prev: isRu ? "Огни горят в ночи" : "City lights glow", current: isRu ? "В полночном городе огни" : "Waiting in a car", next: isRu ? "Ждём рассвет у реки" : "Waiting for a ride in the dark" } : q.get("lyrics") === "3lines" ? { playing: true, prev: isRu ? "Вечер стих над водой" : "Evening fades by the bay", current: isRu ? "Когда ночь опускается на старый город, и огни одно за другим гаснут в окнах, я всё ещё иду по тихой набережной навстречу рассвету" : "When the night comes down on the old quiet town and the lights go out one by one across every street, I am still walking by the river toward dawn", next: isRu ? "Ждём рассвет у реки" : "Waiting for a ride in the dark" } : q.get("lyrics") === "long" ? { playing: true, prev: isRu ? "Вечер стих над водой" : "Evening fades by the bay", current: isRu ? "Когда ночь опускается на старый город, и огни одно за другим гаснут в окнах" : "When the night comes down on the old town and the lights go out", next: isRu ? "Ждём рассвет у реки" : "Waiting for a ride in the dark" } : hasSong ? (
           songScene === "lyrics" ? {
             playing: q.get("playing") !== "0",
@@ -577,7 +577,7 @@ if (scene === "deck" || scene === "settings") {
         },
       };
       root.render(
-        <div style={{ display: "flex", justifyContent: "center", paddingTop: mode === "tab" ? 0 : 28 }}>
+        <div style={{ display: "flex", justifyContent: "center", paddingTop: mode === "tab" || mode === "compact" ? 0 : 28 }}>
           <Island
             event={evt}
             theme={themeMode}

@@ -72,7 +72,7 @@ export interface IslandProps {
   levels?: LevelSource;
 }
 
-/** The meter of the bar: no canvas, only a `transform` that follows the level. */
+/** T32.F: the meter of the bar: no canvas, only a `transform` that follows the level. */
 function TabMeter({ levels, level, background }: { levels?: LevelSource; level?: number; background: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -84,6 +84,60 @@ function TabMeter({ levels, level, background }: { levels?: LevelSource; level?:
     return levels.subscribe(draw);
   }, [levels]);
   return <div ref={ref} className="island-tab-meter" style={{ transform: `scaleX(${meterScale(levels ? levels.get().music : level)})`, background }} />;
+}
+
+const EQ_BAR_WEIGHTS = [0.62, 1.0, 0.78, 0.48] as const;
+
+/** T35.1b: 4-bar single-color muted equalizer (`--island-muted`, no gradient/accents), driven by `levels` without re-rendering React. */
+function IslandEq({ levels, level, playing }: { levels?: LevelSource; level?: number; playing?: boolean }) {
+  const refs = useRef<(HTMLSpanElement | null)[]>([]);
+  const raw = playing ? (levels ? levels.get().music : (level ?? 0.45)) : 0.08;
+  const clamped = Math.max(0.15, Math.min(1, raw));
+
+  useEffect(() => {
+    if (!levels) return;
+    const draw = () => {
+      const lvl = playing ? Math.max(0.15, Math.min(1, levels.get().music)) : 0.15;
+      EQ_BAR_WEIGHTS.forEach((w, idx) => {
+        const el = refs.current[idx];
+        if (el) el.style.transform = `scaleY(${(0.22 + 0.78 * lvl * w).toFixed(3)})`;
+      });
+    };
+    draw();
+    return levels.subscribe(draw);
+  }, [levels, playing]);
+
+  return (
+    <div className="island-eq" aria-hidden="true">
+      {EQ_BAR_WEIGHTS.map((w, idx) => {
+        const scale = playing ? 0.22 + 0.78 * clamped * w : 0.2;
+        return (
+          <span
+            key={idx}
+            ref={(el) => {
+              refs.current[idx] = el;
+            }}
+            className="island-eq-bar"
+            style={{ transform: `scaleY(${scale.toFixed(3)})` }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/** T35.1b: concave top ears connecting the top-screen notch smoothly into the screen edge. */
+function IslandNotchCorners() {
+  return (
+    <>
+      <svg className="island-notch-ear is-left" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        <path d="M 14 0 L 14 14 C 14 6.27 7.73 0 0 0 Z" fill="var(--island-bg)" />
+      </svg>
+      <svg className="island-notch-ear is-right" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        <path d="M 0 0 L 0 14 C 0 6.27 6.27 0 14 0 Z" fill="var(--island-bg)" />
+      </svg>
+    </>
+  );
 }
 
 function formatRecTimer(sec: number): string {
@@ -439,52 +493,83 @@ export default function Island({
     return (
       <div className="island-host" data-island-theme={theme}>
         <div
-          className={`island-panel island-compact${hasTwoLines ? " two-lines" : ""}${wraps ? " wraps" : ""}${hasSong ? " is-lyrics is-song" : ""}${hovered ? " is-hovered" : ""}`}
+          className={`island-panel island-compact island-notch${hasTwoLines ? " two-lines" : ""}${wraps ? " wraps" : ""}${hasSong ? " is-lyrics is-song" : ""}${hovered ? " is-hovered" : ""}`}
           style={panelWidth ? ({ "--cw": `${panelWidth}px` } as CSSProperties) : undefined}
           role="status"
         >
-          <div className="island-compact-left">
-            <div className={`island-orb-wrap compact${isError ? " is-error" : ""}`}>
-              <ParticlesOrb
-                state={orbState}
-                size={hasSong ? 48 : 32}
-                colorFrom={colorFrom}
-                colorTo={colorTo}
-                level={hasSong ? lyrics?.musicLevel : voice?.level}
-                levelSource={levels && (() => (hasSong ? levels.get().music : levels.get().voice))}
-                particleCount={hasSong ? 160 : undefined}
-                maxFps={COMPACT_ORB_FPS}
-                amplitude={hasSong ? 0.6 : 1}
-                staticFrame={!voiceActive && !lyrics?.playing}
-              />
-            </div>
-            {hasSong && (
-              <div className="island-compact-controls">
-                <button
-                  type="button"
-                  className="island-media-btn is-play"
-                  title={playPauseLabel}
-                  aria-label={playPauseLabel}
-                  onClick={() => onMediaControl?.("play_pause")}
-                >
-                  {lyrics?.playing ? (
-                    <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
-                  ) : (
-                    <Play size={16} strokeWidth={1.75} aria-hidden="true" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  className="island-media-btn is-skip is-next"
-                  title={t("island.media_next")}
-                  aria-label={t("island.media_next")}
-                  onClick={() => onMediaControl?.("next")}
-                >
-                  <SkipForward size={14} strokeWidth={1.75} aria-hidden="true" />
-                </button>
+          <IslandNotchCorners />
+          {hasSong ? (
+            <div className="island-song-header">
+              <div className="island-song-cover-slot">
+                {lyrics?.art ? (
+                  <img className="island-song-cover" src={lyrics.art} alt="" width={36} height={36} />
+                ) : (
+                  <div className="island-song-cover is-placeholder" aria-hidden="true">
+                    <Music size={16} strokeWidth={1.75} />
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+              <div className="island-compact-left">
+                <div className={`island-orb-wrap compact${isError ? " is-error" : ""}`}>
+                  <ParticlesOrb
+                    state={orbState}
+                    size={48}
+                    colorFrom={colorFrom}
+                    colorTo={colorTo}
+                    level={lyrics?.musicLevel}
+                    levelSource={levels && (() => levels.get().music)}
+                    particleCount={160}
+                    maxFps={COMPACT_ORB_FPS}
+                    amplitude={0.6}
+                    staticFrame={!lyrics?.playing}
+                  />
+                </div>
+                <div className="island-compact-controls">
+                  <button
+                    type="button"
+                    className="island-media-btn is-play"
+                    title={playPauseLabel}
+                    aria-label={playPauseLabel}
+                    onClick={() => onMediaControl?.("play_pause")}
+                  >
+                    {lyrics?.playing ? (
+                      <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
+                    ) : (
+                      <Play size={16} strokeWidth={1.75} aria-hidden="true" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className="island-media-btn is-skip is-next"
+                    title={t("island.media_next")}
+                    aria-label={t("island.media_next")}
+                    onClick={() => onMediaControl?.("next")}
+                  >
+                    <SkipForward size={14} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+              <div className="island-song-eq-slot">
+                <IslandEq levels={levels} level={lyrics?.musicLevel} playing={lyrics?.playing} />
+              </div>
+            </div>
+          ) : (
+            <div className="island-compact-left">
+              <div className={`island-orb-wrap compact${isError ? " is-error" : ""}`}>
+                <ParticlesOrb
+                  state={orbState}
+                  size={32}
+                  colorFrom={colorFrom}
+                  colorTo={colorTo}
+                  level={voice?.level}
+                  levelSource={levels && (() => levels.get().voice)}
+                  maxFps={COMPACT_ORB_FPS}
+                  amplitude={1}
+                  staticFrame={!voiceActive}
+                />
+              </div>
+            </div>
+          )}
           <div className="island-compact-text">
             {recording?.active && (
               <span className="island-rec-pill" aria-label={t("m30.rec_label")}>
