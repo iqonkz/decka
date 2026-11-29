@@ -4,6 +4,8 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.72.0 — 2026-11-29
+
 ### Added
 - **Neural voices for the answers and "read aloud"** (Settings → Voice → Reply voice): Russian, Kazakh, English, German, French, Spanish and Portuguese, one or two voices each, 28–63 MB, downloaded when asked, "Listen" before using one. Where no voice is downloaded, the voice of Windows reads, as before. The first voice also brings espeak-ng (GPL-3.0, a separate program from its author's releases).
 - "What time is it", "what is the date today / the day of the week" are answered at once, without the model.
