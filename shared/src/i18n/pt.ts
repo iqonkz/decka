@@ -1340,7 +1340,7 @@ export const pt: Dictionary = {
   "m29.island_rest": "Resting mode",
   "m29.island_rest_bar": "Top bar",
   "m29.island_rest_lyrics": "Lyrics always",
-  "m29.island_bar_height": "Bar height (px)",
+  "m29.island_bar_height": "Bar height",
   "m29.island_bar_pos": "Bar position",
   "m29.island_pos_left": "Left",
   "m29.island_pos_center": "Center",
