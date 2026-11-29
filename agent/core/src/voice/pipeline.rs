@@ -585,15 +585,6 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
             confirming(s, call, now_ms, env)
         }
         (Phase::Idle, Event::Cancel) => (s, Vec::new()),
-        (Phase::Listening, Event::CaptureFailed(e)) if e == msg::NO_SOUND => {
-            if !cfg!(test) {
-                super::mic::log_line("capture failed: no sound from any microphone");
-                super::mic::ring_dump("no sound");
-            }
-            let (mut next, _) = finish_key(s, Phase::Failed(msg::NO_SOUND.into()), ReplyKey::plain(key::NO_SOUND));
-            next.heard = None;
-            (next, vec![Effect::StopCapture])
-        }
         (Phase::Listening, Event::CaptureFailed(e)) => {
             tracing::warn!("voice microphone: {e}");
             if !cfg!(test) {
@@ -1212,12 +1203,28 @@ mod tests {
     }
 
     #[test]
-    fn no_sound_from_any_microphone_fails_and_the_pill_goes_idle() {
-        let (s, _) = run(vec![start(Source::Pc), Event::CaptureFailed(msg::NO_SOUND.into())]);
-        assert_eq!(s.info().reply_key, Some("voice.reply.no_sound"));
-        let mut events = vec![start(Source::Pc), Event::CaptureFailed(msg::NO_SOUND.into()), start(Source::Pc), audio_end_or_no_speech(Event::AudioEnd, Some(0)), Event::Reset];
-        events.extend([start(Source::Pc), Event::CaptureFailed(msg::NO_SOUND.into()), Event::Reset]);
-        assert_eq!(run(events).0.phase, Phase::Idle);
+    fn ten_seconds_of_zeros_end_a_command_and_a_dictation_by_the_silence_timer() {
+        // T35.1: what the host does with the chunks of the PC microphone, for a headset that sends zeros.
+        use crate::voice::endpoint::Verdict;
+        let (t, c) = (table(), ctx());
+        for dictate in [false, true] {
+            let env = Env { table: &t, ctx: &c, confirm_ms: CONFIRM_TIMEOUT_MS, dictate };
+            let (mut state, _) = step(&State::idle(), start(Source::Pc), 0, &env);
+            let mut ended = None;
+            for (i, fed) in crate::voice::mic::zeros_of_a_gated_headset(10).iter().enumerate() {
+                let event = match fed.verdict {
+                    Verdict::Continue => continue,
+                    Verdict::End => Event::AudioEnd,
+                    Verdict::NoSpeech => Event::NoSpeech,
+                };
+                if state.phase == Phase::Listening {
+                    ended = Some((i, event.clone()));
+                    state = step(&state, event, 100 * i as u64, &env).0;
+                }
+            }
+            assert_eq!(ended, Some((49, Event::NoSpeech)), "dictate={dictate}: after 5 s, as in a quiet room");
+            assert_eq!((state.phase.clone(), state.info().reply_key), (Phase::Failed(msg::NO_SPEECH.into()), Some("voice.reply.no_speech")), "dictate={dictate}");
+        }
     }
 
     #[test]

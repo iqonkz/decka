@@ -47,8 +47,6 @@ pub fn watchdog_ms(phase: &Phase) -> u64 {
         _ => WATCHDOG_MS,
     }
 }
-/// An opened microphone that gives no chunk for this long is unavailable.
-pub const MIC_SILENT_MS: u64 = 1_000;
 /// The decisions of this many requests after the start are written to `voice.log`.
 const LOGGED_FIRST: usize = 5;
 /// A press or a click that arrives sooner than this after the start of a PC recording cannot end it.
@@ -685,8 +683,6 @@ struct Inner {
     mic: Mutex<Option<mic::Mic>>,
     /// The last info of a request, to repeat it with a new level.
     last: Mutex<Option<VoiceInfo>>,
-    /// Chunks the microphone has delivered to the current request.
-    chunks: Arc<AtomicUsize>,
     /// Counts the changes of the state; the watchdog fires if the count did not move.
     changes: Arc<AtomicU64>,
     /// M27: the screen help (find, press, guide), once the application has given it a window to highlight in.
@@ -763,7 +759,6 @@ impl Host {
             #[cfg(windows)]
             mic: Mutex::new(None),
             last: Mutex::new(None),
-            chunks: Arc::new(AtomicUsize::new(0)),
             changes: Arc::new(AtomicU64::new(0)),
             screen: OnceLock::new(),
             checking: AtomicBool::new(false),
@@ -1479,7 +1474,7 @@ fn record_for_check(wanted: Option<String>, max: Duration, to_the_pause: bool) -
         return Ok(Recording { pcm: bytes.get(44..).unwrap_or_default().to_vec(), level: 0.5, sound: true, speech: true });
     }
     let failed = |e: String| {
-        let error_key = if e == msg::NO_MIC { key::NO_MIC } else if e == msg::NO_SOUND { key::NO_SOUND } else { key::MIC_UNAVAILABLE };
+        let error_key = if e == msg::NO_MIC { key::NO_MIC } else { key::MIC_UNAVAILABLE };
         StepError { reason: Some(Reason::Mic), error: e, error_key: Some(error_key) }
     };
     let got = Arc::new(Mutex::new(Recording::default()));
@@ -2018,16 +2013,14 @@ impl Ports for Inner {
                 let pill_self = self.pill.clone();
                 let hotkey = self.service.status().hotkey;
                 let last_info = self.last.lock().unwrap().clone();
-                self.chunks.store(0, Ordering::SeqCst);
                 mic::ring_clear();
-                let (counter, decided) = (self.chunks.clone(), Arc::new(AtomicBool::new(false)));
+                let decided = Arc::new(AtomicBool::new(false));
                 // The decisions of the first requests after the start (or all of them with `DECKA_VOICE_DEBUG`) go to voice.log.
                 let log = std::env::var_os("DECKA_VOICE_DEBUG").is_some() || LOGGED_REQUESTS.fetch_add(1, Ordering::SeqCst) < LOGGED_FIRST;
                 mic::start(
                     wanted,
                     log,
                     move |fed| {
-                        counter.fetch_add(1, Ordering::SeqCst);
                         let line = mic::decision_line(&fed.decision, fed.verdict);
                         if log {
                             mic::log_line(&line);
@@ -2063,18 +2056,8 @@ impl Ports for Inner {
                 )
             };
             match started {
-                Ok(m) => {
-                    *slot = Some(m);
-                    // No chunk in a second: the device opened but gives no sound.
-                    let (driver, counter, id) = (self.driver().clone(), self.chunks.clone(), self.driver().state().id);
-                    std::thread::spawn(move || {
-                        std::thread::sleep(Duration::from_millis(MIC_SILENT_MS));
-                        let s = driver.state();
-                        if s.phase == Phase::Listening && s.id == id && counter.load(Ordering::SeqCst) == 0 {
-                            driver.handle_event(Event::CaptureFailed("no audio chunks".into()));
-                        }
-                    });
-                }
+                // A stream that gives no frames reports it itself (`mic::judge`).
+                Ok(m) => *slot = Some(m),
                 Err(e) => {
                     drop(slot);
                     let text = if e == msg::NO_MIC { e } else { format!("Microphone: {e}") };

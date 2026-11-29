@@ -105,6 +105,38 @@ async fn a_recording_becomes_one_file_with_the_summary_and_the_stitched_text_and
     }
 }
 
+/// 2 s of sound, then the chunks of a gated headset, mixed as `DeviceSource` does it (no PC sound).
+struct GatedHeadset;
+
+impl Source for GatedHeadset {
+    fn start(&self, _: Option<String>, mut sink: Sink) -> Result<Box<dyn Send>, String> {
+        let mut mixer = super::record::Mixer::default();
+        let tone: Vec<i16> = (0..RATE / 10).map(|i| if i % 2 == 0 { 3000 } else { -3000 }).collect();
+        let zeros = crate::voice::mic::zeros_of_a_gated_headset(10).into_iter().map(|fed| fed.pcm.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect::<Vec<_>>());
+        for (i, chunk) in std::iter::repeat_n(tone, 20).chain(zeros).enumerate() {
+            mixer.mic(&chunk);
+            sink(mixer.take((i as u64 + 1) * RATE as u64 / 10));
+        }
+        Ok(Box::new(sink))
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn ten_seconds_of_zeros_do_not_end_a_note() {
+    // T35.1: silence is a pause of the note, not a dead microphone.
+    let dir = tempfile::tempdir().unwrap();
+    let (notes, events) = notes(dir.path(), Fake::new(true, &["Tail."]), 0, true);
+    notes.set_source(Arc::new(GatedHeadset));
+    notes.start(true).unwrap();
+    assert!(notes.status().active, "the note goes on");
+    assert!(events.lock().unwrap().iter().all(|e| matches!(e, Event::Started)), "{events:?}");
+    assert!(notes.stop());
+    finished(&notes).await;
+    assert!(events.lock().unwrap().contains(&Event::Stopped(StopReason::User)));
+    let wav = dir.path().join(format!("{}.wav", notes.list()[0].id));
+    assert_eq!(std::fs::metadata(wav).unwrap().len(), 44 + 12 * RATE as u64 * 2, "the sound and all 10 s of silence are in the note");
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn the_sound_is_kept_only_when_it_was_asked_for() {
     let dir = tempfile::tempdir().unwrap();

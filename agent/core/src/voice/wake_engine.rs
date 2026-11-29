@@ -283,8 +283,9 @@ mod engine {
         };
         let (tx, rx) = mpsc::channel::<Heard>();
         let (chunks, errors) = (tx.clone(), tx);
-        let mic = crate::voice::mic::start_waiting(
+        let mic = crate::voice::mic::start(
             args.mic.clone(),
+            false,
             move |fed| {
                 let pcm = fed.pcm.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect();
                 let _ = chunks.send(Heard::Chunk(pcm, fed.decision.rms));
@@ -292,6 +293,7 @@ mod engine {
             move |e| {
                 let _ = errors.send(Heard::Failed(e));
             },
+            |_| {},
         );
         let _mic = match mic {
             Ok(m) => m,

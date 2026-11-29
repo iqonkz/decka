@@ -86,8 +86,11 @@ pub fn scrub_old_log() {
     }
 }
 
-/// The error text that means "no microphone gave any sound" (the pipeline turns it into its own message).
+/// What the self-check says when its recording was nothing but zeros (the capture itself never fails for that).
 pub const NO_SOUND: &str = "Microphone gives no sound — choose it in More → Voice";
+
+/// The capture error of a stream that delivers no frames at all.
+pub const STALLED_ERROR: &str = "Microphone stopped: no audio from the device";
 
 /// Names of devices that only pass sound from other software: they are silent when nothing plays into them.
 pub fn is_virtual(name: &str) -> bool {
@@ -95,7 +98,7 @@ pub fn is_virtual(name: &str) -> bool {
     ["virtual", "steam streaming", "stereo mix", "cable", "audiorelay"].iter().any(|v| n.contains(v))
 }
 
-/// Which devices to try when `first` (the device in use) gives only silence: the others in list order, virtual ones skipped.
+/// Which devices to try when `first` (a virtual device) never gave sound: the others in list order, virtual ones skipped.
 /// The first item is `first` itself.
 pub fn attempt_order(names: &[String], first: Option<&str>) -> Vec<String> {
     let mut out: Vec<String> = first.map(|f| f.to_string()).into_iter().collect();
@@ -105,11 +108,11 @@ pub fn attempt_order(names: &[String], first: Option<&str>) -> Vec<String> {
 
 /// Counts chunks of digital silence in a row.
 #[derive(Debug, Default)]
-pub struct DeadStream {
+pub struct Silence {
     zeros: u32,
 }
 
-impl DeadStream {
+impl Silence {
     /// `true` once a second of chunks (all of them zeros) has gone by; and for every further silent chunk.
     pub fn push(&mut self, rms: f32) -> bool {
         if rms < DIGITAL_SILENCE {
@@ -117,22 +120,68 @@ impl DeadStream {
         } else {
             self.zeros = 0;
         }
-        self.zeros >= DEAD_CHUNKS
+        self.zeros >= SILENT_CHUNKS
     }
 }
 /// A chunk this quiet is digital silence (all zeros), not a quiet room.
 pub const DIGITAL_SILENCE: f32 = 0.000001;
-/// This many chunks of digital silence in a row (1 s) mean the stream is dead.
-pub const DEAD_CHUNKS: u32 = 10;
+/// This many chunks of digital silence in a row (1 s) make `judge` look at the device.
+pub const SILENT_CHUNKS: u32 = 10;
 
-/// The wake word listens for hours: a headset with a noise gate sends pure zeros in a quiet room, and that is not a dead
-/// microphone (T34.1). So on a real device, or on one that has already given sound, silence is waited out. Only a virtual
-/// device that never gave any sound is left for another one.
+/// A headset with a noise gate sends pure zeros in a quiet room, and that is not a dead microphone (T34.1, T35.1). So on
+/// a real device, or on one that has already given sound, silence is waited out. Only a virtual device that never gave
+/// any sound is left for another one.
 pub fn waits_in_silence(device: Option<&str>, ever_alive: bool) -> bool {
     ever_alive || !device.is_some_and(is_virtual)
 }
-/// While waiting, the stream is opened again this often: it follows a new default microphone and survives a stalled stream.
+/// While waiting, the stream is opened again this often: it follows a new default microphone.
 pub const REOPEN_IN_SILENCE: std::time::Duration = std::time::Duration::from_secs(30);
+/// A stream without a single frame for this long has stopped.
+pub const STALLED: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// What to do with a running stream.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Health {
+    Keep,
+    /// A long silence: open the same microphone again.
+    Reopen,
+    /// A virtual device that never gave sound: look for a real microphone (silence is still not an error).
+    Leave,
+    /// No frames at all: the only failure besides an error of the device.
+    Stalled,
+}
+
+/// The one rule for every use of the PC microphone (commands, dictation, notes, the wake word): zeros are silence.
+/// `since_frames`: the time without any frame; `silent`: a second of zeros went by; `since_open`: the age of the stream.
+pub fn judge(since_frames: std::time::Duration, silent: bool, device: Option<&str>, ever_alive: bool, since_open: std::time::Duration) -> Health {
+    if since_frames > STALLED {
+        Health::Stalled
+    } else if !silent {
+        Health::Keep
+    } else if !waits_in_silence(device, ever_alive) {
+        Health::Leave
+    } else if since_open >= REOPEN_IN_SILENCE {
+        Health::Reopen
+    } else {
+        Health::Keep
+    }
+}
+
+/// The test source of a gated headset: `seconds` of zeros at 48 kHz stereo through the capture and the rule above.
+#[cfg(test)]
+pub(crate) fn zeros_of_a_gated_headset(seconds: u64) -> Vec<Fed> {
+    use std::time::Duration;
+    let (mut capture, mut silence, mut out) = (Capture::new(48_000, 2), Silence::default(), Vec::new());
+    for tick in 0..seconds * 10 {
+        for fed in capture.feed(&vec![0; 9600]) {
+            let silent = silence.push(fed.decision.rms);
+            let health = judge(Duration::from_millis(100), silent, Some("Mic (MCHOSE V9 PRO)"), false, Duration::from_millis(100 * tick));
+            assert_eq!(health, Health::Keep, "chunk {tick}");
+            out.push(fed);
+        }
+    }
+    out
+}
 
 static RING: std::sync::Mutex<std::collections::VecDeque<String>> = std::sync::Mutex::new(std::collections::VecDeque::new());
 
@@ -264,15 +313,15 @@ pub fn unique_names(names: impl IntoIterator<Item = String>) -> Vec<String> {
 
 #[cfg(windows)]
 mod device {
-    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
     use std::sync::{mpsc, Arc, Mutex};
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
     use std::thread::JoinHandle;
 
     use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
     use cpal::SampleFormat;
 
-    use super::{attempt_order, choose_device, waits_in_silence, DeadStream, DIGITAL_SILENCE, REOPEN_IN_SILENCE, f32_to_i16, i32_to_i16, u16_to_i16, unique_names, Capture, Choice, Fed};
+    use super::{attempt_order, choose_device, judge, Health, Silence, DIGITAL_SILENCE, REOPEN_IN_SILENCE, f32_to_i16, i32_to_i16, u16_to_i16, unique_names, Capture, Choice, Fed};
 
     fn input_names(host: &cpal::Host) -> Vec<String> {
         host.input_devices().map(|list| unique_names(list.filter_map(|d| d.description().ok().map(|x| x.name().to_string())))).unwrap_or_default()
@@ -312,7 +361,9 @@ mod device {
     #[derive(Clone, Default)]
     struct Flags {
         /// A second of digital silence in a row.
-        dead: Arc<AtomicBool>,
+        silent: Arc<AtomicBool>,
+        /// Blocks of frames the device has delivered.
+        blocks: Arc<AtomicU64>,
         /// A chunk with real sound came in.
         alive: Arc<AtomicBool>,
         /// The same, never taken back (also not by a new stream).
@@ -361,11 +412,12 @@ mod device {
             }
         };
         let (sink, flags) = (sink.clone(), flags.clone());
-        let mut dead = DeadStream::default();
+        let mut silence = Silence::default();
         let mut emit = move |frames: Vec<i16>| {
+            flags.blocks.fetch_add(1, Ordering::SeqCst);
             for fed in capture.feed(&frames) {
-                if dead.push(fed.decision.rms) {
-                    flags.dead.store(true, Ordering::SeqCst);
+                if silence.push(fed.decision.rms) {
+                    flags.silent.store(true, Ordering::SeqCst);
                 }
                 if fed.decision.rms >= DIGITAL_SILENCE {
                     flags.alive.store(true, Ordering::SeqCst);
@@ -389,28 +441,11 @@ mod device {
     }
 
     /// Opens the microphone (`wanted` by name, else the default) and calls `on_chunk` for every 100 ms. The stream lives on a
-    /// thread of its own (it is not `Send` on Windows); an error while recording goes to `on_error`. A stream that gives only
-    /// digital silence for a second is reopened once; if it is still silent, the other real microphones are tried in turn
-    /// (virtual ones are skipped) and the one that works goes to `on_device`. None works: `on_error(NO_SOUND)`.
+    /// thread of its own (it is not `Send` on Windows). What a silent or stopped stream means is `judge`: zeros are silence
+    /// (a virtual device that never gave sound is left for a real one, which goes to `on_device`); `on_error` gets an error
+    /// of the device or `STALLED_ERROR`.
     pub fn start(
         wanted: Option<String>,
-        log: bool,
-        on_chunk: impl FnMut(Fed) + Send + 'static,
-        on_error: impl Fn(String) + Send + Sync + 'static,
-        on_device: impl Fn(String) + Send + 'static,
-    ) -> Result<Mic, String> {
-        open(wanted, false, log, on_chunk, on_error, on_device)
-    }
-
-    /// The microphone for a listener that runs for hours (the wake word): digital silence is waited out, see
-    /// `waits_in_silence`. An error still comes when the device is gone.
-    pub fn start_waiting(wanted: Option<String>, on_chunk: impl FnMut(Fed) + Send + 'static, on_error: impl Fn(String) + Send + Sync + 'static) -> Result<Mic, String> {
-        open(wanted, true, false, on_chunk, on_error, |_| {})
-    }
-
-    fn open(
-        wanted: Option<String>,
-        patient: bool,
         log: bool,
         on_chunk: impl FnMut(Fed) + Send + 'static,
         on_error: impl Fn(String) + Send + Sync + 'static,
@@ -424,103 +459,101 @@ mod device {
             .name("decka-mic".into())
             .spawn(move || {
                 let flags = Flags::default();
-                match build(&wanted, log, &sink, &on_error, &flags) {
-                    Ok((mut stream, first)) => {
-                        let _ = ready_tx.send(Ok(()));
-                        let mut current = first.clone();
-                        let mut reopened = false;
-                        let mut queue: Option<std::collections::VecDeque<String>> = None;
-                        let mut switched = false;
-                        let mut opened = std::time::Instant::now();
-                        // Another microphone than the wanted one is in use.
-                        let mut fell_back = false;
-                        loop {
-                            if !matches!(stop_rx.recv_timeout(Duration::from_millis(100)), Err(mpsc::RecvTimeoutError::Timeout)) {
-                                break; // stop, or the handle was dropped
-                            }
-                            if switched && flags.alive.load(Ordering::SeqCst) {
-                                switched = false;
-                                if let Some(name) = &current {
-                                    super::log_line(&format!("working microphone found name={name}"));
-                                    on_device(name.clone());
-                                }
-                            }
-                            if !flags.dead.swap(false, Ordering::SeqCst) {
-                                continue;
-                            }
-                            if patient && waits_in_silence(current.as_deref(), flags.ever.load(Ordering::SeqCst)) {
-                                if opened.elapsed() >= REOPEN_IN_SILENCE {
-                                    drop(stream);
-                                    flags.quiet.store(true, Ordering::SeqCst);
-                                    // The wanted device, so that "the default microphone" stays the default one.
-                                    let again = if fell_back { current.clone() } else { wanted.clone() };
-                                    match build(&again, log, &sink, &on_error, &flags) {
-                                        Ok((s, n)) => {
-                                            stream = s;
-                                            current = n;
-                                            opened = std::time::Instant::now();
-                                        }
-                                        Err(e) => {
-                                            let on_error = on_error.clone();
-                                            std::thread::spawn(move || on_error(e));
-                                            return;
-                                        }
-                                    }
-                                    flags.quiet.store(false, Ordering::SeqCst);
-                                }
-                                continue;
-                            }
-                            flags.alive.store(false, Ordering::SeqCst);
-                            drop(stream);
-                            if !reopened {
-                                reopened = true;
-                                super::log_line("digital silence: reopening the stream");
-                                match build(&Some(current.clone().unwrap_or_default()).filter(|n| !n.is_empty()), log, &sink, &on_error, &flags) {
-                                    Ok((s, _)) => {
-                                        super::log_line("stream reopened");
-                                        stream = s;
-                                        continue;
-                                    }
-                                    Err(e) => super::log_line(&format!("reopen failed: {e}")),
-                                }
-                            }
-                            // Still silent: the other microphones, one by one.
+                let again = |name: &Option<String>| build(name, log, &sink, &on_error, &flags);
+                // Not on this thread: the error stops the capture, which waits for this thread.
+                let fail = |e: String| {
+                    let on_error = on_error.clone();
+                    std::thread::spawn(move || on_error(e));
+                };
+                let (first_stream, mut current) = match again(&wanted) {
+                    Ok(opened) => opened,
+                    Err(e) => {
+                        let _ = ready_tx.send(Err(e));
+                        return;
+                    }
+                };
+                let _ = ready_tx.send(Ok(()));
+                let mut stream = Some(first_stream);
+                let mut reopened = false;
+                let mut queue: Option<std::collections::VecDeque<String>> = None;
+                let mut switched = false;
+                // Another microphone than the wanted one is in use.
+                let mut fell_back = false;
+                let (mut opened, mut heard, mut seen) = (Instant::now(), Instant::now(), 0);
+                loop {
+                    if !matches!(stop_rx.recv_timeout(Duration::from_millis(100)), Err(mpsc::RecvTimeoutError::Timeout)) {
+                        break; // stop, or the handle was dropped
+                    }
+                    if switched && flags.alive.load(Ordering::SeqCst) {
+                        switched = false;
+                        if let Some(name) = &current {
+                            super::log_line(&format!("working microphone found name={name}"));
+                            on_device(name.clone());
+                        }
+                    }
+                    let blocks = flags.blocks.load(Ordering::SeqCst);
+                    if blocks != seen {
+                        (seen, heard) = (blocks, Instant::now());
+                    }
+                    let silent = flags.silent.swap(false, Ordering::SeqCst);
+                    let health = judge(heard.elapsed(), silent, current.as_deref(), flags.ever.load(Ordering::SeqCst), opened.elapsed());
+                    // The microphones to try instead of the one in use; empty: the one in use is opened again.
+                    let mut others = Vec::new();
+                    match health {
+                        Health::Keep => continue,
+                        Health::Stalled => {
+                            super::log_line("capture stalled: no frames");
+                            fail(super::STALLED_ERROR.to_string());
+                            break;
+                        }
+                        Health::Reopen => {}
+                        // First the same device once more, then the real ones; when none is left, silence is waited out.
+                        Health::Leave if !reopened => {
+                            reopened = true;
+                            super::log_line("digital silence: reopening the stream");
+                        }
+                        Health::Leave => {
                             let q = queue.get_or_insert_with(|| {
                                 let names = input_names(&cpal::default_host());
                                 attempt_order(&names, current.as_deref()).into_iter().skip(1).collect()
                             });
-                            let mut found = None;
-                            while let Some(next) = q.pop_front() {
-                                super::log_line(&format!("digital silence: trying microphone name={next}"));
-                                match build(&Some(next.clone()), log, &sink, &on_error, &flags) {
-                                    Ok((s, n)) => {
-                                        found = Some((s, n.unwrap_or(next)));
-                                        break;
-                                    }
-                                    Err(e) => super::log_line(&format!("microphone failed: {e}")),
-                                }
-                            }
-                            match found {
-                                Some((s, n)) => {
-                                    stream = s;
-                                    current = Some(n);
-                                    switched = true;
-                                    fell_back = true;
-                                }
-                                None => {
-                                    // Not on this thread: the error stops the capture, which waits for this thread.
-                                    let on_error = on_error.clone();
-                                    std::thread::spawn(move || on_error(super::NO_SOUND.to_string()));
-                                    return;
-                                }
+                            others = q.drain(..).collect();
+                            if others.is_empty() && opened.elapsed() < REOPEN_IN_SILENCE {
+                                continue;
                             }
                         }
-                        drop(stream);
                     }
-                    Err(e) => {
-                        let _ = ready_tx.send(Err(e));
+                    drop(stream.take());
+                    flags.alive.store(false, Ordering::SeqCst);
+                    let mut left = others.into_iter();
+                    for next in left.by_ref() {
+                        super::log_line(&format!("digital silence: trying microphone name={next}"));
+                        match again(&Some(next.clone())) {
+                            Ok((s, n)) => {
+                                (stream, current) = (Some(s), n.or(Some(next)));
+                                (switched, fell_back) = (true, true);
+                                break;
+                            }
+                            Err(e) => super::log_line(&format!("microphone failed: {e}")),
+                        }
                     }
+                    queue.iter_mut().for_each(|q| q.extend(left.by_ref()));
+                    if stream.is_none() {
+                        flags.quiet.store(health == Health::Reopen, Ordering::SeqCst);
+                        // The wanted device, so that "the default microphone" stays the default one.
+                        let same = if fell_back || health == Health::Leave { current.clone() } else { wanted.clone() };
+                        match again(&same) {
+                            Ok((s, n)) => (stream, current) = (Some(s), n),
+                            Err(e) => {
+                                fail(e);
+                                break;
+                            }
+                        }
+                        flags.quiet.store(false, Ordering::SeqCst);
+                    }
+                    (opened, heard) = (Instant::now(), Instant::now());
                 }
+                drop(stream);
             })
             .map_err(|e| e.to_string())?;
         match ready_rx.recv().map_err(|_| "Microphone thread died".to_string())? {
@@ -533,8 +566,7 @@ mod device {
     }
 }
 #[cfg(windows)]
-pub use device::{list_mics, start, start_waiting, Mic};
-
+pub use device::{list_mics, start, Mic};
 #[cfg(not(windows))]
 pub fn list_mics() -> Vec<String> {
     Vec::new()
@@ -549,11 +581,26 @@ mod tests {
     }
 
     #[test]
-    fn dead_stream_needs_a_whole_second_of_zeros() {
-        let mut d = DeadStream::default();
+    fn silence_needs_a_whole_second_of_zeros() {
+        let mut d = Silence::default();
         assert!((0..9).all(|_| !d.push(0.0)));
         assert!(d.push(0.0));
         assert!(!{ d.push(0.01); d.push(0.0) }, "a real chunk starts the count again");
+    }
+
+    #[test]
+    fn zeros_are_silence_and_only_a_stream_without_frames_fails() {
+        use std::time::Duration;
+        let (now, long, headset) = (Duration::ZERO, Duration::from_secs(600), Some("Mic (MCHOSE V9 PRO)"));
+        // T35.1: zeros on a real microphone, whatever they last, only reopen the stream now and then.
+        assert_eq!(judge(now, true, headset, false, Duration::from_secs(10)), Health::Keep);
+        assert_eq!(judge(now, true, headset, false, long), Health::Reopen);
+        assert_eq!(judge(now, true, Some("Virtual Mic (AudioRelay)"), false, now), Health::Leave);
+        assert_eq!(judge(now, true, Some("Virtual Mic (AudioRelay)"), true, now), Health::Keep);
+        // No frames: 3 s are waited, more is a failure, silent or not.
+        assert_eq!(judge(STALLED, false, headset, true, long), Health::Keep);
+        assert_eq!(judge(STALLED + Duration::from_millis(100), false, headset, true, long), Health::Stalled);
+        assert_eq!(zeros_of_a_gated_headset(10).len(), 100);
     }
 
     #[test]
