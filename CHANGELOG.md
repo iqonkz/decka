@@ -9,9 +9,14 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 ### Changed
 - **The island with a song is a small player**: a notch at the top edge of the screen with the time and a track bar that can be dragged, the cover, the title and the artist, and "previous / pause / next". The background lets the screen show through, there is no shadow. While Decka listens or answers, its orb takes the place of the cover.
 - **The words of a song can be hidden or pinned from the island**: "Text" hides them and brings them back, the pin keeps them on a pause. In the settings the same modes are now called Hidden, Auto and Pinned. Hiding the words no longer hides the player.
-- **A denser settings window**: short sections stand side by side, page headers are lower, the integration cards open with a click, notes use the whole height of the window.
+- **A denser settings window**: short sections stand side by side, page headers are lower, the integration cards open with a click, notes use the whole height of the window. Theme previews are whole in portrait, empty voice sections take one row, the favourites of the mini panel are a grid, the list of actions has a search.
 
 ### Fixed
+- **A phrase said into the phone ends by itself** also in a noisy room or with speakers on: the PC ends the recording 1.2 seconds after the speech, instead of at the 30 second limit. A second tap on the microphone ends it and sends it.
+- **Voice no longer offers to lock the PC, put it to sleep or record a note when nobody asked.** The model's choice of these (and of a work mode) counts only when the phrase has a word for it; otherwise it is asked once more, then Decka says it did not understand.
+- A phrase that names an action or a button ("show desktop", "open calculator") runs it at once, without the model; "minimize all windows" runs the action that shows the desktop.
+- A work mode that does not exist is answered in the language of the interface, or runs the action of that name.
+- "What is the weather tomorrow" answers with tomorrow (and the day after it), not with today.
 - **The first start of voice on a slow PC no longer ends in errors.** While the model loads, the phone and the island say "Loading the model…" and the request waits for it. A start that ran out of time is tried again at the next request (not sooner than a minute later) instead of waiting for "Retry".
 - The note of an older version that the model runs on the processor is forgotten once at the update: the video card is tried again.
 - A video card that was only too slow is no longer remembered as one that cannot run the model; the processor is kept only after two errors of the card in a row.
