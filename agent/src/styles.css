@@ -1113,7 +1113,8 @@ select.settings-select,
 }
 
 .integrations-detail-header {
-  margin-bottom: 24px;
+  padding-top: var(--sp-3);
+  margin-bottom: var(--sp-4);
 }
 
 .stack { display: flex; flex-direction: column; gap: 14px; }
@@ -1136,8 +1137,9 @@ select.settings-select,
 /* Appearance, first-run guide, side menu (T13.10) */
 .tab { display: flex; align-items: center; gap: 10px; }
 .theme-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@container settings-page (max-width: 719px) {
-  .theme-cards { grid-template-columns: 1fr; }
+.theme-cards.is-portrait { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@container settings-page (max-width: 519px) {
+  .theme-cards, .theme-cards.is-portrait { grid-template-columns: 1fr; }
 }
 .theme-card {
   position: relative;
@@ -1165,7 +1167,7 @@ select.settings-select,
 }
 .theme-card { min-width: 0; }
 /* The preview takes the whole width of its card; a portrait phone stays within its height, in the middle. */
-.theme-card-preview { display: flex; justify-content: center; align-self: stretch; min-width: 0; max-height: 120px; overflow: hidden; padding: 1px; }
+.theme-card-preview { display: flex; justify-content: center; align-self: stretch; min-width: 0; overflow: hidden; padding: 1px; }
 .theme-card .phone-frame { flex: none; border-radius: 8px; box-shadow: 0 0 0 1px var(--border); }
 .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
 .swatch.selected { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg) inset; }
@@ -1599,11 +1601,128 @@ textarea:focus {
 .dot.online { background: var(--ok); }
 
 .split { display: flex; gap: 20px; align-items: flex-start; }
-.list-pane { flex: none; width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.list-pane { flex: none; width: 280px; display: flex; flex-direction: column; gap: 10px; }
+.actions-search { width: 100%; flex: none; }
 .form-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .plain-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-.list-item { display: flex; flex-direction: column; width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); text-align: start; font: inherit; cursor: pointer; }
+.list-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+}
 .list-item.active { border-color: var(--accent); }
+.actions-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+.actions-row-sub {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+}
+
+.tray-favs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 0;
+}
+@container settings-page (max-width: 719px) {
+  .tray-favs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tray-fav-tile {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.tray-fav-tile.is-checked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.tray-fav-tile-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.tray-fav-tile-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.voice-tri-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-4);
+  align-items: stretch;
+  margin-top: 28px;
+}
+@container settings-page (max-width: 719px) {
+  .voice-tri-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.voice-tri-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.voice-tri-item.is-full {
+  grid-column: 1 / -1;
+}
+.voice-tri-item .settings-section-header {
+  margin-top: 0;
+}
+.voice-tri-item .settings-group-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.voice-empty-row {
+  min-height: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
 .check { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
 
 .wrap { flex-wrap: wrap; }
@@ -1693,8 +1812,8 @@ textarea:focus {
 .key-preview { display: flex; justify-content: center; margin: 4px 0 8px; }
 
 .style-cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
-.style-cards.style-cards-compact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.style-cards.style-cards-compact .style-card { width: auto; min-width: 0; padding: 8px; }
+.style-cards.style-cards-compact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1; align-items: stretch; }
+.style-cards.style-cards-compact .style-card { width: auto; min-width: 0; height: 100%; justify-content: center; padding: 8px; }
 .style-cards.style-cards-compact .style-card.selected { padding: 7px; }
 .style-card {
   position: relative;
@@ -1789,8 +1908,8 @@ textarea:focus {
 /* T32.G: the warning over the editor when a page cannot keep its shape on an upright phone. */
 .editor-canvas-column { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
 .editor-misfit { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 12px; font-size: var(--font-sm); color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
-.orientation-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.orientation-cards .style-card { width: auto; min-width: 0; align-items: center; }
+.orientation-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1; align-items: stretch; }
+.orientation-cards .style-card { width: auto; min-width: 0; height: 100%; align-items: center; justify-content: center; }
 .phone-silhouette { color: var(--accent); }
 .orientation-cards.small { margin-top: 12px; }
 .orientation-cards.small .style-card { min-width: 110px; padding: 8px 12px; flex-direction: row; gap: 8px; }

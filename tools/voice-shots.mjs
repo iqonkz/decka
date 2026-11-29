@@ -364,6 +364,8 @@ function t352bShots() {
         const h = page === "voice" ? 1350 : 950;
         out[`t352b-${page}-${w}-${scheme}`] = [{ w, h, scale: 1 }, `scene=settings&theme=studio&lang=ru&scheme=${scheme}&go=${page}`];
       }
+      out[`t352c-look-portrait-${w}-${scheme}`] = [{ w, h: 950, scale: 1 }, `scene=settings&theme=studio&lang=ru&scheme=${scheme}&orient=portrait&go=look`];
+      out[`t352c-integ-detail-${w}-${scheme}`] = [{ w, h: 950, scale: 1 }, `scene=settings&theme=studio&lang=ru&scheme=${scheme}&go=integrations`, "#section-integrations-obs"];
     }
   }
   return out;

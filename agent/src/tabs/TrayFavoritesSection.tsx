@@ -4,7 +4,7 @@ import { call } from "../ipc";
 import Banner from "../ui/Banner";
 import Checkbox from "../ui/Checkbox";
 import EntryIcon from "../ui/EntryIcon";
-import { Group, Row, SectionHeader } from "../ui/SettingsGroup";
+import { Group, SectionHeader } from "../ui/SettingsGroup";
 
 export const MAX_TRAY_FAVORITES = 6;
 
@@ -63,31 +63,29 @@ export default function TrayFavoritesSection({ initial }: TrayFavoritesSectionPr
   }
 
   return (
-    <div id="section-tray-favorites" style={{ marginTop: 24 }}>
+    <div id="section-tray-favorites" style={{ marginTop: 28 }}>
       <SectionHeader title={t("m32.tray_favs_title")} subtitle={`${t("m32.tray_favs_hint")} · ${t("m32.tray_favs_count", { n: selected.length })}`} />
       {error && <Banner kind="error">{error}</Banner>}
       <Group>
-        {candidates.map((item) => {
-          const checked = selected.includes(item.id);
-          return (
-            <Row
-              key={item.id}
-              title={
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+        <div className="tray-favs-grid">
+          {candidates.map((item) => {
+            const checked = selected.includes(item.id);
+            return (
+              <div key={item.id} className={`tray-fav-tile${checked ? " is-checked" : ""}`}>
+                <span className="tray-fav-tile-label" title={item.label}>
                   {item.icon.startsWith("emoji:") ? (
                     <span aria-hidden="true">{item.icon.slice("emoji:".length)}</span>
                   ) : (
                     // A picture of a program lives in the icons of the deck; the list shows the general sign instead.
                     <EntryIcon icon={item.icon.startsWith("lucide:") ? item.icon : "lucide:zap"} size={18} />
                   )}
-                  <span>{item.label}</span>
+                  <span className="tray-fav-tile-name">{item.label}</span>
                 </span>
-              }
-            >
-              <Checkbox checked={checked} disabled={!checked && selected.length >= MAX_TRAY_FAVORITES} aria-label={item.label} onChange={(on) => toggle(item.id, on)} />
-            </Row>
-          );
-        })}
+                <Checkbox checked={checked} disabled={!checked && selected.length >= MAX_TRAY_FAVORITES} aria-label={item.label} onChange={(on) => toggle(item.id, on)} />
+              </div>
+            );
+          })}
+        </div>
       </Group>
     </div>
   );

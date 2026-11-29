@@ -547,9 +547,11 @@ export default function VoiceSection({
       <ReplyVoiceBlock percent={status.speechPercent} onChange={(speechPercent) => void setConfig({ speechPercent })} />
       <WakeWordBlock initialStatus={initialWakeWord} />
       <DictationBlock />
-      <MemoryBlock />
-      <GuidesBlock initialGuides={previewGuides} />
-      <ModesBlock initialModes={previewModes} />
+      <div className="voice-tri-grid">
+        <MemoryBlock />
+        <GuidesBlock initialGuides={previewGuides} />
+        <ModesBlock initialModes={previewModes} />
+      </div>
       <div id="voice-help" style={{ marginTop: 24 }}>
         <VoiceCommands />
       </div>

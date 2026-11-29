@@ -5,7 +5,7 @@ import { invoke } from "@tauri-apps/api/core";
 import Button from "../ui/Button";
 import Modal from "../ui/Modal";
 import PhIcon from "../ui/PhIcon";
-import { Group, Row, SectionHeader, SettingsEmpty } from "../ui/SettingsGroup";
+import { Group, Row, SectionHeader } from "../ui/SettingsGroup";
 
 export interface ModesBlockProps {
   /** Preview / test seed; when omitted, queries optional `modes_get` command. */
@@ -86,7 +86,7 @@ export default function ModesBlock({ initialModes, onSaveMode, onDeleteMode }: M
   };
 
   return (
-    <div id="voice-modes" style={{ marginTop: 24 }}>
+    <div id="voice-modes" className={modes.length === 0 ? "voice-tri-item is-empty" : "voice-tri-item is-full"}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <SectionHeader id="section-voice-modes" title={t("m27.modes_title")} subtitle={t("m27.modes_hint")} />
         <Button onClick={openNew}>
@@ -94,7 +94,12 @@ export default function ModesBlock({ initialModes, onSaveMode, onDeleteMode }: M
         </Button>
       </div>
       {modes.length === 0 ? (
-        <SettingsEmpty>{t("m27.modes_empty")}</SettingsEmpty>
+        <Group>
+          <div className="voice-empty-row">
+            <PhIcon name="sliders-horizontal" size={16} color="var(--muted)" />
+            <span>{t("m27.modes_empty")}</span>
+          </div>
+        </Group>
       ) : (
         <Group>
           {modes.map((m) => {

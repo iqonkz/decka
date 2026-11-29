@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Feather } from "lucide-react";
 import { t, type NoteEntry } from "@decka/shared";
 import { call } from "../ipc";
 import Banner from "../ui/Banner";
@@ -237,8 +238,8 @@ export default function NotesTab({ initialNotes }: NotesTabProps = {}) {
 
                 {sections.summaryMd && (
                   <div className="notes-summary-card">
-                    <div className="notes-summary-badge">
-                      <PhIcon name="sparkle" size={14} />
+                    <div className="notes-summary-badge" style={{ color: "var(--accent)" }}>
+                      <Feather size={14} strokeWidth={1.75} aria-hidden="true" />
                       <span>{t("m31.notes_summary")}</span>
                     </div>
                     <div className="notes-markdown">{renderMarkdownBlocks(sections.summaryMd)}</div>

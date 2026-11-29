@@ -16,7 +16,7 @@ export function phoneView(orientation: "landscape" | "portrait" | undefined): { 
 export function fitScale(view: { w: number; h: number }, availableWidth: number, maxHeight?: number): number {
   const byWidth = availableWidth / view.w;
   const byHeight = maxHeight === undefined ? Infinity : maxHeight / view.h;
-  return Math.max(0.2, Math.min(1, byWidth, byHeight));
+  return Math.max(0.08, Math.min(1, byWidth, byHeight));
 }
 
 interface Props {

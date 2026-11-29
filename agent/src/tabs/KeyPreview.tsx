@@ -20,7 +20,7 @@ export default function KeyPreview({ item, display, frameSize }: { item: ButtonI
     <div className="key-preview" aria-label={t("preview.key")}>
       <PhoneFrame availableWidth={view} display={display} view={{ w: view, h: view }}>
         {theme.theme === "glass" && <GlassLayer wallpaper={theme.wallpaper} art={undefined} />}
-        <div style={{ position: "absolute", inset: 0 }}>
+        <div style={{ position: "absolute", top: 7, left: 0, right: 0, bottom: -7 }}>
           <Grid page={page} grid={{ cols: 1, rows: 1 }} data={data} {...noop} />
         </div>
       </PhoneFrame>

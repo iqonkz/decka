@@ -60,8 +60,9 @@ function Preview({ theme, display }: { theme: ThemeId; display: DisplaySettings 
 
 /** The four looks as cards with a live preview; `display` supplies the accent and wallpaper the preview uses. */
 export default function ThemeCards({ value, display, onPick }: { value: ThemeId; display: DisplaySettings; onPick: (theme: ThemeId) => void }) {
+  const portrait = display.orientation === "portrait";
   return (
-    <div className="theme-cards" role="radiogroup" aria-label={t("tab.look")}>
+    <div className={`theme-cards${portrait ? " is-portrait" : ""}`} role="radiogroup" aria-label={t("tab.look")}>
       {THEME_IDS.map((id) => {
         const isSelected = value === id;
         return (
