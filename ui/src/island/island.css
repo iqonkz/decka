@@ -138,6 +138,7 @@
   border-radius: 0 0 20px 20px;
 }
 
+/* Outside the 1 px border: over it the two translucent surfaces added up to a dark line. */
 .island-notch-ear {
   position: absolute;
   top: 0;
@@ -146,11 +147,11 @@
 }
 
 .island-notch-ear.is-left {
-  left: -14px;
+  left: -15px;
 }
 
 .island-notch-ear.is-right {
-  right: -14px;
+  right: -15px;
 }
 
 .island-compact.two-lines {
