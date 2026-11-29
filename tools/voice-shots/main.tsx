@@ -355,6 +355,16 @@ if (scene === "deck" || scene === "settings") {
       voice_status: q.get("voiceError")
         ? { state: "error", reason: q.get("voiceError"), hardware: { gpu: "GTX 1050", vramGb: 2, ramGb: 8 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] }
         : { state: "ready", hardware: { ramGb: 32 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] },
+      reply_voice_get: {
+        engine: "piper",
+        espeakInstalled: false,
+        selectedByLang: { ru: "ru_RU-irina-medium" },
+        voices: [
+          { id: "ru_RU-irina-medium", lang: "ru", name: "Irina (medium)", sizeMb: 63, installed: false },
+          { id: "ru_RU-dmitri-medium", lang: "ru", name: "Dmitri (medium)", sizeMb: 63, installed: true },
+          { id: "en_US-amy-medium", lang: "en", name: "Amy (medium)", sizeMb: 61, installed: true },
+        ],
+      },
     };
     (window as never as { __TAURI_EVENT_PLUGIN_INTERNALS__: unknown }).__TAURI_EVENT_PLUGIN_INTERNALS__ = {
       unregisterListener: () => {},
