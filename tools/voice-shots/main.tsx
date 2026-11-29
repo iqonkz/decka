@@ -600,6 +600,8 @@ if (scene === "deck" || scene === "settings") {
             onCloseProcess={() => {}}
             hovered={q.get("hover") === "1"}
             seekHovered={q.get("seekHover") === "1"}
+            lyricsMode={(q.get("lyricsMode") as "off" | "auto" | "always" | null) ?? undefined}
+            pinHovered={q.get("pinHover") === "1"}
             transitionPreview={transitionPreview}
             hoveredAction={q.get("hoverBtn") ?? undefined}
             copiedPreview={q.get("copied") === "1"}

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import {
+  Captions,
   Check,
   ChevronDown,
   ClipboardPaste,
@@ -10,6 +11,8 @@ import {
   Mic,
   Music,
   Pause,
+  Pin,
+  PinOff,
   Play,
   RefreshCw,
   Reply,
@@ -48,6 +51,9 @@ export interface IslandProps {
   hovered?: boolean;
   /** Preview helper for hover/focus state on the song seek bar (`voice-shots`). */
   seekHovered?: boolean;
+  /** Preview/override for `media.lyrics.pcOverlay` (`off` | `auto` | `always`). */
+  lyricsMode?: "off" | "auto" | "always";
+  pinHovered?: boolean;
   /** Preview progress 0..1 of the solo -> content transition for deterministic inspection/snapshots. */
   transitionPreview?: number;
   /** Preview helpers for deterministic answer-toolbar screenshots. */
@@ -58,6 +64,7 @@ export interface IslandProps {
   onChipClick?: (command: string) => void;
   onMediaControl?: (action: IslandMediaKind) => void;
   onSeek?: (positionSec: number) => void;
+  onLyricsMode?: (mode: "off" | "auto" | "always") => void;
   onStopSlow?: () => void;
   /** The "Yes" / "No" of a question (`voice.phase === "confirm"`). */
   onConfirm?: (confirmId: string, yes: boolean) => void;
@@ -233,20 +240,6 @@ function IslandSeekRow({
   );
 }
 
-/** T35.1b: concave top ears connecting the top-screen notch smoothly into the screen edge. */
-function IslandNotchCorners() {
-  return (
-    <>
-      <svg className="island-notch-ear is-left" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-        <path d="M 14 0 L 14 14 C 14 6.27 7.73 0 0 0 Z" fill="var(--island-bg)" />
-      </svg>
-      <svg className="island-notch-ear is-right" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-        <path d="M 0 0 L 0 14 C 0 6.27 6.27 0 14 0 Z" fill="var(--island-bg)" />
-      </svg>
-    </>
-  );
-}
-
 function formatRecTimer(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
   const h = Math.floor(s / 3600);
@@ -346,6 +339,8 @@ export default function Island({
   colorTo = "#d946ef",
   hovered = false,
   seekHovered = false,
+  lyricsMode: lyricsModeProp,
+  pinHovered = false,
   transitionPreview,
   hoveredAction,
   copiedPreview = false,
@@ -354,6 +349,7 @@ export default function Island({
   onChipClick,
   onMediaControl,
   onSeek,
+  onLyricsMode,
   onStopSlow,
   onConfirm,
   onTabHover,
@@ -366,6 +362,20 @@ export default function Island({
   levels,
 }: IslandProps) {
   const { mode, lyrics, voice } = event;
+  const externalLyricsMode = lyricsModeProp ?? event.lyricsMode;
+  const [localLyricsMode, setLocalLyricsMode] = useState<"off" | "auto" | "always">(externalLyricsMode ?? "auto");
+  const lastActiveLyricsModeRef = useRef<"auto" | "always">(localLyricsMode === "always" ? "always" : "auto");
+  useEffect(() => {
+    if (externalLyricsMode !== undefined) {
+      setLocalLyricsMode(externalLyricsMode);
+      if (externalLyricsMode !== "off") lastActiveLyricsModeRef.current = externalLyricsMode;
+    }
+  }, [externalLyricsMode]);
+  const changeLyricsMode = (next: "off" | "auto" | "always") => {
+    setLocalLyricsMode(next);
+    if (next !== "off") lastActiveLyricsModeRef.current = next;
+    onLyricsMode?.(next);
+  };
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
@@ -582,10 +592,13 @@ export default function Island({
     const countdownKnown = !hasActiveLyric && typeof lyrics?.nextInSec === "number" && lyrics.nextInSec >= 0;
     const countdownUnknown = !hasActiveLyric && Boolean(lyrics?.lyricsPending || lyrics?.nextInSec === null);
     const hasLyricsContent = hasActiveLyric || countdownKnown || countdownUnknown;
+    const hasSyncedLyrics = Boolean(lyrics && (event.lyrics?.status === "ready" || hasActiveLyric || countdownKnown));
+    const showLyricsRow = !voiceActive && localLyricsMode !== "off" && hasLyricsContent;
+    const pausedPinned = hasSong && showLyricsRow && localLyricsMode === "always" && !lyrics?.playing;
     const showThirdRow = !hasSong
       || Boolean(recording?.active)
       || voiceActive
-      || hasLyricsContent;
+      || showLyricsRow;
     const trackSummary =
       lyrics?.title && lyrics?.artist
         ? `${lyrics.title} — ${lyrics.artist}`
@@ -611,7 +624,6 @@ export default function Island({
           style={panelWidth ? ({ "--cw": `${panelWidth}px` } as CSSProperties) : undefined}
           role="status"
         >
-          <IslandNotchCorners />
           {hasSong ? (
             <>
               {typeof lyrics?.durationSec === "number" && lyrics.durationSec > 0 && (
@@ -655,6 +667,18 @@ export default function Island({
                   {lyrics?.artist && <div className="island-player-artist">{lyrics.artist}</div>}
                 </div>
                 <div className="island-player-controls">
+                  {hasSyncedLyrics && (
+                    <button
+                      type="button"
+                      className={`island-player-btn is-lyrics-toggle${localLyricsMode !== "off" ? " is-active" : ""}`}
+                      title={localLyricsMode === "off" ? t("island.lyrics_show") : t("island.lyrics_hide")}
+                      aria-label={localLyricsMode === "off" ? t("island.lyrics_show") : t("island.lyrics_hide")}
+                      aria-pressed={localLyricsMode !== "off"}
+                      onClick={() => changeLyricsMode(localLyricsMode === "off" ? lastActiveLyricsModeRef.current : "off")}
+                    >
+                      <Captions size={16} strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="island-player-btn"
@@ -707,7 +731,23 @@ export default function Island({
             </div>
           )}
           {showThirdRow && (
-            <div className="island-compact-text">
+            <div className={`island-compact-text${pausedPinned ? " is-paused-pinned" : ""}${pinHovered ? " is-pin-hovered" : ""}`}>
+              {hasSong && showLyricsRow && (
+                <button
+                  type="button"
+                  className={`island-lyrics-pin${localLyricsMode === "always" ? " is-pinned" : ""}`}
+                  title={localLyricsMode === "always" ? t("island.lyrics_unpin") : t("island.lyrics_pin")}
+                  aria-label={localLyricsMode === "always" ? t("island.lyrics_unpin") : t("island.lyrics_pin")}
+                  aria-pressed={localLyricsMode === "always"}
+                  onClick={() => changeLyricsMode(localLyricsMode === "always" ? "auto" : "always")}
+                >
+                  {localLyricsMode === "always" ? (
+                    <PinOff size={14} strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <Pin size={14} strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                </button>
+              )}
               {recording?.active && (
                 <span className="island-rec-pill" aria-label={t("m30.rec_label")}>
                   <span className="island-rec-dot" aria-hidden="true" />
