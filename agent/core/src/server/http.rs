@@ -187,13 +187,17 @@ pub async fn cc_statusline(State(agent): State<Agent>, req: Request) -> Response
 /// `POST /api/cc/permission`: held until the phone answers, the wait runs out, or Claude Code hangs up.
 pub async fn cc_permission(State(agent): State<Agent>, req: Request) -> Response {
     if let Err(r) = cc_guard(&agent, &req) {
+        tracing::warn!("permission request refused: status={}", r.status().as_u16());
         return r;
     }
     // The hook of Codex calls the same address with `?agent=codex`.
     let codex = req.uri().query().is_some_and(|q| q.split('&').any(|p| p == "agent=codex"));
     let body = match cc_body(req).await {
         Ok(b) => b,
-        Err(r) => return r,
+        Err(r) => {
+            tracing::warn!("permission request refused: the body is too large");
+            return r;
+        }
     };
     match agent.cc_permission(&body, codex).await {
         Some(json) => ([(header::CONTENT_TYPE, "application/json")], json).into_response(),

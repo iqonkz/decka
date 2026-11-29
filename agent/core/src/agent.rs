@@ -2293,14 +2293,24 @@ impl Agent {
     /// `POST /api/cc/permission`: `None` = an empty answer, the tool asks in its terminal. `codex` = the call came from the
     /// hook of Codex (`?agent=codex`), otherwise from Claude Code. Both wait the time set for Claude.
     pub async fn cc_permission(&self, body: &[u8], codex: bool) -> Option<String> {
-        let ai = self.config().ai?;
+        let provider = if codex { "codex" } else { "claude" };
+        let Some(ai) = self.config().ai else {
+            tracing::info!("permission request from {provider}: left to the tool, the coding helpers are off");
+            return None;
+        };
         let approvals = if codex { ai.codex.enabled && ai.codex.approvals != Some(false) } else { ai.claude.enabled && ai.claude.approvals };
+        let (connected, phones) = {
+            let conns = self.inner.conns.lock().unwrap();
+            // Only phones that may answer count: without one the question goes straight to the terminal (DATA_MODEL.md 11.3).
+            (conns.len(), conns.values().filter(|c| self.inner.devices.can_approve(&c.device_id)).count())
+        };
+        // T35.3: every call of the hook leaves a line, also one that ends without a question on a phone. Numbers only.
+        tracing::info!("permission request from {provider}: approvals={approvals} phones connected={connected} may answer={phones}");
         let opts = crate::ai::PermOpts {
-            provider: if codex { "codex" } else { "claude" },
+            provider,
             replies: ai.replies.clone().unwrap_or_else(crate::ai::default_replies),
             approvals,
-            // Only phones that may answer count: without one the question goes straight to the terminal (DATA_MODEL.md 11.3).
-            phones: self.inner.conns.lock().unwrap().values().filter(|c| self.inner.devices.can_approve(&c.device_id)).count(),
+            phones,
             timeout: Duration::from_secs(u64::from(ai.claude.timeout_sec)),
         };
         self.inner.ai.permission(opts, body).await
