@@ -98,6 +98,31 @@ describe("voice session", () => {
     expect(r.sent.at(-1)).toEqual({ t: "voice_end", id: "0011223344556677" });
   });
 
+  it("a second tap during a recording ends and sends it, and starts nothing new (T35.9)", async () => {
+    const r = rig();
+    await open(r, "tap");
+    r.feed(loud());
+    r.s.stop(); // what the second tap does
+    expect(r.sent.map((m) => m.t)).toEqual(["voice_start", "voice_chunk", "voice_chunk", "voice_end"]);
+    expect(r.s.active).toBe(false);
+  });
+
+  it("when the PC ends the phrase the microphone closes and nothing more is sent (T35.9)", async () => {
+    const active: boolean[] = [];
+    const r = rig({ extra: { onActive: (a) => active.push(a) } });
+    await open(r, "hold");
+    r.feed(loud());
+    const before = r.sent.length;
+    r.s.endedByPc("ffffffffffffffff"); // another request: not ours
+    expect(r.s.active).toBe(true);
+    r.s.endedByPc("0011223344556677");
+    expect([r.s.active, r.stopped(), r.sent.length, active]).toEqual([false, 1, before, [true, false]]);
+    // The release of the button that follows says nothing either.
+    r.s.stop();
+    expect(r.sent.length).toBe(before);
+    expect(r.timers.every((t) => !t.live)).toBe(true);
+  });
+
   it("a tap (down and up within 100 ms) keeps recording: no voice_cancel, no voice_end", async () => {
     const r = rig();
     const p = r.s.start("tap"); // the button only starts on a tap; the release does not call stop()

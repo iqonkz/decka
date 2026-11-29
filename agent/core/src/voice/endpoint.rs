@@ -96,6 +96,47 @@ impl Endpointer {
         }
     }
 }
+
+/// T35.9: a phone phrase ends after this much silence.
+pub const PHONE_END_SILENCE_MS: u32 = 1200;
+/// Speech of a phone is louder than the noise times this.
+pub const PHONE_NOISE_FACTOR: f32 = 2.0;
+/// A chunk quieter than this is a microphone that has not started yet: it says nothing about the room.
+const NOT_STARTED: f32 = 0.0005;
+
+/// T35.9: the end of a phone recording, decided on the PC. The noise is measured on the first 300 ms and only goes down
+/// afterwards (speech from the very start is no noise); there is no cap on it, so a loud room or speakers do not hold the
+/// recording open. Every chunk is judged again with what is known now. It never ends a recording without speech.
+#[derive(Debug, Clone, Default)]
+pub struct PhoneEndpoint {
+    chunks: Vec<f32>,
+    noise: Option<f32>,
+}
+
+impl PhoneEndpoint {
+    /// The RMS of the next chunk of 100 ms; `true`: the phrase is over.
+    pub fn feed(&mut self, rms: f32) -> bool {
+        self.chunks.push(rms);
+        let heard: Vec<f32> = self.chunks.iter().copied().filter(|c| *c >= NOT_STARTED).collect();
+        let first = (300 / CHUNK_MS) as usize;
+        if heard.len() < first {
+            return false;
+        }
+        let mut recent = heard[heard.len().saturating_sub(FLOOR_WINDOW)..].to_vec();
+        recent.sort_by(|a, b| a.total_cmp(b));
+        let low = recent[((recent.len() - 1) as f32 * FLOOR_PERCENTILE) as usize];
+        let before = self.noise.unwrap_or_else(|| heard[..first].iter().sum::<f32>() / first as f32);
+        let noise = before.min(low);
+        self.noise = Some(noise);
+        let start = (noise * PHONE_NOISE_FACTOR).max(MIN_THRESHOLD);
+        let (sum, n) = self.chunks.iter().filter(|c| **c > start).fold((0.0, 0u32), |(sum, n), c| (sum + c, n + 1));
+        let threshold = start.max(END_RATIO * sum / n.max(1) as f32);
+        let speech = self.chunks.iter().filter(|c| **c > threshold).count() as u32 * CHUNK_MS;
+        let silence = self.chunks.iter().rev().take_while(|c| **c <= threshold).count() as u32 * CHUNK_MS;
+        speech >= MIN_SPEECH_MS && silence >= PHONE_END_SILENCE_MS
+    }
+}
+
 /// The wave of the pill: rises at once, falls with a time constant of 150 ms.
 #[derive(Debug, Clone, Default)]
 pub struct LevelSmoother {
@@ -174,6 +215,62 @@ mod tests {
         let mut c = rep(QUIET, 3);
         c.extend(rep(SPEECH, 300));
         assert_eq!(run(&c), Some((200, Verdict::End)));
+    }
+
+    /// The number of the chunk (1-based) at which a phone phrase ends.
+    fn phone(chunks: &[f32]) -> Option<usize> {
+        let mut e = PhoneEndpoint::default();
+        chunks.iter().position(|c| e.feed(*c)).map(|i| i + 1)
+    }
+
+    /// Noise around `level` that wobbles by a third, the same in every run.
+    fn noise(level: f32, n: usize) -> Vec<f32> {
+        (0..n).map(|i| level * [1.0, 0.75, 1.3, 0.9, 1.15, 0.7, 1.25][i % 7]).collect()
+    }
+
+    #[test]
+    fn a_phone_phrase_of_two_seconds_in_noise_of_minus_40_db_ends_within_three_and_a_half() {
+        let mut c = noise(0.01, 3);
+        c.extend(rep(SPEECH, 20));
+        c.extend(noise(0.01, 100));
+        assert_eq!(phone(&c), Some(35));
+    }
+
+    #[test]
+    fn a_phone_phrase_ends_in_a_loud_room_and_when_it_starts_at_once() {
+        // Speakers or a fan far above the cap of the desk microphone.
+        for level in [0.03, 0.05] {
+            let mut c = noise(level, 3);
+            c.extend(rep(0.25, 20));
+            c.extend(noise(level, 100));
+            assert_eq!(phone(&c), Some(35), "noise {level}");
+        }
+        // No quiet before the first word: the noise is learnt from what follows.
+        for words in [20, 100] {
+            let mut c = rep(SPEECH, words);
+            c.extend(noise(0.01, 100));
+            assert_eq!(phone(&c), Some(words + 12), "{words} chunks of speech");
+        }
+    }
+
+    #[test]
+    fn a_phone_recording_without_speech_or_with_a_short_pause_goes_on() {
+        for level in [0.0, 0.002, 0.01, 0.05] {
+            assert_eq!(phone(&noise(level, 290)), None, "noise {level}");
+        }
+        let mut c = noise(0.01, 3);
+        c.extend(rep(SPEECH, 10));
+        c.extend(noise(0.01, 11));
+        c.extend(rep(SPEECH, 10));
+        assert_eq!(phone(&c), None, "1.1 s of silence and then speech again");
+        c.extend(noise(0.01, 12));
+        assert_eq!(phone(&c), Some(c.len()));
+        // A microphone that gives zeros while it starts does not set the noise to nothing.
+        let mut late = rep(0.0, 4);
+        late.extend(noise(0.03, 3));
+        late.extend(rep(0.2, 10));
+        late.extend(noise(0.03, 40));
+        assert_eq!(phone(&late), Some(4 + 3 + 10 + 12));
     }
 
     #[test]

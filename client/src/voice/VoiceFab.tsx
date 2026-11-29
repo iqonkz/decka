@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic } from "lucide-react";
 import {
+  followPcState,
   startVoice,
   stopVoice,
   useVoiceLevel,
@@ -81,6 +82,9 @@ export default function VoiceFab() {
   const recording = useVoiceRecording();
   const recordingRef = useRef(recording);
   recordingRef.current = recording;
+
+  // T35.9: the PC ends a phrase by silence.
+  useEffect(() => followPcState(voiceState), [voiceState]);
 
   const tap = useCallback(() => {
     if (recordingRef.current) {

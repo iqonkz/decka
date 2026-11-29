@@ -158,6 +158,17 @@ export class VoiceSession {
     this.safeSend({ t: "voice_end", id: cur.id });
   }
 
+  /** T35.9: the PC heard the end of the phrase itself: the microphone closes and nothing more is sent. */
+  endedByPc(id: string): void {
+    const cur = this.cur;
+    if (!cur || cur.id !== id) return;
+    this.cur = null;
+    this.d.clearTimeout(cur.timer);
+    cur.capture?.stop();
+    this.d.onActive?.(false);
+    this.d.onLevel?.(0);
+  }
+
   cancel(): void {
     const cur = this.cur;
     if (!cur) return;

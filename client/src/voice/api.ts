@@ -80,6 +80,11 @@ export function cancelVoice(): void {
   session.cancel();
 }
 
+/** The PC says what became of a request: once it is past listening, a microphone still open for it closes. */
+export function followPcState(v: VoiceInfo | null): void {
+  if (v?.id && v.state !== "listening") session.endedByPc(v.id);
+}
+
 /** Yes or No to the question of the PC; only the request of this phone can be answered. */
 export function confirmVoice(yes: boolean): void {
   const v = getState().state?.voice;

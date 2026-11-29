@@ -147,6 +147,23 @@ struct Session {
     bytes: usize,
     /// The loudest sample so far: 0 tells a silent microphone from a quiet speaker.
     peak: u16,
+    /// T35.9: the end of the phrase by silence, over whole chunks of 100 ms (a message of the phone is shorter).
+    end: endpoint::PhoneEndpoint,
+    pending: Vec<u8>,
+}
+
+impl Session {
+    /// Takes the sound of one message; `true`: the phrase is over.
+    fn phrase_over(&mut self, pcm: &[u8]) -> bool {
+        self.pending.extend_from_slice(pcm);
+        while self.pending.len() >= MAX_CHUNK_BYTES {
+            let sum: f32 = self.pending.drain(..MAX_CHUNK_BYTES).collect::<Vec<u8>>().as_chunks::<2>().0.iter().map(|s| (i16::from_le_bytes(*s) as f32 / 32768.0).powi(2)).sum();
+            if self.end.feed((sum / (MAX_CHUNK_BYTES / 2) as f32).sqrt()) {
+                return true;
+            }
+        }
+        false
+    }
 }
 
 /// How many chunks a phone may still send now. It outlives the recording: a new one does not refill it.
@@ -188,6 +205,8 @@ struct Hub {
     sessions: HashMap<String, Session>,
     /// The chunk limit of each phone.
     buckets: HashMap<String, Bucket>,
+    /// T35.9: the recording of a phone that the PC ended by silence: what is still on its way is dropped without a word.
+    ended: HashMap<String, String>,
     /// The device and id of the latest request: only it may answer its confirmation.
     owner: Option<(String, String)>,
     /// The latest refusal that was logged: a refused recording keeps sending chunks, one line says it.
@@ -264,7 +283,8 @@ impl VoiceHub {
                 pages.latest = Some(device.to_string());
             }
         }
-        hub.sessions.insert(device.to_string(), Session { id: id.to_string(), next_seq: 0, bytes: 0, peak: 0 });
+        hub.ended.remove(device);
+        hub.sessions.insert(device.to_string(), Session { id: id.to_string(), next_seq: 0, bytes: 0, peak: 0, end: Default::default(), pending: Vec::new() });
         hub.owner = Some((device.to_string(), id.to_string()));
         Ok(())
     }
@@ -281,6 +301,9 @@ impl VoiceHub {
     fn take_chunk(&self, device: &str, id: &str, seq: u64, data: &str, now: Instant) -> Result<(), VoiceError> {
         let mut hub = self.inner.lock().unwrap();
         let sink = hub.sink.clone().ok_or(VoiceError::Off)?;
+        if !hub.sessions.contains_key(device) && hub.ended.get(device).is_some_and(|e| e == id) {
+            return Ok(());
+        }
         let session = hub.sessions.get_mut(device).filter(|s| s.id == id).ok_or(VoiceError::BadChunk("no such recording"))?;
         if seq != session.next_seq {
             hub.sessions.remove(device);
@@ -308,9 +331,13 @@ impl VoiceHub {
         session.bytes += pcm.len();
         session.peak = pcm.as_chunks::<2>().0.iter().map(|s| i16::from_le_bytes(*s).unsigned_abs()).fold(session.peak, u16::max);
         sink.audio(&pcm);
-        if last {
+        let over = session.phrase_over(&pcm);
+        if last || over {
             if let Some(s) = hub.sessions.remove(device) {
-                note(id, &format!("cut at the limit: {}", s.sound()));
+                note(id, &format!("{}: {}", if last { "cut at the limit" } else { "end by silence" }, s.sound()));
+            }
+            if !last {
+                hub.ended.insert(device.to_string(), id.to_string());
             }
             sink.end(id);
         }
@@ -609,6 +636,47 @@ mod tests {
         let before = *r.audio.lock().unwrap();
         h.chunk("d1", ID, 299, &chunk_data(per_chunk), t + Duration::from_secs(90)).unwrap();
         assert_eq!(*r.audio.lock().unwrap() - before, per_chunk);
+    }
+
+    /// One message of the phone: `samples` of a square wave of this RMS (90 ms, as the phone sends them).
+    fn sound(rms: f32) -> String {
+        let v = (rms * 32768.0) as i16;
+        STANDARD.encode((0..1440).flat_map(|i| (if i % 2 == 0 { v } else { -v }).to_le_bytes()).collect::<Vec<u8>>())
+    }
+
+    #[test]
+    fn the_pc_ends_a_phone_recording_by_silence_and_drops_what_is_still_on_its_way() {
+        let (h, r) = hub();
+        let t = Instant::now();
+        h.start("d1", ID).unwrap();
+        // 0.36 s of noise of -40 dB, a phrase of about 2 s, then noise again: messages of 90 ms.
+        let mut seq = 0u64;
+        let mut say = |h: &VoiceHub, rms: f32| {
+            let out = h.chunk("d1", ID, seq, &sound(rms), t + Duration::from_millis(90 * seq));
+            seq += 1;
+            out
+        };
+        for rms in std::iter::repeat_n(0.01, 4).chain(std::iter::repeat_n(0.2, 22)) {
+            say(&h, rms).unwrap();
+        }
+        let ended = |r: &Rec| r.log.lock().unwrap().iter().filter(|l| l.starts_with("end")).count();
+        let mut messages = 26;
+        while ended(&r) == 0 && messages < 100 {
+            say(&h, 0.01).unwrap();
+            messages += 1;
+        }
+        assert!(messages * 90 <= 3600, "ended after {} ms", messages * 90);
+        // The phone has not heard of it yet: its sound and its voice_end change nothing and are no error.
+        let heard = *r.audio.lock().unwrap();
+        assert_eq!(say(&h, 0.2), Ok(()));
+        h.end("d1", ID);
+        assert_eq!((ended(&r), *r.audio.lock().unwrap()), (1, heard));
+        // The request lives on: the phone that spoke may still cancel it.
+        h.cancel("d1", ID);
+        assert_eq!(r.log.lock().unwrap().last().unwrap(), &format!("cancel {ID}"));
+        // A new recording forgets the old one.
+        h.start("d1", "ffffffffffffffff").unwrap();
+        assert!(say(&h, 0.2).is_err());
     }
 
     #[test]
