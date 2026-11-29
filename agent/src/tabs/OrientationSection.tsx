@@ -105,7 +105,7 @@ export default function OrientationSection({ orientation, onChanged }: Props) {
                 <PhIcon name="check-circle" size={20} weight="fill" color="var(--accent)" />
               </span>
             )}
-            <Silhouette orientation={o} size={32} />
+            <Silhouette orientation={o} size={48} />
             <strong>{t(`orientation.${o}`)}</strong>
             <small className="muted">{t(`orientation.${o}_hint`)}</small>
           </button>
