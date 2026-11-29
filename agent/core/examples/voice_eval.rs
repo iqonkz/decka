@@ -48,6 +48,9 @@ fn context(lang: &str) -> Context {
         speech_interrupted: false,
         full_pages: vec![],
         current_page: None,
+        guarded: Vec::new(),
+        show_desktop: None,
+        without: None,
     }
 }
 

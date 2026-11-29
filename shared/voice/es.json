@@ -29,6 +29,18 @@
     "mañana",
     "afuera"
   ],
+  "name_verbs": [
+    "muestra",
+    "abre",
+    "inicia",
+    "enciende"
+  ],
+  "desktop_phrases": [
+    "minimiza todas las ventanas",
+    "minimizar todas las ventanas",
+    "muestra el escritorio",
+    "mostrar escritorio"
+  ],
   "intents": [
     {
       "tool": "volume",

@@ -123,6 +123,8 @@ pub fn schema(ctx: &Context) -> Value {
         .filter(|t| ctx.guide_running || **t != "guide_control")
         // Without chosen entities there is no Home Assistant to speak to.
         .filter(|t| !ctx.ha.is_empty() || **t != "ha")
+        // T35.10: the tool that was refused is not offered a second time.
+        .filter(|t| ctx.without.as_deref() != Some(**t))
         .map(|t| obj(json!({ "tool": { "const": t }, "args": args_schema(t, ctx), "say": { "type": "string", "maxLength": MAX_SAY } }), &["tool", "args", "say"]))
         .collect();
     json!({ "anyOf": variants })
@@ -381,6 +383,9 @@ mod tests {
         speech_interrupted: false,
         full_pages: vec![],
         current_page: None,
+        guarded: Vec::new(),
+        show_desktop: None,
+        without: None,
         }
     }
 

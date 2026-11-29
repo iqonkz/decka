@@ -574,6 +574,31 @@ fn ends_work(id: &str, actions: &ActionsFile, depth: u8) -> bool {
     }
 }
 
+/// T35.10: what is dangerous in an action (itself or one of the steps of a sequence).
+fn dangers_of(id: &str, actions: &ActionsFile, depth: u8) -> Vec<super::guard::Danger> {
+    use super::guard::Danger;
+    use crate::model::{Action, SequenceStep, SystemOp};
+    match actions.actions.get(id) {
+        Some(Action::System { op, .. }) => match op {
+            SystemOp::Lock => vec![Danger::Lock],
+            SystemOp::Sleep | SystemOp::Hibernate => vec![Danger::Sleep],
+            SystemOp::Shutdown => vec![Danger::Shutdown],
+            SystemOp::Restart => vec![Danger::Restart],
+            SystemOp::Signout => vec![Danger::SignOut],
+            _ => Vec::new(),
+        },
+        Some(Action::NotesRecord { .. }) => vec![Danger::Note],
+        Some(Action::Sequence { steps, .. }) if depth < 4 => steps.iter().filter_map(|s| match s { SequenceStep::Run { action_id } => Some(dangers_of(action_id, actions, depth + 1)), _ => None }).flatten().collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// T35.10: the action whose keys show the desktop (Win+D, else Win+M).
+fn show_desktop(actions: &ActionsFile) -> Option<String> {
+    use crate::model::Action;
+    ["d", "m"].iter().find_map(|key| actions.actions.iter().find(|(_, a)| matches!(a, Action::Hotkey { keys, .. } if keys.len() == 2 && keys[0].eq_ignore_ascii_case("win") && keys[1].eq_ignore_ascii_case(key))).map(|(id, _)| id.clone()))
+}
+
 /// What exists on this PC now (DATA_MODEL.md 12.5): the lists the tools check names against.
 pub fn build_context(lang: &str, actions: &ActionsFile, layout: &LayoutFile, installed: &[InstalledApp]) -> Context {
     let mut buttons = Vec::new();
@@ -609,6 +634,9 @@ pub fn build_context(lang: &str, actions: &ActionsFile, layout: &LayoutFile, ins
         speech_interrupted: false,
         full_pages: layout.pages.iter().filter(|p| super::addbutton::free_cell(p, i32::from(layout.grid.cols), i32::from(layout.grid.rows)).is_none()).map(|p| p.id.clone()).collect(),
         current_page: None,
+        guarded: actions.actions.keys().flat_map(|id| dangers_of(id, actions, 0).into_iter().map(move |d| (id.clone(), d))).collect(),
+        show_desktop: show_desktop(actions),
+        without: None,
         lang: lang.to_string(),
         actions: actions.actions.iter().map(|(id, a)| ActionRef { id: id.clone(), name: a.name().to_string() }).collect(),
         buttons,

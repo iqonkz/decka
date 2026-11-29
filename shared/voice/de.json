@@ -29,6 +29,18 @@
     "meiner",
     "dieser"
   ],
+  "name_verbs": [
+    "zeige",
+    "zeig",
+    "öffne",
+    "starte"
+  ],
+  "desktop_phrases": [
+    "alle fenster minimieren",
+    "minimiere alle fenster",
+    "zeige den desktop",
+    "desktop anzeigen"
+  ],
   "intents": [
     {
       "tool": "volume",

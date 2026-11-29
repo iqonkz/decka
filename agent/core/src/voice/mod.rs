@@ -36,6 +36,7 @@ pub mod wake;
 pub mod wake_engine;
 pub mod wake_host;
 pub mod followup;
+pub mod guard;
 pub mod screenhelp;
 pub mod screenrun;
 pub mod slowpath;

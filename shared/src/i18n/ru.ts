@@ -1069,6 +1069,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.ready": "Готово · {hotkey}",
   "voice.reply.didnt_catch": "Не расслышал",
   "voice.reply.didnt_get": "Не понял — повторите",
+  "voice.reply.no_mode": "Нет режима «{name}»",
   "voice.reply.cancelled": "Отменено",
   "voice.reply.done": "Готово",
   "voice.reply.which": "Что именно: {options}?",
@@ -1176,6 +1177,10 @@ export const ru: Record<Base | ExtraPlural, string> = {
   // T26.1: ответы инструмента `status`.
   "voice.status.weather": "{place}: сейчас {temp}°{unit}, сегодня {min}…{max}°{unit}",
   "voice.status.weather_precip": "{place}: сейчас {temp}°{unit}, сегодня {min}…{max}°{unit}. Осадки ожидаются около {time}",
+  "voice.status.weather_tomorrow": "{place}: завтра {min}…{max}°{unit}",
+  "voice.status.weather_tomorrow_wet": "{place}: завтра {min}…{max}°{unit}, ожидаются осадки",
+  "voice.status.weather_after": "{place}: послезавтра {min}…{max}°{unit}",
+  "voice.status.weather_after_wet": "{place}: послезавтра {min}…{max}°{unit}, ожидаются осадки",
   "voice.status.cpu": "Процессор: загружен на {pct}%",
   "voice.status.ram": "ОЗУ: занято {used} из {total} ГБ, свободно {free} ГБ",
   "voice.status.disk": "Диск {disk}: занято {used} из {total} ГБ, свободно {free} ГБ",

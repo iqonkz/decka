@@ -33,6 +33,20 @@
     "here",
     "outside"
   ],
+  "name_verbs": [
+    "show",
+    "open",
+    "run",
+    "launch",
+    "start",
+    "turn on"
+  ],
+  "desktop_phrases": [
+    "show desktop",
+    "show the desktop",
+    "minimize all windows",
+    "minimize all"
+  ],
   "intents": [
     {
       "tool": "volume",

@@ -1045,6 +1045,7 @@ export const en = {
   "voice.ready": "Ready · {hotkey}",
   "voice.reply.didnt_catch": "Didn't catch that",
   "voice.reply.didnt_get": "Didn't get that — try again",
+  "voice.reply.no_mode": "There is no mode \"{name}\"",
   "voice.reply.cancelled": "Cancelled",
   "voice.reply.done": "Done",
   "voice.reply.which": "Which one: {options}?",
@@ -1152,6 +1153,10 @@ export const en = {
   // T26.1: answers of the `status` tool; numbers come from the agent (decimal sign already set for the language).
   "voice.status.weather": "{place}: now {temp}°{unit}, today {min}…{max}°{unit}",
   "voice.status.weather_precip": "{place}: now {temp}°{unit}, today {min}…{max}°{unit}. Precipitation expected around {time}",
+  "voice.status.weather_tomorrow": "{place}: tomorrow {min}…{max}°{unit}",
+  "voice.status.weather_tomorrow_wet": "{place}: tomorrow {min}…{max}°{unit}, precipitation expected",
+  "voice.status.weather_after": "{place}: the day after tomorrow {min}…{max}°{unit}",
+  "voice.status.weather_after_wet": "{place}: the day after tomorrow {min}…{max}°{unit}, precipitation expected",
   "voice.status.cpu": "Processor: {pct}% busy",
   "voice.status.ram": "RAM: {used} of {total} GB used, {free} GB free",
   "voice.status.disk": "Disk {disk}: {used} of {total} GB used, {free} GB free",

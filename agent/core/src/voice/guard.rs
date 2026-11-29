@@ -1,0 +1,271 @@
+//! T35.10: the choice of a command is safe. A phrase that names an action of the user runs it without the model, and a
+//! choice of the model that is dangerous or hard to take back counts only when the phrase has a word for it.
+//! Pure functions only.
+
+use super::matcher::{tokens, Table};
+use super::tools::{Context, RawCall, ToolCall, Validated};
+use crate::model::SystemOp;
+
+/// What the model may not choose by its own guess.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Danger {
+    Lock,
+    Sleep,
+    Shutdown,
+    Restart,
+    SignOut,
+    Note,
+    Mode,
+}
+
+/// The words a phrase has to have, in the languages of the interface. `*x`: `x` anywhere in the phrase (prefixes of
+/// Russian verbs, scripts without spaces); `x$`: the whole word; otherwise the start of a word.
+fn roots(danger: Danger) -> &'static [&'static str] {
+    match danger {
+        Danger::Lock => &["*блок", "lock", "sperr", "bloque", "verrouill", "tranca", "*锁", "*鎖", "*ロック", "*लॉक", "*قفل", "*құлып", "*бұғатта"],
+        Danger::Sleep => &[
+            "*спящ", "*спать", "*усып", "*усни", "*уснуть", "*засни", "*заснуть", "сон$", "сна$", "sleep", "suspen", "hibernat", "schlaf", "ruhezustand", "energiespar", "*energie spar", "dormir",
+            "duerme", "reposo", "hiberna", "veille", "*睡", "*休眠", "*スリープ", "*休止", "*स्लीप", "*सुला", "*سكون", "*نوم", "*إسبات", "*ұйқы", "*ұйықта",
+        ],
+        Danger::Shutdown => &[
+            "*выключ", "shut", "power", "off$", "herunterfahr", "fahr", "ausschalt", "abschalt", "apag", "étein", "eteindre", "arrêt", "arret", "deslig", "*关机", "*关闭", "*シャットダウン",
+            "*電源", "*終了", "*बंद", "*शट", "*إيقاف", "*أطفئ", "*أغلق", "*өшір", "*сөндір",
+        ],
+        Danger::Restart => &["*перезагр", "restart", "reboot", "neustart", "neu$", "reinici", "redémarr", "redemarr", "*重启", "*重新启动", "*再起動", "*रीस्टार्ट", "*पुनः", "*إعادة", "*қайта"],
+        Danger::SignOut => &["*выйти", "*выйди", "*выход", "*разлогин", "sign", "log", "abmeld", "cerrar", "déconn", "deconn", "sair", "*注销", "*サインアウト", "*ログアウト", "*साइन", "*خروج", "*шығу"],
+        Danger::Note => &[
+            "*заметк", "*запиш", "*диктофон", "*встреч", "note", "record", "meeting", "memo", "dictaphone", "notiz", "aufnahm", "aufzeich", "besprech", "nota", "graba", "reunión", "reunion",
+            "enregistr", "réunion", "grav", "reunião", "reuniao", "*笔记", "*录音", "*记录", "*会议", "*メモ", "*録音", "*会議", "*ノート", "*नोट", "*रिकॉर्ड", "*मीटिंग", "*बैठक",
+            "*ملاحظ", "*تسجيل", "*سجل", "*اجتماع", "*жазба", "*жазып", "*кездесу",
+        ],
+        Danger::Mode => &["*режим", "mode", "*modus", "modo", "*模式", "*モード", "*मोड", "*وضع", "күй"],
+    }
+}
+
+/// Whether the phrase has a word for this.
+pub fn said(danger: Danger, phrase: &str) -> bool {
+    // A notepad is no lock.
+    let lower = phrase.to_lowercase().replace("блокнот", " ");
+    let words: Vec<&str> = lower.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    roots(danger).iter().any(|r| match (r.strip_prefix('*'), r.strip_suffix('$')) {
+        (Some(part), _) => lower.contains(part),
+        (None, Some(word)) => words.contains(&word),
+        (None, None) => words.iter().any(|w| w.starts_with(r)),
+    })
+}
+
+/// What is dangerous in a call: the call itself, or the action it runs.
+fn dangers(call: &ToolCall, ctx: &Context) -> Vec<Danger> {
+    match call {
+        ToolCall::System(SystemOp::Lock) => vec![Danger::Lock],
+        ToolCall::System(SystemOp::Sleep) => vec![Danger::Sleep],
+        ToolCall::NotesRecord { .. } => vec![Danger::Note],
+        ToolCall::ModeRun { .. } | ToolCall::ModeSave { .. } => vec![Danger::Mode],
+        ToolCall::RunAction { action_id } => ctx.guarded.iter().filter(|(id, _)| id == action_id).map(|(_, d)| *d).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// A choice of the model that the phrase does not allow.
+pub fn refused(v: &Validated, phrase: &str, ctx: &Context) -> bool {
+    let d = dangers(&v.call, ctx);
+    !d.is_empty() && !d.iter().any(|d| said(*d, phrase))
+}
+
+/// The one action whose name or button the phrase says, with or without "show", "open", "start"; or the action that shows
+/// the desktop for the phrases that ask for it. `None` when nothing or more than one thing is meant.
+pub fn named(phrase: &str, ctx: &Context, table: &Table) -> Option<RawCall> {
+    let said = tokens(phrase);
+    if said.is_empty() {
+        return None;
+    }
+    let mut readings = vec![said.clone()];
+    for verb in table.name_verbs() {
+        // The verb stands in front of the name, or behind it (Japanese, Kazakh, Hindi).
+        if said.len() > verb.len() && said.starts_with(verb) {
+            readings.push(said[verb.len()..].to_vec());
+        }
+        if said.len() > verb.len() && said.ends_with(verb) {
+            readings.push(said[..said.len() - verb.len()].to_vec());
+        }
+    }
+    let run = |id: &str| RawCall { tool: "run_action".into(), args: serde_json::json!({ "id": id }) };
+    for reading in &readings {
+        let mut ids: Vec<&str> = ctx.actions.iter().filter(|a| tokens(&a.name) == *reading).map(|a| a.id.as_str()).collect();
+        ids.extend(ctx.buttons.iter().filter(|b| tokens(&b.label) == *reading).map(|b| b.action_id.as_str()));
+        ids.sort_unstable();
+        ids.dedup();
+        match ids.as_slice() {
+            [] => {}
+            [id] => return Some(run(id)),
+            _ => return None,
+        }
+    }
+    let desktop = ctx.show_desktop.as_deref()?;
+    table.desktop_phrases().iter().any(|p| readings.contains(p)).then(|| run(desktop))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::voice::host::{build_context, table_text};
+    use crate::voice::pipeline::{step, Effect, Env, Event, Phase, Source, State, CONFIRM_TIMEOUT_MS};
+    use crate::voice::status::Topic;
+    use serde_json::json;
+
+    /// The actions of a PC like the owner's: the desktop, sleep, a note.
+    fn pc(lang: &str) -> Context {
+        let actions = serde_json::from_value(json!({ "version": 1, "actions": {
+            "show-desktop": { "type": "hotkey", "name": "Рабочий стол", "keys": ["win", "d"] },
+            "night": { "type": "system", "name": "Спящий режим", "op": "sleep" },
+            "off": { "type": "system", "name": "Выключить", "op": "shutdown" },
+            "calc": { "type": "hotkey", "name": "Счёты", "keys": ["win", "c"] }
+        } }))
+        .unwrap();
+        let layout = serde_json::from_value(json!({ "version": 1, "grid": { "cols": 7, "rows": 4 }, "display": { "dimAfterSec": 0, "dimLevel": 0.5, "sleepAfterSec": 0, "pixelShift": false, "night": { "enabled": false, "from": "22:00", "to": "07:00", "level": 0.3 } },
+            "pages": [ { "id": "main", "name": "Main", "items": [] } ] }))
+        .unwrap();
+        build_context(lang, &actions, &layout, &[])
+    }
+
+    /// The request of a phone with this transcript; the model gives `answers` in turn. Returns the last state, every
+    /// call that ran and every question to the model.
+    fn say(lang: &str, ctx: &Context, phrase: &str, answers: &[(&str, serde_json::Value)]) -> (State, Vec<ToolCall>, Vec<Effect>) {
+        let table = Table::parse(table_text(lang)).unwrap();
+        let env = Env { table: &table, ctx, confirm_ms: CONFIRM_TIMEOUT_MS, dictate: false };
+        let mut events = vec![Event::Start { id: "00112233aabbccdd".into(), source: Source::Phone }, Event::AudioEnd, Event::Transcript(Ok(phrase.into()))];
+        events.extend(answers.iter().map(|(tool, args)| Event::LlmAnswer(Some((RawCall { tool: tool.to_string(), args: args.clone() }, Some("Готово".into()))))));
+        let (mut state, mut calls, mut asked) = (State::idle(), Vec::new(), Vec::new());
+        for (i, e) in events.into_iter().enumerate() {
+            let (next, effects) = step(&state, e, 1_000 + i as u64, &env);
+            state = next;
+            for e in effects {
+                match e {
+                    Effect::Execute(call) => calls.push(call),
+                    e @ (Effect::AskLlm(_) | Effect::AskAgain { .. }) => asked.push(e),
+                    _ => {}
+                }
+            }
+        }
+        (state, calls, asked)
+    }
+
+    fn run_id(id: &str) -> ToolCall {
+        ToolCall::RunAction { action_id: id.into() }
+    }
+
+    fn confirming(s: &State) -> bool {
+        matches!(s.phase, Phase::Confirming { .. })
+    }
+
+    #[test]
+    fn the_phrases_of_the_owner_run_the_right_command_without_the_model() {
+        let ctx = pc("ru");
+        for (phrase, want) in [
+            ("Сверни все окна.", run_id("show-desktop")),
+            ("Покажи рабочий стол", run_id("show-desktop")),
+            ("Рабочий стол", run_id("show-desktop")),
+            ("Включи счёты", run_id("calc")),
+            ("Прочитай вслух на колонках", ToolCall::ReadAloud),
+            ("Прочитай вслух.", ToolCall::ReadAloud),
+            ("Какая погода на завтра?", ToolCall::Status { topic: Topic::WeatherTomorrow }),
+            ("Какая погода на послезавтра", ToolCall::Status { topic: Topic::WeatherAfter }),
+            ("Какая погода", ToolCall::Status { topic: Topic::Weather }),
+        ] {
+            let (_, calls, asked) = say("ru", &ctx, phrase, &[]);
+            assert_eq!((calls, asked.len()), (vec![want], 0), "{phrase}");
+        }
+        // An action that ends the work is still asked about.
+        let (s, calls, _) = say("ru", &ctx, "Включи выключить", &[]);
+        assert!(confirming(&s) && calls.is_empty(), "{s:?}");
+    }
+
+    #[test]
+    fn a_dangerous_choice_without_its_word_is_refused_and_the_model_is_asked_once_more() {
+        let ctx = pc("ru");
+        let lock = ("system", json!({ "op": "lock" }));
+        let sleep = ("system", json!({ "op": "sleep" }));
+        let note = ("notes_record", json!({ "op": "start" }));
+        let read = ("read_aloud", json!({}));
+        // What the recognition may hand on when the table does not know the phrase.
+        let phrase = "Прочти это мне на колонках пожалуйста";
+        for wrong in [&lock, &sleep, &note, &("mode_run", json!({ "name": "Рабочий стол" })), &("run_action", json!({ "id": "off" })), &("press_button", json!({ "label": "Спящий режим" }))] {
+            let (s, calls, asked) = say("ru", &ctx, phrase, std::slice::from_ref(wrong));
+            assert!(calls.is_empty() && !confirming(&s), "{wrong:?}: {s:?}");
+            assert_eq!(s.phase, Phase::Thinking);
+            let Some(Effect::AskAgain { tool, action, .. }) = asked.last() else { panic!("{wrong:?}: {asked:?}") };
+            assert_eq!((tool.as_str(), action.is_some()), (wrong.0, matches!(wrong.0, "run_action" | "press_button")));
+            // The second answer is a harmless one: it runs.
+            let (_, calls, _) = say("ru", &ctx, phrase, &[wrong.clone(), read.clone()]);
+            assert_eq!(calls, [ToolCall::ReadAloud], "{wrong:?}");
+        }
+        // A second miss: nothing runs, and the answer says it was not understood.
+        let (s, calls, asked) = say("ru", &ctx, phrase, &[lock.clone(), sleep.clone()]);
+        assert!(calls.is_empty() && asked.len() == 2, "{asked:?}");
+        assert_eq!(s.info().reply_key, Some("voice.reply.didnt_get"));
+        // With the word the choice counts, and still waits for the "yes".
+        for (phrase, call) in [("заблокируй это дело", &lock), ("пора спать компьютеру", &sleep)] {
+            let (s, _, asked) = say("ru", &ctx, phrase, std::slice::from_ref(call));
+            assert!(confirming(&s) && asked.len() <= 1, "{phrase}: {s:?}");
+        }
+        let (_, calls, _) = say("ru", &ctx, "запиши-ка нашу беседу", std::slice::from_ref(&note));
+        assert_eq!(calls, [ToolCall::NotesRecord { start: Some(true) }]);
+        assert!(!said(Danger::Lock, "открой блокнот") && !said(Danger::Lock, "what is on the clock"));
+    }
+
+    #[test]
+    fn a_mode_that_does_not_exist_is_the_action_of_that_name_or_a_plain_answer() {
+        let ctx = pc("ru");
+        let table = Table::parse(table_text("ru")).unwrap();
+        let env = Env { table: &table, ctx: &ctx, confirm_ms: CONFIRM_TIMEOUT_MS, dictate: false };
+        let gone = |name: &str| {
+            let (s, calls, _) = say("ru", &ctx, &format!("включи режим {name}"), &[]);
+            assert!(matches!(calls.as_slice(), [ToolCall::ModeRun { .. }]), "{calls:?}");
+            step(&s, Event::Executed(Err(format!("{}{name}", crate::voice::modes::NO_MODE))), 5_000, &env)
+        };
+        let (_, effects) = gone("Рабочий стол");
+        assert_eq!(effects, [Effect::Execute(run_id("show-desktop"))]);
+        let (s, effects) = gone("Игры");
+        let info = s.info();
+        assert!(effects.is_empty());
+        assert_eq!((info.reply_key, info.reply_args.get("name").cloned()), (Some("voice.reply.no_mode"), Some("Игры".to_string())));
+    }
+
+    #[test]
+    fn a_name_is_found_with_a_verb_on_either_side_and_two_of_a_name_are_nobody() {
+        let mut ctx = pc("en");
+        ctx.actions[0].name = "Music".into();
+        let first = ctx.actions[0].id.clone();
+        for (lang, phrase) in [("en", "Turn on music"), ("en", "music"), ("ja", "musicを開いて"), ("kk", "music аш"), ("de", "Öffne Music")] {
+            let table = Table::parse(table_text(lang)).unwrap();
+            assert_eq!(named(phrase, &ctx, &table).map(|c| c.args["id"].clone()), Some(json!(first)), "{lang} {phrase}");
+        }
+        let table = Table::parse(table_text("en")).unwrap();
+        assert_eq!(named("delete music", &ctx, &table), None);
+        ctx.actions[1].name = "Music".into();
+        assert_eq!(named("open music", &ctx, &table), None);
+        ctx.show_desktop = None;
+        assert_eq!(named("minimize all windows", &ctx, &table), None);
+    }
+
+    /// Every command of the tables that is dangerous has the word the model would need for it.
+    #[test]
+    fn the_dangerous_commands_of_every_table_say_their_word() {
+        for lang in ["en", "ru", "zh", "hi", "es", "ar", "fr", "pt", "de", "ja", "kk"] {
+            let table: serde_json::Value = serde_json::from_str(table_text(lang)).unwrap();
+            for intent in table["intents"].as_array().unwrap() {
+                let danger = match (intent["tool"].as_str().unwrap(), intent["args"]["op"].as_str()) {
+                    ("system", Some("lock")) => Danger::Lock,
+                    ("system", Some("sleep")) => Danger::Sleep,
+                    ("notes_record", _) => Danger::Note,
+                    ("mode_run", _) => Danger::Mode,
+                    _ => continue,
+                };
+                for pattern in intent["patterns"].as_array().unwrap() {
+                    let phrase = pattern.as_str().unwrap().replace("{name}", "x");
+                    assert!(said(danger, &phrase), "{lang} {danger:?}: {phrase}");
+                }
+            }
+        }
+    }
+}

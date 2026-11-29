@@ -31,6 +31,19 @@
     "demain",
     "dehors"
   ],
+  "name_verbs": [
+    "montre",
+    "affiche",
+    "ouvre",
+    "lance",
+    "active"
+  ],
+  "desktop_phrases": [
+    "réduis toutes les fenêtres",
+    "réduire toutes les fenêtres",
+    "affiche le bureau",
+    "montre le bureau"
+  ],
   "intents": [
     {
       "tool": "volume",

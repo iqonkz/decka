@@ -32,6 +32,21 @@
     "amanhã",
     "fora"
   ],
+  "name_verbs": [
+    "mostra",
+    "mostre",
+    "abre",
+    "abra",
+    "inicia",
+    "inicie",
+    "ligue"
+  ],
+  "desktop_phrases": [
+    "minimizar todas as janelas",
+    "minimize todas as janelas",
+    "mostrar a área de trabalho",
+    "mostre a área de trabalho"
+  ],
   "intents": [
     {
       "tool": "volume",

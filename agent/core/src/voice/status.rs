@@ -11,6 +11,9 @@ use crate::assistant::{Local, Reminder};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Topic {
     Weather,
+    /// T35.10: the next day and the one after it; chosen by the words of the phrase, never by name.
+    WeatherTomorrow,
+    WeatherAfter,
     Cpu,
     Ram,
     Disk,
@@ -46,6 +49,8 @@ impl Topic {
     fn keys(self) -> (&'static str, &'static str) {
         match self {
             Topic::Weather => ("voice.status.weather", "voice.status.none.weather"),
+            Topic::WeatherTomorrow => ("voice.status.weather_tomorrow", "voice.status.none.weather"),
+            Topic::WeatherAfter => ("voice.status.weather_after", "voice.status.none.weather"),
             Topic::Cpu => ("voice.status.cpu", "voice.status.none.cpu"),
             Topic::Ram => ("voice.status.ram", "voice.status.none.ram"),
             Topic::Disk => ("voice.status.disk", "voice.status.none.disk"),
@@ -57,6 +62,24 @@ impl Topic {
             Topic::NextReminder => ("voice.status.next_reminder", "voice.status.none.next_reminder"),
         }
     }
+}
+
+/// T35.10: the weather of the day the phrase names (the widget has today and the two days after it).
+pub fn on_the_day(topic: Topic, phrase: &str) -> Topic {
+    if topic != Topic::Weather {
+        return topic;
+    }
+    let p = phrase.to_lowercase();
+    let has = |words: &[&str]| words.iter().any(|w| p.contains(w));
+    if has(&["послезавтра", "day after tomorrow", "übermorgen", "pasado mañana", "après-demain", "après demain", "depois de amanhã", "后天", "後天", "明後日", "あさって", "परसों", "بعد غد", "бүрсігүні", "арғы күні"]) {
+        return Topic::WeatherAfter;
+    }
+    // "This morning" is today in German and Spanish.
+    let morning = has(&["heute morgen", "hoy por la mañana", "esta mañana"]);
+    if !morning && has(&["завтра", "tomorrow", "morgen", "mañana", "demain", "amanhã", "明天", "明日", "あした", "कल", "غدا", "غدًا", "ертең"]) {
+        return Topic::WeatherTomorrow;
+    }
+    topic
 }
 
 /// What the answer reads: the sections of the store, as they are.
@@ -189,6 +212,11 @@ fn answer(key: &'static str, pairs: &[(&str, String)], text: String) -> Answer {
     Answer { key, args: pairs.iter().map(|(k, v)| (k.to_string(), v.clone())).collect(), text }
 }
 
+/// A weather code (WMO) with rain, snow or a storm.
+fn wet(code: i64) -> bool {
+    matches!(code, 51..=67 | 71..=77 | 80..=86 | 95..=99)
+}
+
 /// The answer to `topic`. `lang` only picks the decimal sign; the words come from the i18n template.
 pub fn answer_for(topic: Topic, s: &Sections, lang: &str, now: &Local) -> Answer {
     let (key, none_key) = topic.keys();
@@ -203,7 +231,7 @@ pub fn answer_for(topic: Topic, s: &Sections, lang: &str, now: &Local) -> Answer
             let (min, max) = (min.map_or("-".into(), |v| num(v, lang)), max.map_or("-".into(), |v| num(v, lang)));
             let rain = s.weather.get("hourly").and_then(Value::as_array).and_then(|hours| {
                 hours.iter().find_map(|h| {
-                    let wet = matches!(h.get("code")?.as_i64()?, 51..=67 | 71..=77 | 80..=86 | 95..=99);
+                    let wet = wet(h.get("code")?.as_i64()?);
                     wet.then(|| h.get("time")?.as_str().map(str::to_string)).flatten()
                 })
             });
@@ -216,6 +244,18 @@ pub fn answer_for(topic: Topic, s: &Sections, lang: &str, now: &Local) -> Answer
                 }
                 None => answer(key, &pairs, base),
             }
+        }
+        Topic::WeatherTomorrow | Topic::WeatherAfter => {
+            let (day, wet_key, when) = if topic == Topic::WeatherTomorrow { (1, "voice.status.weather_tomorrow_wet", "tomorrow") } else { (2, "voice.status.weather_after_wet", "the day after tomorrow") };
+            let at = |name: &str| f(&s.weather, &format!("/daily/{day}/{name}"));
+            let (Some(place), Some(min), Some(max)) = (s.weather.get("place").and_then(Value::as_str), at("min"), at("max")) else {
+                return none("Weather is not set up - Settings > Weather");
+            };
+            let unit = if s.weather.get("units").and_then(Value::as_str) == Some("imperial") { "F" } else { "C" };
+            let (min, max) = (num(min, lang), num(max, lang));
+            let wet = at("code").is_some_and(|c| wet(c as i64));
+            let text = format!("{place}: {when} {min}...{max}\u{b0}{unit}{}", if wet { ". Precipitation expected" } else { "" });
+            answer(if wet { wet_key } else { key }, &[("place", place.to_string()), ("min", min), ("max", max), ("unit", unit.to_string())], text)
         }
         Topic::Cpu => match f(&s.sys, "/cpu") {
             Some(c) => answer(key, &[("pct", num(c, lang))], format!("Processor: {}% busy", num(c, lang))),
@@ -368,6 +408,10 @@ const ALL_KEYS: &[&str] = &[
     "voice.reply.calendar_soon",
     "voice.status.weather",
     "voice.status.weather_precip",
+    "voice.status.weather_tomorrow",
+    "voice.status.weather_tomorrow_wet",
+    "voice.status.weather_after",
+    "voice.status.weather_after_wet",
     "voice.status.cpu",
     "voice.status.ram",
     "voice.status.disk",

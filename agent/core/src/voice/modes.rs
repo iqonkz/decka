@@ -203,10 +203,13 @@ pub fn save_with(dir: &Path, name: &str, apps: Vec<ModeApp>) -> Result<String, S
     Ok(format!("Remembered the layout as {name}"))
 }
 
+/// The start of the error of a mode that does not exist; the name follows it.
+pub const NO_MODE: &str = "No mode called ";
+
 /// Opens what is missing and puts the windows in place.
 pub fn run(dir: &Path, name: &str) -> Result<String, String> {
     let modes = load(dir);
-    let mode = find(&modes, name).ok_or_else(|| format!("No mode called {name}"))?.clone();
+    let mode = find(&modes, name).ok_or_else(|| format!("{NO_MODE}{name}"))?.clone();
     let steps = plan(&mode, &running_programs());
     let mut launched = 0;
     for s in &steps {

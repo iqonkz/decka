@@ -67,6 +67,7 @@ pub mod key {
     pub const ASK_WEB: &str = "voice.confirm.ask_web";
     pub const COPIED_PASTE: &str = "voice.reply.copied_paste";
     pub const NO_ROOM: &str = "voice.reply.no_room";
+    pub const NO_MODE: &str = "voice.reply.no_mode";
     pub const FAIL_VRAM: &str = "m28.err_vram_short";
     pub const FAIL_RAM: &str = "m28.err_ram_short";
     pub const FAIL_MODEL_FILE: &str = "m28.err_model_file_short";
@@ -243,11 +244,13 @@ pub struct State {
     pub model_wait: bool,
     /// T34.3: the result in `Done` was not pasted: the hint of its card (`textops::HINT_*`).
     pub paste: Option<&'static str>,
+    /// T35.10: the model was asked a second time already.
+    pub retried: bool,
 }
 
 impl State {
     pub fn idle() -> State {
-        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None }
+        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None, retried: false }
     }
 
     /// Whether sound is being recorded now: the phrase, or the answer to a question.
@@ -427,6 +430,8 @@ pub enum Effect {
     StopCapture,
     Transcribe,
     AskLlm(String),
+    /// T35.10: the model chose what the phrase has no word for: asked once more without that tool (or that action).
+    AskAgain { text: String, tool: String, action: Option<String> },
     Execute(ToolCall),
     /// Send `Event::Tick` after this many milliseconds.
     ScheduleTick(u64),
@@ -493,7 +498,11 @@ fn repaired(text: &str, env: &Env) -> Option<(RawCall, Resolved)> {
 
 /// Starts a call; the pill says what is going on while it runs.
 fn executing(mut s: State, v: &Validated) -> (State, Vec<Effect>) {
-    let call = v.call.clone();
+    let mut call = v.call.clone();
+    // T35.10: "the weather tomorrow" is answered with that day.
+    if let (ToolCall::Status { topic }, Some(heard)) = (&mut call, s.heard.as_deref()) {
+        *topic = super::status::on_the_day(*topic, heard);
+    }
     s.understood = Some(understood(v));
     s.phase = Phase::Executing;
     s.model_wait = false;
@@ -671,6 +680,10 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                     // A template can swallow a phrase meant for another tool ("open main page" is no program): the
                     // model gets the phrase before it is given up on.
                     if let Resolved::Reject(_) = validate(&raw, env.ctx) {
+                        // T35.10: "open <name>" may name an action of the user and no program.
+                        if let Some(raw) = super::guard::named(&text, env.ctx, env.table) {
+                            return resolve(s, &raw, now_ms, env, false);
+                        }
                         if !cfg!(test) {
                             // The reason can quote the user's words: only the tool is written down.
                             super::mic::log_line(&format!("table hit {} but refused (apps known: {})", raw.tool, env.ctx.apps.len()));
@@ -686,6 +699,10 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                     finish_key(s, Phase::Done(format!("Which one: {}?", names.join(" or "))), ReplyKey::with(key::WHICH, "options", &shown))
                 }
                 Match::None => {
+                    // T35.10: the name of an action or of a button needs no model.
+                    if let Some(raw) = super::guard::named(&text, env.ctx, env.table) {
+                        return resolve(s, &raw, now_ms, env, false);
+                    }
                     if let Some((raw, resolved)) = repaired(&text, env) {
                         if !cfg!(test) {
                             super::mic::log_line(&format!("command heard by sound: {}", raw.tool));
@@ -711,7 +728,23 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                     Some(heard) => super::llm::adjust(raw, heard, env.table, env.ctx, &env.ctx.lang),
                     None => raw,
                 };
-                resolve(s, &raw, now_ms, env, true)
+                let resolved = validate(&raw, env.ctx);
+                if let (Resolved::Ready(v), Some(heard)) = (&resolved, s.heard.clone()) {
+                    if super::guard::refused(v, &heard, env.ctx) {
+                        if s.retried {
+                            return finish_key(s, Phase::Failed(msg::DIDNT_GET.into()), ReplyKey::plain(key::DIDNT_GET));
+                        }
+                        let action = match &v.call {
+                            ToolCall::RunAction { action_id } => Some(action_id.clone()),
+                            _ => None,
+                        };
+                        s.retried = true;
+                        s.say = None;
+                        s.phase = Phase::Thinking;
+                        return (s, vec![Effect::AskAgain { text: heard, tool: raw.tool, action }]);
+                    }
+                }
+                proceed(s, resolved, now_ms, env, true)
             }
         },
         (Phase::Thinking | Phase::Loading | Phase::Transcribing, Event::ModelFailed(why)) => no_answer(s, env, why),
@@ -791,6 +824,14 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                 (Some(say), _) => finish(s, Phase::Done(say)),
                 (None, true) => finish_key(s, Phase::Done(msg::DONE.to_string()), ReplyKey::plain(key::DONE)),
                 (None, false) => finish(s, Phase::Done(reply)),
+            }
+        }
+        // T35.10: there is no mode of that name: an action of that name is what was meant.
+        (Phase::Executing, Event::Executed(Err(e))) if e.starts_with(super::modes::NO_MODE) => {
+            let name = e.trim_start_matches(super::modes::NO_MODE).to_string();
+            match super::guard::named(&name, env.ctx, env.table) {
+                Some(raw) => resolve(s, &raw, now_ms, env, false),
+                None => finish_key(s, Phase::Failed(e), ReplyKey::with(key::NO_MODE, "name", &name)),
             }
         }
         (Phase::Executing, Event::Executed(Err(e))) => match executor_key(&e) {
@@ -953,6 +994,15 @@ impl Driver {
         }
     }
 
+    fn ask(&self, text: String, ctx: Context) {
+        let me = self.clone();
+        self.handle.spawn(async move {
+            let a = me.ports.ask_llm(text, ctx).await;
+            let failed = if a.is_none() { me.ports.model_failure() } else { None };
+            me.handle_event(failed.map_or(Event::LlmAnswer(a), Event::ModelFailed));
+        });
+    }
+
     fn run(&self, effect: Effect, ctx: &Context, pcm: Vec<u8>) {
         let me = self.clone();
         // T32.H.3: the steps of a request, by their names and sizes only.
@@ -961,6 +1011,7 @@ impl Driver {
             match &effect {
                 Effect::Transcribe => super::mic::log_line(&format!("recognise{who}: {} ms of sound", pcm.len() * 1000 / super::BYTES_PER_SECOND)),
                 Effect::AskLlm(_) => super::mic::log_line(&format!("ask the model{who}")),
+                Effect::AskAgain { tool, .. } => super::mic::log_line(&format!("ask the model again{who}, without {tool}")),
                 Effect::Execute(call) => super::mic::log_line(&format!("run{who}: {}", format!("{call:?}").split([' ', '(', '{']).next().unwrap_or_default())),
                 _ => {}
             }
@@ -978,13 +1029,18 @@ impl Driver {
                     me.handle_event(Event::Transcript(r));
                 });
             }
-            Effect::AskLlm(text) => {
-                let ctx = ctx.clone();
-                self.handle.spawn(async move {
-                    let a = me.ports.ask_llm(text, ctx).await;
-                    let failed = if a.is_none() { me.ports.model_failure() } else { None };
-                    me.handle_event(failed.map_or(Event::LlmAnswer(a), Event::ModelFailed));
-                });
+            Effect::AskLlm(text) => self.ask(text, ctx.clone()),
+            // T35.10: an action that was refused leaves the lists; any other tool leaves the schema.
+            Effect::AskAgain { text, tool, action } => {
+                let mut ctx = ctx.clone();
+                match action {
+                    Some(id) => {
+                        ctx.actions.retain(|a| a.id != id);
+                        ctx.buttons.retain(|b| b.action_id != id);
+                    }
+                    None => ctx.without = Some(tool),
+                }
+                self.ask(text, ctx);
             }
             Effect::Execute(call) => {
                 self.handle.spawn(async move {

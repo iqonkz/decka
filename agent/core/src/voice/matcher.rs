@@ -58,6 +58,12 @@ struct RawTable {
     /// M27: words of elements that are dangerous to press (they wait for a "yes").
     #[serde(default)]
     danger_words: Vec<String>,
+    /// T35.10: "show", "open", "start" in front of (or behind) the name of an action.
+    #[serde(default)]
+    name_verbs: Vec<String>,
+    /// T35.10: phrases that ask for the desktop.
+    #[serde(default)]
+    desktop_phrases: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -95,6 +101,8 @@ pub struct Table {
     remind_leads: Vec<Vec<String>>,
     guide_controls: Vec<(&'static str, Vec<Vec<String>>)>,
     danger_words: Vec<String>,
+    name_verbs: Vec<Vec<String>>,
+    desktop_phrases: Vec<Vec<String>>,
     place_prepositions: Vec<String>,
     place_postpositions: Vec<String>,
     place_suffixes: Vec<String>,
@@ -474,7 +482,7 @@ impl Table {
             }
             intents.push((def.tool, def.args));
         }
-        let words = |v: Vec<String>| v.iter().map(|s| tokens(s)).filter(|t| !t.is_empty()).collect();
+        let words = |v: Vec<String>| v.iter().map(|s| tokens(s)).filter(|t| !t.is_empty()).collect::<Vec<_>>();
         let guide_controls = ["next", "back", "stop", "done"]
             .into_iter()
             .map(|k| (k, words(raw.guide_controls.get(k).cloned().unwrap_or_default())))
@@ -490,6 +498,8 @@ impl Table {
             remind_leads,
             guide_controls,
             danger_words: raw.danger_words,
+            name_verbs: words(raw.name_verbs),
+            desktop_phrases: words(raw.desktop_phrases),
             place_prepositions: lower(raw.place_prepositions),
             place_postpositions: lower(raw.place_postpositions),
             place_suffixes: lower(raw.place_suffixes),
@@ -699,6 +709,14 @@ impl Table {
     pub fn guide_control(&self, phrase: &str) -> Option<&'static str> {
         let toks = tokens(phrase);
         self.guide_controls.iter().find(|(_, list)| list.contains(&toks)).map(|(k, _)| *k)
+    }
+
+    pub fn name_verbs(&self) -> &[Vec<String>] {
+        &self.name_verbs
+    }
+
+    pub fn desktop_phrases(&self) -> &[Vec<String>] {
+        &self.desktop_phrases
     }
 
     /// The words of this language that make an element dangerous to press.

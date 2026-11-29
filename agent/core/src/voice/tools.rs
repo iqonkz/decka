@@ -95,6 +95,12 @@ pub struct Context {
     /// The pages without a free cell, and the page the voice went to last (T29.6: a new button goes there).
     pub full_pages: Vec<String>,
     pub current_page: Option<String>,
+    /// T35.10: the actions the model may choose only when the phrase has a word for them.
+    pub guarded: Vec<(String, super::guard::Danger)>,
+    /// T35.10: the action that shows the desktop, if the user has one.
+    pub show_desktop: Option<String>,
+    /// T35.10: a tool the model chose without a word for it: it is asked again without it.
+    pub without: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1033,6 +1039,9 @@ mod tests {
         speech_interrupted: false,
         full_pages: vec![],
         current_page: None,
+        guarded: Vec::new(),
+        show_desktop: None,
+        without: None,
         }
     }
 
