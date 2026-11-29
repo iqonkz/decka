@@ -115,6 +115,7 @@ pub fn understood(v: &Validated) -> ConfirmInfo {
         ToolCall::OpenUrl { .. } => plain("voice.did.web"),
         ToolCall::TypeText { .. } | ToolCall::PasteText { .. } | ToolCall::Dictate => plain("voice.did.type"),
         ToolCall::Volume(_) => plain("voice.did.volume"),
+        ToolCall::ShowDesktop => plain("voice.did.desktop"),
         ToolCall::Media(_) | ToolCall::MediaPlay => plain("voice.did.media"),
         ToolCall::FindOnScreen { .. } | ToolCall::UiAct { .. } | ToolCall::ReadAloud => plain("voice.did.screen"),
         ToolCall::ReplyVoice(_) => plain("voice.did.speech"),
@@ -669,8 +670,10 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
             match env.table.matches(&text) {
                 Match::Hit(intent) => {
                     // "weather in Paris" is not the weather of the widget: the model searches the web for it (T26.F-6).
+                    // The same for the time or the date somewhere else (T36.1).
                     if intent.tool == "status"
-                        && intent.args.get("topic").and_then(|t| t.as_str()) == Some("weather")
+                        && matches!(intent.args.get("topic").and_then(|t| t.as_str()), Some("weather" | "time" | "date"))
+                        && !env.table.is_written(&text)
                         && env.table.names_other_place(&text, env.ctx.weather_place.as_deref())
                     {
                         s.phase = Phase::Thinking;

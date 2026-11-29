@@ -101,8 +101,11 @@ pub fn named(phrase: &str, ctx: &Context, table: &Table) -> Option<RawCall> {
             _ => return None,
         }
     }
-    let desktop = ctx.show_desktop.as_deref()?;
-    table.desktop_phrases().iter().any(|p| readings.contains(p)).then(|| run(desktop))
+    if !table.desktop_phrases().iter().any(|p| readings.contains(p)) {
+        return None;
+    }
+    // T36.1: without an action of the user for it, the built-in Win+D.
+    Some(ctx.show_desktop.as_deref().map(run).unwrap_or_else(|| RawCall { tool: "show_desktop".into(), args: serde_json::json!({}) }))
 }
 
 #[cfg(test)]
@@ -245,7 +248,57 @@ mod tests {
         ctx.actions[1].name = "Music".into();
         assert_eq!(named("open music", &ctx, &table), None);
         ctx.show_desktop = None;
-        assert_eq!(named("minimize all windows", &ctx, &table), None);
+        assert_eq!(named("minimize all windows", &ctx, &table).map(|c| c.tool), Some("show_desktop".to_string()));
+    }
+
+    /// T36.1: the clock, the date and the desktop need no model, with or without an action of the user.
+    #[test]
+    fn the_time_the_date_and_the_desktop_need_no_model() {
+        let mut ctx = pc("ru");
+        let status = |topic| ToolCall::Status { topic };
+        for phrase in ["Который час?", "Сколько времени?", "А сколько сейчас времени", "Сколько времени сейчас", "Подскажи время"] {
+            let (_, calls, asked) = say("ru", &ctx, phrase, &[]);
+            assert_eq!((calls, asked.len()), (vec![status(Topic::Time)], 0), "{phrase}");
+        }
+        for phrase in ["Какое сегодня число?", "Какой сегодня день недели", "Какой сегодня день", "Какая сегодня дата"] {
+            let (_, calls, asked) = say("ru", &ctx, phrase, &[]);
+            assert_eq!((calls, asked.len()), (vec![status(Topic::Date)], 0), "{phrase}");
+        }
+        // Another place, or a question that only starts alike, is for the model.
+        for phrase in ["Сколько времени в Лондоне", "В Токио который час", "Сколько времени лететь до Луны", "Сколько времени варить яйцо"] {
+            let (_, calls, asked) = say("ru", &ctx, phrase, &[]);
+            assert_eq!((calls.len(), asked.len()), (0, 1), "{phrase}");
+        }
+        for phrase in ["Сверни все окна", "Покажи рабочий стол", "Сверни всё", "Сверни все приложения"] {
+            let (_, calls, asked) = say("ru", &ctx, phrase, &[]);
+            assert_eq!((calls, asked.len()), (vec![run_id("show-desktop")], 0), "{phrase}");
+        }
+        // No action of the user shows the desktop: the built-in Win+D.
+        ctx.show_desktop = None;
+        ctx.actions.retain(|a| a.id != "show-desktop");
+        for phrase in ["Сверни все окна", "Покажи рабочий стол", "Сверни всё"] {
+            let (s, calls, asked) = say("ru", &ctx, phrase, &[]);
+            assert_eq!((calls, asked.len()), (vec![ToolCall::ShowDesktop], 0), "{phrase}: {s:?}");
+        }
+        // An action of the user with this very name wins over the built-in command.
+        ctx.actions.push(crate::voice::tools::ActionRef { id: "mine".into(), name: "Сверни все окна".into() });
+        let (_, calls, _) = say("ru", &ctx, "Сверни все окна", &[]);
+        assert_eq!(calls, [run_id("mine")]);
+        for lang in ["en", "kk", "de", "es", "fr", "pt", "zh", "ja", "hi", "ar"] {
+            let table: serde_json::Value = serde_json::from_str(table_text(lang)).unwrap();
+            for intent in table["intents"].as_array().unwrap() {
+                let topic = match intent["args"]["topic"].as_str() {
+                    Some("time") => Topic::Time,
+                    Some("date") => Topic::Date,
+                    _ => continue,
+                };
+                for pattern in intent["patterns"].as_array().unwrap() {
+                    let phrase = pattern.as_str().unwrap();
+                    let (_, calls, _) = say(lang, &pc(lang), phrase, &[]);
+                    assert_eq!(calls, [status(topic)], "{lang}: {phrase}");
+                }
+            }
+        }
     }
 
     /// Every command of the tables that is dangerous has the word the model would need for it.

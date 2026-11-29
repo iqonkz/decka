@@ -566,6 +566,30 @@
       ]
     },
     {
+      "tool": "status",
+      "args": {
+        "topic": "time"
+      },
+      "patterns": [
+        "quelle heure est-il",
+        "quelle heure il est",
+        "il est quelle heure",
+        "donne-moi l'heure"
+      ]
+    },
+    {
+      "tool": "status",
+      "args": {
+        "topic": "date"
+      },
+      "patterns": [
+        "quel jour sommes-nous",
+        "quelle est la date",
+        "on est quel jour",
+        "quelle date sommes-nous"
+      ]
+    },
+    {
       "tool": "lyrics_window",
       "args": {
         "show": false

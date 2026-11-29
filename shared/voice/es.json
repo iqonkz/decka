@@ -678,6 +678,29 @@
       ]
     },
     {
+      "tool": "status",
+      "args": {
+        "topic": "time"
+      },
+      "patterns": [
+        "qué hora es",
+        "qué hora es ahora",
+        "dime la hora"
+      ]
+    },
+    {
+      "tool": "status",
+      "args": {
+        "topic": "date"
+      },
+      "patterns": [
+        "qué día es hoy",
+        "qué fecha es hoy",
+        "a qué estamos hoy",
+        "qué día de la semana es"
+      ]
+    },
+    {
       "tool": "lyrics_window",
       "args": {
         "show": false

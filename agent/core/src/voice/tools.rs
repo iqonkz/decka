@@ -12,7 +12,7 @@ use crate::model::{MediaOp, SystemOp};
 
 /// The whole white list (12.5 without the later stages: write, notes, screen help, files, calendar, chains).
 pub const TOOLS: &[&str] = &[
-    "press_button", "run_action", "open_app", "switch_app", "close_app", "window_other_monitor", "which_monitor", "volume", "media", "go_page",
+    "press_button", "run_action", "open_app", "switch_app", "close_app", "show_desktop", "window_other_monitor", "which_monitor", "volume", "media", "go_page",
     "web_search", "open_site", "type_text", "dictate", "timer", "system", "text_transform", "screen_ask",
     "memory_add", "memory_remove", "day_brief", "remind", "reminders_show", "list_add", "list_show", "list_remove", "calc", "ask",
     "lyrics_window", "status", "reply_action",
@@ -133,6 +133,8 @@ pub enum ToolCall {
     OpenApp { name: String, program: String },
     SwitchApp { name: String, program: String },
     CloseApp { name: String, program: String },
+    /// T36.1: minimize all windows (Win+D), when the user has no action of their own for it.
+    ShowDesktop,
     WindowOtherMonitor,
     WhichMonitor,
     /// T26.0: hide (`show: false`) or show the lyrics window of the PC; not stored in config.
@@ -496,6 +498,10 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
                 }
                 many => ask(many.iter().map(|i| ctx.apps[*i].name.clone()).collect()),
             }
+        }
+        "show_desktop" => {
+            only(args, &[])?;
+            ready(ToolCall::ShowDesktop, false, "Show the desktop")
         }
         "window_other_monitor" => {
             only(args, &[])?;

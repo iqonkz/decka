@@ -186,6 +186,7 @@ pub fn tool_action(call: &ToolCall) -> Result<(Action, String), String> {
         ToolCall::OpenUrl { url } => Ok((Action::OpenUrl { name: "voice".into(), toggle_var: None, url: url.clone() }, String::new())),
         ToolCall::System(op) => Ok((Action::System { name: "voice".into(), toggle_var: None, op: *op }, String::new())),
         ToolCall::Media(op) => media(*op, ""),
+        ToolCall::ShowDesktop => Ok((Action::Hotkey { name: "voice".into(), toggle_var: None, keys: vec!["win".into(), "d".into()] }, String::new())),
         ToolCall::Volume(VolumeOp::Up) => media(MediaOp::VolUp, ""),
         ToolCall::Volume(VolumeOp::Down) => media(MediaOp::VolDown, ""),
         ToolCall::Volume(VolumeOp::Mute) => media(MediaOp::Mute, ""),

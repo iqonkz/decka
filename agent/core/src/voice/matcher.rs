@@ -593,11 +593,22 @@ impl Table {
         self.fuzzy(&toks)
     }
 
+    /// The phrase is a template as it is written, with no word added: nothing in it names a place (T36.1, "现在几点").
+    pub fn is_written(&self, phrase: &str) -> bool {
+        let toks = tokens(phrase);
+        self.patterns.iter().any(|c| matches!(c.pieces.as_slice(), [Piece::Lit(lit)] if *lit == toks))
+    }
+
     fn fuzzy(&self, toks: &[String]) -> Match {
         let phrase_chars: usize = toks.iter().map(|t| t.chars().count()).sum();
         let mut scored: Vec<(f64, Intent)> = Vec::new();
         for c in &self.patterns {
             let [Piece::Lit(lit)] = c.pieces.as_slice() else { continue };
+            // T36.1: "how much time does it take to ..." is no question about the clock: these match as written only.
+            let (tool, args) = &self.intents[c.intent];
+            if tool == "status" && matches!(args.get("topic").and_then(Value::as_str), Some("time" | "date")) {
+                continue;
+            }
             if toks.len() > lit.len() + MAX_EXTRA {
                 continue;
             }

@@ -28,6 +28,7 @@ export const VALID_TOOLS = new Set([
   "open_app",
   "switch_app",
   "close_app",
+  "show_desktop",
   "window_other_monitor",
   "which_monitor",
   "volume",
