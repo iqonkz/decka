@@ -77,6 +77,14 @@ describe("voice session", () => {
     expect(() => r.s.stop()).not.toThrow();
   });
 
+  it("only a held button says `hold: true` at the start (T36.2)", async () => {
+    for (const mode of ["hold", "tap"] as const) {
+      const r = rig();
+      await open(r, mode);
+      expect(r.sent[0]).toEqual(mode === "hold" ? { t: "voice_start", id: "0011223344556677", hold: true } : { t: "voice_start", id: "0011223344556677" });
+    }
+  });
+
   it("a second start while one runs does nothing", async () => {
     const r = rig();
     const p = r.s.start();

@@ -151,11 +151,16 @@ struct Session {
     /// T35.9: the end of the phrase by silence, over whole chunks of 100 ms (a message of the phone is shorter).
     end: endpoint::PhoneEndpoint,
     pending: Vec<u8>,
+    /// T36.2: the button is held: only its release (`voice_end`) or the limit of 30 s ends the recording, never silence.
+    hold: bool,
 }
 
 impl Session {
     /// Takes the sound of one message; `true`: the phrase is over.
     fn phrase_over(&mut self, pcm: &[u8]) -> bool {
+        if self.hold {
+            return false;
+        }
         self.pending.extend_from_slice(pcm);
         while self.pending.len() >= MAX_CHUNK_BYTES {
             let sum: f32 = self.pending.drain(..MAX_CHUNK_BYTES).collect::<Vec<u8>>().as_chunks::<2>().0.iter().map(|s| (i16::from_le_bytes(*s) as f32 / 32768.0).powi(2)).sum();
@@ -251,9 +256,14 @@ impl VoiceHub {
     }
 
     pub fn start(&self, device: &str, id: &str) -> Result<(), VoiceError> {
-        let result = self.begin(device, id);
+        self.start_with(device, id, false)
+    }
+
+    /// `voice_start`; `hold`: the phone says its button is held (T36.2).
+    pub fn start_with(&self, device: &str, id: &str, hold: bool) -> Result<(), VoiceError> {
+        let result = self.begin(device, id, hold);
         match &result {
-            Ok(()) => note(id, "start"),
+            Ok(()) => note(id, if hold { "start (held)" } else { "start" }),
             Err(e) => self.note_refusal(id, e),
         }
         result
@@ -268,7 +278,7 @@ impl VoiceHub {
         }
     }
 
-    fn begin(&self, device: &str, id: &str) -> Result<(), VoiceError> {
+    fn begin(&self, device: &str, id: &str, hold: bool) -> Result<(), VoiceError> {
         if !valid_id(id) {
             return Err(VoiceError::BadId);
         }
@@ -285,7 +295,7 @@ impl VoiceHub {
             }
         }
         hub.ended.remove(device);
-        hub.sessions.insert(device.to_string(), Session { id: id.to_string(), next_seq: 0, bytes: 0, peak: 0, end: Default::default(), pending: Vec::new() });
+        hub.sessions.insert(device.to_string(), Session { id: id.to_string(), next_seq: 0, bytes: 0, peak: 0, end: Default::default(), pending: Vec::new(), hold });
         hub.owner = Some((device.to_string(), id.to_string()));
         Ok(())
     }
@@ -643,6 +653,38 @@ mod tests {
     fn sound(rms: f32) -> String {
         let v = (rms * 32768.0) as i16;
         STANDARD.encode((0..1440).flat_map(|i| (if i % 2 == 0 { v } else { -v }).to_le_bytes()).collect::<Vec<u8>>())
+    }
+
+    /// T36.2: a pause of 3 s does not end a recording whose button is held; without the hold 1.2 s of silence end it.
+    #[test]
+    fn silence_ends_a_recording_only_when_the_button_is_not_held() {
+        for hold in [true, false] {
+            let (h, r) = hub();
+            let t = Instant::now();
+            h.start_with("d1", ID, hold).unwrap();
+            let (mut seq, mut ended_at) = (0u64, None);
+            // 0.36 s of noise, a phrase of 2 s, a pause of 3 s, then more words: messages of 90 ms.
+            let parts = [(0.01f32, 4u64), (0.1, 22), (0.01, 34), (0.1, 11)];
+            for (rms, n) in parts {
+                for _ in 0..n {
+                    h.chunk("d1", ID, seq, &sound(rms), t + Duration::from_millis(90 * seq)).unwrap();
+                    seq += 1;
+                    if ended_at.is_none() && r.log.lock().unwrap().contains(&format!("end {ID}")) {
+                        ended_at = Some(seq);
+                    }
+                }
+            }
+            if hold {
+                assert_eq!(ended_at, None, "held: only the release ends it");
+                h.end("d1", ID);
+                assert!(r.log.lock().unwrap().contains(&format!("end {ID}")));
+                assert_eq!(*r.audio.lock().unwrap(), seq as usize * 2880);
+            } else {
+                // 1.2 s after the last word: 26 messages of noise and speech, then about 14 of silence.
+                let at = ended_at.expect("silence ends it");
+                assert!((38..=42).contains(&at), "{at}");
+            }
+        }
     }
 
     #[test]

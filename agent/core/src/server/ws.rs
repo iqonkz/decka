@@ -464,7 +464,7 @@ async fn handle_text(
             let device = who.device_id.as_str();
             let voice = agent.voice();
             let result = match msg {
-                ClientMsg::VoiceStart { id } => voice.start(device, &id),
+                ClientMsg::VoiceStart { id, hold } => voice.start_with(device, &id, hold),
                 ClientMsg::VoiceChunk { id, seq, data } => voice.chunk(device, &id, seq, &data, std::time::Instant::now()),
                 ClientMsg::VoiceEnd { id } => {
                     voice.end(device, &id);
