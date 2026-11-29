@@ -1500,6 +1500,7 @@ export const zh: Dictionary = {
   "m34.stop_esc": "停止：按 Esc",
   "m34.paste_copied": "已复制，请按 Ctrl+V 粘贴",
   "m34.paste_check": "如果文字没有变化，请按 Ctrl+V 粘贴",
+  "m35.check_mic_silent": "麦克风工作正常，现在很安静——请说点什么",
   "m32.cal_all_day": "全天",
   "m32.cal_saved_link": "已保存的链接",
   "m32.tray_again": "再按一次",

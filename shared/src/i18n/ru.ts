@@ -1535,6 +1535,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "m34.stop_esc": "Остановить: Esc",
   "m34.paste_copied": "Скопировано — вставь Ctrl+V",
   "m34.paste_check": "Если текст не изменился — вставь Ctrl+V",
+  "m35.check_mic_silent": "Микрофон работает, сейчас тишина — скажите что-нибудь",
   "m32.cal_all_day": "Весь день",
   "m32.cal_saved_link": "Сохранённая ссылка",
   "m32.tray_again": "Ещё раз",

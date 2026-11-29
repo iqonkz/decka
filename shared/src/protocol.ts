@@ -45,7 +45,7 @@ export interface LyricsOffsetMsg { t: "lyrics_offset"; trackKey: string; deltaMs
 export interface ApkGetMsg { t: "apk_get"; offset: number; }
 // M21 (DATA_MODEL.md 12.6): voice from the phone, only inside the v2 channel. `seq` counts from 0 and grows by exactly 1.
 export interface VoiceStartMsg { t: "voice_start"; id: string; }                                   // id: 16 lower-case hex characters
-export interface VoiceChunkMsg { t: "voice_chunk"; id: string; seq: number; data: string; }         // base64 PCM16 16 kHz mono, <= 3200 bytes (100 ms), <= 15 per second
+export interface VoiceChunkMsg { t: "voice_chunk"; id: string; seq: number; data: string; }         // base64 PCM16 16 kHz mono, <= 3200 bytes (100 ms), bucket of 60, 15 more per second
 export interface VoiceEndMsg { t: "voice_end"; id: string; }
 export interface VoiceCancelMsg { t: "voice_cancel"; id: string; }
 export interface VoiceConfirmMsg { t: "voice_confirm"; id: string; yes: boolean; }

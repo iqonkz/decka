@@ -1511,6 +1511,7 @@ export const en = {
   "m34.stop_esc": "To stop: press Esc",
   "m34.paste_copied": "Copied — paste with Ctrl+V",
   "m34.paste_check": "If the text did not change, paste with Ctrl+V",
+  "m35.check_mic_silent": "The microphone works, it is quiet now — say something",
   "m32.cal_all_day": "All day",
   "m32.cal_saved_link": "Saved link",
   "m32.tray_again": "Tap again",

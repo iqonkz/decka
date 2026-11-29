@@ -1500,6 +1500,7 @@ export const hi: Dictionary = {
   "m34.stop_esc": "रोकें: Esc",
   "m34.paste_copied": "कॉपी हो गया — Ctrl+V से पेस्ट करें",
   "m34.paste_check": "पाठ न बदला हो तो Ctrl+V से पेस्ट करें",
+  "m35.check_mic_silent": "माइक्रोफ़ोन चालू है, अभी शांति है — कुछ बोलिए",
   "m32.cal_all_day": "पूरा दिन",
   "m32.cal_saved_link": "सहेजा गया लिंक",
   "m32.tray_again": "फिर दबाएँ",

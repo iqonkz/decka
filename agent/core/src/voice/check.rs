@@ -37,6 +37,9 @@ pub struct CheckStep {
     pub state: StepState,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub duration_ms: Option<u64>,
+    /// The microphone works and nothing but zeros came in (a headset with a noise gate in a quiet room, T35.5).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub silent: bool,
     /// The result: the level, the recognised text, the tool, what would be done.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
@@ -60,7 +63,7 @@ pub struct CheckStep {
 
 impl CheckStep {
     fn pending(id: StepId) -> CheckStep {
-        CheckStep { id, state: StepState::Pending, duration_ms: None, detail: None, reason: None, error: None, error_key: None, understood: None, confirm: None, listening: false }
+        CheckStep { id, state: StepState::Pending, duration_ms: None, silent: false, detail: None, reason: None, error: None, error_key: None, understood: None, confirm: None, listening: false }
     }
 }
 
@@ -171,12 +174,16 @@ impl Run<'_> {
     }
 }
 
-async fn microphone(ports: &dyn CheckPorts) -> Result<String, StepError> {
+/// The English text of a working microphone that gave only zeros; the window translates it by `silent`.
+pub const QUIET_NOW: &str = "The microphone works, it is quiet now — say something";
+
+/// The level, or the quiet. A failure is what `record_level` says it is: the same rule as everywhere (T35.1).
+async fn microphone(ports: &dyn CheckPorts) -> Result<(String, bool), StepError> {
     let r = ports.record_level().await?;
     if r.sound {
-        Ok(format!("{} %", (r.level.clamp(0.0, 1.0) * 100.0).round() as u32))
+        Ok((format!("{} %", (r.level.clamp(0.0, 1.0) * 100.0).round() as u32), false))
     } else {
-        Err(StepError { reason: Some(Reason::Mic), error: msg::NO_SOUND.into(), error_key: Some(key::NO_SOUND) })
+        Ok((QUIET_NOW.into(), true))
     }
 }
 
@@ -227,7 +234,8 @@ pub async fn run(ports: &dyn CheckPorts, lang: &str) -> Vec<CheckStep> {
     let since = run.begin(StepId::Mic);
     let mic = microphone(ports).await;
     let mic_ok = mic.is_ok();
-    run.end(StepId::Mic, since, mic);
+    run.step(StepId::Mic).silent = matches!(mic, Ok((_, true)));
+    run.end(StepId::Mic, since, mic.map(|(detail, _)| detail));
 
     let mut heard = None;
     if mic_ok {
@@ -342,11 +350,17 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_silent_microphone_skips_the_recognition_and_a_dangerous_phrase_would_ask() {
-        let f = Fake { level: Ok(Recording { sound: false, ..sound() }), ..fake() };
+    async fn zeros_are_a_quiet_microphone_a_failed_one_skips_the_recognition_and_a_dangerous_phrase_would_ask() {
+        // T35.5: nothing but zeros is a working microphone in a quiet room, and the recognition is checked.
+        let f = Fake { level: Ok(Recording { sound: false, level: 0.0, ..sound() }), ..fake() };
+        let steps = run(&f, "en").await;
+        assert_eq!(states(&steps), [StepState::Ok; 4]);
+        assert_eq!((steps[0].silent, steps[0].detail.as_deref(), steps[1].silent), (true, Some(QUIET_NOW), false));
+        let failed = StepError { reason: Some(Reason::Mic), error: msg::NO_SOUND.into(), error_key: Some(key::NO_SOUND) };
+        let f = Fake { level: Err(failed), ..fake() };
         let steps = run(&f, "en").await;
         assert_eq!(states(&steps)[..3], [StepState::Error, StepState::Pending, StepState::Ok]);
-        assert_eq!((steps[0].reason, steps[0].error_key), (Some(Reason::Mic), Some("voice.reply.no_sound")));
+        assert_eq!((steps[0].reason, steps[0].error_key, steps[0].silent), (Some(Reason::Mic), Some("voice.reply.no_sound"), false));
         let f = Fake { phrase: "lock computer", ..fake() };
         let steps = run(&f, "en").await;
         assert_eq!((steps[3].state, steps[3].confirm), (StepState::Ok, Some(true)));

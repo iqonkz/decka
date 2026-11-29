@@ -1500,6 +1500,7 @@ export const ja: Dictionary = {
   "m34.stop_esc": "停止：Esc",
   "m34.paste_copied": "コピーしました。Ctrl+V で貼り付けてください",
   "m34.paste_check": "テキストが変わらない場合は Ctrl+V で貼り付けてください",
+  "m35.check_mic_silent": "マイクは動作しています。今は無音です。何か話してください",
   "m32.cal_all_day": "終日",
   "m32.cal_saved_link": "保存済みのリンク",
   "m32.tray_again": "もう一度",

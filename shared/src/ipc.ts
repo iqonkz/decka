@@ -137,6 +137,7 @@ export interface VoiceCheckStep {
   reason?: VoiceErrorReason;
   error?: string;                  // English; `errorKey` translates a fixed phrase
   errorKey?: string;
+  silent?: boolean;                // the microphone works and gave only zeros (T35.5)
   understood?: { text: string; key?: string; args?: Record<string, string> };   // the action step, for translation
   confirm?: boolean;               // the action would ask for a "yes" first
   listening?: boolean;             // the microphone is open for the phrase: speak now

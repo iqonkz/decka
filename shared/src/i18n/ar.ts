@@ -1544,6 +1544,7 @@ export const ar: Dictionary = {
   "m34.stop_esc": "للإيقاف: Esc",
   "m34.paste_copied": "تم النسخ — الصق بالضغط على Ctrl+V",
   "m34.paste_check": "إن لم يتغيّر النص فالصق بالضغط على Ctrl+V",
+  "m35.check_mic_silent": "الميكروفون يعمل، والمكان هادئ الآن — قل شيئًا",
   "m32.cal_all_day": "طوال اليوم",
   "m32.cal_saved_link": "الرابط المحفوظ",
   "m32.tray_again": "اضغط مرة أخرى",

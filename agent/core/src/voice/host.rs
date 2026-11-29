@@ -1466,6 +1466,16 @@ impl Drop for Checking {
     }
 }
 
+/// What a recording of the check is: the same rule as everywhere (T35.1, T35.5). Zeros are silence; it fails on an error
+/// of the device before any sound (`Some`), or when not a single frame came in (`None`).
+fn check_recording(broke: Option<String>, recording: Recording) -> Result<Recording, Option<String>> {
+    match broke {
+        Some(e) if !recording.sound => Err(Some(e)),
+        _ if recording.pcm.is_empty() => Err(None),
+        _ => Ok(recording),
+    }
+}
+
 /// A recording of the PC microphone for the check: `max` long, or until the pause after speech when `to_the_pause`.
 #[cfg(windows)]
 fn record_for_check(wanted: Option<String>, max: Duration, to_the_pause: bool) -> Result<Recording, StepError> {
@@ -1502,10 +1512,7 @@ fn record_for_check(wanted: Option<String>, max: Duration, to_the_pause: bool) -
     let ended = rx.recv_timeout(max);
     drop(microphone);
     let recording = got.lock().unwrap().clone();
-    match ended {
-        Ok(Err(e)) if !recording.sound => Err(failed(e)),
-        _ => Ok(recording),
-    }
+    check_recording(ended.ok().and_then(Result::err), recording).map_err(|e| e.map_or_else(|| StepError { reason: Some(Reason::Mic), error: msg::NO_SOUND.into(), error_key: Some(key::NO_SOUND) }, failed))
 }
 
 #[cfg(not(windows))]
@@ -2164,6 +2171,14 @@ impl Ports for Inner {
 mod tests {
     use super::*;
     use crate::model::SystemOp;
+
+    #[test]
+    fn the_check_fails_only_without_frames_or_on_a_device_error() {
+        let zeros = Recording { pcm: super::super::mic::zeros_of_a_gated_headset(3).into_iter().flat_map(|f| f.pcm).collect(), ..Recording::default() };
+        assert_eq!(check_recording(None, zeros.clone()), Ok(zeros.clone()), "a gated headset in a quiet room");
+        assert_eq!(check_recording(None, Recording::default()), Err(None), "not a single frame");
+        assert_eq!(check_recording(Some("unplugged".into()), zeros), Err(Some("unplugged".into())));
+    }
 
     fn state(phase: Phase, source: Source) -> State {
         State { phase, id: Some("0011223344556677".into()), source: Some(source), ..State::idle() }

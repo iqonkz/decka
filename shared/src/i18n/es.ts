@@ -1500,6 +1500,7 @@ export const es: Dictionary = {
   "m34.stop_esc": "Parar: Esc",
   "m34.paste_copied": "Copiado: pega con Ctrl+V",
   "m34.paste_check": "Si el texto no cambió, pega con Ctrl+V",
+  "m35.check_mic_silent": "El micrófono funciona, ahora hay silencio: di algo",
   "m32.cal_all_day": "Todo el día",
   "m32.cal_saved_link": "Enlace guardado",
   "m32.tray_again": "Toca otra vez",

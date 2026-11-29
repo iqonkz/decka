@@ -64,6 +64,7 @@ export function stepLine(step: VoiceCheckStep): string {
     if (step.reason) return voiceErrorCopy(step.reason).reason;
     return tVoice(step.errorKey, undefined, step.error) || step.error || t(STEP_DESC[step.id]);
   }
+  if (step.silent) return t("m35.check_mic_silent");
   if (step.understood) {
     return t("voice.stage.understood", { what: tVoice(step.understood.key, step.understood.args, step.understood.text) || step.understood.text });
   }

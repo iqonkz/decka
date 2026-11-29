@@ -52,9 +52,9 @@ pub mod ui_snapshot;
 pub mod winkeys;
 pub mod winops;
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
@@ -67,7 +67,10 @@ pub const MAX_RECORDING_SECONDS: usize = 30;
 pub const MAX_RECORDING_BYTES: usize = BYTES_PER_SECOND * MAX_RECORDING_SECONDS;
 /// One chunk is 100 ms.
 pub const MAX_CHUNK_BYTES: usize = 3200;
-pub const MAX_CHUNKS_PER_SECOND: usize = 15;
+/// The bucket of one phone (PROTOCOL.md, limits of `voice_chunk`): after a delay of the PC the chunks arrive in a burst,
+/// so 60 may come at once, and 15 more every second.
+pub const CHUNK_BURST: f64 = 60.0;
+pub const CHUNKS_PER_SECOND: f64 = 15.0;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum VoiceError {
@@ -144,7 +147,25 @@ struct Session {
     bytes: usize,
     /// The loudest sample so far: 0 tells a silent microphone from a quiet speaker.
     peak: u16,
-    recent: VecDeque<Instant>,
+}
+
+/// How many chunks a phone may still send now. It outlives the recording: a new one does not refill it.
+struct Bucket {
+    tokens: f64,
+    at: Instant,
+}
+
+impl Bucket {
+    fn take(&mut self, now: Instant) -> bool {
+        let passed = now.saturating_duration_since(self.at).as_secs_f64();
+        self.tokens = (self.tokens + passed * CHUNKS_PER_SECOND).min(CHUNK_BURST);
+        self.at = self.at.max(now);
+        if self.tokens < 1.0 {
+            return false;
+        }
+        self.tokens -= 1.0;
+        true
+    }
 }
 
 impl Session {
@@ -165,6 +186,8 @@ struct Hub {
     sink: Option<Arc<dyn PhoneSink>>,
     /// One recording per device.
     sessions: HashMap<String, Session>,
+    /// The chunk limit of each phone.
+    buckets: HashMap<String, Bucket>,
     /// The device and id of the latest request: only it may answer its confirmation.
     owner: Option<(String, String)>,
     /// The latest refusal that was logged: a refused recording keeps sending chunks, one line says it.
@@ -241,7 +264,7 @@ impl VoiceHub {
                 pages.latest = Some(device.to_string());
             }
         }
-        hub.sessions.insert(device.to_string(), Session { id: id.to_string(), next_seq: 0, bytes: 0, peak: 0, recent: VecDeque::new() });
+        hub.sessions.insert(device.to_string(), Session { id: id.to_string(), next_seq: 0, bytes: 0, peak: 0 });
         hub.owner = Some((device.to_string(), id.to_string()));
         Ok(())
     }
@@ -264,13 +287,10 @@ impl VoiceHub {
             sink.cancel(id);
             return Err(VoiceError::BadChunk("a chunk is missing"));
         }
-        let session = hub.sessions.get_mut(device).expect("checked above");
-        while session.recent.front().is_some_and(|t| now.duration_since(*t) >= Duration::from_secs(1)) {
-            session.recent.pop_front();
-        }
-        if session.recent.len() >= MAX_CHUNKS_PER_SECOND {
+        if !hub.buckets.entry(device.to_string()).or_insert(Bucket { tokens: CHUNK_BURST, at: now }).take(now) {
             return Err(VoiceError::TooFast);
         }
+        let session = hub.sessions.get_mut(device).expect("checked above");
         if data.len() > MAX_CHUNK_BYTES * 4 / 3 + 4 {
             return Err(VoiceError::BadChunk("too big"));
         }
@@ -282,7 +302,6 @@ impl VoiceHub {
             return Err(VoiceError::BadChunk("not 16-bit samples"));
         }
         session.next_seq += 1;
-        session.recent.push_back(now);
         let room = MAX_RECORDING_BYTES - session.bytes;
         let last = pcm.len() >= room;
         pcm.truncate(room);
@@ -364,6 +383,7 @@ impl VoiceHub {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::Duration;
 
     #[derive(Default)]
     struct Rec {
@@ -529,15 +549,40 @@ mod tests {
     }
 
     #[test]
-    fn more_than_fifteen_chunks_in_a_second_are_refused() {
+    fn a_burst_after_a_pause_passes_and_the_bucket_holds_sixty() {
         let (h, _) = hub();
         let t = Instant::now();
         h.start("d1", ID).unwrap();
-        for seq in 0..15 {
-            h.chunk("d1", ID, seq, &chunk_data(320), t).unwrap();
+        // T35.5: the PC was busy for a while and 40 chunks arrive at once.
+        for seq in 0..40 {
+            h.chunk("d1", ID, seq, &chunk_data(320), t + Duration::from_secs(4)).unwrap();
         }
-        assert_eq!(h.chunk("d1", ID, 15, &chunk_data(320), t), Err(VoiceError::TooFast));
-        assert_eq!(h.chunk("d1", ID, 15, &chunk_data(320), t + Duration::from_millis(1000)), Ok(()));
+        for seq in 40..60 {
+            h.chunk("d1", ID, seq, &chunk_data(320), t + Duration::from_secs(4)).unwrap();
+        }
+        assert_eq!(h.chunk("d1", ID, 60, &chunk_data(320), t + Duration::from_secs(4)), Err(VoiceError::TooFast));
+        // 15 a second come back, and a new recording does not refill the bucket.
+        h.end("d1", ID);
+        h.start("d1", ID).unwrap();
+        for seq in 0..15 {
+            h.chunk("d1", ID, seq, &chunk_data(320), t + Duration::from_secs(5)).unwrap();
+        }
+        assert_eq!(h.chunk("d1", ID, 15, &chunk_data(320), t + Duration::from_secs(5)), Err(VoiceError::TooFast));
+        // Another phone has its own.
+        h.device_gone("d1");
+        h.start("d2", ID).unwrap();
+        assert_eq!(h.chunk("d2", ID, 0, &chunk_data(320), t + Duration::from_secs(5)), Ok(()));
+    }
+
+    #[test]
+    fn thirty_seconds_at_twenty_chunks_a_second_are_refused() {
+        let (h, _) = hub();
+        let t = Instant::now();
+        h.start("d1", ID).unwrap();
+        let refused = (0..600u64).find_map(|seq| h.chunk("d1", ID, seq, &chunk_data(320), t + Duration::from_millis(50 * seq)).err().map(|e| (seq, e)));
+        let (seq, e) = refused.expect("20 chunks a second are too many");
+        assert_eq!(e.message(), "too many voice chunks");
+        assert!((200..300).contains(&seq), "the burst of 60 lasts about 12 s: {seq}");
     }
 
     #[test]

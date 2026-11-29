@@ -1507,6 +1507,7 @@ export const kk: Dictionary = {
   "m34.stop_esc": "Тоқтату: Esc",
   "m34.paste_copied": "Көшірілді — Ctrl+V арқылы қойыңыз",
   "m34.paste_check": "Мәтін өзгермесе — Ctrl+V арқылы қойыңыз",
+  "m35.check_mic_silent": "Микрофон жұмыс істеп тұр, қазір тыныш — бірдеңе айтыңыз",
   "m32.cal_all_day": "Күні бойы",
   "m32.cal_saved_link": "Сақталған сілтеме",
   "m32.tray_again": "Тағы бір рет",
