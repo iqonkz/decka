@@ -314,8 +314,8 @@ function m32Shots() {
   return {
     "m32-voice-wake-light": [pc, "scene=settings&theme=studio&lang=ru&scheme=light&go=voice&wakeDemo=1&scroll=wake"],
     "m32-voice-wake-dark": [pc, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&wakeDemo=1&scroll=wake"],
-    "m32-calendar-light": [pc, "scene=settings&theme=studio&lang=ru&scheme=light&go=integrations&calDemo=1", "#section-integrations-calendar button::0"],
-    "m32-calendar-dark": [pc, "scene=settings&theme=studio&lang=ru&scheme=dark&go=integrations&calDemo=1", "#section-integrations-calendar button::0"],
+    "m32-calendar-light": [pc, "scene=settings&theme=studio&lang=ru&scheme=light&go=integrations&calDemo=1", "#section-integrations-calendar"],
+    "m32-calendar-dark": [pc, "scene=settings&theme=studio&lang=ru&scheme=dark&go=integrations&calDemo=1", "#section-integrations-calendar"],
     "m32-tray-favs-light": [{ w: 1100, h: 1100, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=settings"],
     "m32-tray-favs-dark": [{ w: 1100, h: 1100, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=settings"],
     "m32-cal-widget-light": [{ w: 710, h: 310, scale: 2 }, "scene=m32-cal&lang=ru&theme=light"],
@@ -355,6 +355,20 @@ function m35Shots() {
   };
 }
 
+function t352bShots() {
+  const out = {};
+  const pages = ["look", "voice", "integrations", "notes", "deck", "phone", "screen_help", "reminders", "actions", "settings", "about"];
+  for (const w of [1100, 1440]) {
+    for (const scheme of ["dark", "light"]) {
+      for (const page of pages) {
+        const h = page === "voice" ? 1350 : 950;
+        out[`t352b-${page}-${w}-${scheme}`] = [{ w, h, scale: 1 }, `scene=settings&theme=studio&lang=ru&scheme=${scheme}&go=${page}`];
+      }
+    }
+  }
+  return out;
+}
+
 const SHOTS = {
   "theme-amoled": [DECK, "scene=deck&theme=amoled"],
   "theme-studio": [DECK, "scene=deck&theme=studio"],
@@ -376,6 +390,7 @@ const SHOTS = {
   ...m27Shots(),
   ...m33Shots(),
   ...m35Shots(),
+  ...t352bShots(),
   "t29-tab-notch-light": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=light"],
   "t29-tab-notch-dark": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=dark"],
   "t29-dictation-orb-light": [{ w: 320, h: 120, scale: 2 }, "scene=island&dictation=1&state=error&error=1&lang=ru&theme=light"],

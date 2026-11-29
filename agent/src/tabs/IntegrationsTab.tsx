@@ -378,63 +378,47 @@ export default function IntegrationsTab() {
 
   // Catalog View
   return (
-    <div className="page-container">
+    <div className="page-container integrations-page">
       <PageHeader icon="plugs-connected" title={t("integ.catalog_title")} />
 
       {/* Top Status Bar: up to 4 overlapping connected icons and N connected with caret-right */}
-      <button
-        type="button"
-        className="integrations-status-bar"
-        onClick={() => setFilterChip("connected")}
-        title={t("integ.filter_connected")}
-      >
-        <div className="integrations-overlapping-icons">
-          {connectedList.slice(0, 4).map((item) => (
-            <span key={item.id} className="integrations-overlap-icon">
-              <PhIcon name={item.icon} size={14} />
-            </span>
+      {/* Search + Filter Chips in one row */}
+      <div className="integrations-toolbar">
+        <div className="integrations-search">
+          <PhIcon name="magnifying-glass" size={16} />
+          <input
+            type="search"
+            className="integrations-search-input"
+            placeholder={t("sidebar.search")}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        <div className="integrations-chips" role="radiogroup">
+          {(
+            [
+              { id: "all", label: t("integ.filter_all") },
+              { id: "connected", label: `${t("integ.filter_connected")} (${connectedList.length})` },
+              { id: "streaming", label: t("integ.filter_streaming") },
+              { id: "notifications", label: t("integ.filter_notifications") },
+              { id: "data", label: t("integ.filter_data") },
+              { id: "developers", label: t("integ.filter_developers") },
+            ] as const
+          ).map((chip) => (
+            <button
+              key={chip.id}
+              type="button"
+              className={`integrations-chip${filterChip === chip.id ? " active" : ""}`}
+              onClick={() => setFilterChip(chip.id)}
+            >
+              {chip.label}
+            </button>
           ))}
         </div>
-        <span>{t("integ.connected_count", { n: connectedList.length })}</span>
-        <PhIcon name="caret-right" size={14} />
-      </button>
-
-      {/* Search Bar */}
-      <div className="integrations-search">
-        <PhIcon name="magnifying-glass" size={16} />
-        <input
-          type="search"
-          className="integrations-search-input"
-          placeholder={t("sidebar.search")}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
       </div>
 
-      {/* Filter Chips */}
-      <div className="integrations-chips" role="radiogroup">
-        {(
-          [
-            { id: "all", label: t("integ.filter_all") },
-            { id: "connected", label: t("integ.filter_connected") },
-            { id: "streaming", label: t("integ.filter_streaming") },
-            { id: "notifications", label: t("integ.filter_notifications") },
-            { id: "data", label: t("integ.filter_data") },
-            { id: "developers", label: t("integ.filter_developers") },
-          ] as const
-        ).map((chip) => (
-          <button
-            key={chip.id}
-            type="button"
-            className={`integrations-chip${filterChip === chip.id ? " active" : ""}`}
-            onClick={() => setFilterChip(chip.id)}
-          >
-            {chip.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Cards Grid: 2 columns, gap 12 */}
+      {/* Cards Grid: 3 cols >= 1000px, 2 cols < 1000px, 1 col <= 640px */}
       <div className="integrations-grid">
         {filteredIntegrations.map((item) => {
           const desc = t(item.descKey);
@@ -457,7 +441,17 @@ export default function IntegrationsTab() {
                 <PhIcon name={item.icon} size={22} />
               </div>
               <div className="integration-card-content">
-                <div className="integration-card-name">{item.name}</div>
+                <div className="integration-card-head">
+                  <span className="integration-card-name">{item.name}</span>
+                  {!item.toggle && item.connected && (
+                    <span className="integration-connected-badge">
+                      <span className="check-icon">
+                        <PhIcon name="check" size={14} />
+                      </span>
+                      {t("integ.connected")}
+                    </span>
+                  )}
+                </div>
                 <div className="integration-card-desc" title={desc}>
                   {desc}
                 </div>
@@ -471,20 +465,8 @@ export default function IntegrationsTab() {
                       aria-label={item.name}
                     />
                   </span>
-                ) : item.connected ? (
-                  <span className="integration-connected-badge">
-                    <span className="check-icon">
-                      <PhIcon name="check" size={14} />
-                    </span>
-                    {t("integ.connected")}
-                  </span>
                 ) : (
-                  <Button variant="primary" onClick={(e) => {
-                    e.stopPropagation();
-                    setActiveIntegration(item.id);
-                  }}>
-                    {t("integ.set_up")}
-                  </Button>
+                  <PhIcon name="caret-right" size={16} color="var(--muted)" />
                 )}
               </div>
             </div>

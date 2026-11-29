@@ -84,102 +84,121 @@ export default function AppearanceTab() {
 
   return (
     <div className="page-container">
-      <PageHeader icon="palette" title={t("tab.look")} />
-
-      <SectionHeader id="look-window-theme" title={t("look.window_theme")} />
-      <Group>
-        <Row title={t("look.window_theme_row")}>
-          <Segmented
-            options={[
-              { value: "system", label: t("theme.system") },
-              { value: "light", label: t("theme.light") },
-              { value: "dark", label: t("theme.dark") },
-            ]}
-            value={display.windowTheme ?? "system"}
-            onChange={(val) => {
-              const next = val as WindowTheme;
-              set({ windowTheme: next });
-              applyWindowTheme(next);
-            }}
-          />
-        </Row>
-      </Group>
+      <PageHeader
+        icon="palette"
+        title={t("tab.look")}
+        right={
+          <div id="look-window-theme">
+            <Segmented
+              aria-label={t("look.window_theme")}
+              options={[
+                { value: "system", label: t("theme.system") },
+                { value: "light", label: t("theme.light") },
+                { value: "dark", label: t("theme.dark") },
+              ]}
+              value={display.windowTheme ?? "system"}
+              onChange={(val) => {
+                const next = val as WindowTheme;
+                set({ windowTheme: next });
+                applyWindowTheme(next);
+              }}
+            />
+          </div>
+        }
+      />
 
       <SectionHeader id="section-look-theme" title={t("look.theme")} />
       <Group>
-        <div style={{ padding: "14px 0" }}>
+        <div style={{ padding: "12px 0" }}>
           <ThemeCards value={display.theme ?? "amoled"} display={display} onPick={(theme) => set({ theme })} />
         </div>
       </Group>
 
-      <SectionHeader title={t("orientation.title")} />
-      <Group>
-        <div style={{ padding: "14px 0" }}>
-          <OrientationSection
-            orientation={display.orientation ?? "landscape"}
-            onChanged={(layout) => {
-              setDisplay(layout.display);
-              setSaved(JSON.stringify(layout.display));
-            }}
-          />
+      <div className="settings-pair-grid">
+        <div>
+          <SectionHeader id="section-look-accent" title={t("look.accent")} subtitle={t("look.accent_hint")} />
+          <Group>
+            <div style={{ padding: "12px 0" }}>
+              <ColorPicker value={accent} onChange={(nextAccent) => set({ accent: nextAccent })} />
+            </div>
+          </Group>
         </div>
-      </Group>
+        <div>
+          <SectionHeader id="look-pages" title={t("look.pages")} />
+          <Group>
+            <Row title={t("look.context_pages")} description={t("look.context_hint")}>
+              <Switch checked={display.contextPages !== false} onChange={(checked) => set({ contextPages: checked })} />
+            </Row>
+          </Group>
+        </div>
+      </div>
 
-      <SectionHeader id="look-key-style" title={t("look.key_style")} />
-      <Group>
-        <div className="style-cards" style={{ padding: "14px 0 0" }}>
-          {(["standard", "full"] as const).map((face) => {
-            const isSelected = (display.keyFace ?? "standard") === face;
-            return (
-              <button
-                key={face}
-                type="button"
-                className={isSelected ? "style-card selected" : "style-card"}
-                onClick={() => set({ keyFace: face })}
-              >
-                {isSelected && (
-                  <span className="selection-badge">
-                    <PhIcon name="check-circle" size={20} weight="fill" color="var(--accent)" />
-                  </span>
-                )}
-                <KeyPreview item={sampleKey()} display={{ ...display, keyFace: face }} />
-                <strong>{face === "standard" ? t("look.standard") : t("menu_item.big_icon")}</strong>
-                <small className="muted">{face === "standard" ? t("look.standard_hint") : t("look.big_hint")}</small>
-              </button>
-            );
-          })}
+      <div className="settings-pair-grid">
+        <div>
+          <SectionHeader title={t("orientation.title")} />
+          <Group>
+            <div style={{ padding: "12px 0" }}>
+              <OrientationSection
+                orientation={display.orientation ?? "landscape"}
+                onChanged={(layout) => {
+                  setDisplay(layout.display);
+                  setSaved(JSON.stringify(layout.display));
+                }}
+              />
+            </div>
+          </Group>
         </div>
-        <Row title={t("look.show_names")}>
-          <Switch checked={display.keyLabels !== false} onChange={(checked) => set({ keyLabels: checked })} />
-        </Row>
-        {lowres > 0 && (
-          <Row title={t("look.lowres")}>
-            <Button
-              onClick={() =>
-                void call("refresh_program_icons").then(async (r) => {
-                  setLowres(await call("count_lowres_icons"));
-                  setMessage(r.updated > 0 ? tn("look.sharpened", r.updated) : t("look.nothing_to_sharpen"));
-                })
-              }
-            >
-              {t("look.sharpen")}
-            </Button>
-          </Row>
-        )}
-      </Group>
-
-      <SectionHeader id="section-look-accent" title={t("look.accent")} subtitle={t("look.accent_hint")} />
-      <Group>
-        <div style={{ padding: "14px 0" }}>
-          <ColorPicker value={accent} onChange={(nextAccent) => set({ accent: nextAccent })} />
+        <div>
+          <SectionHeader id="look-key-style" title={t("look.key_style")} />
+          <Group>
+            <div className="style-cards style-cards-compact" style={{ padding: "12px 0 0" }}>
+              {(["standard", "full"] as const).map((face) => {
+                const isSelected = (display.keyFace ?? "standard") === face;
+                return (
+                  <button
+                    key={face}
+                    type="button"
+                    className={isSelected ? "style-card selected" : "style-card"}
+                    onClick={() => set({ keyFace: face })}
+                  >
+                    {isSelected && (
+                      <span className="selection-badge">
+                        <PhIcon name="check-circle" size={20} weight="fill" color="var(--accent)" />
+                      </span>
+                    )}
+                    <KeyPreview item={sampleKey()} display={{ ...display, keyFace: face }} frameSize={96} />
+                    <strong>{face === "standard" ? t("look.standard") : t("menu_item.big_icon")}</strong>
+                    <small className="muted">{face === "standard" ? t("look.standard_hint") : t("look.big_hint")}</small>
+                  </button>
+                );
+              })}
+            </div>
+            <Row title={t("look.show_names")}>
+              <Switch checked={display.keyLabels !== false} onChange={(checked) => set({ keyLabels: checked })} />
+            </Row>
+            {lowres > 0 && (
+              <Row title={t("look.lowres")}>
+                <Button
+                  onClick={() =>
+                    void call("refresh_program_icons").then(async (r) => {
+                      setLowres(await call("count_lowres_icons"));
+                      setMessage(r.updated > 0 ? tn("look.sharpened", r.updated) : t("look.nothing_to_sharpen"));
+                    })
+                  }
+                >
+                  {t("look.sharpen")}
+                </Button>
+              </Row>
+            )}
+          </Group>
         </div>
-      </Group>
+      </div>
 
       {display.theme === "glass" && (
         <>
           <SectionHeader id="section-look-wallpaper" title={t("look.wallpaper")} subtitle={t("look.wallpaper_hint")} />
           <Group>
-            <div style={{ padding: "14px 0" }}>
+            <div style={{ padding: "12px 0" }}>
               <RadioGroup
                 aria-label={t("look.wallpaper")}
                 value={display.wallpaper ?? "aurora"}
@@ -190,13 +209,6 @@ export default function AppearanceTab() {
           </Group>
         </>
       )}
-
-      <SectionHeader id="look-pages" title={t("look.pages")} />
-      <Group>
-        <Row title={t("look.context_pages")} description={t("look.context_hint")}>
-          <Switch checked={display.contextPages !== false} onChange={(checked) => set({ contextPages: checked })} />
-        </Row>
-      </Group>
 
       <SectionHeader id="section-look-screen-saving" title={t("look.screen_saving")} />
       <Group>

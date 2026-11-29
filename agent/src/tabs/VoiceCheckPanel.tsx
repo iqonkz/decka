@@ -107,8 +107,7 @@ export default function VoiceCheckPanel({ initialSteps, onRunCheck }: VoiceCheck
   };
 
   return (
-    <div id="voice-check" style={{ marginTop: 24 }}>
-      <SectionHeader id="section-voice-check" title={t("m28.check_title")} subtitle={t("m28.check_subtitle")} />
+    <div id="voice-check" style={{ marginTop: 28 }}>
       <Group>
         <Row title={t("m28.check_title")} description={t("m28.check_subtitle")}>
           <Button variant="primary" disabled={running} onClick={() => void runCheck()}>

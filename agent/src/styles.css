@@ -436,6 +436,8 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
   margin: 0 auto;
   padding: 0 48px 60px;
   box-sizing: border-box;
+  container-type: inline-size;
+  container-name: settings-page;
   animation: page-fade-in 120ms ease;
 }
 
@@ -465,18 +467,34 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
   z-index: 20;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
-  padding: var(--sp-5) 0 var(--sp-4);
-  margin-bottom: var(--sp-6);
+  padding: var(--sp-3) 0 var(--sp-4);
+  margin-bottom: var(--sp-5);
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--sp-4);
 }
 
+.settings-page-header-main {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.settings-page-header-right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
 .settings-page-header-badge {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  border-radius: var(--r-md);
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: var(--r-sm);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   display: flex;
   align-items: center;
@@ -493,7 +511,7 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
 
 .settings-page-title {
   margin: 0;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-lg);
   font-weight: 600;
   color: var(--text);
   line-height: 1.25;
@@ -510,8 +528,12 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
 }
 
 .settings-section-header {
-  margin-top: var(--sp-8);
-  margin-bottom: var(--sp-3);
+  margin-top: 28px;
+  margin-bottom: 10px;
+}
+
+.settings-page-header + .settings-section-header {
+  margin-top: 0;
 }
 
 .settings-section-title {
@@ -534,7 +556,48 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
   border: 1px solid var(--border);
   padding: 0 var(--sp-5);
   box-sizing: border-box;
-  margin-bottom: var(--sp-4);
+  margin-bottom: 0;
+}
+
+.settings-group-card + .settings-group-card {
+  margin-top: var(--sp-4);
+}
+
+.settings-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+  align-items: stretch;
+}
+
+.settings-pair-grid > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-pair-grid .settings-section-header {
+  margin-top: 0;
+}
+
+.settings-pair-grid .settings-group-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.settings-section-header + .settings-pair-grid,
+.settings-group-card + .settings-pair-grid,
+.settings-pair-grid + .settings-pair-grid,
+.settings-pair-grid + .settings-group-card {
+  margin-top: 28px;
+}
+
+@container settings-page (max-width: 719px) {
+  .settings-pair-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .settings-group-card > .settings-row + .settings-row {
@@ -789,6 +852,19 @@ select.settings-select,
   color: var(--accent);
 }
 
+.page-container.integrations-page {
+  max-width: 1060px;
+}
+
+.integrations-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
 .integrations-search {
   display: flex;
   align-items: center;
@@ -797,8 +873,10 @@ select.settings-select,
   border-radius: 20px;
   background: var(--hover);
   padding: 0 16px;
-  margin-bottom: 16px;
-  width: 100%;
+  margin-bottom: 0;
+  width: 280px;
+  flex: 0 1 280px;
+  max-width: 100%;
   box-sizing: border-box;
 }
 
@@ -818,20 +896,20 @@ select.settings-select,
 
 .integrations-chips {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  margin-bottom: 0;
 }
 
 .integrations-chip {
-  height: 36px;
-  padding: 0 16px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: 999px;
   border: none;
   background: var(--hover);
   color: var(--text);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 120ms ease, color 120ms ease;
@@ -857,6 +935,12 @@ select.settings-select,
   gap: 12px;
 }
 
+@media (min-width: 1000px) {
+  .integrations-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 640px) {
   .integrations-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -867,11 +951,11 @@ select.settings-select,
   border-radius: 14px;
   background: var(--panel);
   border: 1px solid var(--border);
-  padding: 16px 20px;
-  min-height: 88px;
+  padding: 14px 16px;
+  min-height: 82px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   cursor: pointer;
   box-sizing: border-box;
   transition: border-color 150ms ease, box-shadow 150ms ease;
@@ -905,11 +989,19 @@ select.settings-select,
   gap: 4px;
 }
 
+.integration-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .integration-card-name {
   font-size: 15px;
   font-weight: 600;
   color: var(--text);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .integration-card-desc {
@@ -919,10 +1011,15 @@ select.settings-select,
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .integration-card-action {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .integration-connected-badge {
@@ -931,8 +1028,75 @@ select.settings-select,
   gap: 4px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--muted);
+  color: var(--ok);
   white-space: nowrap;
+}
+
+.island-bar-fields-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-6);
+}
+
+.island-bar-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+@container settings-page (max-width: 719px) {
+  .island-bar-fields-row {
+    grid-template-columns: 1fr;
+    gap: var(--sp-3);
+  }
+}
+
+.page-container.notes-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--sp-5);
+}
+
+.notes-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.notes-keep-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.notes-split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.notes-list-card,
+.notes-doc {
+  height: 100%;
+  overflow-y: auto;
+}
+
+@container settings-page (max-width: 719px) {
+  .notes-split {
+    grid-template-columns: 1fr;
+  }
 }
 
 .integration-connected-badge .check-icon {
@@ -962,7 +1126,10 @@ select.settings-select,
 .modal-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); }
 /* Appearance, first-run guide, side menu (T13.10) */
 .tab { display: flex; align-items: center; gap: 10px; }
-.theme-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.theme-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 899px) {
+  .theme-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .theme-card {
   position: relative;
   display: flex;
@@ -1517,6 +1684,9 @@ textarea:focus {
 .key-preview { display: flex; justify-content: center; margin: 4px 0 8px; }
 
 .style-cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+.style-cards.style-cards-compact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.style-cards.style-cards-compact .style-card { width: auto; min-width: 0; padding: 8px; }
+.style-cards.style-cards-compact .style-card.selected { padding: 7px; }
 .style-card {
   position: relative;
   display: flex;
@@ -1610,8 +1780,8 @@ textarea:focus {
 /* T32.G: the warning over the editor when a page cannot keep its shape on an upright phone. */
 .editor-canvas-column { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
 .editor-misfit { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 12px; font-size: var(--font-sm); color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
-.orientation-cards { display: flex; gap: 12px; flex-wrap: wrap; }
-.orientation-cards .style-card { min-width: 150px; align-items: center; }
+.orientation-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.orientation-cards .style-card { width: auto; min-width: 0; align-items: center; }
 .phone-silhouette { color: var(--accent); }
 .orientation-cards.small { margin-top: 12px; }
 .orientation-cards.small .style-card { min-width: 110px; padding: 8px 12px; flex-direction: row; gap: 8px; }

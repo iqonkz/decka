@@ -131,18 +131,12 @@ export default function NotesTab({ initialNotes }: NotesTabProps = {}) {
   }
 
   return (
-    <div className="page-container">
+    <div className="page-container notes-page">
       <PageHeader icon="notepad" title={t("more.notes")} subtitle={t("m30.notes_subtitle")} />
       {error && <Banner kind="error">{error}</Banner>}
 
-      <Group>
-        <Row id="section-notes-keep" title={t("notes.keep_audio")} description={t("notes.keep_audio_hint")}>
-          <Switch checked={keepAudio} onChange={changeKeep} />
-        </Row>
-      </Group>
-
-      <div style={{ display: "flex", gap: 12, alignItems: "center", margin: "16px 0", flexWrap: "wrap" }}>
-        <div className="integrations-search" style={{ flex: 1, marginBottom: 0 }}>
+      <div className="notes-toolbar">
+        <div className="integrations-search" style={{ flex: 1, minWidth: 220, marginBottom: 0 }}>
           <PhIcon name="magnifying-glass" size={16} />
           <input
             type="search"
@@ -157,6 +151,10 @@ export default function NotesTab({ initialNotes }: NotesTabProps = {}) {
           <PhIcon name="folder-open" size={15} />
           {t("m30.notes_open_folder")}
         </Button>
+        <label id="section-notes-keep" className="notes-keep-toggle" title={t("notes.keep_audio_hint")}>
+          <span>{t("notes.keep_audio")}</span>
+          <Switch checked={keepAudio} onChange={changeKeep} label={t("notes.keep_audio")} />
+        </label>
       </div>
 
       {filtered.length === 0 ? (
@@ -166,8 +164,8 @@ export default function NotesTab({ initialNotes }: NotesTabProps = {}) {
           </div>
         </Group>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "260px 1fr", gap: 16, alignItems: "start" }}>
-          <Group>
+        <div className="notes-split">
+          <Group className="notes-list-card">
             {filtered.map((n, idx) => {
               const active = selected?.id === n.id;
               return (
