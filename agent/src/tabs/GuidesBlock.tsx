@@ -4,7 +4,7 @@ import type { SavedGuide } from "@decka/ui";
 import { invoke } from "@tauri-apps/api/core";
 import Button from "../ui/Button";
 import PhIcon from "../ui/PhIcon";
-import { Group, Row, SectionHeader, SettingsEmpty } from "../ui/SettingsGroup";
+import { Group, Row, SectionHeader } from "../ui/SettingsGroup";
 
 export interface GuidesBlockProps {
   /** Preview / test seed; when omitted, queries optional `guides_get` command. */
@@ -54,10 +54,15 @@ export default function GuidesBlock({ initialGuides, onRename, onDelete }: Guide
   };
 
   return (
-    <div id="voice-guides" style={{ marginTop: 24 }}>
+    <div id="voice-guides" className={guides.length === 0 ? "voice-tri-item is-empty" : "voice-tri-item is-full"}>
       <SectionHeader id="section-voice-guides" title={t("m27.guides_title")} subtitle={t("m27.guides_hint")} />
       {guides.length === 0 ? (
-        <SettingsEmpty>{t("m27.guides_empty")}</SettingsEmpty>
+        <Group>
+          <div className="voice-empty-row">
+            <PhIcon name="bookmarks" size={16} color="var(--muted)" />
+            <span>{t("m27.guides_empty")}</span>
+          </div>
+        </Group>
       ) : (
         <Group>
           {guides.map((g) => {

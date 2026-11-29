@@ -5,7 +5,7 @@ import Banner from "../ui/Banner";
 import Button from "../ui/Button";
 import ConfirmButton from "../ui/ConfirmButton";
 import PhIcon from "../ui/PhIcon";
-import { Group, Row, SectionHeader, SettingsEmpty } from "../ui/SettingsGroup";
+import { Group, Row, SectionHeader } from "../ui/SettingsGroup";
 
 const MAX_FACTS = 200;
 
@@ -34,11 +34,16 @@ export default function MemoryBlock() {
     if (e && e.text.trim() !== "" && e.text.trim() !== old) void run(call("memory_update", { id: e.id, text: e.text.trim() }));
   };
   return (
-    <div id="voice-memory" style={{ marginTop: 24 }}>
+    <div id="voice-memory" className={facts.length === 0 ? "voice-tri-item is-empty" : "voice-tri-item is-full"}>
       <SectionHeader id="section-voice-memory" title={t("mem.title")} subtitle={`${facts.length} / ${MAX_FACTS} · ${t("mem.hint")}`} />
       {error && <Banner kind="error">{error}</Banner>}
       {facts.length === 0 ? (
-        <SettingsEmpty>{t("mem.empty")}</SettingsEmpty>
+        <Group>
+          <div className="voice-empty-row">
+            <PhIcon name="brain" size={16} color="var(--muted)" />
+            <span>{t("mem.empty")}</span>
+          </div>
+        </Group>
       ) : (
         <Group>
           {facts.map((f) => (

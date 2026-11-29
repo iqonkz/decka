@@ -3,6 +3,7 @@ import { t, tn, type ActionsFile, type LayoutFile, type ValidationIssue } from "
 import { call } from "../ipc";
 import Banner from "../ui/Banner";
 import Button from "../ui/Button";
+import PhIcon from "../ui/PhIcon";
 import { makeActionId } from "../editor/addButton";
 import { describeAction } from "../editor/describeAction";
 import ActionForm, { emptyDraft, fromDraft, toDraft, type Draft } from "./actionForm";
@@ -19,6 +20,7 @@ export default function ActionsTab() {
   const [message, setMessage] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
@@ -31,6 +33,11 @@ export default function ActionsTab() {
   }, [reload]);
 
   const list = useMemo(() => Object.entries(file?.actions ?? {}).sort(([, a], [, b]) => a.name.localeCompare(b.name)), [file]);
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(([, a]) => a.name.toLowerCase().includes(q) || describeAction(a).toLowerCase().includes(q));
+  }, [list, query]);
   const isNew = selected === NEW;
 
   function select(id: string) {
@@ -99,18 +106,33 @@ export default function ActionsTab() {
       <PageHeader icon="lightning" title={t("more.actions")} />
       <div className="split">
         <div id="actions-list" className="list-pane">
+          <div className="integrations-search actions-search">
+            <PhIcon name="magnifying-glass" size={16} />
+            <input
+              type="search"
+              className="integrations-search-input"
+              aria-label={t("sidebar.search")}
+              placeholder={t("sidebar.search")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
           <Button id="actions-new" variant="primary" onClick={() => select(NEW)}>
             {t("actions.new")}
           </Button>
           <ul className="plain-list">
-            {list.map(([id, a]) => (
-              <li key={id}>
-                <button className={id === selected ? "list-item active" : "list-item"} onClick={() => select(id)}>
-                  <strong>{a.name}</strong>
-                  <span className="muted">{describeAction(a)}</span>
-                </button>
-              </li>
-            ))}
+            {filtered.map(([id, a]) => {
+              const sub = describeAction(a);
+              const showSub = Boolean(sub && sub.trim().toLowerCase() !== a.name.trim().toLowerCase());
+              return (
+                <li key={id}>
+                  <button className={id === selected ? "list-item active" : "list-item"} onClick={() => select(id)}>
+                    <strong className="actions-row-name">{a.name}</strong>
+                    {showSub && <span className="muted actions-row-sub">{sub}</span>}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </div>
 

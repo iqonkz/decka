@@ -137,7 +137,7 @@ export default function AppearanceTab() {
         <div>
           <SectionHeader title={t("orientation.title")} />
           <Group>
-            <div style={{ padding: "12px 0" }}>
+            <div style={{ padding: "12px 0", flex: 1, display: "flex", flexDirection: "column" }}>
               <OrientationSection
                 orientation={display.orientation ?? "landscape"}
                 onChanged={(layout) => {
