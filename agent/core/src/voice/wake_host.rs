@@ -10,7 +10,7 @@ use std::time::Instant;
 
 use serde::Serialize;
 
-use super::wake::{self, Conditions, Cooldown, Files, Line, Sensitivity, WakeSettings, WakeState};
+use super::wake::{self, Conditions, Cooldown, Files, Keyword, Line, Sensitivity, WakeSettings, WakeState};
 use super::wake_engine::WorkerArgs;
 use crate::ai::download::{extract_archive, Downloader, ManifestEntry};
 use crate::ai::supervisor::{on_crash, CrashDecision, Job};
@@ -420,15 +420,26 @@ impl Inner {
     }
 
     fn line(&self, id: u64, line: Line) {
-        if self.line_at(id, line, super::speak::is_speaking()) {
+        if self.line_at(id, line, super::speak::is_speaking(), &|word| super::speak::is_saying(word.written())) {
             super::mic::log_line("wake word ends the reading");
             super::speak::stop();
         }
     }
 
     /// Takes a line of the worker; `speaking` = Decka reads aloud now. True when the reading is to end: both "stop" and
-    /// "Decka" end it. "Decka" also starts a request, if the wake word itself is on; "stop" never does.
-    fn line_at(&self, id: u64, line: Line, speaking: bool) -> bool {
+    /// "Decka" end it. "Decka" also starts a request, if the wake word itself is on; "stop" never does. T35.2: a word that
+    /// `own_voice` finds in what Decka is saying is its own voice from the speakers and does nothing.
+    fn line_at(&self, id: u64, line: Line, speaking: bool, own_voice: &dyn Fn(Keyword) -> bool) -> bool {
+        let word = match line {
+            Line::Wake => Some(Keyword::Decka),
+            Line::Stop => Some(Keyword::Stop),
+            Line::Enough => Some(Keyword::Enough),
+            _ => None,
+        };
+        if word.is_some_and(own_voice) {
+            super::mic::log_line("keyword ignored: it is in what is being read");
+            return false;
+        }
         let enabled = self.settings.lock().unwrap().enabled;
         let mut ends_reading = false;
         let wake_now = {
@@ -437,7 +448,7 @@ impl Inner {
                 return false;
             }
             match line {
-                Line::Stop => {
+                Line::Stop | Line::Enough => {
                     ends_reading = speaking;
                     false
                 }
@@ -631,9 +642,15 @@ mod tests {
         wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: 1 });
         // The word is off: a worker that runs for a reading only ends it.
         assert!(wake.hears_stop());
-        assert!(wake.inner.line_at(1, Line::Stop, true));
-        assert!(wake.inner.line_at(1, Line::Wake, true));
-        assert!(!wake.inner.line_at(1, Line::Stop, false), "nothing is read: nothing to end");
+        assert!(wake.inner.line_at(1, Line::Stop, true, &|_| false));
+        assert!(wake.inner.line_at(1, Line::Wake, true, &|_| false));
+        assert!(!wake.inner.line_at(1, Line::Stop, false, &|_| false), "nothing is read: nothing to end");
+        // T35.2: a word that Decka is saying itself neither ends the reading nor starts a request; the others work.
+        let own = |word: Keyword| word != Keyword::Enough;
+        assert!(!wake.inner.line_at(1, Line::Stop, true, &own));
+        assert!(!wake.inner.line_at(1, Line::Wake, true, &own));
+        assert!(!wake.inner.line_at(1, Line::Wake, false, &own), "the last word of the reading");
+        assert!(wake.inner.line_at(1, Line::Enough, true, &own));
         assert_eq!(started.load(Ordering::SeqCst), 0);
         wake.stop();
     }

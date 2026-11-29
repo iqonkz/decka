@@ -317,8 +317,8 @@ mod engine {
                             // Every chunk goes in, even after a hit.
                             let hits: Vec<Keyword> = chunks.iter().filter_map(|c| spotter.feed(c)).collect();
                             meter.hits += hits.len() as u32;
-                            for (word, line) in [(Keyword::Stop, "stop"), (Keyword::Decka, "wake")] {
-                                if hits.contains(&word) && !say(line) {
+                            for word in [Keyword::Stop, Keyword::Enough, Keyword::Decka] {
+                                if hits.contains(&word) && !say(word.line()) {
                                     return 0;
                                 }
                             }

@@ -3,6 +3,8 @@
 //! made fit for speech (`spoken`, T33.2).
 
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 /// The longest text that is read aloud as an answer.
 pub const MAX_SPOKEN: usize = 1_200;
@@ -36,6 +38,61 @@ pub struct Style {
 fn sapi_rate(percent: u32) -> i32 {
     let speed = f64::from(percent.clamp(MIN_SPEED, MAX_SPEED)) / 100.0;
     (10.0 * speed.ln() / 3f64.ln()).round() as i32
+}
+
+/// How long a sentence still counts after the voice has left it: a keyword is reported up to about a second after it
+/// sounded (T34.2).
+const ECHO_TAIL: Duration = Duration::from_millis(1500);
+
+/// T35.2: what the voice of Decka is saying, to tell its own words from those of the user.
+#[derive(Default)]
+struct Echo {
+    /// The sentence being read (the whole text until the voice reports its first sentence).
+    current: String,
+    whole: bool,
+    /// Sentences left a moment ago, with the time they were left.
+    left: Vec<(String, Instant)>,
+}
+
+impl Echo {
+    fn start(&mut self, text: &str, now: Instant) {
+        self.finish(now);
+        (self.current, self.whole) = (text.to_lowercase(), true);
+    }
+
+    fn sentence(&mut self, sentence: &str, now: Instant) {
+        let sentence = sentence.to_lowercase();
+        if self.whole {
+            // The whole text was only a stand-in: its other sentences have not been said.
+            (self.current, self.whole) = (sentence, false);
+        } else if sentence != self.current {
+            self.finish(now);
+            self.current = sentence;
+        }
+    }
+
+    fn finish(&mut self, now: Instant) {
+        self.left.retain(|(_, at)| now.saturating_duration_since(*at) < ECHO_TAIL);
+        if !self.current.is_empty() {
+            self.left.push((std::mem::take(&mut self.current), now));
+        }
+    }
+
+    fn says(&self, forms: &[&str], now: Instant) -> bool {
+        let heard = self.left.iter().filter(|(_, at)| now.saturating_duration_since(*at) < ECHO_TAIL).map(|(s, _)| s.as_str());
+        heard.chain([self.current.as_str()]).any(|s| forms.iter().any(|f| s.contains(f)))
+    }
+}
+
+static ECHO: Mutex<Option<Echo>> = Mutex::new(None);
+
+fn echo<T>(f: impl FnOnce(&mut Echo) -> T) -> T {
+    f(ECHO.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(Echo::default))
+}
+
+/// Whether the sentence being read now, or one that ended a moment ago, contains one of `forms` (lower case).
+pub fn is_saying(forms: &[&str]) -> bool {
+    echo(|e| e.says(forms, Instant::now()))
 }
 
 /// "Stop": ends the reading that is going on (if any).
@@ -182,20 +239,37 @@ fn read_aloud_impl(text: &str, language: Option<&str>, style: Style, turn: u64) 
             if !still(turn) {
                 return Ok(());
             }
+            // Tests are silent.
+            if cfg!(test) {
+                let _ = voice.SetVolume(0);
+            }
+            // The voice counts its places in UTF-16.
+            let units: Vec<u16> = text.encode_utf16().collect();
+            echo(|e| e.start(text, Instant::now()));
             // SPF_ASYNC (1): the call returns at once and the text is polled for the end or for "stop".
             voice.Speak(&HSTRING::from(text), 1, None).map_err(|e| format!("The voice failed: {e}"))?;
             let mut status = windows::Win32::Media::Speech::SPVOICESTATUS::default();
             loop {
                 std::thread::sleep(std::time::Duration::from_millis(80));
-                // SPRS_DONE (1): the text has been read.
-                if voice.GetStatus(&mut status, std::ptr::null_mut()).is_ok() && status.dwRunningState & 1 != 0 {
-                    break;
+                if voice.GetStatus(&mut status, std::ptr::null_mut()).is_ok() {
+                    // SPRS_DONE (1): the text has been read.
+                    if status.dwRunningState & 1 != 0 {
+                        break;
+                    }
+                    let (from, len) = (status.ulInputSentPos as usize, status.ulInputSentLen as usize);
+                    if let Some(sentence) = units.get(from..from.saturating_add(len)).filter(|s| !s.is_empty() && still(turn)) {
+                        echo(|e| e.sentence(&String::from_utf16_lossy(sentence), Instant::now()));
+                    }
                 }
                 if !still(turn) {
                     // SPF_PURGEBEFORESPEAK (2) with an empty text cuts what is being read.
                     let _ = voice.Speak(&HSTRING::from(""), 2, None);
                     break;
                 }
+            }
+            // A newer reading has put its own text there already.
+            if still(turn) {
+                echo(|e| e.finish(Instant::now()));
             }
             Ok(())
         })();
@@ -240,6 +314,46 @@ mod tests {
         let style = Style { speed: DEFAULT_SPEED, voice: 0 };
         assert_eq!(read_aloud("```\ncode\n```", "en", style), Ok(()));
         assert!(!is_speaking());
+    }
+
+    #[test]
+    fn only_the_sentence_being_read_and_the_one_just_left_count_as_the_own_voice() {
+        use crate::voice::wake::Keyword;
+        let (stop, enough) = (Keyword::Stop.written(), Keyword::Enough.written());
+        let (mut e, t) = (Echo::default(), Instant::now());
+        assert!(!e.says(stop, t));
+        e.start("Первое предложение. Нажмите СТОП.", t);
+        assert!(e.says(stop, t), "until the voice reports a sentence the whole text counts");
+        e.sentence("Первое предложение. ", t);
+        assert!(!e.says(stop, t), "the second sentence has not been said");
+        e.sentence("Нажмите СТОП.", t);
+        assert!(e.says(stop, t) && !e.says(enough, t));
+        e.sentence("Третье.", t);
+        assert!(e.says(stop, t + Duration::from_millis(900)), "heard late");
+        assert!(!e.says(stop, t + ECHO_TAIL));
+        e.start("Хватит спорить.", t + ECHO_TAIL);
+        e.finish(t + ECHO_TAIL);
+        assert!(e.says(enough, t + ECHO_TAIL + Duration::from_millis(500)) && !e.says(enough, t + ECHO_TAIL * 2));
+    }
+
+    /// With the voices of Windows (volume 0): `cargo test -p decka-core --lib the_windows_voice_reports -- --ignored --nocapture`.
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "needs a Windows voice and an audio output"]
+    fn the_windows_voice_reports_its_sentences() {
+        let text = "Первое предложение здесь. Нажмите кнопку стоп на панели. Это последнее предложение.";
+        let reading = std::thread::spawn(move || read_aloud(text, "ru", Style { speed: DEFAULT_SPEED, voice: 0 }));
+        let mut seen: Vec<String> = Vec::new();
+        while !reading.is_finished() {
+            let now = echo(|e| e.current.clone());
+            if !now.is_empty() && seen.last() != Some(&now) {
+                seen.push(now);
+            }
+            std::thread::sleep(Duration::from_millis(40));
+        }
+        assert_eq!(reading.join().unwrap(), Ok(()));
+        println!("{seen:#?}");
+        assert!(seen.iter().any(|s| s.contains("стоп") && !s.contains("первое") && !s.contains("последнее")), "{seen:?}");
     }
 
     #[test]

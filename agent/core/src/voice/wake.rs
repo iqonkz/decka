@@ -88,15 +88,16 @@ impl WakeSettings {
     }
 }
 
-/// T34.2: the words that end a reading, "stop" and "enough" (the first four are "stop" as a Russian and as an English voice
-/// says it). They act only while Decka speaks, the same at every level.
-const STOP_SPELLINGS: [(&str, f32, f32); 6] = [("▁сто п", 2.0, 0.15), ("▁с то п", 2.0, 0.15), ("▁с т о п", 2.0, 0.15), ("▁с та п", 2.0, 0.15), ("▁х ва ти т", 2.0, 0.15), ("▁х ва т и т", 2.0, 0.15)];
+/// T34.2: the words that end a reading, "stop" (as a Russian and as an English voice says it) and "enough". They act only
+/// while Decka speaks, the same at every level.
+const STOP_SPELLINGS: [(&str, f32, f32); 4] = [("▁сто п", 2.0, 0.15), ("▁с то п", 2.0, 0.15), ("▁с т о п", 2.0, 0.15), ("▁с та п", 2.0, 0.15)];
+const ENOUGH_SPELLINGS: [(&str, f32, f32); 2] = [("▁х ва ти т", 2.0, 0.15), ("▁х ва т и т", 2.0, 0.15)];
 
 /// The keywords in the form of the spotter: the pieces of the model (its SentencePiece vocabulary), then the score, the
 /// threshold and the name. The word is "Decka" alone: nothing in the interface asks for a greeting before it (T34.5).
 pub fn keywords(s: Sensitivity) -> String {
     let lines = |words: &[(&str, f32, f32)], name: &str| -> String { words.iter().enumerate().map(|(i, (pieces, score, threshold))| format!("{pieces} :{score:.2} #{threshold:.2} @{name}{i}\n")).collect() };
-    lines(s.spellings(), "decka") + &lines(&STOP_SPELLINGS, "stop")
+    lines(s.spellings(), "decka") + &lines(&STOP_SPELLINGS, "stop") + &lines(&ENOUGH_SPELLINGS, "enough")
 }
 
 /// Which word the model heard.
@@ -104,17 +105,39 @@ pub fn keywords(s: Sensitivity) -> String {
 pub enum Keyword {
     /// "Decka".
     Decka,
-    /// "Stop" or "enough".
+    /// "Stop".
     Stop,
+    /// "Enough".
+    Enough,
 }
 
 impl Keyword {
-    /// By the name of the keyword line (`@decka0`, `@stop4`).
+    /// By the name of the keyword line (`@decka0`, `@stop3`, `@enough1`).
     pub fn of(name: &str) -> Keyword {
         if name.starts_with("stop") {
             Keyword::Stop
+        } else if name.starts_with("enough") {
+            Keyword::Enough
         } else {
             Keyword::Decka
+        }
+    }
+
+    /// The line of the worker for this word.
+    pub fn line(self) -> &'static str {
+        match self {
+            Keyword::Decka => "wake",
+            Keyword::Stop => "stop",
+            Keyword::Enough => "enough",
+        }
+    }
+
+    /// T35.2: how a text contains what the spotter takes for this word, in lower case.
+    pub fn written(self) -> &'static [&'static str] {
+        match self {
+            Keyword::Decka => &["decka", "dekka", "дека", "декка", "дэка", "дэкка"],
+            Keyword::Stop => &["стоп", "stop"],
+            Keyword::Enough => &["хватит"],
         }
     }
 }
@@ -262,6 +285,7 @@ pub enum Line {
     Ready,
     Wake,
     Stop,
+    Enough,
     Level(Meter),
     Failed(String),
 }
@@ -271,6 +295,7 @@ pub fn parse_line(line: &str) -> Option<Line> {
         "ready" => Some(Line::Ready),
         "wake" => Some(Line::Wake),
         "stop" => Some(Line::Stop),
+        "enough" => Some(Line::Enough),
         other => match other.strip_prefix("level ") {
             Some(numbers) => Meter::parse(numbers).map(Line::Level),
             None => other.strip_prefix("error ").map(|e| Line::Failed(e.to_string())),
@@ -402,6 +427,7 @@ mod tests {
         assert!(low.spellings()[3].2 > high.spellings()[3].2 && low.active_paths() < high.active_paths());
         let lines: Vec<String> = keywords(Sensitivity::Medium).lines().map(str::to_string).collect();
         assert_eq!(lines.len(), 10);
+        assert_eq!((lines[8].as_str(), Keyword::of("enough0")), ("▁х ва ти т :2.00 #0.15 @enough0", Keyword::Enough));
         assert_eq!(lines[0], "▁де к ка :3.00 #0.08 @decka0");
         assert_eq!(lines[4], "▁сто п :2.00 #0.15 @stop0");
         assert_eq!((Keyword::of("decka3"), Keyword::of("stop5")), (Keyword::Decka, Keyword::Stop));
@@ -447,6 +473,7 @@ mod tests {
         assert_eq!(parse_line("ready\r"), Some(Line::Ready));
         assert_eq!(parse_line("wake"), Some(Line::Wake));
         assert_eq!(parse_line("stop"), Some(Line::Stop));
+        assert_eq!(parse_line("enough"), Some(Line::Enough));
         assert_eq!(parse_line("error no library"), Some(Line::Failed("no library".into())));
         assert_eq!(parse_line("noise"), None);
         let mut meter = Meter::default();

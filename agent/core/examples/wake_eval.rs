@@ -78,10 +78,17 @@ fn main() -> Result<(), String> {
                     Gated::Close => spotter.reset(),
                     Gated::Feed(chunks) => {
                         let found: Vec<Keyword> = chunks.iter().filter_map(|c| spotter.feed(c)).collect();
-                        if expected.is_some_and(|k| found.contains(&k)) {
+                        if expected.is_some_and(|k| found.contains(&k) || (k == Keyword::Stop && found.contains(&Keyword::Enough))) {
                             first.get_or_insert(i as i64);
                         }
-                        if found.contains(&Keyword::Stop) {
+                        // T35.2: what would end a reading of the sentence in `DECKA_WAKE_SAID`.
+                        if let Ok(said) = std::env::var("DECKA_WAKE_SAID") {
+                            for k in &found {
+                                let own = k.written().iter().any(|f| said.to_lowercase().contains(f));
+                                println!("{}: heard {k:?} at {:.1} s -> {}", file.display(), i as f64 / 10.0 - 1.0, if own { "ignored (in the sentence)" } else { "ends the reading" });
+                            }
+                        }
+                        if found.contains(&Keyword::Stop) || found.contains(&Keyword::Enough) {
                             stopped += 1;
                         }
                         if found.contains(&Keyword::Decka) && cooldown.accept(start + std::time::Duration::from_millis(i as u64 * 100)) {
