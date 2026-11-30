@@ -702,6 +702,12 @@ impl VoiceService {
         self.save_settings();
     }
 
+    /// The settings alone, at once. `status()` also looks at the disk and lists the microphones, which can take
+    /// seconds: nothing that stands between the user and an open microphone asks for it.
+    pub fn settings(&self) -> VoiceSettings {
+        self.inner.state.lock().unwrap().settings.clone()
+    }
+
     pub fn status(&self) -> VoiceStatus {
         let hw = self.hardware();
         let model = self.model();

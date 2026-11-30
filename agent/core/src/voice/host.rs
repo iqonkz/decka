@@ -1618,7 +1618,7 @@ impl Inner {
     }
 
     fn show(&self, info: &VoiceInfo, level: f32) {
-        let hotkey = self.service.status().hotkey;
+        let hotkey = self.service.settings().hotkey;
         if let Some(cmd) = pill_cmd(info, &hotkey, level) {
             let pill = self.pill.clone();
             pill_worker(Box::new(move || pill(cmd)));
@@ -2245,18 +2245,18 @@ impl Ports for Inner {
                     return;
                 }
             }
-            let wanted = self.service.status().mic;
+            let wanted = self.service.settings().mic;
             let started = {
                 let (feed, fail, service) = (self.driver().clone(), self.driver().clone(), self.service.clone());
                 let pill_self = self.pill.clone();
-                let hotkey = self.service.status().hotkey;
+                let hotkey = self.service.settings().hotkey;
                 let last = self.last.clone();
                 // T43.2: a continuation waits its own time for speech and says when it hears some.
                 let state = self.driver().state();
                 let follow = state.follow.clone();
                 // T43.3: the start signal sounds with a request that was asked for (not with a continuation, not with
                 // the answer to a question).
-                let after_signal = signals(&state, self.service.status().start_sound);
+                let after_signal = signals(&state, self.service.settings().start_sound);
                 let listen = mic::Listen { wait_ms: follow.as_ref().map(|f| f.window_ms), after_signal };
                 let mut waiting = follow.is_some();
                 mic::ring_clear();
@@ -2339,7 +2339,7 @@ impl Ports for Inner {
             super::speak::stop();
         }
         // T43.3: "I am listening". The microphone takes it out of the recording; a phone's sound is cleaned here.
-        if info.state == "listening" && !was_listening && signals(&state, self.service.status().start_sound) {
+        if info.state == "listening" && !was_listening && signals(&state, self.service.settings().start_sound) {
             if state.source == Some(Source::Phone) {
                 self.driver().after_signal();
             }
@@ -2348,7 +2348,7 @@ impl Ports for Inner {
             }
         }
         // T33.1: an answer that will be spoken finds its voice loaded.
-        if info.state == "listening" && !was_listening && self.service.status().speak {
+        if info.state == "listening" && !was_listening && self.service.settings().speak {
             self.piper.warm(self.language());
         }
         // Warm-up: the servers start while the phrase is still being recorded (a no-op when they run already).
@@ -2422,8 +2422,8 @@ impl Ports for Inner {
         if matches!(info.state, "done" | "error") {
             let (driver, id) = (self.driver().clone(), info.id.clone());
             let shown_for = if info.card.is_some() { CARD_SHOWN_MS } else { RESULT_SHOWN_MS };
-            let settings = self.service.status();
-            let window_ms = settings.follow_up_sec * 1_000;
+            let settings = self.service.settings();
+            let window_ms = crate::ai::service::follow_up_sec(settings.follow_up_sec) * 1_000;
             let follow = window_ms > 0 && follow_up_after(&state) && self.follow_turns.load(Ordering::SeqCst) < MAX_FOLLOW_TURNS;
             let wait = match follow {
                 false => shown_for,
