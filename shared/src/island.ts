@@ -69,6 +69,8 @@ export interface IslandVoiceState {
   pasteHint?: "copied" | "check";
   /** T34.2: something is read aloud; how it can be ended: the word "stop" or Esc, or Esc only. */
   stopHint?: "voice" | "esc";
+  /** T43.2: `listening` for a continuation: this long from now; `reply` is the answer before it, still on show. */
+  followMs?: number;
 }
 
 export interface IslandLyricsState {

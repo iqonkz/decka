@@ -59,6 +59,9 @@ export function formatHardware(hw: { gpu?: string; vramGb?: number; ramGb: numbe
   return t("voice.hw_summary", { details: parts.join(", "), model: modelName });
 }
 
+/** T43.2: "Wait for a follow-up": off, or 2..10 seconds. */
+export const FOLLOW_UP_CHOICES = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
 /** The quiet minutes shown in the list: the old "keep loaded" switch is the same as 0. */
 export const unloadChoice = (s: Pick<VoiceStatus, "keepLoaded" | "unloadAfterMin">): number => (s.keepLoaded ? 0 : s.unloadAfterMin);
 
@@ -173,6 +176,7 @@ export default function VoiceSection({
     keepLoaded?: boolean;
     unloadAfterMin?: number;
     speak?: boolean;
+    followUpSec?: number;
     speechPercent?: number;
     phoneButton?: boolean;
     mic?: string;
@@ -408,6 +412,15 @@ export default function VoiceSection({
 
             <Row id="section-voice-speak" title={t("m29.voice_speak")} description={t("m29.voice_speak_hint")}>
               <Switch checked={status.speak} onChange={(val) => void setConfig({ speak: val })} />
+            </Row>
+
+            <Row id="section-voice-follow" title={t("m43.follow_title")} description={t("m43.follow_desc")}>
+              <Select
+                aria-label={t("m43.follow_title")}
+                value={String(status.followUpSec ?? 4)}
+                options={FOLLOW_UP_CHOICES.map((sec) => ({ value: String(sec), label: sec === 0 ? t("m43.follow_off") : t("m43.follow_sec", { sec }) }))}
+                onChange={(val) => void setConfig({ followUpSec: Number(val) })}
+              />
             </Row>
           </Group>
 

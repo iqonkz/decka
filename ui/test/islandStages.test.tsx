@@ -15,6 +15,17 @@ describe("the previous line of a song (T28.5b)", () => {
   });
 });
 
+describe("the wait for a follow-up (T43.2)", () => {
+  it("keeps the answer on show and draws a line that runs out in that time", () => {
+    const waiting = renderToString(<Island event={{ mode: "expanded", voice: { active: true, phase: "listening", reply: "Done answer", followMs: 4000 } }} />);
+    expect(waiting).toContain("Done answer");
+    expect(waiting).toContain("island-follow-fill");
+    expect(waiting).toContain("animation-duration:4000ms");
+    const speaking = renderToString(<Island event={{ mode: "expanded", voice: { active: true, phase: "listening" } }} />);
+    expect(speaking).not.toContain("island-follow");
+  });
+});
+
 describe("the stages of a command (T28.3)", () => {
   beforeEach(() => setLanguage("ru"));
 

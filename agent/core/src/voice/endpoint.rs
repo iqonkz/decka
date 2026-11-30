@@ -49,11 +49,21 @@ pub struct Endpointer {
     speech_sum: f32,
     speech_n: u32,
     last: Decision,
+    /// T43.2: how long the start of speech is waited for in the continuation of a conversation.
+    wait_ms: Option<u32>,
 }
+
+/// Speech that began within the wait of a continuation has this long to become long enough to count.
+const LATE_START_MS: u32 = 700;
 
 impl Endpointer {
     pub fn new() -> Endpointer {
         Endpointer::default()
+    }
+
+    /// T43.2: an endpointer that gives up after `wait_ms` without speech (speech that has just begun is let through).
+    pub fn waiting(wait_ms: u32) -> Endpointer {
+        Endpointer { wait_ms: Some(wait_ms), ..Endpointer::default() }
     }
 
     /// The decision about the chunk fed last.
@@ -89,10 +99,17 @@ impl Endpointer {
         self.last = Decision { rms, floor, threshold, speech_ms: self.speech_ms, silence_ms: self.silence_ms };
         if self.elapsed_ms >= MAX_MS || self.silence_ms >= END_SILENCE_MS {
             Verdict::End
-        } else if self.speech_ms < MIN_SPEECH_MS && self.elapsed_ms >= NO_SPEECH_MS {
+        } else if self.speech_ms < MIN_SPEECH_MS && self.nobody_speaks() {
             Verdict::NoSpeech
         } else {
             Verdict::Continue
+        }
+    }
+
+    fn nobody_speaks(&self) -> bool {
+        match self.wait_ms {
+            None => self.elapsed_ms >= NO_SPEECH_MS,
+            Some(wait) => self.elapsed_ms >= wait && (self.speech_ms == 0 || self.elapsed_ms >= wait + LATE_START_MS),
         }
     }
 }
@@ -200,6 +217,27 @@ mod tests {
         assert_eq!(run(&c), None, "1 s of silence and then speech again goes on");
         c.push(QUIET);
         assert_eq!(run(&c), Some((c.len(), Verdict::End)));
+    }
+
+    /// T43.2: the continuation of a conversation waits its own time, and speech that begins just before its end counts.
+    #[test]
+    fn a_continuation_waits_its_own_time_for_speech() {
+        let run = |chunks: &[f32]| {
+            let mut e = Endpointer::waiting(4_000);
+            chunks.iter().enumerate().find_map(|(i, c)| match e.feed(*c) {
+                Verdict::Continue => None,
+                v => Some((i + 1, v)),
+            })
+        };
+        assert_eq!(run(&rep(QUIET, 80)), Some((40, Verdict::NoSpeech)));
+        let mut late = rep(QUIET, 38);
+        late.extend(rep(SPEECH, 10));
+        late.extend(rep(QUIET, 30));
+        assert_eq!(run(&late), Some((38 + 10 + 20, Verdict::End)), "begun at 3.8 s: a phrase");
+        let mut click = rep(QUIET, 20);
+        click.push(SPEECH);
+        click.extend(rep(QUIET, 60));
+        assert_eq!(run(&click), Some((47, Verdict::NoSpeech)), "a click only holds it a moment longer");
     }
 
     #[test]

@@ -115,6 +115,7 @@ export interface VoiceStatus {
   keepLoaded: boolean;
   unloadAfterMin: number;          // T29.A: minutes without voice before the model leaves the memory; 0 = never
   speak: boolean;
+  followUpSec?: number;            // T43.2: seconds a continuation is waited for after an answer: 0 = off, else 2..10 (default 4)
   speechPercent: number;           // T33.2: speed of speech, percent of the normal one (80..130, default 105)
   phoneButton: boolean;
   mic?: string;
@@ -201,6 +202,7 @@ export interface VoiceSetArgs {
   keepLoaded?: boolean;
   unloadAfterMin?: number;
   speak?: boolean;
+  followUpSec?: number;
   speechPercent?: number;
   phoneButton?: boolean;
   mic?: string;

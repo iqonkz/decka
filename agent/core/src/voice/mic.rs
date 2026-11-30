@@ -237,6 +237,13 @@ pub fn downmix(interleaved: &[i16], channels: u16) -> Vec<i16> {
     interleaved.chunks_exact(n).map(|f| (f.iter().map(|s| *s as i32).sum::<i32>() / n as i32) as i16).collect()
 }
 
+/// How one recording is listened to.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Listen {
+    /// T43.2: the continuation of a conversation: speech is waited for this long.
+    pub wait_ms: Option<u32>,
+}
+
 /// The device-rate samples -> 16 kHz chunks of 100 ms with the silence decision.
 pub struct Capture {
     channels: u16,
@@ -259,6 +266,15 @@ impl Capture {
             endpointer: Endpointer::new(),
             smoother: LevelSmoother::default(),
         }
+    }
+
+    /// `new` for a recording that is listened to as `listen` says.
+    pub fn listening(rate: u32, channels: u16, listen: Listen) -> Capture {
+        let mut capture = Capture::new(rate, channels);
+        if let Some(wait) = listen.wait_ms {
+            capture.endpointer = Endpointer::waiting(wait);
+        }
+        capture
     }
 
     /// Takes interleaved frames of any length; returns every complete 100 ms chunk.
@@ -322,7 +338,7 @@ mod device {
     use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
     use cpal::SampleFormat;
 
-    use super::{attempt_order, choose_device, judge, Health, Silence, DIGITAL_SILENCE, REOPEN_IN_SILENCE, f32_to_i16, i32_to_i16, u16_to_i16, unique_names, Capture, Choice, Fed};
+    use super::{attempt_order, choose_device, judge, Health, Silence, DIGITAL_SILENCE, REOPEN_IN_SILENCE, f32_to_i16, i32_to_i16, u16_to_i16, unique_names, Capture, Choice, Fed, Listen};
 
     fn input_names(host: &cpal::Host) -> Vec<String> {
         host.input_devices().map(|list| unique_names(list.filter_map(|d| d.description().ok().map(|x| x.name().to_string())))).unwrap_or_default()
@@ -380,7 +396,7 @@ mod device {
     }
 
     /// Opens the stream of `wanted` (a name, else the default device); returns it with the name of the device.
-    fn build(wanted: &Option<String>, log: bool, sink: &Sink, on_error: &Arc<dyn Fn(String) + Send + Sync>, flags: &Flags) -> Result<(cpal::Stream, Option<String>), String> {
+    fn build(wanted: &Option<String>, log: bool, listen: Listen, sink: &Sink, on_error: &Arc<dyn Fn(String) + Send + Sync>, flags: &Flags) -> Result<(cpal::Stream, Option<String>), String> {
         let host = cpal::default_host();
         let names = input_names(&host);
         let device = match choose_device(&names, wanted.as_deref()) {
@@ -402,7 +418,7 @@ mod device {
         }
         let _ = log;
         let config = supported.config();
-        let mut capture = Capture::new(rate, channels);
+        let mut capture = Capture::listening(rate, channels, listen);
         // A buffer under/overrun is a glitch of one block, not the end of the device (it used to close every recording).
         let on_error = on_error.clone();
         let on_err = move |e: cpal::Error| {
@@ -452,6 +468,18 @@ mod device {
         on_error: impl Fn(String) + Send + Sync + 'static,
         on_device: impl Fn(String) + Send + 'static,
     ) -> Result<Mic, String> {
+        start_as(Listen::default(), wanted, log, on_chunk, on_error, on_device)
+    }
+
+    /// `start` for a recording that is listened to as `listen` says.
+    pub fn start_as(
+        listen: Listen,
+        wanted: Option<String>,
+        log: bool,
+        on_chunk: impl FnMut(Fed) + Send + 'static,
+        on_error: impl Fn(String) + Send + Sync + 'static,
+        on_device: impl Fn(String) + Send + 'static,
+    ) -> Result<Mic, String> {
         let (ready_tx, ready_rx) = mpsc::channel::<Result<(), String>>();
         let (stop_tx, stop_rx) = mpsc::channel::<()>();
         let sink: Sink = Arc::new(Mutex::new(Box::new(on_chunk)));
@@ -460,7 +488,7 @@ mod device {
             .name("decka-mic".into())
             .spawn(move || {
                 let flags = Flags::default();
-                let again = |name: &Option<String>| build(name, log, &sink, &on_error, &flags);
+                let again = |name: &Option<String>| build(name, log, listen, &sink, &on_error, &flags);
                 // Not on this thread: the error stops the capture, which waits for this thread.
                 let fail = |e: String| {
                     let on_error = on_error.clone();
@@ -567,7 +595,7 @@ mod device {
     }
 }
 #[cfg(windows)]
-pub use device::{list_mics, start, Mic};
+pub use device::{list_mics, start, start_as, Mic};
 #[cfg(not(windows))]
 pub fn list_mics() -> Vec<String> {
     Vec::new()

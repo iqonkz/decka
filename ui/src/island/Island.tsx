@@ -969,6 +969,12 @@ export default function Island({
               </>
             )}
 
+            {voice?.phase === "listening" && voice.followMs !== undefined && (
+              <div className="island-follow" role="timer" aria-label={t("m43.follow_wait")}>
+                <div key={`${voice.followMs}:${voice.reply ?? ""}`} className="island-follow-fill" style={{ animationDuration: `${voice.followMs}ms` }} />
+              </div>
+            )}
+
             {voice?.download && (
               <div className="island-slow island-slow-expanded">
                 <div className="island-slow-row">

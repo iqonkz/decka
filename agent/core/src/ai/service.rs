@@ -65,6 +65,8 @@ pub struct VoiceStatus {
     /// Minutes without voice after which the model and the recognition leave the memory; 0 = never.
     pub unload_after_min: u32,
     pub speak: bool,
+    /// T43.2: seconds after an answer in which a command needs no name of the assistant; 0 = off.
+    pub follow_up_sec: u32,
     /// T33.2: the speed of speech, percent of the normal one.
     pub speech_percent: u32,
     pub phone_button: bool,
@@ -98,6 +100,7 @@ pub struct VoiceSetArgs {
     pub keep_loaded: Option<bool>,
     pub unload_after_min: Option<u32>,
     pub speak: Option<bool>,
+    pub follow_up_sec: Option<u32>,
     pub speech_percent: Option<u32>,
     pub phone_button: Option<bool>,
     pub mic: Option<String>,
@@ -113,6 +116,8 @@ pub struct VoiceSettings {
     pub keep_loaded: bool,
     pub unload_after_min: u32,
     pub speak: bool,
+    /// T43.2: `followUpSec`: 0 (off) or `MIN_FOLLOW_UP_SEC`..`MAX_FOLLOW_UP_SEC`.
+    pub follow_up_sec: u32,
     /// T33.2: percent of the normal speed of speech (`speak::MIN_SPEED`..`MAX_SPEED`).
     pub speech_percent: u32,
     /// "Change the voice": which of the installed voices of a language reads, counted round.
@@ -142,6 +147,16 @@ impl VoiceSettings {
 pub const DEFAULT_UNLOAD_MIN: u32 = 10;
 pub const MAX_UNLOAD_MIN: u32 = 240;
 
+/// T43.2: three seconds are too few, the first one goes on the end of the answer.
+pub const DEFAULT_FOLLOW_UP_SEC: u32 = 4;
+pub const MIN_FOLLOW_UP_SEC: u32 = 2;
+pub const MAX_FOLLOW_UP_SEC: u32 = 10;
+
+/// 0 stays "off"; anything else is held within the limits (also what a hand-edited file says).
+pub fn follow_up_sec(wanted: u32) -> u32 {
+    if wanted == 0 { 0 } else { wanted.clamp(MIN_FOLLOW_UP_SEC, MAX_FOLLOW_UP_SEC) }
+}
+
 impl Default for VoiceSettings {
     fn default() -> Self {
         VoiceSettings {
@@ -150,6 +165,7 @@ impl Default for VoiceSettings {
             keep_loaded: false,
             unload_after_min: DEFAULT_UNLOAD_MIN,
             speak: false,
+            follow_up_sec: DEFAULT_FOLLOW_UP_SEC,
             speech_percent: crate::voice::speak::DEFAULT_SPEED,
             speech_voice: 0,
             reply_engine: "piper".into(),
@@ -725,6 +741,7 @@ impl VoiceService {
             keep_loaded: st.settings.keep_loaded,
             unload_after_min: st.settings.unload_after_min,
             speak: st.settings.speak,
+            follow_up_sec: follow_up_sec(st.settings.follow_up_sec),
             speech_percent: st.settings.speech_percent,
             phone_button: st.settings.phone_button,
             mic: st.settings.mic.clone(),
@@ -919,6 +936,9 @@ impl VoiceService {
             }
             if let Some(v) = args.speak {
                 st.settings.speak = v;
+            }
+            if let Some(v) = args.follow_up_sec {
+                st.settings.follow_up_sec = follow_up_sec(v);
             }
             if let Some(v) = args.phone_button {
                 st.settings.phone_button = v;

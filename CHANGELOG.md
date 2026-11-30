@@ -8,6 +8,10 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 - **Several commands in one phrase** ("open Notepad and turn it up"), up to three, one after another; a command that fails stops the rest and Decka says what did not work. All 11 languages.
 - **Music in a program**: "play music in Spotify" opens it if needed and starts the music; "play <song> on Spotify" looks the song up and starts the first result.
 - **YouTube**: "play <something> on YouTube" opens the search and starts the first video. If the first result cannot be started, the search stays open.
+- **A conversation**: after an answer (and after it is read aloud) Decka waits 4 seconds for the next command, said without "Decka"; a thin line on the island runs out meanwhile. "Thanks", "that's all" or "stop" ends it. "Wait for a follow-up" in the voice settings: off or 2–10 seconds.
+
+### Fixed
+- A long answer is read to its end: it was cut off when the island closed after four seconds.
 
 ## 0.74.0 — 2026-11-30
 

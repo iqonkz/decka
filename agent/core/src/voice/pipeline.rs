@@ -267,11 +267,26 @@ pub struct State {
     pub rest: Vec<String>,
     /// T43.1: the call of a command that is not the last one of its phrase: the next one waits until it is ready.
     pub running: Option<ToolCall>,
+    /// T43.2: the request listens for a continuation of the one before, without the name of the assistant.
+    pub follow: Option<Follow>,
+    /// T43.2: what this request did needs no continuation (the PC was locked).
+    pub no_follow: bool,
+}
+
+/// T43.2: the wait for a continuation: the answer that stays on show while it lasts.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Follow {
+    pub window_ms: u32,
+    /// Speech was heard: the wait is over, the phrase is being recorded.
+    pub speaking: bool,
+    reply: String,
+    reply_key: Option<ReplyKey>,
+    actions: bool,
 }
 
 impl State {
     pub fn idle() -> State {
-        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None, retried: false, rest: Vec::new(), running: None }
+        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None, retried: false, rest: Vec::new(), running: None, follow: None, no_follow: false }
     }
 
     /// Whether sound is being recorded now: the phrase, or the answer to a question.
@@ -301,6 +316,10 @@ pub struct VoiceInfo {
     /// `dictate` or `screen` while the request runs: the pill says `Dictating...` or `Looking at the screen`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub activity: Option<&'static str>,
+    /// T43.2: a continuation is waited for this long from now (`listening`, the answer before it stays in `reply`).
+    /// For the window of the PC only.
+    #[serde(skip)]
+    pub follow_ms: Option<u32>,
     /// T26.3: what can be done with the shown answer. Only for the window of the PC (`pill_payload`); the phones do not get it.
     #[serde(skip)]
     pub actions: Vec<&'static str>,
@@ -344,17 +363,24 @@ impl State {
             Phase::Failed(r) => ("error", Some(cut(r)), None),
         };
         let idle = state == "idle";
+        // T43.2: while a continuation is waited for, the answer before it stays on show.
+        let waiting = self.follow.as_ref().filter(|f| state == "listening" && !f.speaking);
+        let key = match waiting {
+            Some(f) => f.reply_key.as_ref(),
+            None => self.reply_key.as_ref().filter(|_| matches!(state, "done" | "error")),
+        };
         VoiceInfo {
             state,
             id: self.id.clone().filter(|_| !idle),
             source: self.source.filter(|_| !idle),
             heard: self.heard.as_deref().map(cut),
-            reply,
-            reply_key: self.reply_key.as_ref().filter(|_| matches!(state, "done" | "error")).map(|k| k.key),
-            reply_args: self.reply_key.as_ref().filter(|_| matches!(state, "done" | "error")).map(|k| k.args.clone()).unwrap_or_default(),
+            reply: waiting.map(|f| cut(&f.reply)).or(reply),
+            reply_key: key.map(|k| k.key),
+            reply_args: key.map(|k| k.args.clone()).unwrap_or_default(),
             confirm,
             activity: self.activity.filter(|_| matches!(state, "listening" | "recognizing" | "thinking" | "loading")),
-            actions: if self.actions && state == "done" { super::followup::ACTIONS.to_vec() } else { Vec::new() },
+            follow_ms: waiting.map(|f| f.window_ms),
+            actions: if waiting.map_or(self.actions && state == "done", |f| f.actions) { super::followup::ACTIONS.to_vec() } else { Vec::new() },
             understood: self.understood.clone().filter(|_| !idle),
             // While the call waits for the model the island says that, not "doing it".
             executing: self.phase == Phase::Executing && !self.model_wait,
@@ -379,6 +405,9 @@ fn event_name(e: &Event) -> &'static str {
     match e {
         Event::Start { source: Source::Pc, .. } => "Start(pc)",
         Event::Start { .. } => "Start(phone)",
+        Event::FollowUp { .. } => "FollowUp",
+        Event::SpeechStarted => "SpeechStarted",
+        Event::FollowEnd => "FollowEnd",
         Event::AudioEnd => "AudioEnd",
         Event::NoAudio => "NoAudio",
         Event::Cancel => "Cancel",
@@ -418,6 +447,12 @@ fn phase_name(p: &Phase) -> &'static str {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Event {
     Start { id: String, source: Source },
+    /// T43.2: the answer is on show and was said to the end: a continuation is listened for this long.
+    FollowUp { id: String, window_ms: u32 },
+    /// T43.2: someone began to speak while a continuation was waited for.
+    SpeechStarted,
+    /// T43.2: a button under the answer was used while a continuation was waited for: the wait is over, the answer stays.
+    FollowEnd,
     /// The recording is over (release, second hotkey press, silence, 30 s).
     AudioEnd,
     Cancel,
@@ -545,6 +580,18 @@ fn repaired(text: &str, env: &Env) -> Option<(RawCall, Resolved)> {
     Some((raw, resolved))
 }
 
+/// T43.2: whether a continuation is listened for after what `state` shows: an answer to a request of the PC. Not after
+/// a failure (but "no such program", which asks to be said again), a dictation, a text that waits to be pasted by hand
+/// or a lock of the PC.
+pub fn follow_up_after(state: &State) -> bool {
+    let answered = match &state.phase {
+        Phase::Done(_) => true,
+        Phase::Failed(_) => state.reply_key.as_ref().is_some_and(|k| k.key == key::NO_APP),
+        _ => false,
+    };
+    answered && state.source == Some(Source::Pc) && state.paste.is_none() && state.activity != Some("dictate") && !state.no_follow
+}
+
 /// Starts a call; the pill says what is going on while it runs.
 fn executing(mut s: State, v: &Validated) -> (State, Vec<Effect>) {
     let mut call = v.call.clone();
@@ -566,6 +613,7 @@ fn executing(mut s: State, v: &Validated) -> (State, Vec<Effect>) {
     // An answer that is shown (not pasted) can be continued; the flag only counts when the result is not empty.
     s.actions = matches!(call, ToolCall::TextTransform { .. } | ToolCall::ReplyAction { kind: super::followup::Kind::Again });
     s.running = (!s.rest.is_empty()).then(|| call.clone());
+    s.no_follow |= matches!(call, ToolCall::System(_));
     (s, vec![Effect::Execute(call)])
 }
 
@@ -745,6 +793,31 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
             let effects = if source == Source::Pc { vec![Effect::StartCapture] } else { Vec::new() };
             (State { phase: Phase::Listening, id: Some(id), source: Some(source), activity: env.dictate.then_some("dictate"), ..State::idle() }, effects)
         }
+        // T43.2: the answer stays on show and the microphone opens again.
+        (Phase::Done(reply) | Phase::Failed(reply), Event::FollowUp { id, window_ms }) if state.source == Some(Source::Pc) => {
+            let follow = Follow { window_ms, speaking: false, reply: reply.clone(), reply_key: s.reply_key.clone(), actions: s.actions };
+            (State { phase: Phase::Listening, id: Some(id), source: Some(Source::Pc), follow: Some(follow), ..State::idle() }, vec![Effect::StartCapture])
+        }
+        // The voice key or the wake word while a continuation is waited for: a new request.
+        (Phase::Listening, Event::Start { id, source }) if state.follow.as_ref().is_some_and(|f| !f.speaking) => {
+            let mut effects = vec![Effect::StopCapture];
+            effects.extend((source == Source::Pc).then_some(Effect::StartCapture));
+            (State { phase: Phase::Listening, id: Some(id), source: Some(source), activity: env.dictate.then_some("dictate"), ..State::idle() }, effects)
+        }
+        (Phase::Listening, Event::SpeechStarted) => {
+            let mut s = s;
+            if let Some(f) = &mut s.follow {
+                f.speaking = true;
+            }
+            (s, Vec::new())
+        }
+        (Phase::Listening, Event::FollowEnd) if state.follow.as_ref().is_some_and(|f| !f.speaking) => {
+            let f = state.follow.clone().expect("checked above");
+            let answer = State { phase: Phase::Done(f.reply), id: s.id.clone(), source: s.source, reply_key: f.reply_key, actions: f.actions, no_follow: true, ..State::idle() };
+            (answer, vec![Effect::StopCapture])
+        }
+        // Silence after an answer (or a microphone that failed then) ends the conversation without a word.
+        (Phase::Listening, Event::NoSpeech | Event::CaptureFailed(_)) if state.follow.is_some() => (State::idle(), vec![Effect::StopCapture]),
         // M30: a button of the island asks for something that needs a "yes" (closing a program).
         (Phase::Idle | Phase::Done(_) | Phase::Failed(_), Event::Propose { id, call }) => {
             let s = State { id: Some(id), source: Some(Source::Pc), ..State::idle() };
@@ -797,6 +870,10 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
         },
         (Phase::Transcribing | Phase::Loading, Event::Transcript(Ok(text))) => {
             let text = text.trim().to_string();
+            // T43.2: nothing but noise, or "thanks", "that is all", "stop" ends the conversation.
+            if s.follow.is_some() && (text.is_empty() || !env.dictate && env.table.is_end(&text)) {
+                return (State::idle(), Vec::new());
+            }
             if text.is_empty() {
                 return finish_key(s, Phase::Failed(msg::DIDNT_CATCH.into()), ReplyKey::plain(key::DIDNT_CATCH));
             }
@@ -1365,6 +1442,83 @@ mod tests {
             wrong.extend(ok.into_iter().filter(|o| !o.1).map(|(say, _)| format!("{lang} {say}: {:?}", call(say))));
         }
         assert!(wrong.is_empty(), "{wrong:#?}");
+    }
+
+    /// T43.2: an answer to a request of the PC is followed by a wait for the next command; silence ends it without a
+    /// word, speech makes it an ordinary request.
+    #[test]
+    fn after_an_answer_the_next_command_needs_no_name() {
+        let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        let ctx = pc("ru");
+        let env = Env { table: &ru, ctx: &ctx, confirm_ms: 8000, dictate: false };
+        let to = |s: &State, e: Event| step(s, e, 0, &env);
+        let answered = State { phase: Phase::Done("Готово".into()), id: Some("1".into()), source: Some(Source::Pc), actions: true, ..State::idle() };
+        assert!(follow_up_after(&answered));
+        let (waiting, effects) = to(&answered, Event::FollowUp { id: "2".into(), window_ms: 4000 });
+        assert_eq!(effects, [Effect::StartCapture]);
+        let info = waiting.info();
+        assert_eq!((info.state, info.follow_ms, info.reply.as_deref(), info.actions.is_empty()), ("listening", Some(4000), Some("Готово"), false));
+        // Silence.
+        assert_eq!(to(&waiting, Event::NoSpeech), (State::idle(), vec![Effect::StopCapture]));
+        // Speech: the wait is over, the phrase is recorded and done as any other.
+        let (speaking, _) = to(&waiting, Event::SpeechStarted);
+        let info = speaking.info();
+        assert_eq!((info.state, info.follow_ms, info.reply), ("listening", None, None));
+        let (heard, _) = to(&speaking, Event::AudioEnd);
+        let (done, effects) = to(&heard, Event::Transcript(Ok("следующий трек".into())));
+        assert!(matches!(effects.as_slice(), [Effect::Execute(ToolCall::Media(_))]) && done.info().follow_ms.is_none(), "{effects:?}");
+        // The voice key while it waits: a request of its own.
+        let (again, effects) = to(&waiting, Event::Start { id: "3".into(), source: Source::Pc });
+        assert_eq!((again.follow, effects), (None, vec![Effect::StopCapture, Effect::StartCapture]));
+        // A button under the answer: the answer stays, without another wait.
+        let (back, effects) = to(&waiting, Event::FollowEnd);
+        assert_eq!((back.phase.clone(), effects), (Phase::Done("Готово".into()), vec![Effect::StopCapture]));
+        assert!(!follow_up_after(&back));
+        // Only for the PC, and not after a failure, a dictation, a card or a lock.
+        let not = [
+            State { source: Some(Source::Phone), ..answered.clone() },
+            State { phase: Phase::Failed("x".into()), ..answered.clone() },
+            State { activity: Some("dictate"), ..answered.clone() },
+            State { paste: Some(crate::voice::textops::HINT_COPIED), ..answered.clone() },
+            State { no_follow: true, ..answered.clone() },
+        ];
+        assert!(not.iter().all(|s| !follow_up_after(s)));
+        let no_app = State { phase: Phase::Failed("x".into()), reply_key: Some(ReplyKey::with(key::NO_APP, "name", "x")), ..answered };
+        assert!(follow_up_after(&no_app), "an unknown program may be said again");
+        let (locked, _) = chain(&ru, &ctx, "заблокируй компьютер");
+        assert!(locked.is_empty(), "a lock asks first: {locked:?}");
+    }
+
+    /// T43.2: "thanks", "that is all", "stop" end the conversation at once, in each of the 11 languages.
+    #[test]
+    fn the_words_of_goodbye_end_a_conversation_in_all_11_languages() {
+        let rows: [(&str, [&str; 3]); 11] = [
+            ("en", ["Thanks.", "That's all", "stop"]),
+            ("ru", ["Спасибо!", "Всё, спасибо", "Декка, отбой"]),
+            ("es", ["Gracias", "Eso es todo", "Basta"]),
+            ("de", ["Danke", "Das war's", "Stopp"]),
+            ("fr", ["Merci", "C'est tout", "Stop"]),
+            ("pt", ["Obrigado", "É só isso", "Chega"]),
+            ("zh", ["谢谢", "好了", "停"]),
+            ("ja", ["ありがとう", "もういい", "ストップ"]),
+            ("kk", ["Рахмет", "Болды", "Тоқта"]),
+            ("hi", ["धन्यवाद", "बस इतना ही", "रुको"]),
+            ("ar", ["شكرا", "هذا كل شيء", "توقف"]),
+        ];
+        for (lang, phrases) in rows {
+            let table = Table::parse(crate::voice::host::table_text(lang)).unwrap();
+            let ctx = pc(lang);
+            let env = Env { table: &table, ctx: &ctx, confirm_ms: 8000, dictate: false };
+            let answered = State { phase: Phase::Done("ok".into()), id: Some("1".into()), source: Some(Source::Pc), ..State::idle() };
+            let (waiting, _) = step(&answered, Event::FollowUp { id: "2".into(), window_ms: 4000 }, 0, &env);
+            let (heard, _) = step(&waiting, Event::AudioEnd, 0, &env);
+            for say in phrases.into_iter().chain([""]) {
+                let (over, effects) = step(&heard, Event::Transcript(Ok(say.to_string())), 0, &env);
+                assert_eq!((over, effects), (State::idle(), Vec::new()), "{lang} {say}");
+            }
+            let (_, effects) = step(&heard, Event::Transcript(Ok(format!("{} xyzzy plugh", phrases[0]))), 0, &env);
+            assert!(!effects.is_empty(), "{lang}: more than a goodbye is a request");
+        }
     }
 
     /// T43.1: "and" inside a name cuts nothing, and neither does it inside a text that is typed.

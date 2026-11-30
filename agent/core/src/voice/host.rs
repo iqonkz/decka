@@ -18,7 +18,7 @@ use super::wake_host::{Surroundings, Wake, WakeDeps};
 use super::hotkey::{self, Pressed, Plan, Tracker};
 use super::matcher::Table;
 use super::mic;
-use super::pipeline::{key, msg, BoxFut, Driver, Ear, Event, Phase, Ports, Source, State, VoiceInfo};
+use super::pipeline::{follow_up_after, key, msg, BoxFut, Driver, Ear, Event, Phase, Ports, Source, State, VoiceInfo};
 use super::winops;
 use super::tools::{ActionRef, AppRef, ButtonRef, Context, MicOp, PageRef, RawCall, ToolCall, VolumeOp};
 use crate::actions::ActionRunner;
@@ -33,6 +33,18 @@ use crate::model::{Action, ActionsFile, LayoutFile, LayoutItem, MediaOp, VarValu
 pub const RESULT_SHOWN_MS: u64 = 4_000;
 /// T34.3: a result that is to be read and pasted by hand stays longer.
 pub const CARD_SHOWN_MS: u64 = 20_000;
+/// T43.2: so many continuations in a row at most: a television in the room does not talk to the PC for ever.
+pub const MAX_FOLLOW_TURNS: u32 = 8;
+/// T43.2: the microphone opens again this long after an answer; longer when it is going to be read, for the window of the
+/// island asks for the reading after it shows the answer.
+const FOLLOW_AFTER_MS: u64 = 300;
+const FOLLOW_AFTER_SPOKEN_MS: u64 = 1_200;
+/// T43.2: whether the answer is over: it was on show for `wait` and nothing is being read. Until then the microphone
+/// stays closed, so what Decka says is never taken for a command.
+pub fn answer_is_over(shown: Duration, wait: Duration, speaking: bool) -> bool {
+    shown >= wait && !speaking
+}
+
 /// A request that does not change its state for this long is cancelled (DATA_MODEL.md 12.6a).
 pub const WATCHDOG_MS: u64 = 30_000;
 
@@ -120,6 +132,10 @@ pub fn pill_payload(info: &VoiceInfo, hotkey: &[String], level: f32) -> Value {
         o.insert("hotkey".into(), json!(hotkey::format_chord(hotkey)));
         // T26.3: the actions under a shown answer (the window of the PC only).
         o.insert("actions".into(), json!(info.actions));
+        // T43.2: how long a continuation is waited for (the window of the PC only).
+        if let Some(ms) = info.follow_ms {
+            o.insert("followMs".into(), json!(ms));
+        }
         // T28.3: the stages of a command, "Heard" -> "Understood" -> "Doing it" (the window of the PC only).
         if let Some(u) = &info.understood {
             o.insert("understood".into(), json!(u));
@@ -151,8 +167,11 @@ fn is_active(p: &Phase) -> bool {
 
 /// The hotkey: start, or end the recording, or cancel what is thinking. `id` is used for a new request.
 pub fn press_event(state: &State, id: String) -> Option<Event> {
+    // T43.2: the key while a continuation is waited for starts a request of its own.
+    let waiting = state.follow.as_ref().is_some_and(|f| !f.speaking);
     match (&state.phase, state.source) {
         (Phase::Idle | Phase::Done(_) | Phase::Failed(_), _) => Some(Event::Start { id, source: Source::Pc }),
+        (Phase::Listening, _) if waiting => Some(Event::Start { id, source: Source::Pc }),
         (Phase::Listening | Phase::Confirming { ear: Ear::Open, .. }, Some(Source::Pc)) => Some(Event::AudioEnd),
         (Phase::Transcribing | Phase::Loading | Phase::Thinking, _) => Some(Event::Cancel),
         _ => None,
@@ -775,7 +794,9 @@ struct Inner {
     #[cfg(windows)]
     mic: Mutex<Option<mic::Mic>>,
     /// The last info of a request, to repeat it with a new level.
-    last: Mutex<Option<VoiceInfo>>,
+    last: Arc<Mutex<Option<VoiceInfo>>>,
+    /// T43.2: continuations in a row so far.
+    follow_turns: std::sync::atomic::AtomicU32,
     /// Counts the changes of the state; the watchdog fires if the count did not move.
     changes: Arc<AtomicU64>,
     /// M27: the screen help (find, press, guide), once the application has given it a window to highlight in.
@@ -865,7 +886,8 @@ impl Host {
             hotkeys: Mutex::new(None),
             #[cfg(windows)]
             mic: Mutex::new(None),
-            last: Mutex::new(None),
+            last: Arc::new(Mutex::new(None)),
+            follow_turns: Default::default(),
             changes: Arc::new(AtomicU64::new(0)),
             screen: OnceLock::new(),
             checking: AtomicBool::new(false),
@@ -1143,6 +1165,8 @@ impl Host {
     /// `voice_action` of the PC window (IPC): `copy`, `insert`, `speak`, `again`, `lang:<code>` on the answer that was just shown.
     /// The result of `again` and `lang` is shown as a new answer. The window only names an action; what it does is decided here.
     pub fn action(&self, kind: &str) -> Result<(), String> {
+        // T43.2: the answer, not the wait for a continuation, is what the button is under.
+        self.inner.driver().handle_event(Event::FollowEnd);
         // T30.2: the button of the memory note.
         if kind == "memory" {
             let inner = self.inner.clone();
@@ -1336,7 +1360,8 @@ impl Host {
         let weak = Arc::downgrade(&self.inner);
         self.inner.wake.on_wake(Arc::new(move || {
             let Some(inner) = weak.upgrade() else { return };
-            if matches!(inner.driver().state().phase, Phase::Idle | Phase::Done(_) | Phase::Failed(_)) {
+            let state = inner.driver().state();
+            if matches!(state.phase, Phase::Idle | Phase::Done(_) | Phase::Failed(_)) || state.follow.is_some_and(|f| !f.speaking) {
                 mic::log_line("wake word");
                 inner.dictation_request.store(false, Ordering::SeqCst);
                 inner.pressed(Pressed::Main);
@@ -1565,6 +1590,7 @@ impl Inner {
             reply,
             confirm: None,
             activity: None,
+            follow_ms: None,
             actions: if state == "done" { buttons.clone() } else { Vec::new() },
             understood: None,
             executing: false,
@@ -2211,12 +2237,17 @@ impl Ports for Inner {
                 let (feed, fail, service) = (self.driver().clone(), self.driver().clone(), self.service.clone());
                 let pill_self = self.pill.clone();
                 let hotkey = self.service.status().hotkey;
-                let last_info = self.last.lock().unwrap().clone();
+                let last = self.last.clone();
+                // T43.2: a continuation waits its own time for speech and says when it hears some.
+                let follow = self.driver().state().follow;
+                let listen = mic::Listen { wait_ms: follow.as_ref().map(|f| f.window_ms) };
+                let mut waiting = follow.is_some();
                 mic::ring_clear();
                 let decided = Arc::new(AtomicBool::new(false));
                 // The decisions of the first requests after the start (or all of them with `DECKA_VOICE_DEBUG`) go to voice.log.
                 let log = std::env::var_os("DECKA_VOICE_DEBUG").is_some() || LOGGED_REQUESTS.fetch_add(1, Ordering::SeqCst) < LOGGED_FIRST;
-                mic::start(
+                mic::start_as(
+                    listen,
                     wanted,
                     log,
                     move |fed| {
@@ -2229,7 +2260,13 @@ impl Ports for Inner {
                         feed.note_speech(fed.decision.speech_ms);
                         feed.push_audio(&fed.pcm);
                         // The wave of the pill follows the voice (a chunk is 100 ms, so at most 10 times a second).
-                        if let Some(info) = last_info.as_ref().filter(|i| i.state == "listening") {
+                        if waiting && fed.decision.speech_ms >= super::endpoint::MIN_SPEECH_MS {
+                            waiting = false;
+                            let driver = feed.clone();
+                            std::thread::spawn(move || driver.handle_event(Event::SpeechStarted));
+                        }
+                        let info = last.lock().unwrap().clone();
+                        if let Some(info) = info.as_ref().filter(|i| i.state == "listening") {
                             if let Some(cmd) = pill_cmd(info, &hotkey, fed.level) {
                                 // Windows of the pill belong to the main thread: never wait for it on the audio thread.
                                 let driver = feed.clone();
@@ -2348,15 +2385,37 @@ impl Ports for Inner {
                 }));
             });
         }
-        // A result stays visible for a moment, then the pipeline is idle again.
+        // T43.2: continuations in a row are counted; a request that was asked for starts the count again.
+        if info.state == "listening" && !was_listening {
+            match state.follow {
+                Some(_) => self.follow_turns.fetch_add(1, Ordering::SeqCst),
+                None => self.follow_turns.swap(0, Ordering::SeqCst),
+            };
+        }
+        // A result stays visible for a moment, then a continuation is listened for, or the pipeline is idle again.
         if matches!(info.state, "done" | "error") {
             let (driver, id) = (self.driver().clone(), info.id.clone());
             let shown_for = if info.card.is_some() { CARD_SHOWN_MS } else { RESULT_SHOWN_MS };
+            let settings = self.service.status();
+            let window_ms = settings.follow_up_sec * 1_000;
+            let follow = window_ms > 0 && follow_up_after(&state) && self.follow_turns.load(Ordering::SeqCst) < MAX_FOLLOW_TURNS;
+            let wait = match follow {
+                false => shown_for,
+                true if settings.speak => FOLLOW_AFTER_SPOKEN_MS,
+                true => FOLLOW_AFTER_MS,
+            };
             std::thread::spawn(move || {
-                std::thread::sleep(Duration::from_millis(shown_for));
-                let s = driver.state();
-                if s.id == id && matches!(s.phase, Phase::Done(_) | Phase::Failed(_)) {
-                    driver.handle_event(Event::Reset);
+                let still = || {
+                    let s = driver.state();
+                    s.id == id && matches!(s.phase, Phase::Done(_) | Phase::Failed(_))
+                };
+                let (shown, wait) = (Instant::now(), Duration::from_millis(wait));
+                // The reading of the answer is heard to its end, by the user and not by the microphone.
+                while still() && !answer_is_over(shown.elapsed(), wait, super::speak::is_speaking()) {
+                    std::thread::sleep(Duration::from_millis(100));
+                }
+                if still() {
+                    driver.handle_event(if follow { Event::FollowUp { id: format!("{:016x}", rand::random::<u64>()), window_ms } } else { Event::Reset });
                 }
             });
         }
@@ -2487,7 +2546,7 @@ mod tests {
     }
 
     fn info(state: &'static str, source: Option<Source>) -> VoiceInfo {
-        VoiceInfo { state, id: Some("x".into()), source, heard: None, reply: None, reply_key: None, reply_args: Default::default(), confirm: None, activity: None, actions: Vec::new(), understood: None, executing: false, card: None }
+        VoiceInfo { state, id: Some("x".into()), source, heard: None, reply: None, reply_key: None, reply_args: Default::default(), confirm: None, activity: None, follow_ms: None, actions: Vec::new(), understood: None, executing: false, card: None }
     }
 
     /// T23.B: a wave of request N queued after the `Destroy` of request N must not bring the pill back.
@@ -2519,6 +2578,16 @@ mod tests {
         }));
         rx.recv_timeout(Duration::from_secs(5)).unwrap();
         assert_eq!(*log.lock().unwrap(), ["destroy"]);
+    }
+
+    /// T43.2: nothing is listened for while the answer is read, however long that takes.
+    #[test]
+    fn the_microphone_waits_for_the_end_of_the_reading() {
+        let (wait, ms) = (Duration::from_millis(300), Duration::from_millis);
+        assert!(!answer_is_over(ms(100), wait, false));
+        assert!(answer_is_over(ms(300), wait, false));
+        assert!(!answer_is_over(ms(300), wait, true) && !answer_is_over(ms(60_000), wait, true), "reading");
+        assert_eq!([0, 1, 2, 4, 10, 11, 600].map(crate::ai::service::follow_up_sec), [0, 2, 2, 4, 10, 10, 10]);
     }
 
     #[test]
