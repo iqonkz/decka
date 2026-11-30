@@ -5,6 +5,7 @@ import { setLanguage, type VoiceStatus } from "@decka/shared";
 import FirstRun from "../src/tabs/FirstRun";
 import VoiceSection from "../src/tabs/VoiceSection";
 import { etaText, secondsLeft } from "../src/tabs/downloadEta";
+import { ProblemReport } from "../src/tabs/MoreTab";
 
 const voice: VoiceStatus = {
   state: "off",
@@ -60,5 +61,19 @@ describe("T37.1 the first ten minutes of a newcomer", () => {
     const html = renderToString(createElement(VoiceSection as FunctionComponent<{ initialStatus: unknown }>, { initialStatus: voice }));
     expect(html).toContain("4.1 ГБ");
     expect(html).not.toContain("4.089");
+  });
+});
+
+describe("T37.3 report a problem", () => {
+  test("the content is shown before it can be saved, with the word that nothing is sent", () => {
+    setLanguage("ru");
+    const closed = renderToString(createElement(ProblemReport as FunctionComponent<{ initialFiles?: unknown }>, {}));
+    expect(closed).toContain("Сообщить о проблеме");
+    expect(closed).not.toContain("Сохранить отчёт о проблеме");
+    const shown = renderToString(createElement(ProblemReport as FunctionComponent<{ initialFiles?: unknown }>, { initialFiles: [{ name: "decka.log", text: "INFO listening" }] }));
+    expect(shown).toContain("decka.log");
+    expect(shown).toContain("INFO listening");
+    expect(shown).toContain("Никуда не отправляется");
+    expect(shown).toContain("Сохранить отчёт о проблеме");
   });
 });

@@ -763,11 +763,23 @@ pub async fn voice_self_check(app: AppHandle) -> Result<Vec<decka_core::voice::c
     .await
 }
 
-/// `Save a problem report` (T31.3): runs "Check voice" and writes a ZIP without secrets to the desktop. Nothing is sent.
+/// Name and bytes of every file of a report.
+type ReportFiles = Vec<(String, Vec<u8>)>;
+
+/// The files of a problem report that the window shows; "Save" writes exactly these (T37.3).
+#[derive(Default)]
+pub struct ReportDraft(std::sync::Mutex<Option<ReportFiles>>);
+
+#[derive(serde::Serialize)]
+pub struct ReportFile {
+    pub name: String,
+    pub text: String,
+}
+
+/// `Report a problem` (T31.3, T37.3): runs "Check voice" and builds a report without secrets. Writes and sends nothing.
 #[tauri::command]
-pub async fn save_problem_report(app: AppHandle) -> Result<String, String> {
+pub async fn preview_problem_report(app: AppHandle) -> Result<Vec<ReportFile>, String> {
     let agent = agent(&app)?;
-    let out_dir = app.path().desktop_dir().map_err(|e| format!("the desktop folder was not found: {e}"))?;
     let voice_status = voice(&app).ok().and_then(|v| serde_json::to_value(v.status()).ok()).unwrap_or_default();
     let host = app.try_state::<decka_core::voice::host::Host>().map(|h| h.inner().clone());
     let checked = match host {
@@ -780,13 +792,26 @@ pub async fn save_problem_report(app: AppHandle) -> Result<String, String> {
         Err(error) => serde_json::json!({ "error": error }),
     };
     let request = decka_core::report::Request {
-        out_dir,
+        out_dir: Default::default(),
         voice_log: decka_core::voice::mic::log_path(),
         voice_status,
         voice_check,
         webview: tauri::webview_version().ok(),
     };
-    tauri::async_runtime::spawn_blocking(move || decka_core::report::save(&agent, &request).map(|p| p.display().to_string()))
+    let files = tauri::async_runtime::spawn_blocking(move || decka_core::report::build(&agent, &request, &decka_core::assistant::Local::now()))
+        .await
+        .map_err(|e| e.to_string())?;
+    let shown = files.iter().map(|(name, bytes)| ReportFile { name: name.clone(), text: String::from_utf8_lossy(bytes).into_owned() }).collect();
+    *app.state::<ReportDraft>().0.lock().unwrap() = Some(files);
+    Ok(shown)
+}
+
+/// Writes the report that was shown to the desktop and answers its path.
+#[tauri::command]
+pub async fn save_problem_report(app: AppHandle) -> Result<String, String> {
+    let out_dir = app.path().desktop_dir().map_err(|e| format!("the desktop folder was not found: {e}"))?;
+    let files = app.state::<ReportDraft>().0.lock().unwrap().clone().ok_or_else(|| "open the report first".to_string())?;
+    tauri::async_runtime::spawn_blocking(move || decka_core::report::pack(&files, &out_dir, &decka_core::assistant::Local::now()).map(|p| p.display().to_string()))
         .await
         .map_err(|e| e.to_string())?
 }

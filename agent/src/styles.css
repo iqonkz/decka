@@ -1192,6 +1192,10 @@ select.settings-select,
 /* The tips of the editor wait until the first-run guide is gone: they covered its buttons. */
 body:has(.wizard) .editor-tip { display: none; }
 .pair-get-app { margin: 0; }
+.report-preview { display: flex; flex-direction: column; gap: 8px; padding: 4px 0 14px; }
+.report-preview p { margin: 0; }
+.report-preview summary { cursor: pointer; font-weight: 600; }
+.report-preview pre { max-height: 240px; overflow: auto; margin: 6px 0 0; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); font-size: 11px; white-space: pre-wrap; word-break: break-all; user-select: text; }
 /* With the code on screen the greeting leaves its place to the QR: the whole code must be in sight to be scanned. */
 .wizard-card:has(.pair-box) .wizard-hero { display: none; }
 

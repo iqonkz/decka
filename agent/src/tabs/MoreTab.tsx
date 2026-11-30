@@ -22,34 +22,59 @@ type Updates = ReturnType<typeof useUpdates>;
 export type { MoreSection };
 export { isMoreSection };
 
-/** T31.3: a ZIP on the desktop for troubleshooting; the owner decides whether to send it to anybody. */
-function ProblemReport() {
+/** T31.3/T37.3: a ZIP on the desktop for troubleshooting. Its content is shown first; the owner decides whether to send it. */
+export function ProblemReport({ initialFiles }: { initialFiles?: { name: string; text: string }[] } = {}) {
   const [busy, setBusy] = useState(false);
+  const [files, setFiles] = useState(initialFiles ?? null);
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function save() {
+  async function work(job: () => Promise<void>) {
     setBusy(true);
-    setSaved(null);
     setError(null);
     try {
-      setSaved(await call("save_problem_report"));
+      await job();
     } catch (e) {
       setError(String(e));
     } finally {
       setBusy(false);
     }
   }
+  const open = () =>
+    work(async () => {
+      setSaved(null);
+      setFiles(await call("preview_problem_report"));
+    });
+  const save = () => work(async () => setSaved(await call("save_problem_report")));
 
   return (
     <>
       <SectionHeader id="section-about-report" title={t("about.report")} />
       <Group>
         <Row title={t("about.report_row")} description={t("about.report_hint")}>
-          <Button disabled={busy} onClick={() => void save()}>
-            {busy ? t("about.report_busy") : t("about.report_save")}
+          <Button disabled={busy} onClick={() => void open()}>
+            {busy ? t("about.report_busy") : t("m37.report_open")}
           </Button>
         </Row>
+        {files && (
+          <div className="report-preview">
+            <p className="muted">{t("m37.report_preview")}</p>
+            {files.map((file) => (
+              <details key={file.name}>
+                <summary>{file.name}</summary>
+                <pre>{file.text}</pre>
+              </details>
+            ))}
+            <div className="row" style={{ gap: 8 }}>
+              <Button variant="primary" disabled={busy} onClick={() => void save()}>
+                {t("about.report_save")}
+              </Button>
+              <Button disabled={busy} onClick={() => setFiles(null)}>
+                {t("common.close")}
+              </Button>
+            </div>
+          </div>
+        )}
       </Group>
       {saved && <p className="ok-text" role="status">{t("about.report_saved", { path: saved })}</p>}
       {error && <Banner kind="error">{error}</Banner>}

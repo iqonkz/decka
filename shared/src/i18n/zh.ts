@@ -1509,6 +1509,8 @@ export const zh: Dictionary = {
   "m37.how_to_talk": "在电脑上按 {hotkey}，或点手机上的麦克风按钮，然后说：",
   "m37.get_app": "手机上还没有 Decka 应用？请在下载页面获取 APK。",
   "m37.open_download_page": "打开下载页面",
+  "m37.report_open": "报告问题",
+  "m37.report_preview": "这就是文件里的全部内容。不会发送任何东西：请把保存的文件自行附到你报告问题的地方。",
   "m31.notes_summary": "摘要",
   "m31.notes_show_full": "显示完整内容",
   "m31.notes_hide_full": "收起完整内容",

@@ -1520,6 +1520,8 @@ export const en = {
   "m37.how_to_talk": "Press {hotkey} on the PC, or the microphone button on the phone, and say:",
   "m37.get_app": "No Decka app on the phone yet? Get the APK from the download page.",
   "m37.open_download_page": "Open the download page",
+  "m37.report_open": "Report a problem",
+  "m37.report_preview": "This is everything the file will hold. Nothing is sent: attach the saved file yourself where you report the problem.",
   "m31.notes_summary": "Summary",
   "m31.notes_show_full": "Show full transcript",
   "m31.notes_hide_full": "Hide full transcript",

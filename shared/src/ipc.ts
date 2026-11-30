@@ -364,7 +364,8 @@ export interface IpcCommands {
   mail_test(args: { accountId: Id }): MailTestResult;           // T31.2: checks one saved mailbox step by step; a success retries a refused sign-in
   mail_status(): MailAccountStatus[];                           // T31.2: how the last round went; empty while no widget or variable needs mail
   window_first_frame(): void;                                   // T31.5: the settings window drew its first frame (timed in the log)
-  save_problem_report(): string;                                // T31.3: runs the voice check, writes a ZIP without secrets to the desktop, answers its path; sends nothing
+  preview_problem_report(): { name: string; text: string }[];   // T37.3: runs the voice check, builds the report without secrets and shows it; writes and sends nothing
+  save_problem_report(): string;                                // T31.3: writes the report that was shown to the desktop, answers its path; sends nothing
   backup_export(args: { path: string }): string;                // T31.4: writes a .decka without secrets, answers its path
   backup_preview(args: { path: string }): BackupPreview;        // checks the file and says what would change; writes nothing
   backup_apply(args: { path: string; digest: string }): BackupRestored; // restores the previewed file after making a safety copy

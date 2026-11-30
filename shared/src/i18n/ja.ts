@@ -1509,6 +1509,8 @@ export const ja: Dictionary = {
   "m37.how_to_talk": "PC で {hotkey} を押すか、スマートフォンのマイクボタンを押して、こう話してください：",
   "m37.get_app": "スマートフォンにまだ Decka アプリがありませんか？ APK はダウンロードページにあります。",
   "m37.open_download_page": "ダウンロードページを開く",
+  "m37.report_open": "問題を報告",
+  "m37.report_preview": "ファイルに入るのはこれがすべてです。何も送信されません。保存したファイルは、問題を報告する場所にご自身で添付してください。",
   "m31.notes_summary": "要約",
   "m31.notes_show_full": "全文を表示",
   "m31.notes_hide_full": "全文を隠す",

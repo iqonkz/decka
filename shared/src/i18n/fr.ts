@@ -1509,6 +1509,8 @@ export const fr: Dictionary = {
   "m37.how_to_talk": "Appuyez sur {hotkey} sur le PC, ou sur le bouton micro du téléphone, et dites :",
   "m37.get_app": "Pas encore l’application Decka sur le téléphone ? L’APK est sur la page de téléchargement.",
   "m37.open_download_page": "Ouvrir la page de téléchargement",
+  "m37.report_open": "Signaler un problème",
+  "m37.report_preview": "Voici tout ce que contiendra le fichier. Rien n’est envoyé : joignez vous-même le fichier enregistré là où vous signalez le problème.",
   "m31.notes_summary": "Résumé",
   "m31.notes_show_full": "Afficher le texte complet",
   "m31.notes_hide_full": "Masquer le texte complet",

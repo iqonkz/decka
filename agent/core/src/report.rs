@@ -1,5 +1,5 @@
-//! "Save a problem report" (T31.3): a ZIP on the desktop with the versions, the hardware, the ends of the logs, the
-//! settings and the result of "Check voice". Nothing is sent anywhere. No token, password or DPAPI blob goes into it, and
+//! "Report a problem" (T31.3, T37.3): a ZIP on the desktop with the versions, the hardware, the logs of the last day,
+//! the settings and the result of "Check voice". Its content is shown before it is saved. Nothing is sent anywhere. No token, password or DPAPI blob goes into it, and
 //! no text of the user: the settings keep only words that cannot be personal, the log lines are cleaned one by one.
 
 use std::path::{Path, PathBuf};
@@ -9,8 +9,12 @@ use serde_json::{json, Map, Value};
 use crate::agent::Agent;
 use crate::assistant::Local;
 
-/// Lines of each log that go into the report.
-pub const LOG_LINES: usize = 500;
+/// The most lines of each log that go into the report.
+pub const LOG_LINES: usize = 3000;
+/// Older lines of a log are left out.
+const LOG_SECONDS: u64 = 24 * 60 * 60;
+/// What stands for the folder of the user in a path.
+const PROFILE: &str = "%USERPROFILE%";
 const HIDDEN: &str = "<hidden>";
 
 /// Texts of the settings that are fixed words of the program or the name of a public mail server. Every other text is hidden,
@@ -84,16 +88,27 @@ fn hide_after(line: &mut String, mark: &str, until: &str, with: &str) {
     }
 }
 
-/// `C:\Users\name\...` keeps everything but the name.
+/// `C:\Users\name\...` becomes `%USERPROFILE%\...` (also with `/` and with doubled backslashes).
 fn hide_user_folder(line: &mut String) {
-    for mark in ["\\Users\\", "/Users/", "\\\\Users\\\\"] {
-        let mut from = 0;
-        while let Some(at) = line[from..].find(mark) {
-            let start = from + at + mark.len();
+    for mark in ["\\\\Users\\\\", "\\Users\\", "/Users/"] {
+        while let Some(at) = line.find(mark) {
+            let start = at + mark.len();
             let end = line[start..].find(['\\', '/', '"', '\'']).map_or(line.len(), |n| start + n);
-            line.replace_range(start..end, "…");
-            from = start;
+            // The drive in front of `Users` belongs to the folder too.
+            let begin = match &line.as_bytes()[..at] {
+                [.., letter, b':'] if letter.is_ascii_alphabetic() => at - 2,
+                _ => at,
+            };
+            line.replace_range(begin..end, PROFILE);
         }
+    }
+}
+
+/// Every `name` in the line, whatever its letter case (Windows does not mind the case of its names).
+fn hide_name(line: &mut String, name: &str) {
+    let wanted = name.to_ascii_lowercase();
+    while let Some(at) = line.to_ascii_lowercase().find(&wanted) {
+        line.replace_range(at..at + name.len(), "<name>");
     }
 }
 
@@ -188,13 +203,15 @@ pub fn clean_line(line: &str, secrets: &[String], names: &[String]) -> Option<St
         }
     }
     let mut line = line.to_string();
+    // Before the names: a path is recognised by the name that is still in it.
+    hide_user_folder(&mut line);
     for secret in secrets {
         if !secret.is_empty() {
             line = line.replace(secret.as_str(), HIDDEN);
         }
     }
-    for name in names.iter().filter(|n| n.len() >= 3) {
-        line = line.replace(name.as_str(), "<name>");
+    for name in names.iter().filter(|n| n.len() >= 3 && !"<name>".contains(&n.to_ascii_lowercase())) {
+        hide_name(&mut line, name);
     }
     while let Some(at) = line.find(crate::dpapi::PREFIX) {
         let end = line[at..].find(|c: char| c.is_whitespace() || c == '"').map_or(line.len(), |n| at + n);
@@ -207,7 +224,6 @@ pub fn clean_line(line: &str, secrets: &[String], names: &[String]) -> Option<St
     if line.contains(": system ") {
         hide_after(&mut line, " by ", "", "<device>");
     }
-    hide_user_folder(&mut line);
     let line = hide_quoted(&line);
     let mut previous = "";
     let words: Vec<String> = line
@@ -223,12 +239,46 @@ pub fn clean_line(line: &str, secrets: &[String], names: &[String]) -> Option<St
     Some(hide_foreign(&words.join(" ")))
 }
 
-/// The last `LOG_LINES` clean lines of the files, oldest file first.
-fn log_tail(files: &[PathBuf], secrets: &[String], names: &[String]) -> String {
+/// The days from 1970-01-01 to a date of the calendar (Howard Hinnant's `days_from_civil`).
+fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+    let year = if month <= 2 { year - 1 } else { year };
+    let era = year.div_euclid(400);
+    let of_era = year - era * 400;
+    let of_year = (153 * ((month + 9) % 12) + 2) / 5 + day - 1;
+    era * 146_097 + of_era * 365 + of_era / 4 - of_era / 100 + of_year - 719_468
+}
+
+/// When a log line was written, seconds since 1970: `decka.log` starts with `2026-11-30T00:04:39…Z`, `voice.log` with the
+/// seconds. `None` for a line that continues another.
+fn line_time(line: &str) -> Option<u64> {
+    let first = line.split([' ', '\t']).next()?;
+    if first.len() == 10 && first.bytes().all(|b| b.is_ascii_digit()) {
+        return first.parse().ok();
+    }
+    let b = first.as_bytes();
+    if b.len() < 19 || b[4] != b'-' || b[7] != b'-' || b[10] != b'T' || b[13] != b':' || b[16] != b':' {
+        return None;
+    }
+    let n = |from: usize, to: usize| first.get(from..to)?.parse::<i64>().ok();
+    let days = days_from_civil(n(0, 4)?, n(5, 7)?, n(8, 10)?);
+    u64::try_from(days * 86_400 + n(11, 13)? * 3600 + n(14, 16)? * 60 + n(17, 19)?).ok()
+}
+
+/// The clean lines of the files written at `since` or later, at most the last `LOG_LINES`, oldest file first. A line
+/// without a time goes with the line before it.
+fn log_tail(files: &[PathBuf], secrets: &[String], names: &[String], since: u64) -> String {
     let mut lines: Vec<String> = Vec::new();
     for file in files {
         let Ok(bytes) = std::fs::read(file) else { continue };
-        lines.extend(String::from_utf8_lossy(&bytes).lines().filter_map(|l| clean_line(l, secrets, names)));
+        let mut recent = true;
+        for line in String::from_utf8_lossy(&bytes).lines() {
+            if let Some(at) = line_time(line) {
+                recent = at >= since;
+            }
+            if recent {
+                lines.extend(clean_line(line, secrets, names));
+            }
+        }
     }
     let skip = lines.len().saturating_sub(LOG_LINES);
     let mut text = lines.split_off(skip).join("\n");
@@ -324,16 +374,18 @@ pub fn build(agent: &Agent, request: &Request, at: &Local) -> Vec<(String, Vec<u
         "mail": mail,
     });
 
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let since = now.saturating_sub(LOG_SECONDS);
     let logs = crate::logging::logs_dir(agent.config_dir());
     let pretty = |v: &Value| serde_json::to_vec_pretty(v).unwrap_or_default();
     let mut files = vec![
         ("system.json".to_string(), pretty(&system)),
         ("config.json".to_string(), pretty(&clean_config(&config))),
         ("voice-check.json".to_string(), pretty(&clean_check(&request.voice_check, &secrets, &names))),
-        ("decka.log".to_string(), log_tail(&[logs.join("decka.log.1"), logs.join("decka.log")], &secrets, &names).into_bytes()),
+        ("decka.log".to_string(), log_tail(&[logs.join("decka.log.1"), logs.join("decka.log")], &secrets, &names, since).into_bytes()),
     ];
     if let Some(path) = &request.voice_log {
-        files.push(("voice.log".to_string(), log_tail(std::slice::from_ref(path), &secrets, &names).into_bytes()));
+        files.push(("voice.log".to_string(), log_tail(std::slice::from_ref(path), &secrets, &names, since).into_bytes()));
     }
     files
 }
@@ -341,9 +393,14 @@ pub fn build(agent: &Agent, request: &Request, at: &Local) -> Vec<(String, Vec<u
 /// Writes `decka-report-<date>-<time>.zip` into `request.out_dir`; an earlier report of the same minute is kept.
 pub fn save(agent: &Agent, request: &Request) -> Result<PathBuf, String> {
     let at = Local::now();
-    let bytes = crate::zipfile::write(&build(agent, request, &at), &at).map_err(|e| e.to_string())?;
+    pack(&build(agent, request, &at), &request.out_dir, &at)
+}
+
+/// The archive of files that were already built (and shown).
+pub fn pack(files: &[(String, Vec<u8>)], out_dir: &Path, at: &Local) -> Result<PathBuf, String> {
+    let bytes = crate::zipfile::write(files, at).map_err(|e| e.to_string())?;
     let stem = format!("decka-report-{:04}{:02}{:02}-{:02}{:02}", at.year, at.month, at.day, at.hour, at.minute);
-    write_new(&request.out_dir, &stem, "zip", &bytes)
+    write_new(out_dir, &stem, "zip", &bytes)
 }
 
 /// Writes a file that does not exist yet: `<stem>.<ext>`, else `<stem>-2.<ext>` and so on.
@@ -391,7 +448,10 @@ mod tests {
         assert_eq!(clean("INFO x: press open-my-bank device=ab12 remote=192.168.1.31:5000 id=3"), "INFO x: press <action> device=ab12 remote=192.168.x.x:5000 id=3");
         assert_eq!(clean("INFO decka_core::agent: system lock by Anna's phone"), "INFO decka_core::agent: system lock by <device>");
         assert_eq!(clean("1 device name=Anna's AirPods rate=48000"), "1 device name=… rate=48000");
-        assert_eq!(clean("WARN open C:\\Users\\Anna Smith\\notes.txt: denied"), "WARN open C:\\Users\\…\\notes.txt: denied");
+        assert_eq!(clean("WARN open C:\\Users\\Anna Smith\\notes.txt: denied"), "WARN open %USERPROFILE%\\notes.txt: denied");
+        assert_eq!(clean("WARN d:/Users/anna/a.log and C:\\\\Users\\\\anna\\\\b"), "WARN %USERPROFILE%/a.log and %USERPROFILE%\\\\b");
+        // The name of the Windows user, in any letter case.
+        assert_eq!(clean("INFO pipe SEITZ-1 and Seitz"), "INFO pipe <name>-1 and <name>");
         assert_eq!(clean("WARN webhook https://hooks.example.com/T00/B00 failed"), "WARN webhook https://… failed");
         assert_eq!(clean("WARN mail me@example.org and other@x.io in Kitchen box"), "WARN mail <hidden> and <email> in <hidden>");
         assert_eq!(clean("ERROR Не удается найти файл (os error 2)"), "ERROR … … … … (os error 2)");
@@ -399,6 +459,19 @@ mod tests {
         assert!(!clean("INFO x: can't open 'my secret plan.docx' today").contains("plan"));
         // What explains a problem stays.
         assert_eq!(clean("INFO decka_core::agent: listening on 0.0.0.0:9247"), "INFO decka_core::agent: listening on 0.0.0.0:9247");
+    }
+
+    #[test]
+    fn only_the_last_day_of_a_log_goes_in() {
+        assert_eq!(line_time("1970-01-02T00:00:01.5Z  INFO x"), Some(86_401));
+        assert_eq!(line_time("2026-11-30T00:00:00.000000Z WARN x"), Some(1_795_996_800));
+        assert_eq!(line_time("1795996800 stage listening"), Some(1_795_996_800));
+        assert_eq!(line_time("    at line 3"), None);
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("a.log");
+        std::fs::write(&file, "2026-11-28T10:00:00Z INFO old\n  more of the old\n2026-11-30T00:00:00Z INFO new\n  more of the new\n").unwrap();
+        let text = log_tail(&[file], &[], &[], 1_795_996_800 - 3600);
+        assert_eq!(text, "2026-11-30T00:00:00Z INFO new\n  more of the new\n");
     }
 
     #[test]

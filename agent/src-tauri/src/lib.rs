@@ -58,6 +58,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(tray::WindowOpening::default())
+        .manage(commands::ReportDraft::default())
         .manage(Arc::new(mini::Mini::default()))
         .on_window_event(|window, event| {
             // Closing the window destroys it (its WebView2 processes go with it); the app lives in the tray until "Quit".
@@ -158,6 +159,7 @@ pub fn run() {
             commands::voice_remove,
             commands::voice_redownload,
             commands::voice_self_check,
+            commands::preview_problem_report,
             commands::save_problem_report,
             commands::backup_export,
             commands::backup_preview,

@@ -39,10 +39,12 @@ async fn the_report_holds_no_token_password_or_blob() {
     let logs = decka_core::logging::logs_dir(dir.path());
     std::fs::create_dir_all(&logs).unwrap();
     let leaky = format!("old line\nINFO leak {api_token} {} {}\nINFO who {MAIL_USER}\nINFO end of the log\n", blobs[0], blobs[1]);
-    let many: String = (0..700).map(|i| format!("INFO filler number {i}\n")).collect();
+    let many: String = (0..decka_core::report::LOG_LINES + 200).map(|i| format!("INFO filler number {i}\n")).collect();
     std::fs::write(logs.join("decka.log"), format!("{many}{leaky}")).unwrap();
     let voice_log = dir.path().join("voice.log");
-    std::fs::write(&voice_log, format!("1 note {api_token}\n2 stage listening\n")).unwrap();
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+    let user = std::env::var("USERNAME").unwrap_or_else(|_| "decka-user".to_string());
+    std::fs::write(&voice_log, format!("{} stage of last week\n{now} note {api_token}\n{now} stage listening C:\\Users\\{user}\\x by {user}\n", now - 7 * 86_400)).unwrap();
 
     let out = tempfile::tempdir().unwrap();
     let request = decka_core::report::Request {
@@ -72,11 +74,17 @@ async fn the_report_holds_no_token_password_or_blob() {
         ("name of a mailbox", "Home box"),
         ("microphone name", "headset"),
         ("heard words", "words that were said"),
+        ("a line older than a day", "of last week"),
     ] {
         assert!(!text.contains(secret), "the report holds the {what}");
     }
     let log = String::from_utf8_lossy(&files[3].1).to_string();
     assert_eq!(log.lines().count(), decka_core::report::LOG_LINES);
     assert!(log.contains("end of the log") && !log.contains("filler number 3\n"));
+    // The name of the Windows user appears nowhere; its folder is named as Windows names it.
+    if user.len() >= 3 {
+        assert!(!text.to_lowercase().contains(&user.to_lowercase()), "the report holds the name of the user");
+    }
+    assert!(String::from_utf8_lossy(&files[4].1).contains("%USERPROFILE%\\x"));
     assert!(text.contains("\"state\": \"ready\"") && text.contains(env!("CARGO_PKG_VERSION")));
 }
