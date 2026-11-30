@@ -650,6 +650,20 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
   justify-content: flex-end;
 }
 
+/* The row of the hotkey (T38.2b): its field is wide and takes what the title leaves, the title keeps one line (a Japanese
+   title was squeezed into a column). Only this row: elsewhere long titles wrap. */
+.settings-row.row-hotkey {
+  grid-template-columns: minmax(140px, 1fr) minmax(0, auto);
+}
+.row-hotkey .settings-row-title {
+  white-space: nowrap;
+}
+.row-hotkey .settings-row-control,
+.row-hotkey .settings-row-control > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* Switch (40x22, knob 18, 150ms transition) */
 .settings-switch {
   position: relative;

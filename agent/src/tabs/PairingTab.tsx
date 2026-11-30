@@ -13,6 +13,8 @@ const fmtTime = (ms: number): string => new Date(ms).toLocaleString(locale());
 export default function PairingTab({ embedded = false }: { embedded?: boolean } = {}) {
   const [info, setInfo] = useState<PairingInfo | null>(null);
   const [remainingMs, setRemainingMs] = useState(0);
+  const [showUrl, setShowUrl] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
   const [expired, setExpired] = useState(false);
   const [pairedName, setPairedName] = useState<string | null>(null);
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
@@ -126,7 +128,22 @@ export default function PairingTab({ embedded = false }: { embedded?: boolean } 
             <div className="pair-info">
               <div className="pair-code">{fmtCode(info.code)}</div>
               <div className="muted">{t("pairing.expires", { s: Math.ceil(remainingMs / 1000) })}</div>
-              <code className="pair-url">{info.url}</code>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                <button type="button" className="link" onClick={() => setShowUrl((v) => !v)}>
+                  {showUrl ? t("m38.hide_link") : t("m38.show_link")}
+                </button>
+                <Button
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(info.url).then(() => {
+                      setCopiedUrl(true);
+                      window.setTimeout(() => setCopiedUrl(false), 1800);
+                    });
+                  }}
+                >
+                  {copiedUrl ? t("m38.copied") : t("m38.copy_link")}
+                </Button>
+              </div>
+              {showUrl && <code className="pair-url">{info.url}</code>}
               <p className="muted">
                 {t("pairing.scan_hint")}
               </p>

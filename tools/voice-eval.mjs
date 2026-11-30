@@ -244,7 +244,8 @@ async function queryModel(url, apiKey, prompt, dump) {
 
   const json = await res.json();
   const text = json.choices?.[0]?.message?.content || "{}";
-  return JSON.parse(text);
+  const answer = JSON.parse(text);
+  return { tool: answer.command ?? answer.tool, args: answer.input ?? answer.args };
 }
 
 function matchArgs(expected, actual) {

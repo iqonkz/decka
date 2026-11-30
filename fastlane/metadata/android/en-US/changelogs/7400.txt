@@ -1,0 +1,4 @@
+• Improved voice command understanding on unseen phrasing across all 11 languages, plus seek, window, mic, and help commands.
+• Clearer USB cable status on the PC Phone tab and collapsible link with Copy button in the pairing wizard.
+• Fixed Now Playing widget text spacing at compact heights.
+• Hardened connection limits and streaming checksum verification.

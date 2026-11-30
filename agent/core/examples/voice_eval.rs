@@ -51,6 +51,7 @@ fn context(lang: &str) -> Context {
         guarded: Vec::new(),
         show_desktop: None,
         without: None,
+        lists: Vec::new(),
     }
 }
 

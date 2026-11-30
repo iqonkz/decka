@@ -1598,4 +1598,11 @@ export const zh: Dictionary = {
   "m38.cmd_mic": "关闭麦克风",
   "m38.cmd_help": "你会做什么？",
   "m38.cmd_stop_reading": "别读了",
+  "m38.usb_connected": "手机已通过数据线连接",
+  "m38.usb_not_found": "未检测到数据线",
+  "m38.usb_hint": "若无 Wi-Fi，请用 USB 数据线连接手机并开启 USB 调试。",
+  "m38.show_link": "显示链接",
+  "m38.hide_link": "隐藏链接",
+  "m38.copy_link": "复制",
+  "m38.copied": "已复制",
 };

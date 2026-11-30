@@ -1633,4 +1633,11 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "m38.cmd_mic": "Выключи микрофон",
   "m38.cmd_help": "Что ты умеешь?",
   "m38.cmd_stop_reading": "Хватит читать",
+  "m38.usb_connected": "Телефон подключён кабелем",
+  "m38.usb_not_found": "Кабель не найден",
+  "m38.usb_hint": "Подключите телефон кабелем USB и включите отладку по USB, если нет Wi-Fi.",
+  "m38.show_link": "Показать ссылку",
+  "m38.hide_link": "Скрыть ссылку",
+  "m38.copy_link": "Копировать",
+  "m38.copied": "Скопировано",
 };

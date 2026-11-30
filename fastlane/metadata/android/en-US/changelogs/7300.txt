@@ -1,0 +1,4 @@
+• Phone UI polish: ≥44 px touch targets in landscape, cleaner bottom menu spacing, and hidden service scrollbars.
+• Updated all 11 interface languages with consistent terminology.
+• Clearer first-run wizard with app link, visible guide buttons, and background voice download status.
+• Stronger pairing security: single-device pairing per code and cleaner diagnostics report preview.

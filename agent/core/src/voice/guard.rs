@@ -21,6 +21,11 @@ pub enum Danger {
     Press,
     Remove,
     Forget,
+    /// T38.1: closing the window in front is asked for with a word for "window": "close Chrome" closes Chrome or nothing.
+    /// The same for a tab, and for taking something off a list.
+    Window,
+    Tab,
+    List,
 }
 
 /// The words a phrase has to have, in the languages of the interface. `*x`: `x` anywhere in the phrase (prefixes of
@@ -43,6 +48,9 @@ fn roots(danger: Danger) -> &'static [&'static str] {
             "enregistr", "réunion", "grav", "reunião", "reuniao", "*笔记", "*录音", "*记录", "*会议", "*メモ", "*録音", "*会議", "*ノート", "*नोट", "*रिकॉर्ड", "*मीटिंग", "*बैठक",
             "*ملاحظ", "*تسجيل", "*سجل", "*اجتماع", "*жазба", "*жазып", "*кездесу",
         ],
+        Danger::Window => &["*окн", "*окош", "window", "fenster", "ventana", "fenêtre", "fenetre", "janela", "*窗", "*ウィンドウ", "*ウインドウ", "*窓", "*विंडो", "*विन्डो", "*खिड़की", "*نافذ", "*شباك", "*شبّاك", "*терезе"],
+        Danger::Tab => &["*вкладк", "*вклатк", "tab", "pestaña", "pestana", "onglet", "aba$", "abas$", "guia$", "reiter", "*标签", "*页签", "*选项卡", "*网页", "*页面", "*タブ", "*ページ", "*टैब", "*تبويب", "*لسان", "*صفحة", "*қойынды", "*бет"],
+        Danger::List => &["*списк", "*список", "*перечн", "*перечен", "list", "liste", "lista", "*清单", "*列表", "*单子", "*リスト", "*一覧", "*सूची", "*लिस्ट", "*قائمة", "*لائحة", "*ليست", "*тізім"],
         Danger::Mode => &["*режим", "mode", "*modus", "modo", "*模式", "*モード", "*मोड", "*وضع", "күй"],
         Danger::Close => &[
             "*закр", "*выйд", "*выход", "*заверш", "*убер", "*выключ", "*выруб", "*прибей", "close", "quit", "exit", "kill", "shut", "end$", "schlie", "beend", "zumach", "mach", "cierr", "cerrar", "sal", "quita", "termina",
@@ -57,9 +65,11 @@ fn roots(danger: Danger) -> &'static [&'static str] {
             "supprim", "retir", "efface", "enlèv", "enlev", "raye", "barre", "vire", "remov", "apag", "tira", "tire", "exclu", "risc", "*删", "*去掉", "*划掉", "*移除", "*清除", "*清空", "*削除", "*消", "*外し", "*外す", "*हटा", "*मिटा", "*निकाल", "*काट",
             "*احذف", "*امسح", "*ازل", "*أزل", "*شيل", "*اشطب", "*امح", "*өшір", "*жой", "*алып таста", "*сыз",
         ],
+        // T38.1: forgetting is asked for with a word of forgetting or of memory; "delete" alone is for lists and files.
         Danger::Forget => &[
-            "*забуд", "*забыв", "*сотр", "*стер", "*удал", "*выкин", "forget", "delete", "erase", "remove", "vergiss", "vergess", "lösch", "olvid", "borra", "elimina", "oubli", "efface", "supprim", "esque", "esquec", "apag", "exclu", "remov",
-            "*忘", "*删", "*不要记", "*别记", "*忘れ", "*削除", "*消し", "*भूल", "*हटा", "*मिटा", "*انس", "*امسح", "*احذف", "*ұмыт", "*өшір", "*жой",
+            "*забуд", "*забыв", "*память", "*памяти", "*запомн", "*помни", "forget", "memor", "remember", "vergiss", "vergess", "vergiß", "gedächtnis", "gemerkt", "merk", "olvid", "memoria", "recuerd",
+            "oubli", "mémoire", "memoire", "souvien", "souven", "retenu", "esque", "esquec", "memória", "lembr", "*忘", "*记住", "*记忆", "*记得", "*记着", "*记的", "*記憶", "*覚え", "*भूल", "*याद", "*मेमोरी", "*स्मृति", "*انس", "*نسي", "*ذاكر",
+            "*تذكر", "*ұмыт", "*есте", "*жадыңнан", "*жадтан",
         ],
     }
 }
@@ -73,6 +83,21 @@ pub fn said(danger: Danger, phrase: &str) -> bool {
         (Some(part), _) => lower.contains(part),
         (None, Some(word)) => words.contains(&word),
         (None, None) => words.iter().any(|w| w.starts_with(r)),
+    })
+}
+
+/// T38.1: whether a phrase that removes something speaks of a list: it has a word for "list", or names a list the user
+/// has ("take the milk off the shopping"). "Remove the sticker from the car" is neither.
+pub fn list_meant(list: &str, phrase: &str, ctx: &Context) -> bool {
+    if said(Danger::List, phrase) {
+        return true;
+    }
+    let lower = phrase.to_lowercase();
+    ctx.lists.iter().chain(std::iter::once(&list.to_string()).filter(|l| ctx.lists.iter().any(|have| have.eq_ignore_ascii_case(l)))).any(|name| {
+        // A name is said with endings: its beginning is enough, at least four letters of it.
+        let name = name.to_lowercase();
+        let stem: String = name.chars().take(name.chars().count().saturating_sub(2).max(4)).collect();
+        !stem.is_empty() && lower.contains(&stem)
     })
 }
 
@@ -96,6 +121,14 @@ fn dangers(call: &ToolCall, ctx: &Context) -> Vec<Danger> {
 /// negates or asks (T36.4).
 pub fn refused(v: &Validated, phrase: &str, ctx: &Context, table: &Table) -> bool {
 
+    if match &v.call {
+        ToolCall::Window(super::winops::WindowOp::Close) => !said(Danger::Window, phrase),
+        ToolCall::UiAct { action: super::screenhelp::UiAction::CloseTab, .. } => !said(Danger::Tab, phrase),
+        ToolCall::ListRemove { list, .. } => !list_meant(list, phrase, ctx),
+        _ => false,
+    } {
+        return true;
+    }
     let d = dangers(&v.call, ctx);
     !d.is_empty() && (!d.iter().any(|d| said(*d, phrase)) || table.hedged(phrase))
 }
@@ -222,7 +255,7 @@ mod tests {
         let note = ("notes_record", json!({ "op": "start" }));
         let read = ("read_aloud", json!({}));
         // What the recognition may hand on when the table does not know the phrase.
-        let phrase = "Прочти это мне на колонках пожалуйста";
+        let phrase = "Зачитай-ка мне вон тот кусочек через динамики";
         for wrong in [&lock, &sleep, &note, &("mode_run", json!({ "name": "Рабочий стол" })), &("run_action", json!({ "id": "off" })), &("press_button", json!({ "label": "Спящий режим" }))] {
             let (s, calls, asked) = say("ru", &ctx, phrase, std::slice::from_ref(wrong));
             assert!(calls.is_empty() && !confirming(&s), "{wrong:?}: {s:?}");
@@ -393,6 +426,44 @@ mod tests {
         assert_eq!(calls, [ToolCall::MediaSeek { seconds: 15 }]);
         let (_, calls, _) = say("ru", &pc("ru"), "промотай чуть подальше", &[("media", json!({ "op": "next" }))]);
         assert!(calls.is_empty(), "{calls:?}");
+    }
+
+    /// T38.1: a removal needs a word for "list" or the name of a list the user has, by the table and by the model.
+    #[test]
+    fn a_removal_speaks_of_a_list() {
+        let mut ctx = pc("ru");
+        let remove = ("list_remove", json!({ "list": "машины", "item": "наклейку" }));
+        for phrase in ["удали наклейку из машины", "убери наклейку с машины"] {
+            let (s, calls, _) = say("ru", &ctx, phrase, &[remove.clone(), remove.clone()]);
+            assert!(calls.is_empty() && !confirming(&s), "{phrase}: {s:?}");
+        }
+        let (_, calls, asked) = say("ru", &ctx, "удали молоко из списка покупок", &[]);
+        assert_eq!((calls.len(), asked.len()), (1, 0), "{calls:?}");
+        ctx.lists = vec!["Покупки".into()];
+        let (_, calls, _) = say("ru", &ctx, "убери молоко из покупок", &[("list_remove", json!({ "list": "Покупки", "item": "молоко" }))]);
+        assert_eq!(calls.len(), 1, "{calls:?}");
+        // A tab is closed only when a tab is spoken of.
+        let tab = ("ui_act", json!({ "action": "close_tab" }));
+        let (s, calls, _) = say("ru", &pc("ru"), "закрой эту подсказку", &[tab.clone(), tab]);
+        assert!(calls.is_empty() && !confirming(&s), "{s:?}");
+    }
+
+    /// T38.1: the model may close the window only when the phrase speaks of a window.
+    #[test]
+    fn a_window_is_closed_only_for_a_phrase_about_a_window() {
+        let close = ("window", json!({ "op": "close" }));
+        let (_, calls, _) = say("ru", &pc("ru"), "закрывай уже это вот окошко", std::slice::from_ref(&close));
+        assert_eq!(calls, [ToolCall::Window(WindowOp::Close)]);
+        let (s, calls, _) = say("ru", &pc("ru"), "закрой-ка вот этот браузер", &[close.clone(), close]);
+        assert!(calls.is_empty() && !confirming(&s), "{s:?}");
+        for lang in ["en", "ru", "zh", "hi", "es", "ar", "fr", "pt", "de", "ja", "kk"] {
+            let table: serde_json::Value = serde_json::from_str(table_text(lang)).unwrap();
+            for intent in table["intents"].as_array().unwrap().iter().filter(|i| i["tool"] == "window" && i["args"]["op"] == "close") {
+                for pattern in intent["patterns"].as_array().unwrap() {
+                    assert!(said(Danger::Window, pattern.as_str().unwrap()), "{lang}: {pattern}");
+                }
+            }
+        }
     }
 
     /// Every command of the tables that is dangerous has the word the model would need for it.

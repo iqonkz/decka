@@ -685,6 +685,14 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                         s.phase = Phase::Thinking;
                         return (s, vec![Effect::AskLlm(text)]);
                     }
+                    // T38.1: a removal that speaks of no list is for the model to read.
+                    if intent.tool == "list_remove" {
+                        let list = intent.args.get("list").and_then(|l| l.as_str()).unwrap_or_default();
+                        if !super::guard::list_meant(list, &text, env.ctx) {
+                            s.phase = Phase::Thinking;
+                            return (s, vec![Effect::AskLlm(text)]);
+                        }
+                    }
                     // T38.2: an action of the user with this very name is meant, not the built-in command.
                     let built_in = matches!(intent.tool.as_str(), "mic" | "window" | "help") || intent.args.get("op").and_then(|v| v.as_str()) == Some("seek");
                     if let Some(own) = super::guard::named(&text, env.ctx, env.table).filter(|c| built_in && c.tool == "run_action") {
@@ -722,6 +730,14 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                             super::mic::log_line(&format!("command heard by sound: {}", raw.tool));
                         }
                         return proceed(s, resolved, now_ms, env, false);
+                    }
+                    // T38.1: the words tell the command; only one that can be done as it is, else the model reads it.
+                    if let Some(intent) = env.table.cue(&text) {
+                        let raw = RawCall { tool: intent.tool, args: serde_json::Value::Object(intent.args) };
+                        let elsewhere = raw.tool == "status" && env.table.names_other_place(&text, env.ctx.weather_place.as_deref());
+                        if !elsewhere && matches!(validate(&raw, env.ctx), Resolved::Ready(_)) {
+                            return resolve(s, &raw, now_ms, env, false);
+                        }
                     }
                     s.phase = Phase::Thinking;
                     (s, vec![Effect::AskLlm(text)])

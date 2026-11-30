@@ -4,6 +4,25 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.74.0 — 2026-11-30
+
+### Added
+- **New voice commands** in all 11 languages: wind the track ("skip forward 30 seconds", "a minute back"), maximize, minimize or close the window in front, switch the microphone off and on, "what can you do" (opens the list of phrases), "stop reading".
+- The USB line of the Phone page says whether a phone is connected by cable; the long pairing link is behind "Show link", with a copy button.
+
+### Changed
+- **Voice understands new wordings much better.** Many commands said in your own words are now done at once, without the model, and the model chooses the command more reliably. On phrases it was never prepared for, the share of right answers rose from 71–82 % to 81–88 % depending on the language, and wrong "dangerous" answers fell from 38 to 16 out of 1,505.
+- Something is taken off a list only when the phrase speaks of a list; a window or a tab is closed only when it is named; forgetting a fact needs a word like "forget" or "memory".
+- After a paused download the button says "Continue (… GB left)".
+
+### Security
+- At most 8 connections of one device and 64 together may wait for the handshake.
+- The checksum file of an update and its signature are read no further than 64 KB.
+
+### Fixed
+- On the phone, the "Now playing" widget of a small size no longer runs the title into the header.
+- German and Japanese labels of the settings.
+
 ## 0.73.0 — 2026-11-30
 
 ### Changed

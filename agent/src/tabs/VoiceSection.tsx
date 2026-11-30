@@ -366,7 +366,7 @@ export default function VoiceSection({
       {status.state === "ready" && (
         <>
           <Group>
-            <Row id="section-voice-hotkey" title={t("voice.hotkey")} description={t("voice.ready", { hotkey: formatChord(status.hotkey) })}>
+            <Row id="section-voice-hotkey" className="row-hotkey" title={t("voice.hotkey")} description={t("voice.ready", { hotkey: formatChord(status.hotkey) })}>
               <ChordField compact keys={status.hotkey}onChange={(keys) => void setConfig({ hotkey: keys })} />
             </Row>
 

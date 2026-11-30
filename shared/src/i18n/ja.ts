@@ -1598,4 +1598,11 @@ export const ja: Dictionary = {
   "m38.cmd_mic": "マイクをオフにして",
   "m38.cmd_help": "何ができるの？",
   "m38.cmd_stop_reading": "読むのをやめて",
+  "m38.usb_connected": "USB ケーブルで接続済み",
+  "m38.usb_not_found": "ケーブルが見つかりません",
+  "m38.usb_hint": "Wi-Fi が使えない場合は USB ケーブルで接続し、USB デバッグを有効にしてください。",
+  "m38.show_link": "リンクを表示",
+  "m38.hide_link": "リンクを隠す",
+  "m38.copy_link": "コピー",
+  "m38.copied": "コピーしました",
 };

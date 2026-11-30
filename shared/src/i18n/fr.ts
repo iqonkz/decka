@@ -1598,4 +1598,11 @@ export const fr: Dictionary = {
   "m38.cmd_mic": "Coupe le micro",
   "m38.cmd_help": "Que sais-tu faire ?",
   "m38.cmd_stop_reading": "Arrête de lire",
+  "m38.usb_connected": "Téléphone connecté par câble",
+  "m38.usb_not_found": "Câble introuvable",
+  "m38.usb_hint": "Branchez le téléphone en USB et activez le débogage USB si le Wi-Fi n'est pas disponible.",
+  "m38.show_link": "Afficher le lien",
+  "m38.hide_link": "Masquer le lien",
+  "m38.copy_link": "Copier",
+  "m38.copied": "Copié",
 };

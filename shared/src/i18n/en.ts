@@ -1609,4 +1609,11 @@ export const en = {
   "m38.cmd_mic": "Mute the microphone",
   "m38.cmd_help": "What can you do?",
   "m38.cmd_stop_reading": "Stop reading",
+  "m38.usb_connected": "Phone connected by cable",
+  "m38.usb_not_found": "Cable not found",
+  "m38.usb_hint": "Connect your phone with a USB cable and turn on USB debugging if Wi-Fi is unavailable.",
+  "m38.show_link": "Show link",
+  "m38.hide_link": "Hide link",
+  "m38.copy_link": "Copy",
+  "m38.copied": "Copied",
 } as const;

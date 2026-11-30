@@ -13,6 +13,7 @@ pub mod calc;
 pub mod check;
 pub mod clipboard;
 pub mod context;
+pub mod cues;
 pub mod dictation;
 pub mod duck;
 pub mod endpoint;

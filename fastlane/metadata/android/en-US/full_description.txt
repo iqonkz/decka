@@ -7,6 +7,12 @@ Key features:
 • Local Voice Assistant: push-to-talk from your phone or hands-free "Decka" wake word on PC — runs locally on your hardware with no cloud tracking.
 • Dictation & Meeting Notes: dictate text directly into the active Windows field or record local Markdown meeting notes.
 • Custom Looks: 4 themes (AMOLED, Studio, Material, Glass), portrait and landscape layouts, custom icons, and 11 interface languages.
-• Private by Design: pairs directly with your PC via QR code over your local network. Only optional features you enable (weather, calendar, lyrics, update checks, model downloads) access the internet.
+• Private by Design: pairs directly with your PC via QR code over your local network.
+
+What goes online (and zero telemetry):
+• Update checks (enabled by default, checks GitHub releases once every 24h, no auto-install).
+• Optional integrations only when you configure/enable them: Weather (Open-Meteo), Calendar (your ICS feed), Song Lyrics (lrclib.net, off by default), Mail (your IMAP server), Home Assistant, Twitch, YouTube, and Webhooks.
+• Voice models and espeak-ng phonemizer (downloaded only when you explicitly click Download).
+• Zero telemetry, analytics, or cloud accounts.
 
 Requires the free Decka desktop agent running on Windows 10/11.
