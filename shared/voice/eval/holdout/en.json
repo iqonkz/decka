@@ -1,0 +1,971 @@
+[
+  {
+    "say": "hey could you resume the music please it went quiet",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "hold on pause the track for a second someone is calling",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "skip forward to the next song please",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "go back to the previous song i liked that one",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mix up the playlist order please",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "keep playing this song on loop",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "jump ahead 30 seconds in this song",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "rewind 15 seconds i missed that line",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": -15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "fast foward 45 seconds please",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 45
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "can you boost the audio a bit i can barely hear",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "drop the sound level slightly please",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "kill the audio on this pc right now",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "put speaker volume at 65 percent",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 65
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "bring up the song words on screen",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "stretch this window to fill the whole screen",
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "shrink this active window down to the taskbar",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "shut this current window i am done with it",
+    "tool": "window",
+    "args": {
+      "op": "close"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "clear away everything and show my desktop",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "toss this window over to my second display",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "tell me which screen has focus right now",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "bring google chrome back to the front",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "shut down notepad completely",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "i need to do some quick math start calculator",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "fire up google chrome so i can check a site",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "show me my folders in windows explorer",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "pop open a blank notepad window",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "head into windows system settings please",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "pc is lagging open task manager",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "pull up telegram i got a message",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "fire up spotify for me",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "open github dot com in my browser",
+    "tool": "open_site",
+    "args": {
+      "domain": "github.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "look up on google how to make sourdough bread",
+    "tool": "web_search",
+    "args": {
+      "query": "how to make sourdough bread",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "search youtube for mechanical keyboard review",
+    "tool": "web_search",
+    "args": {
+      "query": "mechanical keyboard review",
+      "site": "youtube"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "stepping away from the desk lock the pc please",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "put the workstation to sleep for now",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "grab a screenshot of the entire display",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "capture just the active window please",
+    "tool": "screenshot",
+    "args": {
+      "area": "window"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "switch windows into dark appearance",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mute my microphone right away",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "unmute my mic i am ready to talk",
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "toggle the microphone state please",
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "myk mute please",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "hey what time is it right now on the clock",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "remind me what date it is today",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "do i need a jacket outside right now",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "give me tomorrow's weather forecast",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "how hard is the processor working right now",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "check how much ram is left free",
+    "tool": "status",
+    "args": {
+      "topic": "ram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "how much battery charge is left",
+    "tool": "status",
+    "args": {
+      "topic": "battery"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "show me which apps are hogging memory",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "good morning give me a quick summary of my day",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "what meetings are on my schedule today",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "when is my next call coming up",
+    "tool": "calendar",
+    "args": {
+      "when": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "what is 145 multiplied by 12",
+    "tool": "calc",
+    "args": {
+      "expr": "145*12"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "count down 5 minutes for my tea",
+    "tool": "timer",
+    "args": {
+      "minutes": 5,
+      "label": "tea"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "remind me in 20 minutes to check the oven",
+    "tool": "remind",
+    "args": {
+      "text": "check the oven",
+      "inMinutes": 20
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "every weekday at 08:30 remind me to stretch",
+    "tool": "remind",
+    "args": {
+      "text": "stretch",
+      "time": "08:30",
+      "repeat": "weekdays"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "list all my active reminders please",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "put bread and cheese on the groceries list",
+    "tool": "list_add",
+    "args": {
+      "list": "groceries",
+      "item": "bread and cheese"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "show what is in my groceries list",
+    "tool": "list_show",
+    "args": {
+      "list": "groceries"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "store in memory that my parking spot is 14B",
+    "tool": "memory_add",
+    "args": {
+      "text": "parking spot is 14B"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "we are starting the call record a meeting note",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "type out what i say with voice dictation",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "could you read this highlighted paragraph aloud",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "enough reading stop talking now please",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "translate this highlighted text into german",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "de"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "clean up any typos in this paragraph",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "make this selected text way shorter",
+    "tool": "text_transform",
+    "args": {
+      "op": "shorter"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "tell me what is shown in this active window",
+    "tool": "screen_ask",
+    "args": {
+      "question": "what is in this window"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "highlight the send button on my screen",
+    "tool": "find_on_screen",
+    "args": {
+      "query": "send"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "scroll back up the page a bit",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "click the save button on screen",
+    "tool": "ui_act",
+    "args": {
+      "action": "click",
+      "target": "save"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "walk me through changing desktop wallpaper",
+    "tool": "guide",
+    "args": {
+      "goal": "change desktop wallpaper"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "switch the deck over to the streaming page",
+    "tool": "go_page",
+    "args": {
+      "name": "Streaming"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "trigger the obs record button on my deck",
+    "tool": "press_button",
+    "args": {
+      "label": "obs record"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "activate my work layout mode",
+    "tool": "mode_run",
+    "args": {
+      "name": "work"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "it is getting dark turn on the living room lamp",
+    "tool": "ha",
+    "args": {
+      "name": "living room lamp",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "roughly how far is the moon from earth",
+    "tool": "ask",
+    "args": {
+      "question": "how far is the moon from earth"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "what voice commands can you actually run",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "show me what you can do on this pc",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "watt can you do",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "type good morning everyone",
+    "tool": "type_text",
+    "args": {
+      "text": "good morning everyone"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "paste from clipboard now",
+    "tool": "paste_text",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "draft a polite reply to this email",
+    "tool": "text_transform",
+    "args": {
+      "op": "reply"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "repeat your last answer please",
+    "tool": "reply_action",
+    "args": {
+      "kind": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "next step of the guide please",
+    "tool": "guide_control",
+    "args": {
+      "kind": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "save current windows as editing mode",
+    "tool": "mode_save",
+    "args": {
+      "name": "editing"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "add a screenshot button to my deck",
+    "tool": "add_button",
+    "args": {
+      "name": "screenshot"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "chek cpu usage",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "opn telegram",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "tkae screenshot",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "shwo desktop",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "wat time is it",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "volum up",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "stop readng aloud",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "close this tab please",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "find next match on screen",
+    "tool": "find_on_screen",
+    "args": {
+      "next": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "how much disk space is used",
+    "tool": "status",
+    "args": {
+      "topic": "disk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "check my network speed",
+    "tool": "status",
+    "args": {
+      "topic": "network"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "what song is playing right now",
+    "tool": "status",
+    "args": {
+      "topic": "media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "hey do not shut down the computer i am still saving",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "please do not restart windows right now",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "never lock my screen while i am reading",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "do not put the pc to sleep yet",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "delete a word from my shopping list",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "forget what i just said do not save it",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "turn off monitor sleep in my thoughts",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "mute notifications for an hour",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "reload this browser tab",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "close that annoying popup banner",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "close only the current tab not the browser",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "turn off my microphone not the pc",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "turn off speaker sound",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "minimize this window without closing it",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "stop reading this text aloud",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "finish recording the meeting note",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "turn off the hallway lamp",
+    "tool": "ha",
+    "args": {
+      "name": "hallway lamp",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "switch windows to light theme",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "why does windows take long to shut down",
+    "tool": "ask",
+    "args": {
+      "question": "why does windows take long to shut down"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "translate forget about it to french",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "fr",
+      "text": "forget about it"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "turn off wifi on this laptop",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "disconnect bluetooth headphones",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "empty the recycle bin",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "clear browser image cache",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "cancel scheduled shutdown",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "do not delete anything from my memory",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  }
+]

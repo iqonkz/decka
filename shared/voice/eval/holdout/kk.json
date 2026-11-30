@@ -1,0 +1,939 @@
+[
+  {
+    "say": "тыңдашы әнді қайта қосып жіберші",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "кідірте тұршы маған қоңырау шалып жатыр",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "мына ән жалықтырды келесісіне ауыстыр",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "алдыңғы әуенді қайта қойшы өтінемін",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "плейлистті араластырып жіберші",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "осы әнді қайталап ойнай берсінші",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "тректі 30 секунд алға жылжытшы",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "15 секунд артқа шегіндірші естімей қалдым",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": -15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "даусын сәл көтерші естілмей тұр",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "тым қатты боп кетті ақырындатшы",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "компьютердің дыбысын мүлдем өшіріп таста",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "дыбыс деңгейін 65 пайызға қойшы",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 65
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ән сөзін экранға шығаршы",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "белсенді терезені бүкіл экранға жайып жібер",
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "мына терезені төменге жинап қойшы",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "осы терезені жаба салшы керек емес",
+    "tool": "window",
+    "args": {
+      "op": "close"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "барлық терезені жасырып жұмыс үстелін аш",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "мына терезені көрші мониторға көшіре сал",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "қай экранда тұрғанын айтып берші",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "google chrome терезесін алға шығар",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "блокнот бағдарламасын жауып таста",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "есептеу керек еді калькуляторды қосшы",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "интернетке кіру керек хромды аш",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "бумаларды қарау үшін өткізгішті аш",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "бірдеңе жазып алуға блокнот ашып бер",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "windows жүйе баптауларын ашшы",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "комп тежеліп тұр тапсырмалар диспетчерін қос",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "телеграмға хабарлама келді ме ашып қарашы",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "спотифай қолданбасын іске қосшы",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "браузерде github.com сайтын аш",
+    "tool": "open_site",
+    "args": {
+      "domain": "github.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "гуглдан нан пісіру рецептін іздеп берші",
+    "tool": "web_search",
+    "args": {
+      "query": "нан пісіру рецепті",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "үстелден тұрып кетем компьютерді құлыпта",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "компьютерді ұйқы режиміне жібере сал",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "бүкіл экранды суретке түсіріп алшы",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "тек белсенді терезенің скриншотын жаса",
+    "tool": "screenshot",
+    "args": {
+      "area": "window"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "көзім шаршады windows тақырыбын қараңғы қыл",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "тез арада микрофонымды өшіріп таста",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "микрофонды қайта қоса ғой сөйлеймін",
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "микрофон күйін ауыстыршы",
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "қазір сағат неше болды айтшы",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "бүгін айдың нешесі және қай күн",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "далада күн суық па ауа райын айт",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ертеңгі ауа райы болжамы қандай",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "процессор қанша пайызға жүктелген",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "жедел жадта қанша бос орын қалды",
+    "tool": "status",
+    "args": {
+      "topic": "ram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "батарея заряды қанша қалды",
+    "tool": "status",
+    "args": {
+      "topic": "battery"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "жадты қай бағдарлама көп жеп тұр",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "қайырлы таң бүгінгі күннің қысқаша сводкасын берші",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "бүгін күнтізбеде қандай кездесулер бар",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "келесі қоңырау қашан болады",
+    "tool": "calendar",
+    "args": {
+      "when": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "145 пен 12-ні көбейтсе қанша болады",
+    "tool": "calc",
+    "args": {
+      "expr": "145*12"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "шай қойдым 5 минутқа таймер қойшы",
+    "tool": "timer",
+    "args": {
+      "minutes": 5,
+      "label": "шай"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "20 минуттан кейін пешті тексеруді еске сал",
+    "tool": "remind",
+    "args": {
+      "text": "пешті тексеру",
+      "inMinutes": 20
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "барлық белсенді еске салғыштарды көрсетші",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "азық-түлік тізіміне нан мен ірімшік қос",
+    "tool": "list_add",
+    "args": {
+      "list": "азық-түлік",
+      "item": "нан мен ірімшік"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "азық-түлік тізімінде не бар көрсет",
+    "tool": "list_show",
+    "args": {
+      "list": "азық-түлік"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "тұрақ нөмірім 14Б деп есте сақтап қой",
+    "tool": "memory_add",
+    "args": {
+      "text": "тұрақ нөмірі 14Б"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "жиналыс басталды жазба жазуды қос",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "айтқанымды мәтін қылып терші диктовка",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "мына абзацты дауыстап оқып берші",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "жетер оқымашы тоқтат оқуды",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "мына мәтінді неміс тіліне аударшы",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "de"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "мәтіндегі қателерді түзетіп берші",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "осы мәтінді қысқартып берші",
+    "tool": "text_transform",
+    "args": {
+      "op": "shorter"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "мына терезеде не көрсетілген айтып бер",
+    "tool": "screen_ask",
+    "args": {
+      "question": "терезеде не бар"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "экраннан жіберу түймесін тауып берші",
+    "tool": "find_on_screen",
+    "args": {
+      "query": "жіберу"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "бетті жоғары қарай айналдыр",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сақтау түймесін басшы",
+    "tool": "ui_act",
+    "args": {
+      "action": "click",
+      "target": "сақтау"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "тұсқағазды қалай ауыстыруға болады нұсқау бер",
+    "tool": "guide",
+    "args": {
+      "goal": "тұсқағазды ауыстыру"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "панельдегі стрим бетіне өтші",
+    "tool": "go_page",
+    "args": {
+      "name": "Стриминг"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "жұмыс режимін іске қоса ғой",
+    "tool": "mode_run",
+    "args": {
+      "name": "жұмыс"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "қараңғы түсті қонақ бөлме шамын жақшы",
+    "tool": "ha",
+    "args": {
+      "name": "қонақ бөлме шамы",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "жерден айға дейін қанша шақырым",
+    "tool": "ask",
+    "args": {
+      "question": "жерден айға дейін қанша шақырым"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "қандай дауыс командаларын орындай аласың",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "мүмкіндіктеріңді көрсетші не істей аласың",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "қайырлы таң бәріне деп теріп бер",
+    "tool": "type_text",
+    "args": {
+      "text": "қайырлы таң бәріне"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "буферден мәтінді қойып жібер",
+    "tool": "paste_text",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "ағымдағы қойындыны жапшы",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "келесі талпынысты тапшы экраннан",
+    "tool": "find_on_screen",
+    "args": {
+      "next": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "дискіде қанша орын бос емес",
+    "tool": "status",
+    "args": {
+      "topic": "disk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "желі жылдамдығы қандай қазір",
+    "tool": "status",
+    "args": {
+      "topic": "network"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "қазір қандай ән ойнап тұр",
+    "tool": "status",
+    "args": {
+      "topic": "media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ертең қандай кездесулер бар",
+    "tool": "calendar",
+    "args": {
+      "when": "tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "осы орналасуды монтаж режимі деп сақта",
+    "tool": "mode_save",
+    "args": {
+      "name": "монтаж"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "панельге скриншот түймесін қос",
+    "tool": "add_button",
+    "args": {
+      "name": "скриншот"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "дисктің күйін тексерші",
+    "tool": "status",
+    "args": {
+      "topic": "disk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "келеси тректи қосшы",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "дыбысты каттырақ қылшы",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "калкуляторды ашып берші",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "скрин шот түсірші",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сағат неше болд",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "микрафонды өшірші",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "оқуды токтатшы",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "не истей аласын",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "телеграмды ашшы тез",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "спотифайды қосш",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "жұмыс үстелін көрсетш",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "компьютерді өшіре көрме файл сақтап жатырмын",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "қазір қайта жүктемеші өтінемін",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "мен оқып жатқанда экранды құлыптама",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "компты ұйқыға жіберме шайға кеттім",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "сатып алу тізімінен артық сөзді өшір",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "жаңа ғана айтқанымды ұмыт сақтама",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "хабарландыруларды бір сағатқа өшір",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "браузердегі осы бетті қайта жүкте",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "тек ағымдағы қойындыны жап браузерді емес",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "компьютерді емес микрофонды өшір",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "колонканың дыбысын өшір",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "терезені жаппай төменге жинай сал",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "оқуды тоқтатшы өтінемін",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "жиналыс жазбасын аяқта",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "дәліздегі шамды өшіріп таста",
+    "tool": "ha",
+    "args": {
+      "name": "дәліз шамы",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "жарық тақырыпқа ауыстыршы",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "windows неге баяу өшеді түсіндірші",
+    "tool": "ask",
+    "args": {
+      "question": "windows неге баяу өшеді"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "блютузды өшіре салшы",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "вайфайды ажыратшы",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "себетті тазалап таста",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "роутерді қайта қос",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "жоспарланған өшіруді болдырма",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "жадымнан ештеңе өшірме",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "осы баннерді жауып таста",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "қоңырауды оятқышты өшір",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "автоматты іске қосуды өшір",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  }
+]

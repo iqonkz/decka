@@ -1,0 +1,955 @@
+[
+  {
+    "say": "dis donc tu peux remettre la musique en route s'il te plaît",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "attends coupe la lecture deux secondes on m'appelle",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "zappe cette chanson passe à la suivante",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "reviens au morceau d'avant j'aimais bien",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mélange un peu toute la playlist",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "fais tourner ce morceau en boucle",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "avance de 30 secondes dans le morceau",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "reviens 15 secondes en arrière j'ai raté les paroles",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": -15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "pousse un peu le son on entend presque rien",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "diminue un petit peu le volume s'il te plaît",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "coupe complètement tout le son du pc",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "cale le volume exactement à 65 pour cent",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 65
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "montre moi les paroles de cette chanson",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "agrandis cette fenêtre sur tout l'écran",
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "réduis cette fenêtre dans la barre des tâches",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ferme cette fenêtre j'ai terminé avec",
+    "tool": "window",
+    "args": {
+      "op": "close"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "dégage tout et affiche le bureau",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "balance cette fenêtre sur mon deuxième écran",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "dis moi sur quel écran se trouve cette fenêtre",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "ramène google chrome au premier plan",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ferme complètement le bloc notes",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "j'ai un calcul à faire lance la calculatrice",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "démarre google chrome que j'aille sur un site",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "montre mes dossiers dans l'explorateur de fichiers",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ouvre un nouveau bloc notes vide",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "va dans les paramètres système de windows",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "le pc rame ouvre le gestionnaire des tâches",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "affiche telegram j'ai reçu un message",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "lance l'application spotify s'il te plaît",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "va sur github point com dans le navigateur",
+    "tool": "open_site",
+    "args": {
+      "domain": "github.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "cherche sur google comment faire du pain au levain",
+    "tool": "web_search",
+    "args": {
+      "query": "faire pain au levain",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "je m'absente verrouille l'ordinateur s'il te plaît",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mets la machine en veille maintenant",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "prends une capture de tout l'écran",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "capture seulement la fenêtre active",
+    "tool": "screenshot",
+    "args": {
+      "area": "window"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "passe windows en thème sombre",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "coupe mon microphone tout de suite",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "réactive mon micro je vais parler",
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "bascule l'état du micro",
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "dis moi quelle heure il est maintenant",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "on est quel jour et quelle date aujourd'hui",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "est ce qu'il faut une veste dehors",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "quel temps est prévu pour demain matin",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "à combien tourne le processeur en ce moment",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "combien de mémoire vive reste libre",
+    "tool": "status",
+    "args": {
+      "topic": "ram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "il reste combien de batterie",
+    "tool": "status",
+    "args": {
+      "topic": "battery"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "quelles applications consomment le plus de ram",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "bonjour fais moi un rapide résumé de ma journée",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "quelles réunions sont prévues aujourd'hui",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "c'est quand mon prochain appel",
+    "tool": "calendar",
+    "args": {
+      "when": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "combien font 145 multiplié par 12",
+    "tool": "calc",
+    "args": {
+      "expr": "145*12"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "lance un minuteur de 5 minutes pour le thé",
+    "tool": "timer",
+    "args": {
+      "minutes": 5,
+      "label": "thé"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "rappelle moi dans 20 minutes de vérifier le four",
+    "tool": "remind",
+    "args": {
+      "text": "vérifier le four",
+      "inMinutes": 20
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "montre tous mes rappels en cours",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "ajoute du pain et du fromage à la liste courses",
+    "tool": "list_add",
+    "args": {
+      "list": "courses",
+      "item": "pain et fromage"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "montre ce qu'il y a dans ma liste courses",
+    "tool": "list_show",
+    "args": {
+      "list": "courses"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "retiens que ma place de parking est 14B",
+    "tool": "memory_add",
+    "args": {
+      "text": "place de parking 14B"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "la réunion commence lance une note vocale",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "écris ce que je dis avec la dictée",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "lis moi ce paragraphe sélectionné à haute voix",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "arrête de lire tais toi s'il te plaît",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "traduis ce texte sélectionné en allemand",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "de"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "corrige les fautes d'orthographe là dedans",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "raccourcis ce paragraphe s'il te plaît",
+    "tool": "text_transform",
+    "args": {
+      "op": "shorter"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "décris moi ce qui est affiché dans cette fenêtre",
+    "tool": "screen_ask",
+    "args": {
+      "question": "quoi dans la fenêtre"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "trouve le bouton envoyer sur mon écran",
+    "tool": "find_on_screen",
+    "args": {
+      "query": "envoyer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "remonte un peu dans la page",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "clique sur le bouton enregistrer",
+    "tool": "ui_act",
+    "args": {
+      "action": "click",
+      "target": "enregistrer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "guide moi étape par étape pour changer le fond d'écran",
+    "tool": "guide",
+    "args": {
+      "goal": "changer fond d'écran"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "passe sur l'onglet streaming du deck",
+    "tool": "go_page",
+    "args": {
+      "name": "Streaming"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "active mon mode travail",
+    "tool": "mode_run",
+    "args": {
+      "name": "travail"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "il fait sombre allume le lampadaire du salon",
+    "tool": "ha",
+    "args": {
+      "name": "lampadaire salon",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "à quelle distance se trouve la lune de la terre",
+    "tool": "ask",
+    "args": {
+      "question": "distance terre lune"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "quelles commandes vocales connais tu",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "montre moi ce que tu sais faire",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "tape bonjour à tous",
+    "tool": "type_text",
+    "args": {
+      "text": "bonjour à tous"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "colle le contenu du presse papiers",
+    "tool": "paste_text",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "ferme juste l'onglet actuel",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "occurrence suivante sur l'écran",
+    "tool": "find_on_screen",
+    "args": {
+      "next": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "combien d'espace disque est utilisé",
+    "tool": "status",
+    "args": {
+      "topic": "disk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "quelle est la vitesse du réseau",
+    "tool": "status",
+    "args": {
+      "topic": "network"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "quel titre joue en ce moment",
+    "tool": "status",
+    "args": {
+      "topic": "media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "quelles réunions j'ai demain",
+    "tool": "calendar",
+    "args": {
+      "when": "tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "sauvegarde ces fenêtres en mode montage",
+    "tool": "mode_save",
+    "args": {
+      "name": "montage"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ajoute un bouton capture d'écran",
+    "tool": "add_button",
+    "args": {
+      "name": "capture"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "répète ta dernière réponse s'il te plaît",
+    "tool": "reply_action",
+    "args": {
+      "kind": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "étape suivante du guide",
+    "tool": "guide_control",
+    "args": {
+      "kind": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "rédige une réponse polie à ce mail",
+    "tool": "text_transform",
+    "args": {
+      "op": "reply"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "morço suivant",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "monte le sont",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ouvre calculatrisse",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "captur decran",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "kel heure est il",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "coupe le mikro",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "arete de lire",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "kess que tu sais faire",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "lance telegrame",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ouvre spotifay",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "montre le buro",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "n'éteins surtout pas le pc j'enregistre encore",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ne redémarre pas l'ordinateur maintenant",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ne verrouille pas l'écran pendant que je lis",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ne mets pas le pc en veille je reviens",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "supprime un mot de ma liste de courses",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "oublie ce que je viens de dire",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "coupe les notifications pendant une heure",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "actualise cette page web",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ferme juste l'onglet pas tout le navigateur",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "coupe mon micro pas l'ordinateur",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "coupe le son des haut parleurs",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "réduis cette fenêtre sans la fermer",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "arrête la lecture vocale tout de suite",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "termine l'enregistrement de la note",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "éteins la lumière du couloir",
+    "tool": "ha",
+    "args": {
+      "name": "lumière couloir",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "passe windows au thème clair",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "pourquoi windows met du temps à s'éteindre",
+    "tool": "ask",
+    "args": {
+      "question": "pourquoi windows s'éteint lentement"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "coupe le wifi du portable",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "déconnecte le casque bluetooth",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "vide la corbeille s'il te plaît",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "efface le cache du navigateur",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "annule l'extinction programmée",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "n'efface rien de ma mémoire",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ferme cette bannière publicitaire",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "coupe le réveil sur le téléphone",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "redémarre la box internet",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  }
+]

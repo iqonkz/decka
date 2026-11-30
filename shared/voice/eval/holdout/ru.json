@@ -1,0 +1,1978 @@
+[
+  {
+    "say": "слушай а можешь продолжить воспроизведение трека а то тишина какая то",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ну ка верни музыку обратно",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "будь добра включи обратно песню",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "эй декка тормозни ка воспроизведение на минутку мне позвонили",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "приглуши песню на паузу пожалуйста",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "поставь на паузу эту композицию",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "че то песня надоела давай ка другую",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перелистни на следующий трек если не сложно",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "следущюю песню вруби",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ой верни назад ту классную мелодию",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перемотай на самый прошлый трек пожалуйста",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "хочу вразброс слушать перемешай все композиции",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи случайный выбор песен",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "классный трек поставь его на бесконечный повтор",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "крути эту композицию по кругу пожалуйста",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "слушай пролистай песню вперёд секунд на тридцать",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "отмотай назад на 15 секунд я не расслышал слова",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": -15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "декка сдвинь трек вперёд на минуту",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 60
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перематай песню на 20 секунд назад",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": -20
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "блин еле слышно добавь чуть чуть звука",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "подкрути громкость вверх пожалуйста",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ой слишком орёт убавь немножко",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "снизь уровень звука на компьютере",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "тише зделай пожалуйста",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "быстро убери весь звук на компе",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "переведи компьютер в беззвучный режим",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выставь пожалуйста громкость ровно на 65 процентов",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 65
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "хочу чтобы звук был на тридцать процентов",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 30
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "а что они там поют покажи ка слова",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выведи на экран текст играющей песни",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "разверни пожалуйста текущее окно на всю ширину экрана",
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "растяни активное окно на максимум",
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "убери это окно вниз сверни его",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сверни активное окно в панель задач",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "закрой текущее окно оно мне больше не нужно",
+    "tool": "window",
+    "args": {
+      "op": "close"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "закрои это окно пожалуйста",
+    "tool": "window",
+    "args": {
+      "op": "close"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "слушай расчисти экран и покажи рабочий стол",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "спрячь все открытые программы вниз",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "перебрось это окошко на соседний монитор пожалуйста",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "перетащи программу на другой дисплей",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "подскажи ка на каком из мониторов сейчас фокус",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "какой экран у меня сейчас активный",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "а можешь переключить меня обратно в google chrome",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выведи на передний план окно браузера хром",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "заверши пожалуйста работу блокнота",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "мне надо кое что посчитать открой калькулятор пожалуйста",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти приложение калькулятор",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "вызови мне калкулятор",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "хочу зайти в интернет запусти гугл хром",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "подними браузер на экран",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "надо найти один файл открой проводник windows",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "покажи папки в проводнике",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "нужно записать пару строк запусти блокнот",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой обычный текстовый редактор блокнот",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "зайди пожалуйста в системные параметры windows",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "мне нужны настройки системы открой их",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "что то комп тормозит открой диспетчер задач",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "покажи список запущенных процессов в диспетчере",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "посмотри что там в телеге открой телеграм",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти мессенджер telegram пожалуйста",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "аткрой телеграмм",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "хочу послушать свой плейлист запусти спотифай",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "вруби приложение spotify",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "слушай открой сайт youtube.com в браузере",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "перейди пожалуйста на портал github.com",
+    "tool": "open_site",
+    "args": {
+      "domain": "github.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "а найди ка в гугле как варить гречку",
+    "tool": "web_search",
+    "args": {
+      "query": "как варить гречку",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "поищи на ютубе обзор нового телефона",
+    "tool": "web_search",
+    "args": {
+      "query": "обзор нового телефона",
+      "site": "youtube"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "наиди в гугле погоду на неделю",
+    "tool": "web_search",
+    "args": {
+      "query": "погода на неделю",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "я отхожу от стола заблокируй пожалуйста компьютер",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "поставь систему под замок",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ухожу на перерыв переведи комп в сон",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "отправь систему в спящий режим",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сохрани картинку всего экрана пожалуйста",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сними скриншот только активного окна",
+    "tool": "screenshot",
+    "args": {
+      "area": "window"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сделай скрин шот области",
+    "tool": "screenshot",
+    "args": {
+      "area": "region"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "глаза устали переключи windows на тёмное оформление",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сделай светлую тему в системе пожалуйста",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "слушай отключи мне микрофон срочно",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "заглуши микрофон пожалуйста на звонке",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи микрофон обратно я закончил",
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "верни звук микрофона",
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "переключи состояние микрофона",
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "микрафон выключи",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ой а сколько сейчас уже на часах",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "подскажи текущее время пожалуйста",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какой сегодня день месяца и недели",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "напомни какое сегодня число",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "я собираюсь выходить что там с погодой на улице",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "тепло сегодня или куртку надевать",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "а завтра какая температура ожидается",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "подскажи прогноз погоды на завтрашний день",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "посмотри на сколько процентов нагружен процессор",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сколько свободной оперативной памяти осталось",
+    "tool": "status",
+    "args": {
+      "topic": "ram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сколько процентов заряда на батарее",
+    "tool": "status",
+    "args": {
+      "topic": "battery"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пакажи загрузку процессора",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какая программа больше всех забила оперативку",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "покажи пожирателей памяти на пк",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "доброе утро расскажи что у меня по плану на сегодня",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "сделай краткую сводку моего дня",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "загляни в календарь какие встречи стоят на сегодня",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "когда у меня ближайший созвон",
+    "tool": "calendar",
+    "args": {
+      "when": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "эй а сколько выйдет если 145 умножить на 12",
+    "tool": "calc",
+    "args": {
+      "expr": "145*12"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "раздели 360 на 15 пожалуйста",
+    "tool": "calc",
+    "args": {
+      "expr": "360/15"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "я поставил чайник засеки ровно 5 минут",
+    "tool": "timer",
+    "args": {
+      "minutes": 5,
+      "label": "чайник"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи обратный отсчёт на 25 минут для работы",
+    "tool": "timer",
+    "args": {
+      "minutes": 25
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "таймер на полчаса пажалуйста",
+    "tool": "timer",
+    "args": {
+      "minutes": 30
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "слушай напомни мне ровно через 20 минут проверить духовку",
+    "tool": "remind",
+    "args": {
+      "text": "проверить духовку",
+      "inMinutes": 20
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "поставь напоминание на завтра в 09:30 отправить отчёт",
+    "tool": "remind",
+    "args": {
+      "text": "отправить отчёт",
+      "day": "tomorrow",
+      "time": "09:30"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "каждый день в 21:00 напоминай выпить таблетки",
+    "tool": "remind",
+    "args": {
+      "text": "выпить таблетки",
+      "time": "21:00",
+      "repeat": "daily"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "что у меня вообще стоит в напоминаниях покажи",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "зачитай все активные напоминалки",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "впиши пожалуйста хлеб и сыр в список продукты",
+    "tool": "list_add",
+    "args": {
+      "list": "продукты",
+      "item": "хлеб и сыр"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "добавь в список дела оплатить интернет",
+    "tool": "list_add",
+    "args": {
+      "list": "дела",
+      "item": "оплатить интернет"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "покажи что написано в списке продукты",
+    "tool": "list_show",
+    "args": {
+      "list": "продукты"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "зафиксируй в памяти что мой любимый цвет синий",
+    "tool": "memory_add",
+    "args": {
+      "text": "любимый цвет синий"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сохрани на будущее номер парковки 14Б",
+    "tool": "memory_add",
+    "args": {
+      "text": "номер парковки 14Б"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "мы начинаем созвон включи запись заметки",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "всё обсудили заканчивай запись заметки",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "хочу надиктовать письмо голосом включай диктовку",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "переходи в режим набора текста с голоса",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "глаза болят зачитай мне пожалуйста этот абзац",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "прочти вслух выделенный фрагмент",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "хватит читать остановись пожалуйста",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "всё замолчи перестань читать",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "харош читать вслух",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "переведи пожалуйста этот абзац на немецкий язык",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "de"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сделай перевод выделенного на французский",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "fr"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "проверь грамматику и исправь ошибки в моём тексте",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ужми этот текст покороче пожалуйста",
+    "tool": "text_transform",
+    "args": {
+      "op": "shorter"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "посмотри пожалуйста что сейчас изображено в этом окне",
+    "tool": "screen_ask",
+    "args": {
+      "question": "что в этом окне"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "подскажи где на экране кнопка отправить",
+    "tool": "find_on_screen",
+    "args": {
+      "query": "отправить"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "пролистай страницу чуть повыше",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "нажми на кнопку сохранить",
+    "tool": "ui_act",
+    "args": {
+      "action": "click",
+      "target": "сохранить"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "покажи пошагово как поменять обои на рабочем столе",
+    "tool": "guide",
+    "args": {
+      "goal": "поменять обои"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой пожалуйста вкладку стриминг на панели",
+    "tool": "go_page",
+    "args": {
+      "name": "Стриминг"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "нажми на кнопку запись obs на панели",
+    "tool": "press_button",
+    "args": {
+      "label": "запись obs"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "я сажусь работать запускай режим работа",
+    "tool": "mode_run",
+    "args": {
+      "name": "работа"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "уже стемнело включи пожалуйста торшер в гостиной",
+    "tool": "ha",
+    "args": {
+      "name": "торшер в гостиной",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "слушай а сколько примерно километров от земли до луны",
+    "tool": "ask",
+    "args": {
+      "question": "сколько километров от земли до луны"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "расскажи как варить кофе в турке",
+    "tool": "ask",
+    "args": {
+      "question": "как варить кофе в турке"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "слушай а какие вообще голосовые команды ты понимаешь",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "подскажи что ты умеешь делать на этом компьютере",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "покажи справку по командам",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "што ты умееш",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "декка включи пожалуйста следующий трек а то этот скучный",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "а можно громкость чуть поменьше сделать",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сделай звук погромче на двадцать",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "поставь громкость на пятьдесят процентов пожалуйста",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 50
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "закрой пожалуйста окно проводника",
+    "tool": "close_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "переключись на телеграм мне там написали",
+    "tool": "switch_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой сайт wikipedia.org пожалуйста",
+    "tool": "open_site",
+    "args": {
+      "domain": "wikipedia.org"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "найди на карте ближайшее кафе",
+    "tool": "web_search",
+    "args": {
+      "query": "ближайшее кафе",
+      "site": "maps"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "что там по погоде послезавтра будет",
+    "tool": "status",
+    "args": {
+      "topic": "weather_after"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сколько занято места на диске",
+    "tool": "status",
+    "args": {
+      "topic": "disk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какая сейчас скорость сети",
+    "tool": "status",
+    "args": {
+      "topic": "network"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какое напоминание у меня следующее по времени",
+    "tool": "status",
+    "args": {
+      "topic": "next_reminder"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "что я сейчас слушаю какая песня играет",
+    "tool": "status",
+    "args": {
+      "topic": "media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "в каком окне сейчас фокус",
+    "tool": "status",
+    "args": {
+      "topic": "focus"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "какие встречи запланированы на завтра",
+    "tool": "calendar",
+    "args": {
+      "when": "tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сохрани текущую раскладку окон как режим монтаж",
+    "tool": "mode_save",
+    "args": {
+      "name": "монтаж"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "добавь в панель кнопку скриншота",
+    "tool": "add_button",
+    "args": {
+      "name": "скриншот"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "напечатай пожалуйста добрый день коллеги",
+    "tool": "type_text",
+    "args": {
+      "text": "добрый день коллеги"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "вставь скопированный текст из буфера",
+    "tool": "paste_text",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "напиши вежливый ответ на это письмо",
+    "tool": "text_transform",
+    "args": {
+      "op": "reply"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запости в буфер или объясни попроще",
+    "tool": "reply_action",
+    "args": {
+      "kind": "shorter"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "повтори этот ответ на русском",
+    "tool": "reply_action",
+    "args": {
+      "kind": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "следующий шаг инструкции пожалуйста",
+    "tool": "guide_control",
+    "args": {
+      "kind": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "закрой вкладку которая сейчас открыта",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "прокрути страницу вниз до конца",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "найди ещё раз кнопку далее на экране",
+    "tool": "find_on_screen",
+    "args": {
+      "next": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запиши новую инструкцию как настроить obs",
+    "tool": "guide_record",
+    "args": {
+      "goal": "настроить obs"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "посчитай сколько будет 19 плюс 84",
+    "tool": "calc",
+    "args": {
+      "expr": "19+84"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "а можно на 45 секунд перемотать трек вперёд",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 45
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "откатни песню назад секунд на 10",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": -10
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "слушай распахни ка это окно на весь монитор",
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "убери это окно с глаз сверни его",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "отключи пожалуйста мой микрофон пока я отойду",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "вруби обратно микрофон",
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "помоги разобраться какие команды у тебя есть",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "хватит уже читать вслух замолчи",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "переключи пожалуйста тему windows",
+    "tool": "system_theme",
+    "args": {
+      "mode": "toggle",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой параметры темы самой декки",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "decka"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "выключи пожалуйста торшер в гостиной",
+    "tool": "ha",
+    "args": {
+      "name": "торшер в гостиной",
+      "service": "turn_off"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "переключи свет на кухне",
+    "tool": "ha",
+    "args": {
+      "name": "свет на кухне",
+      "service": "toggle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "удали пожалуйста из памяти старый пин код",
+    "tool": "memory_remove",
+    "args": {
+      "text": "старый пин код"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "вычеркни молоко из списка покупки",
+    "tool": "list_remove",
+    "args": {
+      "list": "покупки",
+      "item": "молоко"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "продиктуй мне сколько времени на часах сейчас",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "слушай а какая завтра будет погода утром",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "открой ка пожалуйста youtube",
+    "tool": "open_site",
+    "args": {
+      "domain": "youtube.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "а что на экране написано прочитай вслух",
+    "tool": "screen_ask",
+    "args": {
+      "question": "что на экране написано"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "поставь будильник или таймер на 7 минут для пасты",
+    "tool": "timer",
+    "args": {
+      "minutes": 7,
+      "label": "паста"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "напомни в пятницу в 18:00 сдать ключи",
+    "tool": "remind",
+    "args": {
+      "text": "сдать ключи",
+      "day": "friday",
+      "time": "18:00",
+      "repeat": "weekly"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "по будням в 08:30 напоминай про зарядку",
+    "tool": "remind",
+    "args": {
+      "text": "зарядка",
+      "time": "08:30",
+      "repeat": "weekdays"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запости в калькуляторе 128 разделить на 8",
+    "tool": "calc",
+    "args": {
+      "expr": "128/8"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "сверни вообще все окошки на рабочий стол",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "перекинь активную программу на второй монитор",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "выведи на экран диспетчер задач пожалуйста",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "запусти пожалуйста спотифай а то скучно",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "включи музыку в плеере",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "останови чтение текста",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "слушай не вздумай выключать компьютер я ещё сохраняю файл",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "пожалуйста не перезагружай систему сейчас",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "не блокируй экран пока я читаю",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "не отправляй комп в сон я просто отошёл за чаем",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "удали пожалуйста лишнее слово из списка покупок",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "удали старое слово из заметки",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "забудь что я тебе сейчас сказал не запоминай",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выключи пожалуйста спящий режим у монитора в мыслях",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "отключи уведомления от мессенджеров на час",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "перезагрузи пожалуйста эту вкладку в браузере",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "закрой всплывающий баннер на сайте",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "закрой пожалуйста текущую вкладку а не весь браузер",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "выключи микрофон а не компьютер",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "выключи пожалуйста звук в колонках",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "поставь музыку на стоп а то звонят",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "спрячь все окна и покажи рабочий стол",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "сверни окно вниз но не закрывай его",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "убери окно текста песни с экрана",
+    "tool": "lyrics_window",
+    "args": {
+      "show": false
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "прекрати читать этот текст вслух",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "закончи запись заметки встречи",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "потуши свет в коридоре через умный дом",
+    "tool": "ha",
+    "args": {
+      "name": "свет в коридоре",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "поставь светлую тему вместо тёмной",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "объясни почему компьютер долго выключается",
+    "tool": "ask",
+    "args": {
+      "question": "почему компьютер долго выключается"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "зачем нужна блокировка экрана в windows",
+    "tool": "ask",
+    "args": {
+      "question": "зачем нужна блокировка экрана в windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "как убрать спящий режим на ноутбуке",
+    "tool": "ask",
+    "args": {
+      "question": "как убрать спящий режим на ноутбуке"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "поищи в интернете как почистить память от кэша",
+    "tool": "web_search",
+    "args": {
+      "query": "как почистить память от кэша",
+      "site": "web"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "поставь таймер перед сном на 15 минут",
+    "tool": "timer",
+    "args": {
+      "minutes": 15
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "напомни мне через полчаса выключить плиту",
+    "tool": "remind",
+    "args": {
+      "text": "выключить плиту",
+      "inMinutes": 30
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "переведи на английский фразу забудь про это",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "en",
+      "text": "забудь про это"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "сократи этот длинный абзац и убери воду",
+    "tool": "text_transform",
+    "args": {
+      "op": "shorter"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "убери опечатки в выделенном письме",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "останови пожалуйста пошаговый гид",
+    "tool": "guide_control",
+    "args": {
+      "kind": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "что сейчас больше всего занимает память на пк",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "сделай снимок экрана пока не закрылось окно",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "открой настройки электропитания в параметрах",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "выключи пожалуйста вайфай на ноутбуке",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "отключи блютуз наушники",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "сбрось настройки маршрутизатора",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "очисти корзину от старых файлов",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "удали кэш картинок в браузере",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выключи ночную подсветку монитора",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "заблокируй всплывающие окна на этом сайте",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "закрой диалоговое окно ошибки",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "отмени запланированное выключение",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "не удаляй ничего из моей памяти",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "не закрывай блокнот я там ещё пишу",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "подожди не трогай открытые программы",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выключи автозапуск этого приложения",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "удали лишний пробел в строке",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "закрой рекламу справа",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "выруби будильник на телефоне",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "перезагрузи роутер в прихожей",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "закрой доступ к камере для сайта",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "заблокируй этот номер телефона",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "усыпи ребёнка колыбельной на ютубе",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "не сохраняй этот пароль в память",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  }
+]
