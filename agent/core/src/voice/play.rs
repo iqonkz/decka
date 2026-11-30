@@ -73,7 +73,13 @@ pub fn app_play(runner: &dyn ActionRunner, name: &str, program: &str, query: Opt
     if let Some(query) = query {
         let open = Action::Launch { name: name.to_string(), toggle_var: None, program: crate::installed::explorer(), args: Some(vec![spotify_uri(query)]), cwd: None, hidden: None };
         runner.run("voice", &open)?;
-        return Ok(if runner.media(&Step::FirstSpotify { program: program.to_string() }) { String::new() } else { search_opened() });
+        if !runner.media(&Step::FirstSpotify { program: program.to_string() }) {
+            return Ok(search_opened());
+        }
+        // The button of a track that plays already is its pause: after a moment the music is started again if so.
+        runner.media(&Step::WaitSite);
+        runner.media(&Step::PlayIn { program: program.to_string(), name: name.to_string() });
+        return Ok(String::new());
     }
     if !runner.media(&Step::IsRunning { program: program.to_string() }) {
         runner.run("voice", &open_action(name, program)?)?;
@@ -317,7 +323,8 @@ mod tests {
             let runner = RecordingRunner::new().answering("first_spotify", found).answering("first_video", found);
             let song = app_play(&runner, "Spotify", r"C:\Apps\Spotify.exe", Some("queen")).unwrap();
             let video = youtube_play(&runner, "lofi").unwrap();
-            assert_eq!(runner.calls(), ["voice", "media:first_spotify", "voice", "media:first_video"]);
+            let song_steps: &[&str] = if found { &["voice", "media:first_spotify", "media:wait_site", "media:play_in"] } else { &["voice", "media:first_spotify"] };
+            assert_eq!(runner.calls(), [song_steps, &["voice", "media:first_video"]].concat());
             for answer in [song, video] {
                 assert_eq!(status::decode(&answer).map(|a| a.0), reply.then_some(SEARCH_KEY), "found: {found}");
             }

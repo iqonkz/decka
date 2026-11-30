@@ -1367,8 +1367,9 @@ impl Host {
         let weak = Arc::downgrade(&self.inner);
         self.inner.wake.on_wake(Arc::new(move || {
             let Some(inner) = weak.upgrade() else { return };
-            let state = inner.driver().state();
-            if matches!(state.phase, Phase::Idle | Phase::Done(_) | Phase::Failed(_)) || state.follow.is_some_and(|f| !f.speaking) {
+            // T43.2: while a continuation is waited for the name is part of what is being recorded: starting again
+            // would cut off the beginning of the command.
+            if matches!(inner.driver().state().phase, Phase::Idle | Phase::Done(_) | Phase::Failed(_)) {
                 mic::log_line("wake word");
                 inner.dictation_request.store(false, Ordering::SeqCst);
                 inner.pressed(Pressed::Main);

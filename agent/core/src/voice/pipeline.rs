@@ -1191,7 +1191,7 @@ impl Driver {
         if sh.state.is_hearing() {
             match &mut sh.signal {
                 Some(signal) => {
-                    let mut samples: Vec<i16> = pcm.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]])).collect();
+                    let mut samples: Vec<i16> = pcm.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect();
                     signal.clean(&mut samples);
                     sh.audio.extend(samples.iter().flat_map(|s| s.to_le_bytes()));
                 }
