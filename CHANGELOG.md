@@ -4,6 +4,8 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.74.0 — 2026-11-30
+
 ### Added
 - **New voice commands** in all 11 languages: wind the track ("skip forward 30 seconds", "a minute back"), maximize, minimize or close the window in front, switch the microphone off and on, "what can you do" (opens the list of phrases), "stop reading".
 - The USB line of the Phone page says whether a phone is connected by cable; the long pairing link is behind "Show link", with a copy button.
