@@ -288,6 +288,8 @@ struct Slot {
     crashes: Mutex<Vec<u64>>,
     starting: AtomicBool,
     up: AtomicBool,
+    /// T37.1: this start of the server has answered a real request.
+    answered: AtomicBool,
     /// When the running start began, and how long the last successful one took (ms).
     since: Mutex<Option<Instant>>,
     last_load_ms: std::sync::atomic::AtomicU64,
@@ -405,6 +407,16 @@ impl Supervisor {
         let gap = self.inner.limits.lock().unwrap().gap;
         let long_ago = self.slot(server).failed_at.lock().unwrap().is_none_or(|t| t.elapsed() >= gap);
         self.failure_of(server).is_none_or(|f| f.timed_out && long_ago)
+    }
+
+    /// T37.1: the model has answered since it started. Until then an answer may take far longer: the first one after
+    /// installing compiles the programs of the video card.
+    pub fn llm_answered(&self) -> bool {
+        self.inner.llm.answered.load(Ordering::SeqCst)
+    }
+
+    pub fn note_llm_answer(&self) {
+        self.inner.llm.answered.store(true, Ordering::SeqCst);
     }
 
     /// The server answers requests now.
@@ -547,6 +559,7 @@ impl Supervisor {
         let result = match started {
             Ok(running) => {
                 let (stop, stop_rx) = watch::channel(false);
+                slot.answered.store(false, Ordering::SeqCst);
                 slot.up.store(true, Ordering::SeqCst);
                 self.spawn_monitor(server, port, key.clone(), running, stop_rx);
                 *live = Some(Live { port, key: key.clone(), stop });

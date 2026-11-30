@@ -1,0 +1,48 @@
+import { useEffect, useRef, useState } from "react";
+import { t, type VoiceStatus } from "@decka/shared";
+
+export interface Sample {
+  done: number;
+  at: number;
+}
+
+/** The time watched: long enough to smooth the jumps of a download, short enough to follow a change of speed. */
+const WINDOW_MS = 30_000;
+/** Before this much was watched the speed says nothing. */
+const SETTLE_MS = 5_000;
+
+/** Seconds left, from the bytes gained between two samples; `null` while it cannot be told. */
+export function secondsLeft(first: Sample, last: Sample, total: number): number | null {
+  const elapsed = last.at - first.at;
+  const gained = last.done - first.done;
+  if (elapsed < SETTLE_MS || gained <= 0 || total <= last.done) return null;
+  return Math.ceil(((total - last.done) * elapsed) / gained / 1000);
+}
+
+export function etaText(seconds: number | null): string {
+  if (seconds === null) return "";
+  return seconds < 60 ? t("m37.eta_under_minute") : t("m37.eta_minutes", { n: Math.ceil(seconds / 60) });
+}
+
+/** T37.1: "About 4 min left" under the progress of the voice download; empty until the speed is known. */
+export function useDownloadEta(status: VoiceStatus | null | undefined): string {
+  const samples = useRef<Sample[]>([]);
+  const [text, setText] = useState("");
+  const progress = status?.state === "downloading" ? status.progress : undefined;
+  const done = progress?.done;
+  const total = progress?.total;
+
+  useEffect(() => {
+    if (done === undefined || total === undefined) {
+      samples.current = [];
+      setText("");
+      return;
+    }
+    const at = Date.now();
+    const kept = samples.current.filter((s) => at - s.at <= WINDOW_MS && s.done <= done);
+    samples.current = [...kept, { done, at }];
+    setText(etaText(secondsLeft(samples.current[0]!, { done, at }, total)));
+  }, [done, total]);
+
+  return text;
+}

@@ -18,6 +18,17 @@ pub const MAX_TOKENS: u32 = 256;
 pub const TEMPERATURE: f64 = 0.1;
 /// A phrase is short; a model that has not answered in this time is not going to.
 pub const ASK_TIMEOUT: Duration = Duration::from_secs(20);
+/// T37.1: the limit of the first answer of a started model. On a newly installed PC it took more than 20 s (the video
+/// card compiles its programs once), and the first question ended with "Something went wrong".
+pub const FIRST_ASK_TIMEOUT: Duration = Duration::from_secs(90);
+
+pub fn ask_limit(answered: bool) -> Duration {
+    if answered {
+        ASK_TIMEOUT
+    } else {
+        FIRST_ASK_TIMEOUT
+    }
+}
 /// The longest `say` kept (PROTOCOL.md 3: `reply` <= 300).
 pub const MAX_SAY: usize = 300;
 const MAX_NAME: usize = 60;
@@ -438,7 +449,11 @@ pub fn parse_completion(body: &str) -> Option<(RawCall, Option<String>)> {
 
 /// Asks the server at `port`. Any failure (no answer, an error status, unreadable text) is `None`.
 pub async fn ask_at(port: u16, key: &str, text: &str, ctx: &Context, lang: &str) -> Option<(RawCall, Option<String>)> {
-    let client = reqwest::Client::builder().timeout(ASK_TIMEOUT).build().ok()?;
+    ask_within(port, key, text, ctx, lang, ASK_TIMEOUT).await
+}
+
+async fn ask_within(port: u16, key: &str, text: &str, ctx: &Context, lang: &str, limit: Duration) -> Option<(RawCall, Option<String>)> {
+    let client = reqwest::Client::builder().timeout(limit).build().ok()?;
     let answer = client
         .post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
         .bearer_auth(key)
@@ -459,7 +474,10 @@ pub async fn ask_at(port: u16, key: &str, text: &str, ctx: &Context, lang: &str)
 /// The AI path of the host: starts the servers when they are not running, then `ask_at`.
 pub async fn ask(sup: &Supervisor, lang: &str, text: &str, ctx: &Context) -> Option<(RawCall, Option<String>)> {
     let (port, key) = sup.ensure_llm().await.map_err(|f| tracing::warn!("voice model: {}", f.detail)).ok()?;
-    let answer = ask_at(port, &key, text, ctx, lang).await;
+    let answer = ask_within(port, &key, text, ctx, lang, ask_limit(sup.llm_answered())).await;
+    if answer.is_some() {
+        sup.note_llm_answer();
+    }
     sup.touch();
     answer
 }

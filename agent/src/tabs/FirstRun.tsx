@@ -12,6 +12,8 @@ import { Group, PageHeader, Row } from "../ui/SettingsGroup";
 import PairingTab from "./PairingTab";
 import { formatHardware } from "./VoiceSection";
 import { voiceErrorCopy } from "./voiceM28Types";
+import { useDownloadEta } from "./downloadEta";
+import { formatChord } from "../editor/addButton";
 
 export const WIZARD_KEY = "decka.wizard.done.v1";
 
@@ -126,6 +128,19 @@ export default function FirstRun({
     }
   }
 
+  const eta = useDownloadEta(voice);
+  const progress = (n: number | undefined) => ((n ?? 0) / 1e9).toFixed(1);
+  // T37.1: the last step says what is true now: how to talk, that the download still runs, or that voice is off.
+  const doneHint = !voice
+    ? ""
+    : voice.state === "ready" || voice.state === "loading"
+      ? t("m37.how_to_talk", { hotkey: formatChord(voice.hotkey) })
+      : voice.state === "downloading"
+        ? [
+            t("m37.done_downloading", { done: progress(voice.progress?.done), total: voice.progress ? progress(voice.progress.total) : voice.downloadGb.toFixed(1) }),
+            eta,
+          ].filter(Boolean).join(" ")
+        : t("m37.done_voice_off");
   const titles = [t("wizard.title_pair"), t("m31.wizard_voice_title"), t("m31.wizard_done_title")];
   const downloadSize = voice ? voice.downloadGb.toFixed(1) : "";
   const phrases = [t("m31.wizard_phrase_1"), t("m31.wizard_phrase_2"), t("m31.wizard_phrase_3")];
@@ -214,6 +229,7 @@ export default function FirstRun({
                       done: voice.progress ? (voice.progress.done / 1e9).toFixed(1) : "0.0",
                       total: voice.progress ? (voice.progress.total / 1e9).toFixed(1) : downloadSize,
                     })}
+                    {eta && ` · ${eta}`}
                   </p>
                   <div className="progress-bar">
                     <div
@@ -227,10 +243,14 @@ export default function FirstRun({
                       }}
                     />
                   </div>
+                  <p style={{ marginTop: 10, marginBottom: 0 }}>{t("m37.download_background")}</p>
                   <div style={{ marginTop: 12 }}>
                     <Button disabled={busy} onClick={() => void runVoice("voice_cancel")}>
-                      {t("common.cancel")}
+                      {t("m37.pause_download")}
                     </Button>
+                    <p className="muted" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>
+                      {t("m37.download_kept")}
+                    </p>
                   </div>
                 </div>
               ) : voice.state === "loading" ? (
@@ -262,7 +282,7 @@ export default function FirstRun({
 
         {step === 2 && (
           <div className="wizard-body">
-            <PageHeader icon="check-circle" title={t("m31.wizard_done_title")} subtitle={t("m31.wizard_done_hint")} />
+            <PageHeader icon="check-circle" title={t("m31.wizard_done_title")} subtitle={doneHint} />
             <Group>
               {phrases.map((phrase, idx) => (
                 <Row key={idx} icon="chats-circle" title={`«${phrase}»`} />

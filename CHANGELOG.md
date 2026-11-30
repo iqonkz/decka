@@ -4,6 +4,16 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## Unreleased
+
+### Changed
+- **First start made clearer.** The phone step links to the page with the app, the guide's buttons stay in sight, the voice step shows the time left and says that the download runs in the background (it can be paused and continues later), and the last step says what is true: how to talk to Decka, that voice is still downloading, or that it is off.
+- Right after the voice download the helpers start once in the background, and the first answer of a started model may take longer: on a new installation the first question could fail with "Something went wrong".
+
+### Fixed
+- The tips of the button editor no longer cover the buttons of the first-start guide.
+- The size of the voice download is shown rounded.
+
 ## 0.72.0 — 2026-11-29
 
 ### Added

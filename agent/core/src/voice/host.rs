@@ -48,6 +48,14 @@ pub fn watchdog_ms(phase: &Phase) -> u64 {
         _ => WATCHDOG_MS,
     }
 }
+
+/// `watchdog_ms`, with the longer wait for the first answer of a started model (T37.1).
+pub fn stage_limit_ms(phase: &Phase, model_answered: bool) -> u64 {
+    match phase {
+        Phase::Thinking if !model_answered => super::llm::FIRST_ASK_TIMEOUT.as_millis() as u64 + 5_000,
+        _ => watchdog_ms(phase),
+    }
+}
 /// The decisions of this many requests after the start are written to `voice.log`.
 const LOGGED_FIRST: usize = 5;
 /// A press or a click that arrives sooner than this after the start of a PC recording cannot end it.
@@ -711,6 +719,8 @@ struct Inner {
     tables: Mutex<HashMap<String, Arc<Table>>>,
     installed: Mutex<Vec<InstalledApp>>,
     sink_on: AtomicBool,
+    /// The voice package was being downloaded at the last change of status (T37.1).
+    downloading: AtomicBool,
     tracker: Mutex<Tracker>,
     /// Dictation (DATA_MODEL.md 13.1): the settings and whether the running request is a dictation.
     dictation: Mutex<DictationSettings>,
@@ -798,6 +808,7 @@ impl Host {
             tables: Mutex::new(HashMap::new()),
             installed: Mutex::new(Vec::new()),
             sink_on: AtomicBool::new(false),
+            downloading: AtomicBool::new(false),
             tracker: Mutex::new(Tracker::default()),
             dictation: Mutex::new(dictation),
             dictation_request: AtomicBool::new(false),
@@ -884,10 +895,29 @@ impl Host {
         host
     }
 
+    /// T37.1: right after a download the helpers start once and the model answers once, in the background. The first
+    /// start of a new package takes up to a minute (the video card compiles its programs); it should not be the first
+    /// phrase of the user. The helpers leave the memory by the usual setting.
+    fn prepare(&self) {
+        let inner = self.inner.clone();
+        self.inner.handle.spawn(async move {
+            let (lang, (_, ctx)) = (inner.language(), Ports::env(&*inner));
+            let sup = inner.service.supervisor().clone();
+            if sup.ensure_started().await.is_ok() {
+                super::llm::ask(&sup, lang, "what time is it", &ctx).await;
+            }
+        });
+    }
+
     /// Every change of the status of voice control: connects or disconnects the phones and the hotkey, sets `voice.ready`.
     pub fn on_status(&self, status: &VoiceStatus) {
         let inner = &self.inner;
         let on = is_on(status);
+        if status.state == VoiceState::Downloading {
+            inner.downloading.store(true, Ordering::SeqCst);
+        } else if inner.downloading.swap(false, Ordering::SeqCst) && status.state == VoiceState::Ready {
+            self.prepare();
+        }
         if inner.sink_on.swap(on, Ordering::SeqCst) != on {
             let sink: Option<Arc<dyn super::PhoneSink>> = on.then(|| Arc::new(inner.driver().clone()) as Arc<dyn super::PhoneSink>);
             inner.agent.voice().set_sink(sink);
@@ -1636,9 +1666,8 @@ impl CheckPorts for HostCheck {
         let (sup, lang) = (self.inner.service.supervisor().clone(), self.inner.language());
         Box::pin(async move {
             // Starting it waits for `/health`.
-            let (port, secret) = sup.ensure_llm().await.map_err(|f| StepError::reason(f.reason))?;
-            let answer = super::llm::ask_at(port, &secret, &phrase, &ctx, lang).await;
-            sup.touch();
+            sup.ensure_llm().await.map_err(|f| StepError::reason(f.reason))?;
+            let answer = super::llm::ask(&sup, lang, &phrase, &ctx).await;
             answer.map(|(call, _)| call).ok_or_else(|| StepError::text(msg::DIDNT_GET, Some(key::DIDNT_GET)))
         })
     }
@@ -2207,7 +2236,7 @@ impl Ports for Inner {
         let seen = self.changes.fetch_add(1, Ordering::SeqCst) + 1;
         if matches!(info.state, "listening" | "loading" | "recognizing" | "thinking") {
             let (driver, changes) = (self.driver().clone(), self.changes.clone());
-            let wait = watchdog_ms(&state.phase);
+            let wait = stage_limit_ms(&state.phase, self.service.supervisor().llm_answered());
             mic::log_line(&format!("stage {} watchdog={}s pill={}ms", info.state, wait / 1000, shown.elapsed().as_millis()));
             std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_millis(wait));
@@ -2248,6 +2277,16 @@ impl Ports for Inner {
 mod tests {
     use super::*;
     use crate::model::SystemOp;
+
+    #[test]
+    fn the_first_answer_of_a_started_model_gets_longer() {
+        use crate::voice::llm::{ask_limit, ASK_TIMEOUT, FIRST_ASK_TIMEOUT};
+        assert_eq!((stage_limit_ms(&Phase::Thinking, true), ask_limit(true)), (20_000, ASK_TIMEOUT));
+        assert_eq!(ask_limit(false), FIRST_ASK_TIMEOUT);
+        // The watchdog is only the backstop of the request.
+        assert!(stage_limit_ms(&Phase::Thinking, false) > FIRST_ASK_TIMEOUT.as_millis() as u64);
+        assert_eq!(stage_limit_ms(&Phase::Listening, false), watchdog_ms(&Phase::Listening));
+    }
 
     /// T35.6: a request that finds the model starting says "loading", waits for it past any 20 s of its own and gets the
     /// answer.

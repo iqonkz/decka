@@ -1186,7 +1186,14 @@ select.settings-select,
 .wizard-search { margin-bottom: 4px; }
 .wizard-apps-group { padding: 8px 16px; margin-bottom: 0; }
 .wizard-step { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
-.wizard-actions { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+/* T37.1: the buttons stay in sight when a step is taller than the window. */
+.wizard-actions { position: sticky; bottom: -28px; z-index: 2; margin: 8px 0 -28px; padding: 14px 0 28px; border-top: 1px solid var(--border); background: var(--bg); }
+.wizard-card > * { flex-shrink: 0; }
+/* The tips of the editor wait until the first-run guide is gone: they covered its buttons. */
+body:has(.wizard) .editor-tip { display: none; }
+.pair-get-app { margin: 0; }
+/* With the code on screen the greeting leaves its place to the QR: the whole code must be in sight to be scanned. */
+.wizard-card:has(.pair-box) .wizard-hero { display: none; }
 
 /* Layout editor (T13.9): a phone-shaped preview with drag and drop, a palette on the left */
 .editor { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: start; }

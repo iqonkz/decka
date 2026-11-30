@@ -109,6 +109,16 @@ export default function PairingTab({ embedded = false }: { embedded?: boolean } 
       {!embedded && <h2>{t("pairing.title")}</h2>}
       {error && <Banner kind="error">{error}</Banner>}
 
+      {/* T37.1: a newcomer has no app yet; the pairing screen is where they look for it. */}
+      {devices.length === 0 && (
+        <p className="muted pair-get-app">
+          {t("m37.get_app")}{" "}
+          <button type="button" className="link" onClick={() => void call("open_release", { url: RELEASES_URL })}>
+            {t("m37.open_download_page")}
+          </button>
+        </p>
+      )}
+
       <section className="card">
         {info ? (
           <div className="pair-box">

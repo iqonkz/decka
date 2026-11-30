@@ -21,6 +21,7 @@ import { Group, PageHeader, Row, SectionHeader } from "../ui/SettingsGroup";
 import Disclosure from "../ui/Disclosure";
 import Select from "../ui/Select";
 import Switch from "../ui/Switch";
+import { useDownloadEta } from "./downloadEta";
 
 const MODEL_9B_GB = "6.4";
 
@@ -109,6 +110,8 @@ export default function VoiceSection({
   const [confirm9bOpen, setConfirm9bOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const eta = useDownloadEta(status);
+  const sizeGb = status.downloadGb ? status.downloadGb.toFixed(1) : status.model === "light" ? "1.8" : "3.2";
 
   useEffect(() => {
     if (initialStatus) return;
@@ -228,7 +231,7 @@ export default function VoiceSection({
             <p className="muted">{formatHardware(status.hardware, status.model)}</p>
             <div style={{ marginTop: 12 }}>
               <Button variant="primary" disabled={busy} onClick={() => void run("voice_enable")}>
-                {t("voice.turn_on", { size: status.downloadGb || (status.model === "light" ? "1.8" : "3.2") })}
+                {t("voice.turn_on", { size: sizeGb })}
               </Button>
               <p className="muted" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>
                 {t("voice.privacy")}
@@ -244,8 +247,9 @@ export default function VoiceSection({
             <p>
               {t("voice.downloading", {
                 done: status.progress ? (status.progress.done / 1e9).toFixed(1) : "0.0",
-                total: status.progress ? (status.progress.total / 1e9).toFixed(1) : String(status.downloadGb || 3.2),
+                total: status.progress ? (status.progress.total / 1e9).toFixed(1) : sizeGb,
               })}
+              {eta && ` · ${eta}`}
             </p>
             <div className="progress-bar">
               <div
@@ -261,8 +265,11 @@ export default function VoiceSection({
             </div>
             <div style={{ marginTop: 12 }}>
               <Button disabled={busy} onClick={() => void run("voice_cancel")}>
-                {t("common.cancel")}
+                {t("m37.pause_download")}
               </Button>
+              <p className="muted" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>
+                {t("m37.download_kept")}
+              </p>
             </div>
           </div>
         </Group>
@@ -317,7 +324,7 @@ export default function VoiceSection({
                   </Button>
                 ) : (
                   <Button variant="primary" disabled={busy} onClick={() => void run("voice_enable")}>
-                    {t("voice.turn_on", { size: status.downloadGb || "3.2" })}
+                    {t("voice.turn_on", { size: sizeGb })}
                   </Button>
                 )}
               </div>

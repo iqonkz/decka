@@ -743,6 +743,8 @@ impl VoiceService {
             let sup = self.inner.supervisor.clone();
             self.handle.spawn(async move { sup.retry().await });
             self.configure_supervisor();
+            // T37.1: the phones and the hotkey learn of it too, not only the caller.
+            self.emit();
             return self.status();
         }
         {
