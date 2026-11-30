@@ -1641,4 +1641,11 @@ export const ar: Dictionary = {
   "m38.cmd_mic": "اكتم الميكروفون",
   "m38.cmd_help": "ماذا يمكنك أن تفعل؟",
   "m38.cmd_stop_reading": "توقف عن القراءة",
+  "m38.usb_connected": "الهاتف متصل عبر الكابل",
+  "m38.usb_not_found": "الكابل غير موجود",
+  "m38.usb_hint": "وصّل الهاتف بكابل USB وفعّل تصحيح USB إذا لم يتوفر Wi-Fi.",
+  "m38.show_link": "إظهار الرابط",
+  "m38.hide_link": "إخفاء الرابط",
+  "m38.copy_link": "نسخ",
+  "m38.copied": "تم النسخ",
 };

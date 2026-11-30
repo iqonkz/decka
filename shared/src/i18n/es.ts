@@ -1597,4 +1597,11 @@ export const es: Dictionary = {
   "m38.cmd_mic": "Silencia el micrófono",
   "m38.cmd_help": "¿Qué puedes hacer?",
   "m38.cmd_stop_reading": "Deja de leer",
+  "m38.usb_connected": "Teléfono conectado por cable",
+  "m38.usb_not_found": "Cable no encontrado",
+  "m38.usb_hint": "Conecta el teléfono por cable USB y activa la depuración USB si no hay Wi-Fi.",
+  "m38.show_link": "Mostrar enlace",
+  "m38.hide_link": "Ocultar enlace",
+  "m38.copy_link": "Copiar",
+  "m38.copied": "Copiado",
 };

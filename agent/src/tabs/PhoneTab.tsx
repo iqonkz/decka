@@ -141,23 +141,21 @@ export default function PhoneTab() {
 
         <SectionHeader title="USB" />
         <Group>
-          <div style={{ padding: "14px 0" }}>
+          <Row
+            title={status.usb.devices.length > 0 ? t("m38.usb_connected") : t("m38.usb_not_found")}
+            description={t("m38.usb_hint")}
+          >
             {!status.usb.enabled ? (
-              <p className="muted" style={{ margin: 0 }}>{t("phone.usb_off")}</p>
+              <span className="muted">{t("phone.usb_off")}</span>
             ) : !status.usb.adbFound ? (
               <Banner kind="warning">{t("phone.adb_not_found")}{status.usb.lastError ? `: ${status.usb.lastError}` : ""}</Banner>
-            ) : status.usb.devices.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>{t("phone.no_usb_phones")}</p>
-            ) : (
-              <ul style={{ margin: 0, paddingInlineStart: 20 }}>
-                {status.usb.devices.map((d) => (
-                  <li key={d.serial}>
-                    {d.serial} {d.reversed && <span className="tag">{t("phone.usb_ready")}</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+            ) : status.usb.devices.length > 0 ? (
+              <span className="tag">
+                {status.usb.devices.map((d) => d.serial).join(", ")}
+                {status.usb.devices.some((d) => d.reversed) ? ` · ${t("phone.usb_ready")}` : ""}
+              </span>
+            ) : null}
+          </Row>
         </Group>
 
         <SectionHeader title={t("phone.active_app")} />
