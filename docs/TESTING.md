@@ -102,3 +102,8 @@ Run on a Galaxy S9 (or another Android 10+ phone) with the installed agent. Resu
 | T13.10 | Start with an empty `DECKA_CONFIG_DIR` | The guide opens: pair, pick a look, tick programs; they appear as buttons on the first page |
 | T13.11 | Phone: hold an empty spot for 1.2 s | A ring fills, then the menu opens with the connection, switches, Reload and Unpair; the five taps in the corner do nothing |
 | T9.1 | Look at the launcher icon of the APK | It is the Capacitor template icon — replace before a public release (owner) |
+
+## 4. A test copy next to the installed Decka, and idle cost
+The built `target\release\decka-agent.exe` runs next to an installed Decka when it gets its own folders: `USERPROFILE`, `LOCALAPPDATA`, `APPDATA` and `DECKA_CONFIG_DIR` point into a scratch profile whose `config.json` has another `port` and `bind: 127.0.0.1` (no firewall question). `DECKA_CONFIG_DIR` switches off the single instance and the autostart entry. `--minimized` starts it in the tray. `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=<n>` lets a script drive its window. Never use the files of the installed copy (`%APPDATA%\Decka`, `%LOCALAPPDATA%\Decka`), and stop only the processes you started.
+
+Idle budget (T37.4): CPU at most 1 % on average, no write to disk more often than once a minute, models unloaded as set. Measure for 30 minutes with `tools\idle-measure.ps1`.
