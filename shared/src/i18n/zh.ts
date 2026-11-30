@@ -1583,4 +1583,11 @@ export const zh: Dictionary = {
   "m33.espeak_notice": "espeak-ng，GPL-3.0，独立程序",
   "m33.espeak_source": "源代码",
   "m33.offer_download": "下载神经网络语音（{language}，{mb} MB），让回答听起来更自然？",
+  "m38.usb_connected": "手机已通过数据线连接",
+  "m38.usb_not_found": "未检测到数据线",
+  "m38.usb_hint": "若无 Wi-Fi，请用 USB 数据线连接手机并开启 USB 调试。",
+  "m38.show_link": "显示链接",
+  "m38.hide_link": "隐藏链接",
+  "m38.copy_link": "复制",
+  "m38.copied": "已复制",
 };

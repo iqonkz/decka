@@ -55,6 +55,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 .tile-body { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 14px; }
 
@@ -248,6 +249,15 @@
 .media-progress-fill { height: 100%; background: #ffffff; opacity: 0.85; }
 .media-keys { display: flex; align-items: center; gap: 6px; flex: none; }
 .media-keys .key { border-radius: 50%; }
+@container tile (max-height: 105px) {
+  .tile-head { margin-bottom: 2px; }
+  .media { gap: 8px; }
+  .media-art { max-height: 100%; }
+  .media-text { gap: 1px; }
+  .media-title { font-size: 13px; line-height: 1.1; }
+  .media-artist { font-size: 11px; line-height: 1.1; }
+  .media-progress { height: 6px; }
+}
 /* Lyrics split view inside media L (DESIGN.md 4.17) */
 .media.has-lyrics { align-items: stretch; gap: 12px; }
 .media-player { flex: 0 0 45%; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }

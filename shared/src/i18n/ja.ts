@@ -1583,4 +1583,11 @@ export const ja: Dictionary = {
   "m33.espeak_notice": "espeak-ng、GPL-3.0、別プログラム",
   "m33.espeak_source": "ソースコード",
   "m33.offer_download": "回答を自然な声にするため、ニューラル音声（{language}、{mb} MB）をダウンロードしますか？",
+  "m38.usb_connected": "USB ケーブルで接続済み",
+  "m38.usb_not_found": "ケーブルが見つかりません",
+  "m38.usb_hint": "Wi-Fi が使えない場合は USB ケーブルで接続し、USB デバッグを有効にしてください。",
+  "m38.show_link": "リンクを表示",
+  "m38.hide_link": "リンクを隠す",
+  "m38.copy_link": "コピー",
+  "m38.copied": "コピーしました",
 };

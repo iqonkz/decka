@@ -1594,4 +1594,11 @@ export const en = {
   "m33.espeak_notice": "espeak-ng, GPL-3.0, separate program",
   "m33.espeak_source": "Source code",
   "m33.offer_download": "Download the neural voice ({language}, {mb} MB) so that answers sound natural?",
+  "m38.usb_connected": "Phone connected by cable",
+  "m38.usb_not_found": "Cable not found",
+  "m38.usb_hint": "Connect your phone with a USB cable and turn on USB debugging if Wi-Fi is unavailable.",
+  "m38.show_link": "Show link",
+  "m38.hide_link": "Hide link",
+  "m38.copy_link": "Copy",
+  "m38.copied": "Copied",
 } as const;

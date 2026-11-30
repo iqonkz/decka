@@ -1583,4 +1583,11 @@ export const fr: Dictionary = {
   "m33.espeak_notice": "espeak-ng, GPL-3.0, programme séparé",
   "m33.espeak_source": "Code source",
   "m33.offer_download": "Télécharger la voix neuronale ({language}, {mb} Mo) pour des réponses plus naturelles ?",
+  "m38.usb_connected": "Téléphone connecté par câble",
+  "m38.usb_not_found": "Câble introuvable",
+  "m38.usb_hint": "Branchez le téléphone en USB et activez le débogage USB si le Wi-Fi n'est pas disponible.",
+  "m38.show_link": "Afficher le lien",
+  "m38.hide_link": "Masquer le lien",
+  "m38.copy_link": "Copier",
+  "m38.copied": "Copié",
 };

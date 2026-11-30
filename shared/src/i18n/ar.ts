@@ -1627,4 +1627,11 @@ export const ar: Dictionary = {
   "m33.espeak_notice": "espeak-ng، رخصة GPL-3.0، برنامج منفصل",
   "m33.espeak_source": "الكود المصدري",
   "m33.offer_download": "هل تنزّل الصوت العصبي ({language}، {mb} ميغابايت) لتبدو الإجابات طبيعية؟",
+  "m38.usb_connected": "الهاتف متصل عبر الكابل",
+  "m38.usb_not_found": "الكابل غير موجود",
+  "m38.usb_hint": "وصّل الهاتف بكابل USB وفعّل تصحيح USB إذا لم يتوفر Wi-Fi.",
+  "m38.show_link": "إظهار الرابط",
+  "m38.hide_link": "إخفاء الرابط",
+  "m38.copy_link": "نسخ",
+  "m38.copied": "تم النسخ",
 };

@@ -607,7 +607,7 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
 /* Settings Row */
 .settings-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, auto);
   gap: var(--sp-6);
   align-items: center;
   min-height: 56px;
@@ -619,6 +619,7 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 140px;
 }
 
 .settings-row-title-line {
@@ -631,6 +632,7 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
   font-size: var(--fs-base);
   font-weight: 600;
   color: var(--text);
+  white-space: nowrap;
 }
 
 .settings-row-desc {
@@ -648,6 +650,12 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
   align-items: center;
   gap: 8px;
   justify-content: flex-end;
+  min-width: 0;
+  max-width: 100%;
+}
+.settings-row-control > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Switch (40x22, knob 18, 150ms transition) */

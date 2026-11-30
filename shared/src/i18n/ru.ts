@@ -1618,4 +1618,11 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "m33.espeak_notice": "espeak-ng, GPL-3.0, отдельная программа",
   "m33.espeak_source": "Исходники",
   "m33.offer_download": "Скачать нейросетевой голос ({language}, {mb} МБ), чтобы ответы звучали живее?",
+  "m38.usb_connected": "Телефон подключён кабелем",
+  "m38.usb_not_found": "Кабель не найден",
+  "m38.usb_hint": "Подключите телефон кабелем USB и включите отладку по USB, если нет Wi-Fi.",
+  "m38.show_link": "Показать ссылку",
+  "m38.hide_link": "Скрыть ссылку",
+  "m38.copy_link": "Копировать",
+  "m38.copied": "Скопировано",
 };

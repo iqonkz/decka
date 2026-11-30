@@ -1583,4 +1583,11 @@ export const hi: Dictionary = {
   "m33.espeak_notice": "espeak-ng, GPL-3.0, अलग प्रोग्राम",
   "m33.espeak_source": "स्रोत कोड",
   "m33.offer_download": "जवाब स्वाभाविक लगें, इसके लिए न्यूरल आवाज़ ({language}, {mb} MB) डाउनलोड करें?",
+  "m38.usb_connected": "फ़ोन केबल से जुड़ा है",
+  "m38.usb_not_found": "केबल नहीं मिला",
+  "m38.usb_hint": "Wi-Fi न होने पर फ़ोन को USB केबल से जोड़ें और USB डिबगिंग चालू करें।",
+  "m38.show_link": "लिंक दिखाएं",
+  "m38.hide_link": "लिंक छुपाएं",
+  "m38.copy_link": "कॉपी करें",
+  "m38.copied": "कॉपी हो गया",
 };

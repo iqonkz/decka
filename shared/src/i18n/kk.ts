@@ -1590,4 +1590,11 @@ export const kk: Dictionary = {
   "m33.espeak_notice": "espeak-ng, GPL-3.0, бөлек бағдарлама",
   "m33.espeak_source": "Бастапқы код",
   "m33.offer_download": "Жауаптар табиғи естілуі үшін нейрондық дауысты ({language}, {mb} МБ) жүктеу керек пе?",
+  "m38.usb_connected": "Телефон кабельмен қосылған",
+  "m38.usb_not_found": "Кабель табылмады",
+  "m38.usb_hint": "Wi-Fi болмаса, телефонды USB кабелімен қосып, USB жөндеуді қосыңыз.",
+  "m38.show_link": "Сілтемені көрсету",
+  "m38.hide_link": "Сілтемені жасыру",
+  "m38.copy_link": "Көшіру",
+  "m38.copied": "Көшірілді",
 };

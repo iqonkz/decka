@@ -173,7 +173,7 @@ export default function FirstRun({
         {step === 0 && (
           <div className="wizard-hero">
             <img className="logo-wizard" src={logoUrl} width={72} height={72} alt="Decka" />
-            <PageHeader title={t("wizard.welcome")} subtitle={t("wizard.title_pair")} />
+            <PageHeader title={t("wizard.welcome")} />
           </div>
         )}
 
