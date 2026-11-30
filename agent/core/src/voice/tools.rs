@@ -255,8 +255,8 @@ pub struct Validated {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Resolved {
     Ready(Validated),
-    /// Several buttons, programs or pages fit equally: ask, do nothing.
-    Ask { question: String, options: Vec<String> },
+    /// Several buttons, programs or pages fit equally: ask, do nothing. `apps`: the options are programs (T38.F).
+    Ask { question: String, options: Vec<String>, apps: bool },
     /// Nothing to do; the text says why.
     Reject(String),
 }
@@ -375,7 +375,28 @@ pub(crate) fn close_question(h: &super::heavy::Heavy) -> Resolved {
 
 fn ask(options: Vec<String>) -> Resolved {
     let shown = options.iter().take(3).cloned().collect::<Vec<_>>().join(" or ");
-    Resolved::Ask { question: format!("Which one: {shown}?"), options }
+    Resolved::Ask { question: format!("Which one: {shown}?"), options, apps: false }
+}
+
+/// Why a program was not opened, switched to or closed: no program of this PC has such a name.
+pub const NOT_INSTALLED: &str = "that program is not installed";
+
+/// The programs of this PC that a spoken name means, and whether they were only found by likeness (T38.F): by the name as
+/// said, by its other-language name, else the closest by sound and spelling.
+pub(crate) fn find_apps(name: &str, ctx: &Context) -> (Vec<usize>, bool) {
+    let find = |spoken: &str| best(&ctx.lang, spoken, &ctx.apps, |a| a.name.as_str(), |a| a.program.to_ascii_lowercase());
+    let mut found = find(name);
+    if found.is_empty() {
+        if let Some(english) = said_in_russian(name) {
+            found = find(english);
+        }
+    }
+    if !found.is_empty() {
+        return (found, false);
+    }
+    let mut seen = HashSet::new();
+    let near = super::appnames::closest(name, ctx.apps.iter().map(|a| a.name.as_str()));
+    (near.into_iter().filter(|i| seen.insert(ctx.apps[*i].program.to_ascii_lowercase())).take(3).collect(), true)
 }
 
 // ---- URLs -------------------------------------------------------------------------------------------------------
@@ -504,24 +525,25 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
                     return Ok(found);
                 }
             }
-            let mut found = best(&ctx.lang, name, &ctx.apps, |a| a.name.as_str(), |a| a.program.to_ascii_lowercase());
-            if found.is_empty() {
-                if let Some(english) = said_in_russian(name) {
-                    found = best(&ctx.lang, english, &ctx.apps, |a| a.name.as_str(), |a| a.program.to_ascii_lowercase());
-                }
-            }
+            let (found, by_likeness) = find_apps(name, ctx);
             match found.as_slice() {
-                [] => reject("that program is not installed"),
+                [] => reject(NOT_INSTALLED),
                 [i] => {
                     let app = &ctx.apps[*i];
                     let (n, p) = (app.name.clone(), app.program.clone());
                     match tool {
                         "open_app" => ready(ToolCall::OpenApp { name: n.clone(), program: p }, false, format!("Open {n}")),
                         "switch_app" => ready(ToolCall::SwitchApp { name: n.clone(), program: p }, false, format!("Switch to {n}")),
+                        // A program is never closed on a guess without a "yes".
+                        _ if by_likeness => ready_key(ToolCall::CloseApp { name: n.clone(), program: p }, true, format!("Close {n}?"), "voice.confirm.close_heavy", &[("name", &n)]),
                         _ => ready(ToolCall::CloseApp { name: n.clone(), program: p }, false, format!("Close {n}")),
                     }
                 }
-                many => ask(many.iter().map(|i| ctx.apps[*i].name.clone()).collect()),
+                many => {
+                    let options: Vec<String> = many.iter().map(|i| ctx.apps[*i].name.clone()).collect();
+                    let shown = options.iter().take(3).cloned().collect::<Vec<_>>().join(" or ");
+                    Resolved::Ask { question: format!("Which one: {shown}?"), options, apps: true }
+                }
             }
         }
         "show_desktop" => {
@@ -1222,7 +1244,7 @@ mod tests {
     #[test]
     fn two_equally_good_programs_make_a_question_not_an_action() {
         match call("open_app", json!({ "name": "chrome" })) {
-            Resolved::Ask { options, question } => {
+            Resolved::Ask { options, question, .. } => {
                 assert_eq!(options.len(), 2);
                 assert!(question.contains("Google Chrome") && question.contains("Chrome Remote Desktop"), "{question}");
             }

@@ -52,13 +52,22 @@ pub struct Inputs {
     pub paused_for_ms: u64,
     /// A full-screen program (game, video) is in the foreground.
     pub fullscreen: bool,
-    /// Hidden by voice (T26.0): wins over every mode until shown again.
-    pub hidden: bool,
+}
+
+/// The mode after "show" or "hide the words" (T38.F), as the "Text" button of the island switches it: hidden is `off`,
+/// shown again is the mode it had (`pinned`: `always`), and words that are on stay as they are.
+pub fn switched(now: PcOverlay, pinned: bool, show: bool) -> PcOverlay {
+    match (show, now) {
+        (false, _) => PcOverlay::Off,
+        (true, PcOverlay::Off) if pinned => PcOverlay::Always,
+        (true, PcOverlay::Off) => PcOverlay::Auto,
+        (true, on) => on,
+    }
 }
 
 /// Whether the window is on screen.
 pub fn visible(i: &Inputs) -> bool {
-    if i.hidden || i.mode == PcOverlay::Off || !i.lyrics_enabled || !i.synced {
+    if i.mode == PcOverlay::Off || !i.lyrics_enabled || !i.synced {
         return false;
     }
     // Always (T35.8, "pinned"): as long as the player has the synced song, paused too, over full-screen programs as well.
@@ -178,15 +187,19 @@ mod tests {
             playing: true,
             paused_for_ms: 0,
             fullscreen: false,
-            hidden: false,
         }
     }
 
     #[test]
-    fn hidden_by_voice_beats_auto_and_always() {
-        assert!(!visible(&Inputs { hidden: true, ..base() }));
-        assert!(!visible(&Inputs { hidden: true, mode: PcOverlay::Always, ..base() }));
-        assert!(visible(&Inputs { hidden: false, mode: PcOverlay::Always, ..base() }));
+    fn hide_and_show_switch_the_mode_the_button_of_the_island_switches() {
+        use PcOverlay::{Always, Auto, Off};
+        for now in [Off, Auto, Always] {
+            assert_eq!(switched(now, false, false), Off);
+        }
+        assert_eq!((switched(Off, false, true), switched(Off, true, true)), (Auto, Always));
+        assert_eq!((switched(Auto, true, true), switched(Always, false, true)), (Auto, Always));
+        assert!(!visible(&Inputs { mode: switched(Auto, false, false), ..base() }));
+        assert!(visible(&Inputs { mode: switched(Off, false, true), ..base() }));
     }
 
     #[test]
@@ -230,7 +243,7 @@ mod tests {
         let paused = Inputs { playing: false, paused_for_ms: 60 * 60 * 1000, mode: PcOverlay::Always, ..base() };
         assert!(visible(&paused));
         assert!(visible(&Inputs { fullscreen: true, ..paused }));
-        assert!(!visible(&Inputs { hidden: true, ..paused }));
+        assert!(!visible(&Inputs { mode: PcOverlay::Off, ..paused }));
         assert!(!visible(&Inputs { synced: false, ..paused }));
         assert!(song_stays(PcOverlay::Always, false, 60 * 60 * 1000, 5_000));
         for mode in [PcOverlay::Auto, PcOverlay::Off] {

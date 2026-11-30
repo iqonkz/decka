@@ -573,7 +573,8 @@ impl Table {
             let name = arg_name(tool, slot);
             // A web address is spoken "github dot com" or written "github.com" (the tokens lose the dot): only an open_site takes it.
             let domain = toks.len() >= 2 && toks.last().is_some_and(|t| TLDS.contains(&t.as_str()));
-            if matches!(tool.as_str(), "open_app" | "close_app" | "switch_app") && name == "name" && domain {
+            // "Whats app" is a program, not an address (T38.F).
+            if matches!(tool.as_str(), "open_app" | "close_app" | "switch_app") && name == "name" && domain && toks.last().is_some_and(|t| t != "app") {
                 return None;
             }
             if name == "domain" {

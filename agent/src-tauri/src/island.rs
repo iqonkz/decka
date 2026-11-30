@@ -212,10 +212,10 @@ fn sample(agent: &Agent, paused_since: &mut Option<Instant>) -> Sample {
         *paused_since = Some(Instant::now());
     }
     let lines = media.as_ref().and_then(|m| lines_now(m, &lyrics, now_ms()));
-    let wanted = mode != decka_core::lyrics_overlay::PcOverlay::Off && agent.lyrics_enabled() && !agent.lyrics_hidden() && lines.is_some();
+    let wanted = mode != decka_core::lyrics_overlay::PcOverlay::Off && agent.lyrics_enabled() && lines.is_some();
     let paused_ms = paused_since.map_or(0, |t| t.elapsed().as_millis() as u64);
     // T35.8: `off` hides the words, the player stays.
-    let music = !agent.lyrics_hidden() && media.as_ref().is_some_and(|m| !m.title.is_empty() && song_stays(mode, m.playing, paused_ms, PAUSE_LINGER_MS));
+    let music = media.as_ref().is_some_and(|m| !m.title.is_empty() && song_stays(mode, m.playing, paused_ms, PAUSE_LINGER_MS));
     let fullscreen = (wanted || music) && foreground_is_fullscreen();
     let inputs = LyricsInputs {
         mode,
@@ -224,7 +224,6 @@ fn sample(agent: &Agent, paused_since: &mut Option<Instant>) -> Sample {
         playing,
         paused_for_ms: paused_ms,
         fullscreen,
-        hidden: agent.lyrics_hidden(),
     };
     let shown = wanted && visible(&inputs);
     // A song without lines still reports its lyrics state: three dots while the search runs, then just the track (T26.F.13).

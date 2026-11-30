@@ -104,6 +104,71 @@ pub fn collapse_repeats(text: &str) -> String {
     }
 }
 
+/// A sentence of a command as it is compared: its words, and the text as it was written.
+fn sentences(text: &str) -> Vec<(Vec<String>, &str)> {
+    text.split_inclusive(['.', '!', '?', '。', '！', '？', '؟', '।'])
+        .filter_map(|s| {
+            let words: Vec<String> = pieces(s).into_iter().map(|w| w.1).collect();
+            (!words.is_empty()).then_some((words, s.trim()))
+        })
+        .collect()
+}
+
+fn letters_apart(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, x) in a.chars().enumerate() {
+        let mut diagonal = row[0];
+        row[0] = i + 1;
+        for (j, y) in b.iter().enumerate() {
+            let next = (diagonal + usize::from(x != *y)).min(row[j] + 1).min(row[j + 1] + 1);
+            diagonal = row[j + 1];
+            row[j + 1] = next;
+        }
+    }
+    row[b.len()]
+}
+
+/// Whether `next` is `kept` heard once more. A sentence that was already said twice (`looping`) also takes in one that
+/// shares a word with it and differs in at most a third of its letters; a single one only a sentence that differs in the
+/// last letter of one word.
+fn heard_again(kept: &[String], next: &[String], looping: bool) -> bool {
+    if kept == next {
+        return kept.len() > 1 || looping;
+    }
+    let digits = |w: &[String]| w.concat().chars().filter(char::is_ascii_digit).collect::<String>();
+    if digits(kept) != digits(next) {
+        return false;
+    }
+    if looping {
+        let (a, b) = (kept.join(" "), next.join(" "));
+        return kept.iter().any(|w| next.contains(w)) && letters_apart(&a, &b) * 3 <= a.chars().count().max(b.chars().count());
+    }
+    // A letter apart at the start of a word may be the opposite command: only another last letter of one long word counts.
+    let mut other = kept.iter().zip(next).filter(|(a, b)| a != b);
+    let (first, second) = (other.next(), other.next());
+    let but_last = |w: &str| w.chars().take(w.chars().count().saturating_sub(1)).collect::<String>();
+    kept.len() == next.len() && second.is_none() && first.is_some_and(|(a, b)| a.chars().count() >= 6 && b.chars().count() >= 6 && but_last(a) == but_last(b))
+}
+
+/// T38.F: a command (never a dictated text) whose sentences repeat, exactly or nearly ("Open Spotify. Open Spotify.
+/// Openspot Spotify."), is the first of them.
+pub fn collapse_command(text: &str) -> String {
+    let text = collapse_repeats(text);
+    let mut kept: Vec<(Vec<String>, &str, bool)> = Vec::new();
+    let all = sentences(&text);
+    for (words, shown) in &all {
+        match kept.last_mut() {
+            Some(last) if heard_again(&last.0, words, last.2) => last.2 |= last.0 == *words,
+            _ => kept.push((words.clone(), shown, false)),
+        }
+    }
+    if kept.len() == all.len() {
+        return text;
+    }
+    kept.iter().map(|k| k.1).collect::<Vec<_>>().join(" ")
+}
+
 /// T32.H.2: a recognition that was given words to expect may answer noise with those very words. That is so when the text
 /// is a run of three or more entries of the prompt, from the start of one to the end of another.
 pub fn echoes_prompt(text: &str, prompt: &str) -> bool {
@@ -145,6 +210,19 @@ mod tests {
             "",
         ] {
             assert_eq!(collapse_repeats(text), text);
+        }
+    }
+
+    #[test]
+    fn a_command_whose_sentences_repeat_nearly_is_said_once() {
+        use super::collapse_command;
+        assert_eq!(collapse_command("Открой Spotify. Открой Spotify. Компотрой Spotify."), "Открой Spotify.");
+        assert_eq!(collapse_command("Открой Spotify. Открой Spotify."), "Открой Spotify.");
+        assert_eq!(collapse_command("Открой Spotify. Открой Spotifi."), "Открой Spotify.");
+        assert_eq!(collapse_command("Open Spotify. Open Spotify. Open Spotify!"), "Open Spotify!");
+        // Two different commands, other numbers and short answers stay as they were said.
+        for text in ["Открой Spotify. Закрой Spotify.", "Включи звук. Выключи звук.", "Громкость на 30. Громкость на 40.", "Да. Да.", "Открой Spotify. Что на экране?"] {
+            assert_eq!(collapse_command(text), text);
         }
     }
 

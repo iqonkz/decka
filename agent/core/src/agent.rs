@@ -431,8 +431,8 @@ struct Inner {
     memory: crate::voice::memory::Memory,
     /// M24: lyrics of the current track (off by default).
     lyrics: crate::lyrics::Lyrics,
-    /// T26.0: the lyrics window is hidden by voice until shown again or the agent restarts (never written to config).
-    lyrics_hidden: AtomicBool,
+    /// T38.F: the words were pinned (`always`) when they were last on: "show the lyrics" brings that back.
+    lyrics_pinned: AtomicBool,
     /// T29.5: the application draws an island, which shows what plays whether or not a phone has a media widget.
     island: AtomicBool,
     ai_task: Mutex<Option<JoinHandle<()>>>,
@@ -506,7 +506,7 @@ impl Agent {
                 assistant: crate::assistant::Assistant::load(&config_dir),
                 memory: crate::voice::memory::Memory::load(&config_dir),
                 lyrics: crate::lyrics::Lyrics::new(&config_dir, lyrics_dir(&config_dir, opts.config_dir.is_some())),
-                lyrics_hidden: AtomicBool::new(false),
+                lyrics_pinned: AtomicBool::new(false),
                 island: AtomicBool::new(false),
                 ai_task: Mutex::new(None),
                 twitch_task: Mutex::new(None),
@@ -930,13 +930,14 @@ impl Agent {
         Ok(enabled)
     }
 
-    /// The voice hid the lyrics window (T26.0); it beats `auto` and `always`.
-    pub fn lyrics_hidden(&self) -> bool {
-        self.inner.lyrics_hidden.load(Ordering::SeqCst)
-    }
-
-    pub fn set_lyrics_hidden(&self, hidden: bool) {
-        self.inner.lyrics_hidden.store(hidden, Ordering::SeqCst);
+    /// "Show / hide the lyrics" by voice (T38.F): the same setting as the "Text" button of the island.
+    pub fn show_lyrics(&self, show: bool) -> Result<(), String> {
+        let now = self.lyrics_overlay_mode();
+        let next = crate::lyrics_overlay::switched(now, self.inner.lyrics_pinned.load(Ordering::SeqCst), show);
+        if next != now {
+            self.set_lyrics_overlay_mode(next)?;
+        }
+        Ok(())
     }
 
     pub fn lyrics_overlay_mode(&self) -> crate::lyrics_overlay::PcOverlay {
@@ -947,6 +948,10 @@ impl Agent {
 
     /// lyrics_overlay_set: stores the mode; the switch of the lookup stays as it is.
     pub fn set_lyrics_overlay_mode(&self, mode: crate::lyrics_overlay::PcOverlay) -> Result<crate::lyrics_overlay::PcOverlay, String> {
+        let was = self.lyrics_overlay_mode();
+        if was != crate::lyrics_overlay::PcOverlay::Off {
+            self.inner.lyrics_pinned.store(was == crate::lyrics_overlay::PcOverlay::Always, Ordering::SeqCst);
+        }
         let mut config = self.config();
         config.media.get_or_insert_with(Default::default).lyrics.get_or_insert_with(Default::default).pc_overlay = Some(mode.as_str().to_string());
         if let SaveResult::Rejected(issues) = self.write_config(config) {

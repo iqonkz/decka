@@ -52,6 +52,10 @@ pub mod key {
     pub const DONE: &str = "voice.reply.done";
     pub const WHICH: &str = "voice.reply.which";
     pub const CANT: &str = "voice.reply.cant";
+    /// T38.F: no program of this PC has the name that was said; two or three have names close to it.
+    pub const NO_APP: &str = "voice.reply.no_app";
+    pub const WHICH_APP: &str = "voice.reply.which_app";
+    pub const WHICH_APP_3: &str = "voice.reply.which_app3";
     pub const NO_MIC: &str = "voice.reply.no_mic";
     pub const MIC_UNAVAILABLE: &str = "voice.reply.mic_unavailable";
     pub const NO_SPEECH: &str = "voice.reply.no_speech";
@@ -457,8 +461,31 @@ fn describe(i: &Intent) -> String {
     if arg.is_empty() { i.tool.replace('_', " ") } else { format!("{} {arg}", i.tool.replace('_', " ")) }
 }
 
+/// The name of a program that was asked for and is not on this PC, as the table or the words of the phrase read it.
+fn unknown_app(s: &State, env: &Env) -> Option<String> {
+    let heard = s.heard.as_deref()?;
+    let intent = match env.table.matches(heard) {
+        Match::Hit(i) => i,
+        Match::None => env.table.cue(heard)?,
+        Match::Ambiguous(_) => return None,
+    };
+    let name = intent.args.get("name")?.as_str()?.to_string();
+    if !matches!(intent.tool.as_str(), "open_app" | "switch_app" | "close_app") {
+        return None;
+    }
+    let raw = RawCall { tool: intent.tool, args: serde_json::Value::Object(intent.args) };
+    matches!(validate(&raw, env.ctx), Resolved::Reject(why) if why == super::tools::NOT_INSTALLED).then_some(name)
+}
+
+fn no_app(s: State, name: &str) -> (State, Vec<Effect>) {
+    finish_key(s, Phase::Failed(format!("Couldn't find the program {name}")), ReplyKey::with(key::NO_APP, "name", name))
+}
+
 /// The model gave nothing: say why the table's own reading was refused, when there was one, else `otherwise`.
 fn no_answer(s: State, env: &Env, otherwise: &str) -> (State, Vec<Effect>) {
+    if let Some(name) = unknown_app(&s, env) {
+        return no_app(s, &name);
+    }
     let table_reject = s.heard.as_deref().and_then(|h| match env.table.matches(h) {
         Match::Hit(i) => match validate(&RawCall { tool: i.tool, args: serde_json::Value::Object(i.args) }, env.ctx) {
             Resolved::Reject(why) => Some(why),
@@ -552,8 +579,18 @@ fn proceed(s: State, resolved: Resolved, now_ms: u64, env: &Env, from_model: boo
     match resolved {
         Resolved::Ready(v) if v.confirm => confirming(s, v, now_ms, env),
         Resolved::Ready(v) => executing(s, &v),
-        Resolved::Ask { question, options } => finish_key(s, Phase::Done(question), ReplyKey::with(key::WHICH, "options", &options.iter().take(3).cloned().collect::<Vec<_>>().join(" / "))),
-        Resolved::Reject(_) if from_model => finish_key(s, Phase::Failed(msg::DIDNT_GET.into()), ReplyKey::plain(key::DIDNT_GET)),
+        Resolved::Ask { question, options, apps } => {
+            let reply = match options.as_slice() {
+                [a, b] if apps => ReplyKey { key: key::WHICH_APP, args: [("a".to_string(), a.clone()), ("b".to_string(), b.clone())].into_iter().collect() },
+                [a, b, c, ..] if apps => ReplyKey { key: key::WHICH_APP_3, args: [("a".to_string(), a.clone()), ("b".to_string(), b.clone()), ("c".to_string(), c.clone())].into_iter().collect() },
+                _ => ReplyKey::with(key::WHICH, "options", &options.iter().take(3).cloned().collect::<Vec<_>>().join(" / ")),
+            };
+            finish_key(s, Phase::Done(question), reply)
+        }
+        Resolved::Reject(why) if from_model => match unknown_app(&s, env).filter(|_| why == super::tools::NOT_INSTALLED) {
+            Some(name) => no_app(s, &name),
+            None => finish_key(s, Phase::Failed(msg::DIDNT_GET.into()), ReplyKey::plain(key::DIDNT_GET)),
+        },
         Resolved::Reject(why) => finish_key(s, Phase::Failed(format!("Can't do that: {why}")), ReplyKey::with(key::CANT, "why", &why)),
     }
 }
@@ -695,7 +732,9 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                     }
                     // T38.2: an action of the user with this very name is meant, not the built-in command.
                     let built_in = matches!(intent.tool.as_str(), "mic" | "window" | "help") || intent.args.get("op").and_then(|v| v.as_str()) == Some("seek");
-                    if let Some(own) = super::guard::named(&text, env.ctx, env.table).filter(|c| built_in && c.tool == "run_action") {
+                    // T38.F: a program found only by likeness does not win over an action that has the very name.
+                    let alike = intent.tool == "open_app" && intent.args.get("name").and_then(|n| n.as_str()).is_some_and(|n| super::tools::find_apps(n, env.ctx).1);
+                    if let Some(own) = super::guard::named(&text, env.ctx, env.table).filter(|c| (built_in || alike) && c.tool == "run_action") {
                         return resolve(s, &own, now_ms, env, false);
                     }
                     let raw = RawCall { tool: intent.tool, args: serde_json::Value::Object(intent.args) };
@@ -1138,6 +1177,112 @@ mod tests {
     }
 
     use super::*;
+
+    /// A PC with these programs; Spotify and WhatsApp come from Microsoft Store.
+    fn pc(lang: &str) -> Context {
+        let apps = ["Discord", "Firefox", "Google Chrome", "Spotify", "Steam", "Telegram", "Visual Studio Code", "WhatsApp"];
+        let program = |n: &str| if matches!(n, "Spotify" | "WhatsApp") { format!(r"shell:AppsFolder\{n}_x!App") } else { format!(r"C:\p\{n}.exe") };
+        Context { lang: lang.into(), apps: apps.iter().map(|n| AppRef { name: n.to_string(), program: program(n) }).collect(), ..Context::default() }
+    }
+
+    /// The call a recognised phrase leads to without the model.
+    fn without_model(table: &Table, ctx: &Context, say: &str) -> Option<ToolCall> {
+        let env = Env { table, ctx, confirm_ms: 8000, dictate: false };
+        let listening = State { phase: Phase::Transcribing, id: Some("1".into()), source: Some(Source::Phone), ..State::idle() };
+        let (_, effects) = step(&listening, Event::Transcript(Ok(say.to_string())), 0, &env);
+        effects.into_iter().find_map(|e| match e {
+            Effect::Execute(call) => Some(call),
+            _ => None,
+        })
+    }
+
+    /// T38.F: three phrases "open <program>" with a name heard wrong, in each of the 11 languages.
+    #[test]
+    fn a_program_with_a_distorted_name_opens_in_all_11_languages() {
+        let rows: [(&str, [(&str, &str); 3]); 11] = [
+            ("en", [("open spotifi", "Spotify"), ("launch telegramm", "Telegram"), ("start vs code", "Visual Studio Code")]),
+            ("ru", [("Открой спотифай.", "Spotify"), ("запусти телеграм", "Telegram"), ("открой вс код", "Visual Studio Code")]),
+            ("zh", [("打开 spotifi", "Spotify"), ("打开 diskord", "Discord"), ("启动 vs code", "Visual Studio Code")]),
+            ("hi", [("spotifi खोलो", "Spotify"), ("telegramm खोलो", "Telegram"), ("wats app शुरू करो", "WhatsApp")]),
+            ("es", [("abre espotifai spotifi", ""), ("abre diskord", "Discord"), ("inicia faierfox", "Firefox")]),
+            ("ar", [("افتح spotifi", "Spotify"), ("شغل telegramm", "Telegram"), ("افتح vs code", "Visual Studio Code")]),
+            ("fr", [("ouvre spotifaï", "Spotify"), ("lance diskorde", "Discord"), ("ouvre watsap", "WhatsApp")]),
+            ("pt", [("abre spotifai", "Spotify"), ("abrir telegran", "Telegram"), ("iniciar discordi", "Discord")]),
+            ("de", [("öffne spottifei", "Spotify"), ("starte telegramm", "Telegram"), ("whats up öffnen", "WhatsApp")]),
+            ("ja", [("spotifiを開いて", "Spotify"), ("diskordを起動して", "Discord"), ("vs codeを開いて", "Visual Studio Code")]),
+            ("kk", [("спотифай аш", "Spotify"), ("телеграм іске қос", "Telegram"), ("дискорд бағдарламасын аш", "Discord")]),
+        ];
+        let mut wrong = Vec::new();
+        for (lang, phrases) in rows {
+            let table = Table::parse(crate::voice::host::table_text(lang)).unwrap();
+            for (say, app) in phrases {
+                let got = match without_model(&table, &pc(lang), say) {
+                    Some(ToolCall::OpenApp { name, .. }) => name,
+                    _ => String::new(),
+                };
+                if got != app {
+                    wrong.push(format!("{lang} {say}: {got:?} {:?}", table.matches(say)));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+        // The phrase of the report, as it is after the repeats are gone.
+        let (ru, ctx) = (Table::parse(crate::voice::host::table_text("ru")).unwrap(), pc("ru"));
+        let said = crate::voice::transcript::collapse_command("Открой Spotify. Открой Spotify. Компотрой Spotify.");
+        assert!(matches!(without_model(&ru, &ctx, &said), Some(ToolCall::OpenApp { ref name, .. }) if name == "Spotify"));
+    }
+
+    /// T38.F: close names are asked about; a name no program has is said, also when the model could not help.
+    #[test]
+    fn close_names_are_asked_about_and_an_unknown_name_is_told() {
+        let table = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        let mut ctx = pc("ru");
+        ctx.apps.push(AppRef { name: "Chrome Remote Desktop".into(), program: r"C:\p\crd.exe".into() });
+        let env = Env { table: &table, ctx: &ctx, confirm_ms: 8000, dictate: false };
+        let listening = State { phase: Phase::Transcribing, id: Some("1".into()), source: Some(Source::Phone), ..State::idle() };
+        let (asked, _) = step(&listening, Event::Transcript(Ok("открой хром".into())), 0, &env);
+        let reply = asked.reply_key.unwrap();
+        assert_eq!((reply.key, reply.args["a"].as_str(), reply.args["b"].as_str()), (key::WHICH_APP, "Google Chrome", "Chrome Remote Desktop"));
+        for answer in [None, Some((RawCall { tool: "open_app".into(), args: serde_json::json!({ "name": "фотошоп" }) }, None))] {
+            let (thinking, effects) = step(&listening, Event::Transcript(Ok("открой фотошоп".into())), 0, &env);
+            assert!(matches!(effects.as_slice(), [Effect::AskLlm(_)]), "the model may still read it: {effects:?}");
+            let (told, _) = step(&thinking, Event::LlmAnswer(answer), 1, &env);
+            let reply = told.reply_key.unwrap();
+            assert_eq!((reply.key, reply.args["name"].as_str()), (key::NO_APP, "фотошоп"));
+        }
+        // A program found only by likeness is closed only after a "yes".
+        let guessed = validate(&RawCall { tool: "close_app".into(), args: serde_json::json!({ "name": "спатифай" }) }, &ctx);
+        assert!(matches!(guessed, Resolved::Ready(ref v) if v.confirm), "{guessed:?}");
+    }
+
+    /// T38.F: "read the selected text" and "show / hide the words of the song" in all 11 languages.
+    #[test]
+    fn reading_the_selection_and_the_lyrics_are_told_in_all_11_languages() {
+        let rows = [
+            ("en", "Read the selected text.", "Show the song lyrics.", "Hide the song lyrics."),
+            ("ru", "Прочитай выделенный текст.", "Покажи текст песни.", "Скрой текст песни."),
+            ("zh", "朗读选中的文字。", "显示歌词。", "隐藏歌词。"),
+            ("hi", "चुना हुआ टेक्स्ट पढ़कर सुनाओ", "गाने के बोल दिखाओ", "गाने के बोल छिपाओ"),
+            ("es", "Lee el texto seleccionado.", "Muestra la letra de la canción.", "Oculta la letra de la canción."),
+            ("ar", "اقرأ النص المحدد", "أظهر كلمات الأغنية", "أخف كلمات الأغنية"),
+            ("fr", "Lis le texte sélectionné.", "Affiche les paroles de la chanson.", "Masque les paroles de la chanson."),
+            ("pt", "Leia o texto selecionado.", "Mostre a letra da música.", "Esconda a letra da música."),
+            ("de", "Lies den markierten Text vor.", "Zeig den Songtext an.", "Blende den Songtext aus."),
+            ("ja", "選択したテキストを読み上げて", "歌詞を表示して", "歌詞を隠して"),
+            ("kk", "Белгіленген мәтінді оқып бер.", "Ән мәтінін көрсет.", "Ән мәтінін жасыр."),
+        ];
+        let mut wrong = Vec::new();
+        for (lang, read, show, hide) in rows {
+            let table = Table::parse(crate::voice::host::table_text(lang)).unwrap();
+            for (say, want) in [(read, ToolCall::ReadAloud), (show, ToolCall::LyricsWindow { show: true }), (hide, ToolCall::LyricsWindow { show: false })] {
+                let got = without_model(&table, &pc(lang), say);
+                if got.as_ref() != Some(&want) {
+                    wrong.push(format!("{lang} {say}: {got:?}"));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+    }
 
     #[test]
     fn the_fixed_answers_of_the_tools_have_a_key_in_the_dictionary() {
@@ -1660,7 +1805,7 @@ mod tests {
         assert_eq!(s.phase, Phase::Thinking);
         assert!(fx.contains(&Effect::AskLlm("open powershell".into())) && !fx.iter().any(|e| matches!(e, Effect::Execute(_))));
         let (s, fx) = run(vec![start(Source::Phone), Event::AudioEnd, said("open powershell"), Event::LlmAnswer(None)]);
-        assert!(matches!(&s.phase, Phase::Failed(m) if m.starts_with("Can't do that")), "{:?}", s.phase);
+        assert_eq!(s.phase, Phase::Failed("Couldn't find the program powershell".into()));
         assert!(!fx.iter().any(|e| matches!(e, Effect::Execute(_))));
         // The model may know better: "open main page" is a page, not a program.
         let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("open powershell"), Event::LlmAnswer(Some((RawCall { tool: "open_app".into(), args: json!({ "name": "calculator" }) }, None)))]);

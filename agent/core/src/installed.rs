@@ -1,12 +1,59 @@
-//! Installed programs for the "Choose installed app" picker (M12, DATA_MODEL.md 8.3): Start menu shortcuts to `.exe` files.
-//! Microsoft Store apps without an `.exe` shortcut are not listed.
+//! Installed programs for the "Choose installed app" picker (M12, DATA_MODEL.md 8.3) and for the voice: Start menu
+//! shortcuts to `.exe` files, and (T38.F) the apps of Microsoft Store, which Explorer starts by their id.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 
 /// Longest list the window gets.
 pub const MAX_APPS: usize = 500;
+
+/// The start of the argument that names an app of Microsoft Store: `shell:AppsFolder\<family>!<app>`.
+pub const STORE_PREFIX: &str = r"shell:AppsFolder\";
+
+/// Explorer of this PC: what starts a Store app.
+pub fn explorer() -> String {
+    let root = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".to_string());
+    format!(r"{root}\explorer.exe")
+}
+
+/// The package family (`<name>_<publisher>`) of a Store target (`STORE_PREFIX` + id); `None` for a path of a program.
+pub fn store_family(target: &str) -> Option<&str> {
+    target.strip_prefix(STORE_PREFIX)?.split_once('!').map(|(family, _)| family)
+}
+
+/// One entry per name, for the voice (a name is all it can say): of two shortcuts the one without arguments, which can
+/// be started by its path alone. The order stays.
+pub fn one_per_name(apps: &[InstalledApp]) -> Vec<&InstalledApp> {
+    let mut at: HashMap<String, usize> = HashMap::new();
+    let mut out: Vec<&InstalledApp> = Vec::new();
+    for app in apps {
+        match at.get(&app.name.to_lowercase()) {
+            None => {
+                at.insert(app.name.to_lowercase(), out.len());
+                out.push(app);
+            }
+            Some(&i) if app.args.is_empty() && !out[i].args.is_empty() => out[i] = app,
+            Some(_) => {}
+        }
+    }
+    out
+}
+
+/// Adds the Store apps, given as (name, application id), to the programs of the Start menu: only packaged apps (their id
+/// is `family!app`), and none whose name a shortcut already has.
+pub fn add_store_apps(mut apps: Vec<InstalledApp>, store: Vec<(String, String)>) -> Vec<InstalledApp> {
+    let mut known: HashSet<String> = apps.iter().map(|a| a.name.to_lowercase()).collect();
+    for (name, id) in store {
+        let packaged = id.split_once('!').is_some_and(|(family, app)| family.contains('_') && !family.contains(['\\', '/']) && !app.is_empty());
+        if packaged && !name.trim().is_empty() && known.insert(name.to_lowercase()) {
+            apps.push(InstalledApp { name, program: explorer(), args: vec![format!("{STORE_PREFIX}{id}")], cwd: None, icon: None });
+        }
+    }
+    sort_by_name(&mut apps);
+    apps.truncate(MAX_APPS);
+    apps
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InstalledApp {
@@ -20,6 +67,13 @@ pub struct InstalledApp {
     /// 32 px PNG data URL for the list; may be absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon: Option<String>,
+}
+
+impl InstalledApp {
+    /// What the voice knows the program by: its path, or for a Store app the target with its id.
+    pub fn voice_target(&self) -> &str {
+        self.args.first().filter(|a| a.starts_with(STORE_PREFIX)).unwrap_or(&self.program)
+    }
 }
 
 /// A shortcut as found on disk, before filtering.
@@ -67,11 +121,11 @@ pub fn sort_by_name(apps: &mut [InstalledApp]) {
     apps.sort_by_cached_key(|a| (a.name.to_lowercase(), a.program.to_lowercase()));
 }
 
-/// Start menu programs; slow (seconds): call it off the UI thread. Other platforms: empty.
+/// Start menu programs and Store apps; slow (seconds): call it off the UI thread. Other platforms: empty.
 pub fn list_installed_apps() -> Vec<InstalledApp> {
     #[cfg(windows)]
     {
-        crate::sta::run(win::scan).unwrap_or_default()
+        crate::sta::run(|| add_store_apps(win::scan(), win::store_apps())).unwrap_or_default()
     }
     #[cfg(not(windows))]
     {
@@ -261,6 +315,47 @@ mod win {
             persist.Save(&HSTRING::from(lnk), true).map_err(|e| e.to_string())
         }
     }
+    /// (display name, application id) of everything in the "Apps" folder of the shell.
+    pub fn store_apps() -> Vec<(String, String)> {
+        use windows::Win32::System::Com::{CoTaskMemFree, IBindCtx};
+        use windows::Win32::UI::Shell::{BHID_EnumItems, FOLDERID_AppsFolder, IEnumShellItems, IShellItem, SHGetKnownFolderItem, KF_FLAG_DEFAULT, SIGDN, SIGDN_NORMALDISPLAY, SIGDN_PARENTRELATIVEPARSING};
+
+        fn name_of(item: &IShellItem, kind: SIGDN) -> Option<String> {
+            // SAFETY: the returned string is read once and freed with the allocator that made it.
+            unsafe {
+                let text = item.GetDisplayName(kind).ok()?;
+                let out = text.to_string().ok();
+                CoTaskMemFree(Some(text.0 as *const _));
+                out
+            }
+        }
+        // SAFETY: shell calls on the apartment thread; every interface is released when dropped.
+        let items: windows::core::Result<IEnumShellItems> = unsafe {
+            SHGetKnownFolderItem::<IShellItem>(&FOLDERID_AppsFolder, KF_FLAG_DEFAULT, None).and_then(|folder| folder.BindToHandler(None::<&IBindCtx>, &BHID_EnumItems))
+        };
+        let items = match items {
+            Ok(items) => items,
+            Err(e) => {
+                tracing::warn!("cannot list Store apps: {e}");
+                return Vec::new();
+            }
+        };
+        let mut out = Vec::new();
+        while out.len() < 2 * MAX_APPS {
+            let mut next = [None];
+            let mut got = 0u32;
+            // SAFETY: room for one item; `got` says whether it was filled.
+            if unsafe { items.Next(&mut next, Some(&mut got)) }.is_err() || got == 0 {
+                break;
+            }
+            let Some(item) = next[0].take() else { break };
+            if let (Some(name), Some(id)) = (name_of(&item, SIGDN_NORMALDISPLAY), name_of(&item, SIGDN_PARENTRELATIVEPARSING)) {
+                out.push((name, id));
+            }
+        }
+        out
+    }
+
     pub fn scan() -> Vec<InstalledApp> {
         // SAFETY: standard in-process COM activation on the apartment thread.
         let link: IShellLinkW = match unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER) } {
@@ -328,6 +423,49 @@ mod tests {
         let a = Found { app: app("Foo", r"C:\Foo\foo.exe", &[]), per_user: false };
         let b = Found { app: app("Foo safe mode", r"C:\Foo\foo.exe", &["--safe"]), per_user: false };
         assert_eq!(dedupe(vec![a, b]).len(), 2);
+    }
+
+    #[test]
+    fn store_apps_join_the_list_once_and_are_started_by_their_id() {
+        let shortcut = app("Telegram", r"C:\T\Telegram.exe", &[]);
+        let store = [
+            ("Spotify", "SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"),
+            ("telegram", "TelegramMessengerLLP.TelegramDesktop_t4vj0pshhgkwm!App"),
+            ("Chrome", "Chrome"),
+            ("Manual", r"{6D809377-6AF0-444B-8957-A3773F02200E}\Foo\manual_1!x.pdf"),
+        ];
+        let apps = add_store_apps(vec![shortcut.clone()], store.iter().map(|(n, i)| (n.to_string(), i.to_string())).collect());
+        assert_eq!(apps.iter().map(|a| a.name.as_str()).collect::<Vec<_>>(), ["Spotify", "Telegram"]);
+        assert_eq!(apps[0].program, explorer());
+        assert_eq!(apps[0].voice_target(), r"shell:AppsFolder\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify");
+        assert_eq!(store_family(apps[0].voice_target()), Some("SpotifyAB.SpotifyMusic_zpdnekdrzrea0"));
+        assert_eq!((apps[1].voice_target(), store_family(&shortcut.program)), (shortcut.program.as_str(), None));
+    }
+
+    /// Every PC with Windows has packaged apps of its own (Settings, Calculator, ...).
+    #[cfg(windows)]
+    #[test]
+    fn the_real_list_holds_apps_of_microsoft_store() {
+        assert!(list_installed_apps().iter().any(|a| store_family(a.voice_target()).is_some()));
+    }
+
+    /// By hand: `cargo test -p decka-core --lib spoken_names_on_this_pc -- --ignored --nocapture`. Reads only.
+    #[cfg(windows)]
+    #[test]
+    #[ignore]
+    fn spoken_names_on_this_pc() {
+        let apps = list_installed_apps();
+        println!("programs {}, of Store {}", apps.len(), apps.iter().filter(|a| store_family(a.voice_target()).is_some()).count());
+        for said in ["spotify", "спотифай", "телеграм", "вс код", "ватсап", "дискорд", "хром"] {
+            let found = crate::voice::appnames::closest(said, apps.iter().map(|a| a.name.as_str()));
+            println!("{said}: {:?}", found.iter().map(|i| (&apps[*i].name, store_family(apps[*i].voice_target()).is_some())).collect::<Vec<_>>());
+        }
+    }
+
+    #[test]
+    fn the_voice_gets_one_program_per_name_the_one_its_path_starts() {
+        let apps = [app("Discord", r"C:\D\Update.exe", &["--processStart", "Discord.exe"]), app("Discord", r"C:\D\Discord.exe", &[]), app("Foo", r"C:\foo.exe", &[])];
+        assert_eq!(one_per_name(&apps), [&apps[1], &apps[2]]);
     }
 
     #[test]

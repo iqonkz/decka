@@ -98,8 +98,14 @@ pub fn monitor_of(win: Rect, areas: &[Rect]) -> usize {
         })
 }
 
-/// Whether the exe of a window is the program of the installed-programs list: the same file name, any case.
+/// Whether the exe of a window is the program of the installed-programs list: the same file name, any case; for a Store
+/// app, an exe from the folder of its package (`WindowsApps\<name>_<version>_<arch>__<publisher>`).
 pub fn same_program(window_exe: &str, program: &str) -> bool {
+    if let Some((package, publisher)) = crate::installed::store_family(program).and_then(|f| f.rsplit_once('_')) {
+        let exe = window_exe.to_ascii_lowercase();
+        let folder = exe.split_once(r"\windowsapps\").and_then(|(_, rest)| rest.split('\\').next());
+        return folder.is_some_and(|f| f.starts_with(&format!("{}_", package.to_ascii_lowercase())) && f.ends_with(&format!("_{}", publisher.to_ascii_lowercase())));
+    }
     let name = |p: &str| p.rsplit(['\\', '/']).next().unwrap_or(p).to_ascii_lowercase();
     let (a, b) = (name(window_exe), name(program));
     !a.is_empty() && a == b
@@ -467,6 +473,11 @@ mod tests {
         assert!(same_program("C:\\A\\Chrome.EXE", "d:\\b\\chrome.exe"));
         assert!(!same_program("C:\\A\\chrome.exe", "C:\\A\\chromium.exe"));
         assert!(!same_program("", ""));
+        // T38.F: a Store app is known by the folder of its package, not by a file name.
+        let spotify = r"shell:AppsFolder\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify";
+        assert!(same_program(r"C:\Program Files\WindowsApps\SpotifyAB.SpotifyMusic_1.2.3.0_x64__zpdnekdrzrea0\Spotify.exe", spotify));
+        assert!(!same_program(r"C:\Program Files\WindowsApps\Other.App_1.0.0.0_x64__zpdnekdrzrea0\Spotify.exe", spotify));
+        assert!(!same_program(r"C:\Windows\explorer.exe", spotify));
     }
 
     #[test]

@@ -658,7 +658,9 @@
       "patterns": [
         "songtext ausblenden",
         "text verbergen",
-        "liedtext verstecken"
+        "liedtext verstecken",
+        "blende den songtext aus",
+        "blende den liedtext aus"
       ]
     },
     {

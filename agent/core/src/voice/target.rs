@@ -7,7 +7,7 @@
 
 use std::time::Duration;
 
-use super::clipboard::{Clipboard, Grabbed, Keys};
+use super::clipboard::{self, Clipboard, Grabbed, Keys};
 use super::textops;
 
 /// Whether text can be typed into an element.
@@ -113,6 +113,37 @@ pub fn take_selection(desk: &dyn Desk, before: Option<&Spot>, cb: &dyn Clipboard
         }
     }
     textops::take_selection_uia_first(&|| desk.focused_selection(), cb, keys, sleep)
+}
+
+/// Consoles take `Ctrl+C` with nothing selected as "stop the program": it is not sent to them just to read.
+pub fn copy_stops_programs(window_class: &str) -> bool {
+    matches!(window_class, "ConsoleWindowClass" | "CASCADIA_HOSTING_WINDOW_CLASS" | "mintty")
+}
+
+/// T38.F: the text to read aloud, with how it was found: the selection of the remembered element, then of the focused
+/// one, then what `Ctrl+C` gives in the remembered window (programs without a text pattern; the clipboard is given
+/// back), and only then the text under the mouse.
+pub fn text_to_read(desk: &dyn Desk, before: Option<&Spot>, no_copy: &dyn Fn(isize) -> bool, cb: &dyn Clipboard, keys: &dyn Keys, sleep: &dyn Fn(Duration), at_cursor: &dyn Fn() -> Option<String>) -> Option<(String, &'static str)> {
+    let said = |t: Option<String>| t.map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+    if let Some(text) = before.and_then(|_| said(desk.remembered_selection())) {
+        return Some((text, "uia"));
+    }
+    // The user's window comes to the front first; when Windows refuses, nothing is copied from another one.
+    let there = before.is_none_or(|b| desk.window() == Some(b.window) || desk.activate(b.window));
+    if there {
+        if let Some(text) = said(desk.focused_selection()) {
+            return Some((text, "uia"));
+        }
+        if !desk.window().is_some_and(no_copy) {
+            if let Ok(Some(grabbed)) = clipboard::grab_selection(cb, keys, clipboard::COPY_WAIT, sleep) {
+                clipboard::give_back(cb, &grabbed);
+                if let Some(text) = said(Some(grabbed.text)) {
+                    return Some((text, "copy"));
+                }
+            }
+        }
+    }
+    said(at_cursor()).map(|t| (t, "cursor"))
 }
 
 #[cfg(windows)]
@@ -452,6 +483,29 @@ mod tests {
         memory.remember();
         let (before, now) = (memory.remembered(), memory.current());
         println!("before {before:?}\nnow {now:?}\nroute {:?}", route(before.as_ref(), now.as_ref()));
+    }
+
+    /// T38.F: "read the selected text" takes the selection also where only `Ctrl+C` gives it, never what lies under the
+    /// mouse instead of it.
+    #[test]
+    fn reading_takes_the_selection_before_the_text_under_the_mouse() {
+        let before = spot(1, &[7], Edit::No);
+        let under = || Some("under the mouse".to_string());
+        let read = |d: &FakeDesk, keys: &Fake, console: bool| text_to_read(d, Some(&before), &|_| console, keys, keys, &no_sleep, &under);
+        // A program without a text pattern (a browser page, a messenger): Ctrl+C, and the old clipboard comes back.
+        let keys = Fake::new(Some("mine"), Some("selected words"));
+        assert_eq!(read(&desk(9, None, None, true), &keys, false), Some(("selected words".into(), "copy")));
+        assert_eq!((keys.copies(), crate::voice::clipboard::Clipboard::get(&keys)), (1, Some("mine".to_string())));
+        let keys = Fake::new(Some("mine"), Some("selected words"));
+        assert_eq!(read(&desk(1, Some("from the pattern"), None, true), &keys, false), Some(("from the pattern".into(), "uia")));
+        assert_eq!(keys.copies(), 0);
+        // Nothing selected, a console, or a window Windows will not bring back: the text under the mouse.
+        for (d, selected, console, copies) in [(desk(1, None, None, true), None, false, 1), (desk(1, None, None, true), Some("x"), true, 0), (desk(9, None, Some("another window"), false), Some("x"), false, 0)] {
+            let keys = Fake::new(Some("mine"), selected);
+            assert_eq!(read(&d, &keys, console), Some(("under the mouse".into(), "cursor")));
+            assert_eq!(keys.copies(), copies);
+        }
+        assert!(copy_stops_programs("ConsoleWindowClass") && !copy_stops_programs("Chrome_WidgetWin_1"));
     }
 
     /// T29.1: the selection comes from the window remembered before the island was shown, not from what is in front now.

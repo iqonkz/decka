@@ -189,10 +189,14 @@ pub fn aux_for(state: &State) -> (bool, bool) {
 pub fn tool_action(call: &ToolCall) -> Result<(Action, String), String> {
     let media = |op: MediaOp, text: &str| Ok((Action::Media { name: "voice".into(), toggle_var: None, op }, text.to_string()));
     match call {
-        ToolCall::OpenApp { name, program } => Ok((
-            Action::Launch { name: name.clone(), toggle_var: None, program: program.clone(), args: None, cwd: None, hidden: None },
-            format!("Opened {name}"),
-        )),
+        ToolCall::OpenApp { name, program } => {
+            // T38.F: an app of Microsoft Store is started by Explorer with its id.
+            let (program, args) = match crate::installed::store_family(program) {
+                Some(_) => (crate::installed::explorer(), Some(vec![program.clone()])),
+                None => (program.clone(), None),
+            };
+            Ok((Action::Launch { name: name.clone(), toggle_var: None, program, args, cwd: None, hidden: None }, format!("Opened {name}")))
+        }
         ToolCall::OpenUrl { url } => Ok((Action::OpenUrl { name: "voice".into(), toggle_var: None, url: url.clone() }, String::new())),
         ToolCall::System(op) => Ok((Action::System { name: "voice".into(), toggle_var: None, op: *op }, String::new())),
         ToolCall::Media(op) => media(*op, ""),
@@ -699,7 +703,7 @@ pub fn build_context(lang: &str, actions: &ActionsFile, layout: &LayoutFile, ins
         lang: lang.to_string(),
         actions: actions.actions.iter().map(|(id, a)| ActionRef { id: id.clone(), name: a.name().to_string() }).collect(),
         buttons,
-        apps: installed.iter().take(200).map(|a| AppRef { name: a.name.clone(), program: a.program.clone() }).collect(),
+        apps: crate::installed::one_per_name(installed).into_iter().take(crate::installed::MAX_APPS).map(|a| AppRef { name: a.name.clone(), program: a.voice_target().to_string() }).collect(),
         pages: layout.pages.iter().filter(|p| p.popup != Some(true)).map(|p| PageRef { id: p.id.clone(), name: p.name.clone() }).collect(),
         confirm_actions,
     }
@@ -1763,7 +1767,7 @@ impl Ports for Inner {
             let reason = |e: String| sup.failure_of(Server::Stt).map_or(e, |f| super::pipeline::failure_msg(f.reason).to_string());
             // T29.2: a phrase that the recognition repeats is kept once.
             if !dictating {
-                let heard = sup.transcribe_prompted(&pcm, lang, Some(&words)).await.map(|t| super::transcript::collapse_repeats(&t)).map_err(reason)?;
+                let heard = sup.transcribe_prompted(&pcm, lang, Some(&words)).await.map(|t| super::transcript::collapse_command(&t)).map_err(reason)?;
                 return Ok(if super::transcript::echoes_prompt(&heard, &words) { String::new() } else { heard });
             }
             let prompt = dictation::whisper_prompt(&settings.dictionary);
@@ -1963,12 +1967,22 @@ impl Ports for Inner {
                 ToolCall::ReadAloud => {
                     let style = service.speech_style();
                     return tokio::task::spawn_blocking(move || {
-                        // T29.1: the selection of the place the user was in, then whatever is selected or under the mouse now.
+                        // T29.1, T38.F: the selection of the place the user was in (also one only Ctrl+C gives), else the
+                        // text under the mouse.
                         #[cfg(windows)]
-                        let remembered = target::Desk::remembered_selection(&focus).map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+                        let found = {
+                            use super::clipboard::{SystemClipboard, SystemKeys};
+                            let before = focus.remembered();
+                            target::text_to_read(&focus, before.as_ref(), &|w| target::copy_stops_programs(&target::window_class(w)), &SystemClipboard, &SystemKeys, &std::thread::sleep, &super::uia::text_at_cursor)
+                        };
                         #[cfg(not(windows))]
-                        let remembered: Option<String> = None;
-                        let text = remembered.or_else(super::uia::selected_text).or_else(super::uia::text_at_cursor).ok_or_else(|| "Nothing to read: select some text first".to_string())?;
+                        let found = super::uia::selected_text().or_else(super::uia::text_at_cursor).map(|t| (t, "uia"));
+                        let Some((text, by)) = found else {
+                            mic::log_line("read: no text");
+                            return Err("Nothing to read: select some text first".to_string());
+                        };
+                        // How it was found and how long it is, never the text.
+                        mic::log_line(&format!("read: by={by} chars={}", text.chars().count()));
                         super::speak::read_aloud(&text, lang, style).map(|_| String::new())
                     })
                     .await
@@ -1987,7 +2001,7 @@ impl Ports for Inner {
                     .map_err(|e| format!("The action did not finish: {e}"))?;
                 }
                 ToolCall::LyricsWindow { show } => {
-                    agent.set_lyrics_hidden(!*show);
+                    agent.show_lyrics(*show)?;
                     return Ok(if *show { "Lyrics shown".into() } else { "Lyrics hidden".into() });
                 }
                 ToolCall::TypeText { text } => {
