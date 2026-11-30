@@ -132,8 +132,19 @@ pub enum Rest {
     Lyrics,
 }
 
+/// T43.4: what voice did to the words of the song: nothing, opened them, or folded them away. It lasts until the song
+/// is gone, the other command or a button of the island; the setting of the words does not change with it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Hold {
+    #[default]
+    None,
+    Open,
+    Folded,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Inputs {
+    pub hold: Hold,
     pub now_ms: u64,
     pub voice: VoiceInput,
     /// The cursor is inside the visible panel (or the zone of the tab).
@@ -207,6 +218,10 @@ pub struct Machine {
     left_at: Option<u64>,
     answer_since: Option<u64>,
     hold_until: u64,
+    /// The words of a song were on screen at the last look without the voice.
+    words: bool,
+    had_song: bool,
+    song_ended: bool,
 }
 
 impl Machine {
@@ -232,7 +247,19 @@ impl Machine {
             }
             VoiceInput::Idle => self.answer_since = None,
         }
-        self.lyrics(i)
+        let mode = self.lyrics(i);
+        self.words = mode == Mode::Compact && i.lyrics_visible;
+        mode
+    }
+
+    /// T43.4: whether the words are open: what "hide" said alone is about. It keeps its value while the voice is on show.
+    pub fn words_open(&self) -> bool {
+        self.words
+    }
+
+    /// T43.4: whether a song that was there is gone since the last question: what voice did to its words is over.
+    pub fn take_song_ended(&mut self) -> bool {
+        std::mem::take(&mut self.song_ended)
     }
 
     /// Back to the bar: after a request the words are not left open.
@@ -246,12 +273,15 @@ impl Machine {
     fn lyrics(&mut self, i: &Inputs) -> Mode {
         // A full-screen program hides it; only `always` is meant to stay over it (DESIGN.md 4.17).
         let song = (i.lyrics_visible || i.music) && !(i.fullscreen && i.lyrics_mode != PcOverlay::Always);
+        self.song_ended |= self.had_song && !(i.lyrics_visible || i.music);
+        self.had_song = i.lyrics_visible || i.music;
         // T30.1: a recording is always on show; over a full screen only as the bar.
         if !song && (!i.recording || i.fullscreen) {
             self.fold();
             return if i.recording { Mode::Tab } else { Mode::Hidden };
         }
-        if song && (i.lyrics_mode == PcOverlay::Always || i.rest == Rest::Lyrics) {
+        // T43.4: folded by voice, the words stay away until they are pointed at.
+        if song && i.hold != Hold::Folded && (i.hold == Hold::Open || i.lyrics_mode == PcOverlay::Always || i.rest == Rest::Lyrics) {
             return Mode::Compact;
         }
         if i.hovered {
@@ -294,7 +324,7 @@ mod tests {
     use super::*;
 
     fn song(now_ms: u64) -> Inputs {
-        Inputs { now_ms, voice: VoiceInput::Idle, hovered: false, lyrics_visible: true, lyrics_mode: PcOverlay::Auto, music: true, rest: Rest::Bar, fullscreen: false, recording: false }
+        Inputs { hold: Hold::None, now_ms, voice: VoiceInput::Idle, hovered: false, lyrics_visible: true, lyrics_mode: PcOverlay::Auto, music: true, rest: Rest::Bar, fullscreen: false, recording: false }
     }
 
     /// Nothing plays.
@@ -313,6 +343,33 @@ mod tests {
         assert_eq!(m.step(&Inputs { recording: true, fullscreen: true, ..song(6_000) }), Mode::Tab);
         assert_eq!(m.step(&Inputs { recording: true, voice: VoiceInput::Active, ..silence(7_000) }), Mode::Expanded);
         assert_eq!(m.step(&silence(40_000)), Mode::Hidden);
+    }
+
+    /// T43.4: "show the lyrics" opens the words, "hide" folds them into the bar whatever the settings say; the words
+    /// stay "open" while the voice is on show, and the end of the song is told once.
+    #[test]
+    fn voice_opens_the_words_and_folds_them() {
+        let mut m = Machine::default();
+        assert_eq!(m.step(&song(0)), Mode::Tab);
+        assert!(!m.words_open());
+        assert_eq!(m.step(&Inputs { hold: Hold::Open, ..song(100) }), Mode::Compact);
+        assert!(m.words_open());
+        assert_eq!(m.step(&Inputs { voice: VoiceInput::Active, ..song(200) }), Mode::Expanded);
+        assert!(m.words_open(), "what was on screen as the request began");
+        for pinned in [Inputs { lyrics_mode: PcOverlay::Always, ..song(300) }, Inputs { rest: Rest::Lyrics, ..song(400) }] {
+            assert_eq!(m.step(&pinned), Mode::Compact);
+            assert_eq!(m.step(&Inputs { hold: Hold::Folded, ..pinned }), Mode::Tab);
+            assert!(!m.words_open());
+        }
+        // The cursor still opens a folded bar.
+        let pointed = |now| Inputs { hold: Hold::Folded, hovered: true, ..song(now) };
+        m.step(&pointed(500));
+        assert_eq!(m.step(&pointed(500 + BAR_OPEN_MS)), Mode::Compact);
+        assert!(!m.take_song_ended());
+        m.step(&silence(9_000));
+        assert!(m.take_song_ended() && !m.words_open());
+        m.step(&silence(9_100));
+        assert!(!m.take_song_ended(), "told once");
     }
 
     #[test]

@@ -606,6 +606,7 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
             // T30.1: a meeting note is always shown.
             let note = agent.notes().status();
             let island = machine.step(&Inputs {
+                hold: agent.lyrics_hold(),
                 recording: note.active,
                 now_ms: started.elapsed().as_millis() as u64,
                 voice,
@@ -616,6 +617,13 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
                 rest: sampled.settings.resting_mode,
                 fullscreen: sampled.fullscreen,
             });
+            // T43.4: voice is told whether the words are on screen; the end of a song ends what voice did to them.
+            if voice == VoiceInput::Idle {
+                agent.set_lyrics_open(machine.words_open());
+            }
+            if machine.take_song_ended() {
+                agent.set_lyrics_hold(Default::default());
+            }
             let anchor = orb.as_ref().and_then(|o| o.anchor);
             let mode = match &orb {
                 // Until the caret is found nothing is shown.

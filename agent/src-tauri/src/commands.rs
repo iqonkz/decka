@@ -64,6 +64,8 @@ fn set_lyrics_mode(app: &AppHandle, mode: &str) -> Result<Agent, String> {
     let parsed = decka_core::lyrics_overlay::PcOverlay::named(mode).ok_or_else(|| "unknown mode".to_string())?;
     let agent = agent(app)?;
     agent.set_lyrics_overlay_mode(parsed)?;
+    // T43.4: a button or the setting is the newer word: what voice did to the words is over.
+    agent.set_lyrics_hold(decka_core::island::Hold::None);
     if let Some(island) = app.try_state::<std::sync::Arc<crate::island::Shared>>() {
         island.look_again();
     }
@@ -948,13 +950,15 @@ pub fn voice_set(
     keep_loaded: Option<bool>,
     unload_after_min: Option<u32>,
     speak: Option<bool>,
+    follow_up_sec: Option<u32>,
+    start_sound: Option<bool>,
     speech_percent: Option<u32>,
     phone_button: Option<bool>,
     mic: Option<String>,
     light_stt: Option<bool>,
 ) -> Result<decka_core::ai::service::VoiceStatus, String> {
     // Flat camelCase keys like every other command (shared/src/ipc.ts `VoiceSetArgs`); tools/check-ipc.mjs guards the names.
-    voice(&app)?.set(decka_core::ai::service::VoiceSetArgs { model, hotkey, keep_loaded, unload_after_min, speak, speech_percent, phone_button, mic, light_stt })
+    voice(&app)?.set(decka_core::ai::service::VoiceSetArgs { model, hotkey, keep_loaded, unload_after_min, speak, follow_up_sec, start_sound, speech_percent, phone_button, mic, light_stt })
 }
 
 /// The Yes/No of the voice pill (oice_confirm of shared/src/ipc.ts); an unknown id is ignored by the pipeline.

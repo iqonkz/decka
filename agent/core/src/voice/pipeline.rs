@@ -271,6 +271,8 @@ pub struct State {
     pub follow: Option<Follow>,
     /// T43.2: what this request did needs no continuation (the PC was locked).
     pub no_follow: bool,
+    /// T43.4: the call that runs ends the request without an answer.
+    pub silent: bool,
 }
 
 /// T43.2: the wait for a continuation: the answer that stays on show while it lasts.
@@ -286,7 +288,7 @@ pub struct Follow {
 
 impl State {
     pub fn idle() -> State {
-        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None, retried: false, rest: Vec::new(), running: None, follow: None, no_follow: false }
+        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None, retried: false, rest: Vec::new(), running: None, follow: None, no_follow: false, silent: false }
     }
 
     /// Whether sound is being recorded now: the phrase, or the answer to a question.
@@ -614,6 +616,8 @@ fn executing(mut s: State, v: &Validated) -> (State, Vec<Effect>) {
     s.actions = matches!(call, ToolCall::TextTransform { .. } | ToolCall::ReplyAction { kind: super::followup::Kind::Again });
     s.running = (!s.rest.is_empty()).then(|| call.clone());
     s.no_follow |= matches!(call, ToolCall::System(_));
+    // T43.4: the island shows what was asked for itself: an answer on top of the words would hide them.
+    s.silent = s.source == Some(Source::Pc) && matches!(call, ToolCall::LyricsWindow { .. } | ToolCall::LyricsFold);
     (s, vec![Effect::Execute(call)])
 }
 
@@ -899,6 +903,11 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                     return resolve(s, &raw, now_ms, env, false);
                 }
             }
+            // T43.4: "hide" said alone while the words of a song are open folds them; otherwise it means what it did.
+            if env.ctx.lyrics_open && env.table.is_fold(&text) {
+                let fold = Validated { call: ToolCall::LyricsFold, confirm: false, summary: "Hide the lyrics".into(), key: None, args: Default::default() };
+                return executing(s, &fold);
+            }
             // T43.1: several commands in one phrase are done one after another.
             match super::chain::split(&text, env.table, env.ctx) {
                 super::chain::Split::One => understand(s, text, now_ms, env),
@@ -1020,6 +1029,7 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
             };
             finish_key(s, Phase::Failed(e), ReplyKey::with(key::NOT_OPENED, "name", &name))
         }
+        (Phase::Executing, Event::Executed(Ok(_))) if s.silent => (State::idle(), Vec::new()),
         // A `status` answer: a template key with its numbers, the text is the English fallback.
         (Phase::Executing, Event::Executed(Ok(reply))) if super::status::decode(&reply).is_some() => {
             let (k, args, text) = super::status::decode(&reply).unwrap_or(("", Default::default(), String::new()));
@@ -1534,6 +1544,53 @@ mod tests {
             }
             let (_, effects) = step(&heard, Event::Transcript(Ok(format!("{} xyzzy plugh", phrases[0]))), 0, &env);
             assert!(!effects.is_empty(), "{lang}: more than a goodbye is a request");
+        }
+    }
+
+    /// T43.4: "hide" said alone folds the words only while they are open, in each of the 11 languages; the island then
+    /// says nothing of its own.
+    #[test]
+    fn hide_said_alone_folds_open_lyrics_in_all_11_languages() {
+        let rows: [(&str, [&str; 4]); 11] = [
+            ("en", ["Hide.", "remove it", "collapse", "put it away"]),
+            ("ru", ["Убери.", "скрой", "Декка, спрячь", "сверни"]),
+            ("es", ["Quita", "ocúltalo", "esconde", "minimiza"]),
+            ("de", ["Ausblenden", "weg damit", "Versteck es", "einklappen"]),
+            ("fr", ["Enlève", "cache ça", "masque", "réduis"]),
+            ("pt", ["Tira", "esconde isso", "oculta", "recolhe"]),
+            ("zh", ["收起来", "隐藏", "关掉", "最小化"]),
+            ("ja", ["閉じて", "隠して", "消して", "しまって"]),
+            ("kk", ["Алып таста", "жасыр", "жинап қой", "кетір"]),
+            ("hi", ["हटाओ", "छुपा दो", "समेटो", "छोटा करो"]),
+            ("ar", ["أخف", "أزله", "صغر", "اطو"]),
+        ];
+        let mut wrong = Vec::new();
+        for (lang, phrases) in rows {
+            let table = Table::parse(crate::voice::host::table_text(lang)).unwrap();
+            let (closed, open) = (pc(lang), Context { lyrics_open: true, ..pc(lang) });
+            for say in phrases {
+                if without_model(&table, &open, say) != Some(ToolCall::LyricsFold) {
+                    wrong.push(format!("{lang} {say}: open -> {:?}", without_model(&table, &open, say)));
+                }
+                if without_model(&table, &closed, say) == Some(ToolCall::LyricsFold) {
+                    wrong.push(format!("{lang} {say}: folded with nothing open"));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+        // With something named the word means what it did.
+        let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        let open = Context { lyrics_open: true, ..pc("ru") };
+        for say in ["убери текст песни", "сверни окно", "убери молоко из списка покупок", "скрой все окна"] {
+            assert_ne!(without_model(&ru, &open, say), Some(ToolCall::LyricsFold), "{say}");
+        }
+        // The island shows the words (or their end) and no card on top of them; a phone is told.
+        let env = Env { table: &ru, ctx: &open, confirm_ms: 8000, dictate: false };
+        for (source, silent) in [(Source::Pc, true), (Source::Phone, false)] {
+            let heard = State { phase: Phase::Transcribing, id: Some("1".into()), source: Some(source), ..State::idle() };
+            let (running, _) = step(&heard, Event::Transcript(Ok("покажи текст песни".into())), 0, &env);
+            let (after, _) = step(&running, Event::Executed(Ok("Lyrics shown".into())), 0, &env);
+            assert_eq!(after.phase == Phase::Idle, silent, "{source:?}");
         }
     }
 

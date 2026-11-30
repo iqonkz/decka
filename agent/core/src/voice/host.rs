@@ -719,6 +719,7 @@ pub fn build_context(lang: &str, actions: &ActionsFile, layout: &LayoutFile, ins
         weather_place: None,
         guide_running: false,
         speech_interrupted: false,
+        lyrics_open: false,
         full_pages: layout.pages.iter().filter(|p| super::addbutton::free_cell(p, i32::from(layout.grid.cols), i32::from(layout.grid.rows)).is_none()).map(|p| p.id.clone()).collect(),
         current_page: None,
         guarded: actions.actions.keys().flat_map(|id| dangers_of(id, actions, 0).into_iter().map(move |d| (id.clone(), d))).collect(),
@@ -1770,6 +1771,7 @@ impl Ports for Inner {
         // T29.P: the page a phone shows; without a phone, the page the voice went to last.
         ctx.current_page = self.agent.voice().shown_page().or_else(|| self.current_page.lock().unwrap().clone());
         ctx.speech_interrupted = self.interrupted.load(Ordering::SeqCst);
+        ctx.lyrics_open = self.agent.lyrics_open();
         ctx.lists = self.agent.assistant().lists().into_iter().map(|l| l.name).collect();
         (self.table(lang), ctx)
     }
@@ -2041,6 +2043,10 @@ impl Ports for Inner {
                     })
                     .await
                     .map_err(|e| format!("The action did not finish: {e}"))?;
+                }
+                ToolCall::LyricsFold => {
+                    agent.fold_lyrics();
+                    return Ok(String::new());
                 }
                 ToolCall::LyricsWindow { show } => {
                     agent.show_lyrics(*show)?;

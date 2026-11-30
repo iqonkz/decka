@@ -10,6 +10,7 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 - **YouTube**: "play <something> on YouTube" opens the search and starts the first video. If the first result cannot be started, the search stays open.
 - **A conversation**: after an answer (and after it is read aloud) Decka waits 4 seconds for the next command, said without "Decka"; a thin line on the island runs out meanwhile. "Thanks", "that's all" or "stop" ends it. "Wait for a follow-up" in the voice settings: off or 2–10 seconds.
 - A short soft sound when Decka starts to listen (the name, the key or the phone button); "Sound when listening starts" in the voice settings switches it off.
+- **Lyrics by voice**: "show the lyrics" opens the island with the words; "hide", "remove it", "collapse" said alone fold it back while the words are open, without switching the words off.
 
 ### Fixed
 - A long answer is read to its end: it was cut off when the island closed after four seconds.

@@ -433,6 +433,9 @@ struct Inner {
     lyrics: crate::lyrics::Lyrics,
     /// T38.F: the words were pinned (`always`) when they were last on: "show the lyrics" brings that back.
     lyrics_pinned: AtomicBool,
+    /// T43.4: what voice did to the words on the island, and whether the island shows them now.
+    lyrics_hold: Mutex<crate::island::Hold>,
+    lyrics_open: AtomicBool,
     /// T29.5: the application draws an island, which shows what plays whether or not a phone has a media widget.
     island: AtomicBool,
     ai_task: Mutex<Option<JoinHandle<()>>>,
@@ -507,6 +510,8 @@ impl Agent {
                 memory: crate::voice::memory::Memory::load(&config_dir),
                 lyrics: crate::lyrics::Lyrics::new(&config_dir, lyrics_dir(&config_dir, opts.config_dir.is_some())),
                 lyrics_pinned: AtomicBool::new(false),
+                lyrics_hold: Mutex::new(Default::default()),
+                lyrics_open: AtomicBool::new(false),
                 island: AtomicBool::new(false),
                 ai_task: Mutex::new(None),
                 twitch_task: Mutex::new(None),
@@ -937,7 +942,33 @@ impl Agent {
         if next != now {
             self.set_lyrics_overlay_mode(next)?;
         }
+        // T43.4: shown by voice, the island opens with the words and stays open.
+        self.set_lyrics_hold(if show { crate::island::Hold::Open } else { crate::island::Hold::None });
+        self.set_lyrics_open(show);
         Ok(())
+    }
+
+    /// T43.4: "hide" said alone: the island folds, the setting of the words stays as it is.
+    pub fn fold_lyrics(&self) {
+        self.set_lyrics_hold(crate::island::Hold::Folded);
+        self.set_lyrics_open(false);
+    }
+
+    pub fn lyrics_hold(&self) -> crate::island::Hold {
+        *self.inner.lyrics_hold.lock().unwrap()
+    }
+
+    pub fn set_lyrics_hold(&self, hold: crate::island::Hold) {
+        *self.inner.lyrics_hold.lock().unwrap() = hold;
+    }
+
+    /// T43.4: whether the island shows the words of a song (the window says so; "hide" said alone is then about them).
+    pub fn lyrics_open(&self) -> bool {
+        self.inner.lyrics_open.load(Ordering::SeqCst)
+    }
+
+    pub fn set_lyrics_open(&self, open: bool) {
+        self.inner.lyrics_open.store(open, Ordering::SeqCst);
     }
 
     pub fn lyrics_overlay_mode(&self) -> crate::lyrics_overlay::PcOverlay {
