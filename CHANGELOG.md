@@ -7,6 +7,8 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 ## Unreleased
 
 ### Changed
+- **The phone app**: buttons at least 44 px high, the last rows of the menus no longer hide under the edge of the screen, no scroll bars on the service screens.
+- **The wording of 11 languages** was revised: untranslated strings translated, the same words for the same things.
 - **Report a problem** (About): the content of the file is shown before it is saved. The logs of the last day go into it, and folders of the user read `%USERPROFILE%`. Nothing is sent.
 - **First start made clearer.** The phone step links to the page with the app, the guide's buttons stay in sight, the voice step shows the time left and says that the download runs in the background (it can be paused and continues later), and the last step says what is true: how to talk to Decka, that voice is still downloading, or that it is off.
 - Right after the voice download the helpers start once in the background, and the first answer of a started model may take longer: on a new installation the first question could fail with "Something went wrong".
