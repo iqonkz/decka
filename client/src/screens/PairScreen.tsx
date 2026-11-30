@@ -57,6 +57,11 @@ export default function PairScreen({ showQrFrame = false }: { showQrFrame?: bool
     <>
       <div className="pair-fullscreen" role="region" aria-label={t("pair.title")}>
         <div className="pair-scanner-stage">
+          {!native && (
+            <div className="service-hero" aria-hidden="true">
+              <PhIcon name="plugs-connected" size={38} />
+            </div>
+          )}
           <div className="pair-scanner-head">
             <h1 className="service-title">{t("pair.title")}</h1>
             {native && <p className="service-text">{t("pair.qr_hint")}</p>}

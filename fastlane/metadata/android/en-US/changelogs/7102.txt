@@ -1,0 +1,4 @@
+• Island mini-player: top-edge notch with seekable progress bar, cover art, playback controls, and toggleable/pinnable lyrics.
+• Denser PC settings window: side-by-side sections, searchable actions list, and full-height notes view.
+• Reliable voice: faster silence detection on phone, safer confirmation for sleep/lock/notes, and loading status on slow disks.
+• Auto-recovery if Windows WebView2 crashes (e.g., with overlay tools).
