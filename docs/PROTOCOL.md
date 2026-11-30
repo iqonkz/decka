@@ -97,7 +97,10 @@ export type ClientMsg = PairMsg | HelloMsg | PressMsg | NotifDismissMsg | PingMs
 export interface PairedMsg  { t: "paired"; deviceId: Id; token: string; }
 export interface WelcomeMsg {
   t: "welcome"; v: number;
-  agent: { name: string; version: string };
+  agent: { name: string; version: string; phoneMin?: string };
+  // phoneMin (T38.G, 2026-11-30): самая старая версия приложения телефона, с которой этот ПК работает полностью
+  // (= версия последнего выпущенного APK, поднимается только когда ПК требует нового телефона). Телефон предупреждает
+  // «Обновите приложение» только если его версия < phoneMin; нет поля — не предупреждает. Разные версии ПК и телефона — норма.
   deviceId: Id; rev: number; state: FullState;
 }
 export interface PatchMsg<K extends SectionName = SectionName> {
