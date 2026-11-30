@@ -154,6 +154,10 @@ export interface ButtonItem extends ItemBase, ButtonLook {
   navigate?: Id | "$back"; // id обычной (не popup) страницы; M15: "$back" — на предыдущую страницу (§3.8)
   popup?: Id;             // M13: id popup-страницы
   confirm?: boolean;      // true → нажатие удержанием 800 мс
+  // M44 (2026-11-30) «Жесты кнопки»: doubleActionId?: Id — двойное нажатие (окно 280 мс; одиночное у такой кнопки ждёт
+  // эти 280 мс, у остальных — сразу); holdActionId?: Id — удержание 500 мс (с отдачей вибрацией). Телефон шлёт обычный
+  // `press` с actionId выбранного жеста — протокол не меняется. С confirm: true поле holdActionId запрещено (проверка схемы).
+  // navigate/popup — только на одиночное нажатие.
   bind?: { var: VarName; states: Record<string, ButtonLook> }; // ключ = String(значение переменной)
   face?: "standard" | "full";   // M14: переопределяет display.keyFace для этой кнопки
   showLabel?: boolean;          // M14: переопределяет display.keyLabels; подпись видна, если label непустой и (showLabel ?? display.keyLabels ?? true)
