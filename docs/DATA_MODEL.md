@@ -711,6 +711,9 @@ export interface CatalogItem {
   // Шаблоны: nameRu (T17.6) → names: LocalizedText без en (en — прежнее name).
   // Принято по итогам M19 (2026-11-21): тексты 9 новых языков лежат в shared/catalog/i18n/<код>.json и сливаются при загрузке;
   // у шаблонов в Rust — поля names и actionNames.
+  // M39 (2026-11-30) «Каталог действий: платформы»: platforms?: ("windows" | "macos")[]; нет поля — пункт есть везде.
+  // Пункт, завязанный на Windows (Win+…, Диспетчер задач, параметры Windows), — platforms: ["windows"]; окно на Mac его не показывает.
+  // Уже сохранённая на Mac кнопка с таким действием показывает «Недоступно на Mac» и не исполняется.
   label: { en: string; ru: string };   // подпись кнопки, ≤ 10 символов на обоих языках (M19: ≤ 12 на любом языке)
   name: { en: string; ru: string };    // имя в библиотеке и в actions.json, ≤ 40
   icon: string;                        // "lucide:<имя>" или "ph:<имя>" (Phosphor; окно превращает в img: через icon_from_svg при создании)
