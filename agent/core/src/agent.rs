@@ -390,6 +390,8 @@ struct Inner {
     pair_limiter: RateLimiter,
     /// Failed v2 `auth` proofs per IP: 5 in a minute block the IP for the rest of it.
     auth_fail_limiter: RateLimiter,
+    /// T38.3: sockets before their handshake, per address and together.
+    pending_gate: Arc<crate::ratelimit::PendingGate>,
     /// Handshakes from public networks: 5 per minute and IP (DATA_MODEL.md 11.2).
     public_limiter: RateLimiter,
     /// Dangerous system actions from phones: one per 30 s (DATA_MODEL.md 11.4).
@@ -544,6 +546,7 @@ impl Agent {
                 notif_counter: AtomicU64::new(1),
                 pair_limiter: RateLimiter::new(10, Duration::from_secs(60)),
                 auth_fail_limiter: RateLimiter::new(5, Duration::from_secs(60)),
+                pending_gate: Default::default(),
                 public_limiter: RateLimiter::new(5, Duration::from_secs(60)),
                 danger_gate: DangerGate::default(),
                 networks: crate::netpolicy::Networks::default(),
@@ -1560,6 +1563,10 @@ impl Agent {
 
     pub fn pair_limiter(&self) -> &RateLimiter {
         &self.inner.pair_limiter
+    }
+
+    pub fn pending_gate(&self) -> &Arc<crate::ratelimit::PendingGate> {
+        &self.inner.pending_gate
     }
 
     pub fn auth_fail_limiter(&self) -> &RateLimiter {

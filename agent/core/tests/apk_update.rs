@@ -122,6 +122,34 @@ async fn a_release_with_a_foreign_or_missing_signature_is_refused_before_any_dow
     assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
 }
 
+/// T38.3: the sums file and its signature are read no further than 64 KB, also when the server names no length and
+/// never stops sending.
+#[tokio::test]
+async fn an_oversized_sums_file_or_signature_is_refused_while_it_comes() {
+    let dir = tempfile::tempdir().unwrap();
+    let long = "x".repeat(64 * 1024 + 1);
+    for files in [release_files(&long, SIG, APK), release_files(SUMS, &long, APK)] {
+        let base = fake_release(files).await;
+        assert_eq!(apk_update::prepare(&base, "9.9.0", dir.path(), UPDATE_PUBKEY).await, Err(ApkError::TooBig));
+    }
+    // Under the limit the text is read and then judged by its signature.
+    let base = fake_release(release_files(&"x".repeat(64 * 1024), SIG, APK)).await;
+    assert_eq!(apk_update::prepare(&base, "9.9.0", dir.path(), UPDATE_PUBKEY).await, Err(ApkError::BadSignature));
+
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let endless = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move {
+        let Ok((mut socket, _)) = listener.accept().await else { return };
+        let mut buf = vec![0u8; 4096];
+        let _ = socket.read(&mut buf).await;
+        let _ = socket.write_all(b"HTTP/1.1 200 X\r\nConnection: close\r\n\r\n").await;
+        while socket.write_all(&[b'x'; 4096]).await.is_ok() {}
+    });
+    let answer = tokio::time::timeout(std::time::Duration::from_secs(20), apk_update::prepare(&endless, "9.9.0", dir.path(), UPDATE_PUBKEY)).await;
+    assert_eq!(answer.expect("it does not wait for the end"), Err(ApkError::TooBig));
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+}
+
 #[test]
 fn one_download_per_device_at_a_time() {
     let mut gate = DownloadGate::default();

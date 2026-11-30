@@ -20,7 +20,7 @@ use crate::agent::{Agent, ApkGetError};
 use crate::model::Notification;
 use crate::netpolicy::{policy, Category, ConnInfo, Request, Verdict};
 use crate::proto::{AgentInfo, ClientInfo, ClientMsg, ErrorBody, ErrorCode, Hello2Mode, ServerMsg};
-use crate::ratelimit::RateLimiter;
+use crate::ratelimit::{Pending, RateLimiter};
 use crate::safety::PhoneCtx;
 use crate::secure::{self, Keys, Opener, Sealer};
 
@@ -65,9 +65,13 @@ pub async fn handler(
     if !origin_allowed(&headers) {
         return StatusCode::FORBIDDEN.into_response();
     }
+    // T38.3: a device that only opens sockets does not take them all; the extra one is turned away at once.
+    let Some(pending) = agent.pending_gate().enter(conn.remote.ip()) else {
+        return StatusCode::TOO_MANY_REQUESTS.into_response();
+    };
     ws.max_message_size(MAX_FRAME_BYTES)
         .max_frame_size(MAX_FRAME_BYTES)
-        .on_upgrade(move |socket| connection(agent, conn, socket))
+        .on_upgrade(move |socket| connection(agent, conn, socket, pending))
 }
 
 /// Both directions of an encrypted connection.
@@ -133,7 +137,7 @@ struct Proven {
     keys: Keys,
 }
 
-async fn connection(agent: Agent, conn: ConnInfo, socket: WebSocket) {
+async fn connection(agent: Agent, conn: ConnInfo, socket: WebSocket, pending: Pending) {
     let remote = conn.remote;
     let mut link = Link { ws: socket, sec: None };
     let deadline = Instant::now() + HANDSHAKE_TIMEOUT;
@@ -167,6 +171,8 @@ async fn connection(agent: Agent, conn: ConnInfo, socket: WebSocket) {
             }
             let Some(proven) = handshake_v2(&agent, remote, category, &mut link, deadline, mode, device_id.as_deref(), &cn).await else { return };
             link.sec = Some(Secure { tx: Sealer::new(&proven.keys.s2c), rx: Opener::new(&proven.keys.c2s) });
+            // Proven: it no longer counts among the strangers.
+            drop(pending);
             match mode {
                 Hello2Mode::Device => {
                     let id = device_id.unwrap_or_default();
@@ -196,6 +202,7 @@ async fn connection(agent: Agent, conn: ConnInfo, socket: WebSocket) {
             }
             let (record, token) = agent.devices().create(&client.name);
             agent.devices().touch_with_version(&record.id, Some(&client.version));
+            drop(pending);
             if !link.send(&ServerMsg::Paired { device_id: record.id.clone(), token }).await {
                 return;
             }
@@ -209,6 +216,7 @@ async fn connection(agent: Agent, conn: ConnInfo, socket: WebSocket) {
                 return link.fatal(ErrorCode::Unauthorized, "invalid device token", CLOSE_UNAUTHORIZED, None).await;
             };
             agent.devices().touch_with_version(&device_id, Some(&client.version));
+            drop(pending);
             run_device(agent, remote, link, device_id, client).await;
         }
         // v1 from the network: the client must update.

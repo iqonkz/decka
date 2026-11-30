@@ -19,7 +19,8 @@ pub const CHUNK: usize = 3000;
 pub const UPDATE_PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc4NEZENkQ1NUUxMEYwOTgKUldTWThCQmUxZFpQZUdGS2RXdG9PZStUSXNwNlpZVGFrM0NGaHNDejVxYUFKMktZd0FFNzFWK1cK";
 /// A download longer than this is refused (the real APK is about 6 MB).
 const MAX_APK_BYTES: u64 = 150 * 1024 * 1024;
-const MAX_SUMS_BYTES: usize = 16 * 1024;
+/// T38.3: `SHA256SUMS.txt` and its signature are read as they come, and no further than this.
+const MAX_SUMS_BYTES: usize = 64 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(300);
 /// A device that asked for a chunk this recently is "downloading"; another connection of the same device waits.
 const BUSY_MS: u64 = 15_000;
@@ -96,15 +97,21 @@ fn client() -> Result<reqwest::Client, ApkError> {
 }
 
 async fn fetch_small(client: &reqwest::Client, url: &str) -> Result<String, ApkError> {
-    let response = client.get(url).send().await.map_err(|_| ApkError::Network)?;
+    let mut response = client.get(url).send().await.map_err(|_| ApkError::Network)?;
     if !response.status().is_success() {
         return Err(ApkError::Network);
     }
-    let bytes = response.bytes().await.map_err(|_| ApkError::Network)?;
-    if bytes.len() > MAX_SUMS_BYTES {
+    if response.content_length().is_some_and(|n| n > MAX_SUMS_BYTES as u64) {
         return Err(ApkError::TooBig);
     }
-    String::from_utf8(bytes.to_vec()).map_err(|_| ApkError::Network)
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|_| ApkError::Network)? {
+        if bytes.len() + chunk.len() > MAX_SUMS_BYTES {
+            return Err(ApkError::TooBig);
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    String::from_utf8(bytes).map_err(|_| ApkError::Network)
 }
 
 /// Fetches `SHA256SUMS.txt` and its signature from `base` (the release's download folder), checks them, then fetches the APK,

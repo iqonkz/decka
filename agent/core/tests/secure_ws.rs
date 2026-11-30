@@ -241,6 +241,41 @@ async fn a_message_over_the_limit_ends_the_connection() {
     e.agent.shutdown().await;
 }
 
+/// T38.3: the ninth socket of an address that has not proven itself is turned away at once; when one ends, or has proven
+/// itself, its place is free.
+#[tokio::test]
+async fn a_ninth_socket_before_the_handshake_is_turned_away() {
+    use tokio_tungstenite::tungstenite::Error;
+    let e = env().await;
+    let url = format!("ws://127.0.0.1:{}/ws", e.port);
+    let (id, token) = pair_by_code(&e).await;
+    // A phone that has proven itself does not count.
+    let mut phone = handshake(e.port, Proof::Device(id, secure::k_dev(&token))).await;
+    assert_eq!(phone.recv().await["t"], "welcome");
+    let mut silent = Vec::new();
+    for n in 0..8 {
+        silent.push(connect_async(&url).await.unwrap_or_else(|e| panic!("socket {n}: {e}")).0);
+    }
+    match timeout(Duration::from_secs(2), connect_async(&url)).await.expect("an answer at once") {
+        Err(Error::Http(response)) => assert_eq!(response.status().as_u16(), 429),
+        other => panic!("{:?}", other.map(|_| "connected")),
+    }
+    // One of them goes away.
+    silent.pop().unwrap().close(None).await.unwrap();
+    let mut again = None;
+    for _ in 0..30 {
+        if let Ok(ok) = connect_async(&url).await {
+            again = Some(ok);
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert!(again.is_some(), "the place is free again");
+    phone.send(json!({ "t": "ping", "ts": 1 })).await;
+    assert_eq!(phone.recv().await["t"], "pong");
+    e.agent.shutdown().await;
+}
+
 #[tokio::test]
 async fn a_wrong_mac_closes_with_4401() {
     let e = env().await;
