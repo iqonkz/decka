@@ -4,6 +4,8 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.73.0 — 2026-11-30
+
 ### Changed
 - **The phone app**: buttons at least 44 px high, the last rows of the menus no longer hide under the edge of the screen, no scroll bars on the service screens.
 - **The wording of 11 languages** was revised: untranslated strings translated, the same words for the same things.
