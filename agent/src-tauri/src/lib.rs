@@ -283,6 +283,20 @@ pub fn run() {
                 });
             }
 
+            // For checks of a test copy only: leaves as "Quit" of the tray does, after so many seconds (T37.5; the menu of the
+            // tray cannot be pressed by a script).
+            if std::env::var_os("DECKA_CONFIG_DIR").is_some() {
+                if let Some(seconds) = std::env::var("DECKA_QUIT_AFTER_SEC").ok().and_then(|s| s.parse::<u64>().ok()) {
+                    let handle = app.handle().clone();
+                    std::thread::spawn(move || {
+                        std::thread::sleep(std::time::Duration::from_secs(seconds));
+                        tracing::info!("quit asked by DECKA_QUIT_AFTER_SEC");
+                        let target = handle.clone();
+                        let _ = handle.run_on_main_thread(move || tray::quit(&target));
+                    });
+                }
+            }
+
             // `--minimized` keeps the window hidden, except on the very first run.
             if !minimized || first_run {
                 tray::show_settings(app.handle());

@@ -16,6 +16,10 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 - The name a phone gives itself is kept as one line of at most 64 characters.
 
 ### Fixed
+- "Quit" no longer waits for a voice helper that is still starting, and stops everything within 5 seconds.
+- A microphone that stops under load is listened to again after 2 seconds (three times), then once a minute.
+- A silent installation (`/S`) remembers the language of the installer.
+- Lines of `voice.log` written at the same moment no longer run into each other.
 - The tips of the button editor no longer cover the buttons of the first-start guide.
 - The size of the voice download is shown rounded.
 

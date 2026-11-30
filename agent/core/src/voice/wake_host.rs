@@ -17,6 +17,8 @@ use crate::ai::supervisor::{on_crash, CrashDecision, Job};
 
 /// How often a worker whose microphone keeps failing is started again.
 const RETRY_MICROPHONE: std::time::Duration = std::time::Duration::from_secs(60);
+/// T37.5: a microphone that stopped (3 s without sound under load) is asked again this soon, three times.
+const MICROPHONE_AGAIN: std::time::Duration = std::time::Duration::from_secs(2);
 
 /// What the settings window and the tray are told (event `wake-status`).
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -499,11 +501,15 @@ impl Inner {
             live.worker = None;
             live.ready = false;
             let now_ms = self.started.elapsed().as_millis() as u64;
+            let microphone = live.reason.as_deref().is_some_and(wake::microphone_trouble);
             match on_crash(&mut live.crashes, now_ms) {
-                CrashDecision::Restart { after_ms } => live.restart_at = Some(Instant::now() + std::time::Duration::from_millis(after_ms)),
+                CrashDecision::Restart { after_ms } => {
+                    let after = if microphone { MICROPHONE_AGAIN } else { std::time::Duration::from_millis(after_ms) };
+                    live.restart_at = Some(Instant::now() + after);
+                }
                 CrashDecision::GiveUp => {
                     // T34.1: a microphone that is gone for a while must not end the wake word until the next restart.
-                    if live.reason.as_deref().is_some_and(wake::microphone_trouble) {
+                    if microphone {
                         live.restart_at = Some(Instant::now() + RETRY_MICROPHONE);
                     } else {
                         live.gave_up = true;
@@ -610,6 +616,27 @@ mod tests {
         wake.set(true, Sensitivity::Medium).unwrap();
         fail_four_times(&wake, "the wake word model did not load");
         assert!(wake.inner.live.lock().unwrap().gave_up);
+    }
+
+    /// T37.5: three more tries 2 s apart, then once a minute.
+    #[tokio::test]
+    async fn a_stopped_microphone_is_asked_again_after_two_seconds_three_times() {
+        let dir = tempfile::tempdir().unwrap();
+        let wake = wake_in(dir.path(), true);
+        wake.set(true, Sensitivity::Medium).unwrap();
+        for attempt in 1..=4u64 {
+            let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+            let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None };
+            wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: attempt });
+            wake.inner.line(attempt, Line::Failed(crate::voice::mic::STALLED_ERROR.into()));
+            wake.inner.ended(attempt);
+            let wait = wake.inner.live.lock().unwrap().restart_at.expect("started again").saturating_duration_since(Instant::now());
+            if attempt <= 3 {
+                assert!(wait <= MICROPHONE_AGAIN, "try {attempt}: {wait:?}");
+            } else {
+                assert!(wait > RETRY_MICROPHONE / 2, "{wait:?}");
+            }
+        }
     }
 
     #[tokio::test]

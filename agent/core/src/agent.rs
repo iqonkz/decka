@@ -3176,15 +3176,22 @@ impl Agent {
 
     pub async fn shutdown(&self) {
         let focus = self.inner.focus_collector.lock().unwrap().take();
-        drop(focus); // joins the thread
         let media = self.inner.media_collector.lock().unwrap().take();
-        drop(media);
         let audio = self.inner.audio_collector.lock().unwrap().take();
-        drop(audio);
         let battery = self.inner.battery_collector.lock().unwrap().take();
-        drop(battery);
         let winnotif = self.inner.winnotif_collector.lock().unwrap().take();
-        drop(winnotif);
+        let sys = self.inner.sys_collector.lock().unwrap().take();
+        let checks = self.inner.checks_collector.lock().unwrap().take();
+        // Dropping a collector waits for its thread: all of them wait at once, not one after another (T37.5).
+        std::thread::scope(|scope| {
+            scope.spawn(move || drop(focus));
+            scope.spawn(move || drop(media));
+            scope.spawn(move || drop(audio));
+            scope.spawn(move || drop(battery));
+            scope.spawn(move || drop(winnotif));
+            scope.spawn(move || drop(sys));
+            scope.spawn(move || drop(checks));
+        });
         if let Some(task) = self.inner.mail_task.lock().unwrap().take() {
             task.abort();
         }
@@ -3211,10 +3218,6 @@ impl Agent {
         for task in self.inner.background.lock().unwrap().drain(..) {
             task.abort();
         }
-        let collector = self.inner.sys_collector.lock().unwrap().take();
-        drop(collector); // joins the thread
-        let checks = self.inner.checks_collector.lock().unwrap().take();
-        drop(checks);
         self.stop_server().await;
     }
 

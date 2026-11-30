@@ -38,7 +38,8 @@ pub fn log_line(line: &str) {
     }
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
         let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-        let _ = writeln!(f, "{secs} {line}");
+        // One write for the whole line: several threads (and the worker of the wake word) append to the same file.
+        let _ = f.write_all(format!("{secs} {line}\n").as_bytes());
     }
 }
 

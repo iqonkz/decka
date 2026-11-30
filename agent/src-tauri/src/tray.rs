@@ -77,10 +77,10 @@ fn open_settings(app: &AppHandle, target: Option<&str>) {
     let _ = window.set_focus();
 }
 
-/// How long the helpers and then the agent may take to end politely.
-const POLITE: Duration = Duration::from_secs(3);
+/// How long the helpers and the agent, stopped side by side, may take to end politely (T37.5).
+const POLITE: Duration = Duration::from_secs(5);
 /// Whatever still hangs after this long, the process leaves: the job objects take the helpers with it (T32.H.4).
-const LEAVE_AFTER: Duration = Duration::from_secs(8);
+const LEAVE_AFTER: Duration = Duration::from_secs(6);
 
 /// The only way to leave the app: stop the helpers and the agent cleanly, then exit - in a bounded time.
 pub fn quit(app: &AppHandle) {
@@ -130,16 +130,25 @@ pub fn recover(app: &AppHandle) {
 fn stop_all(app: &AppHandle) {
     let host = app.try_state::<Host>().map(|h| h.inner().clone());
     let agent = app.try_state::<Agent>().map(|a| a.inner().clone());
+    let began = Instant::now();
     tauri::async_runtime::block_on(async {
-        if let Some(host) = host {
-            if tokio::time::timeout(POLITE, host.stop_helpers()).await.is_err() {
-                tracing::warn!("the helpers did not stop in time");
+        let helpers = tauri::async_runtime::spawn(async move {
+            if let Some(host) = host {
+                host.stop_helpers().await;
             }
-        }
-        if let Some(agent) = agent {
-            if tokio::time::timeout(POLITE, agent.shutdown()).await.is_err() {
-                tracing::warn!("the agent did not stop in time");
+        });
+        let agent = tauri::async_runtime::spawn(async move {
+            if let Some(agent) = agent {
+                agent.shutdown().await;
             }
+        });
+        let both = async {
+            let _ = helpers.await;
+            let _ = agent.await;
+        };
+        match tokio::time::timeout(POLITE, both).await {
+            Ok(()) => tracing::info!("stopped in {} ms", began.elapsed().as_millis()),
+            Err(_) => tracing::warn!("stopping did not finish in time"),
         }
     });
 }

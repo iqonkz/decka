@@ -1260,7 +1260,7 @@ impl Host {
         super::speak::stop();
         self.inner.piper.unload();
         self.inner.wake.stop();
-        self.inner.service.supervisor().stop().await;
+        self.inner.service.supervisor().stop_for_exit();
     }
 
     /// The program is ending: the volumes that were turned down come back first.

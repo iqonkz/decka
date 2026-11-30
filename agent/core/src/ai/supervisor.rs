@@ -645,6 +645,20 @@ impl Supervisor {
         self.publish();
     }
 
+    /// T37.5: "Quit". The servers that run are told to end, both at once. One that is still starting holds its slot for
+    /// the whole start (minutes on a slow disk): it is not waited for, the job object takes it with the process.
+    pub fn stop_for_exit(&self) {
+        for slot in [&self.inner.llm, &self.inner.stt] {
+            if let Ok(mut live) = slot.live.try_lock() {
+                if let Some(live) = live.take() {
+                    let _ = live.stop.send(true);
+                }
+                slot.up.store(false, Ordering::SeqCst);
+            }
+        }
+        self.publish();
+    }
+
     /// Unloads the model server only (its set of files changed); recognition stays.
     pub async fn stop_llm(&self) {
         Self::unload(&self.inner.llm).await;
@@ -1419,6 +1433,24 @@ mod tests {
             unload_after_ms: IDLE_MS,
             whisper_gpu: false,
         }
+    }
+
+    /// T37.5: "Quit" while the recognition is still starting returns at once.
+    #[tokio::test]
+    async fn quitting_does_not_wait_for_a_start() {
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        sup.configure(Some(missing()));
+        let _script = stand_in::Script::install(&sup, vec![stand_in::Behaviour::Silent(Duration::from_secs(20))]);
+        sup.set_limits(Duration::from_secs(30), Duration::from_secs(60));
+        let starting = sup.clone();
+        let start = tokio::spawn(async move { starting.ensure_stt().await });
+        while sup.state() != SupState::Loading {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        let began = Instant::now();
+        sup.stop_for_exit();
+        assert!(began.elapsed() < Duration::from_millis(500));
+        start.abort();
     }
 
     #[tokio::test]
