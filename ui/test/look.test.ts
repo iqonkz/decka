@@ -52,4 +52,9 @@ describe("pressErrorTitle", () => {
     expect(pressErrorTitle({ code: "ACTION_FAILED", message: "The webhook did not answer" })).toBe("The webhook did not answer");
     expect(pressErrorTitle({ code: "ACTION_FAILED", message: "program HTTP 404 not found" })).toBe("Action failed on the PC");
   });
+
+  test("an action the Mac agent cannot do yet says so", () => {
+    expect(pressErrorTitle({ code: "ACTION_FAILED", message: "Not available on Mac" })).toBe("Not available on Mac yet");
+    expect(pressErrorTitle({ code: "ACTION_FAILED", message: "Step 1: Not available on Mac" })).toBe("Not available on Mac yet");
+  });
 });

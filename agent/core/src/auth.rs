@@ -401,6 +401,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(windows), ignore = "the secret store of a Mac comes in TM.3")]
     fn devices_verify_revoke_and_never_store_the_token() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("devices.json");
@@ -425,6 +426,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(not(windows), ignore = "the secret store of a Mac comes in TM.3")]
     fn an_old_token_hash_is_migrated_and_the_old_token_still_works() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("devices.json");

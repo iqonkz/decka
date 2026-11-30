@@ -150,7 +150,7 @@ pub fn type_text(text: &str) -> Result<(), String> {
 
 #[cfg(not(windows))]
 mod other {
-    const NO: &str = "unsupported platform";
+    const NO: &str = crate::platform::UNAVAILABLE;
     pub fn switch_app(_: &str, _: &str) -> Result<(), String> {
         Err(NO.into())
     }

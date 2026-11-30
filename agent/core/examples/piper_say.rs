@@ -8,6 +8,20 @@
 //!
 //! `DECKA_TTS_SILENT=1` makes a reading silent.
 
+// The Piper engine exists only on Windows for now (macOS stage 3).
+#[cfg(windows)]
+fn main() {
+    tool::main()
+}
+
+#[cfg(not(windows))]
+fn main() {
+    eprintln!("piper_say runs only on Windows");
+    std::process::exit(2);
+}
+
+#[cfg(windows)]
+mod tool {
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Instant;
@@ -42,7 +56,7 @@ fn files(piper: &Piper, dirs: &Dirs, id: &str) -> (VoiceFiles, String) {
     (VoiceFiles { library, model: dir.join("model.onnx"), tokens: dir.join("tokens.txt"), noise: [config.noise_scale, config.noise_w, config.length_scale] }, config.espeak_voice)
 }
 
-fn main() {
+pub fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if let Some(worker) = VoiceFiles::parse(&args) {
         std::process::exit(run_worker(&worker));
@@ -160,4 +174,5 @@ fn main() {
         }
         _ => panic!("install | wav | read | fixture"),
     }
+}
 }

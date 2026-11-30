@@ -166,7 +166,7 @@ pub fn capture_data_url() -> Result<String, String> {
 
 #[cfg(not(windows))]
 pub fn capture_data_url() -> Result<String, String> {
-    Err("unsupported platform".into())
+    Err(crate::platform::UNAVAILABLE.into())
 }
 
 #[cfg(test)]

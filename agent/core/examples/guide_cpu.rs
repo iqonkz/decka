@@ -4,6 +4,20 @@
 //!
 //! `cargo run --release -p decka-core --example guide_cpu -- --hwnd <handle> --pid <pid of the window> [--seconds 60]`
 
+// It measures the processor time of a Windows process (UI Automation); there is nothing to measure on a Mac yet.
+#[cfg(windows)]
+fn main() {
+    tool::main()
+}
+
+#[cfg(not(windows))]
+fn main() {
+    eprintln!("guide_cpu runs only on Windows");
+    std::process::exit(2);
+}
+
+#[cfg(windows)]
+mod tool {
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -71,7 +85,7 @@ fn cpu_ms(pid: u32) -> u64 {
 }
 
 #[tokio::main]
-async fn main() {
+pub async fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let get = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).and_then(|v| v.parse::<i64>().ok());
     let (handle, pid) = (get("--hwnd").expect("--hwnd") as isize, get("--pid").expect("--pid") as u32);
@@ -106,4 +120,5 @@ async fn main() {
     let share = |ms: u64| ms as f64 / (seconds as f64 * 10.0);
     println!("elements={elements} seconds={seconds} looks={seen} guide_cpu_ms={me} ({:.2}% of a core) window_cpu_ms={window} ({:.2}% of a core) end={end:?}", share(me), share(window));
     let _ = std::fs::remove_dir_all(dir);
+}
 }

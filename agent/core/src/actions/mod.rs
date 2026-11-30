@@ -2,6 +2,9 @@
 pub mod keys;
 #[cfg(windows)]
 pub mod process;
+#[cfg(target_os = "macos")]
+#[path = "process_macos.rs"]
+pub mod process;
 pub mod testing;
 pub mod windows;
 

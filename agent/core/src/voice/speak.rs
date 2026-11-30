@@ -334,7 +334,7 @@ fn read_aloud_impl(text: &str, language: Option<&str>, style: Style, turn: u64) 
 
 #[cfg(not(windows))]
 fn read_aloud_impl(_: &str, _: Option<&str>, _: Style, _: u64) -> Result<(), String> {
-    Err("unsupported platform".into())
+    Err(crate::platform::UNAVAILABLE.into())
 }
 
 /// Reads `text` aloud with the default voice of the system (the "speak" button of an answer). Blocks until it is done or

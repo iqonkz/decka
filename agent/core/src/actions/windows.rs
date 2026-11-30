@@ -2,7 +2,7 @@ use super::ActionRunner;
 use crate::model::Action;
 use crate::voice::winops::WindowOp;
 
-/// Real executor for Windows. On other platforms every action fails with "unsupported platform".
+/// Real executor for Windows. On other platforms every action fails with `crate::platform::UNAVAILABLE`.
 ///
 /// Keyboard emulation runs on one dedicated OS thread that owns the `Enigo` instance
 /// (it is not guaranteed to be `Send`); jobs reach it through an mpsc channel.
@@ -152,15 +152,15 @@ impl WindowsRunner {
 #[cfg(not(windows))]
 impl ActionRunner for WindowsRunner {
     fn run(&self, _id: &str, _action: &Action) -> Result<(), String> {
-        Err("unsupported platform".to_string())
+        Err(crate::platform::UNAVAILABLE.to_string())
     }
 
     fn window(&self, _op: WindowOp) -> Result<(), String> {
-        Err("unsupported platform".to_string())
+        Err(crate::platform::UNAVAILABLE.to_string())
     }
 
     fn seek(&self, _seconds: i32) -> Result<(), String> {
-        Err("unsupported platform".to_string())
+        Err(crate::platform::UNAVAILABLE.to_string())
     }
 }
 

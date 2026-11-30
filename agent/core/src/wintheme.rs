@@ -87,7 +87,7 @@ pub fn apply(wanted: Wanted) -> Result<bool, String> {
     #[cfg(not(windows))]
     {
         let _ = wanted;
-        Err("unsupported platform".into())
+        Err(crate::platform::UNAVAILABLE.into())
     }
 }
 

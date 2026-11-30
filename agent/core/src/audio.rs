@@ -69,7 +69,7 @@ pub fn toggle(op: AudioOp) -> Result<(), String> {
     #[cfg(not(windows))]
     {
         let _ = op;
-        Err("unsupported platform".to_string())
+        Err(crate::platform::UNAVAILABLE.to_string())
     }
 }
 
@@ -87,7 +87,7 @@ pub fn set_volume(percent: u8) -> Result<(), String> {
     #[cfg(not(windows))]
     {
         let _ = percent;
-        Err("unsupported platform".to_string())
+        Err(crate::platform::UNAVAILABLE.to_string())
     }
 }
 

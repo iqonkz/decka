@@ -115,7 +115,7 @@ pub fn take(area: ShotArea) -> Result<(), String> {
     #[cfg(not(windows))]
     {
         let _ = area;
-        Err("unsupported platform".into())
+        Err(crate::platform::UNAVAILABLE.into())
     }
 }
 

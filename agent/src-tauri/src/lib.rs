@@ -36,13 +36,18 @@ pub fn sync_autostart(app: &AppHandle, wanted: bool) {
 pub fn run() {
     // T32.1: the same executable is the worker of the wake word; it has no window and no agent.
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // The workers of the wake word and of the neural voice exist on Windows only for now (macOS stage 3).
+    #[cfg(windows)]
     if let Some(worker) = decka_core::voice::wake_engine::WorkerArgs::parse(&args) {
         std::process::exit(decka_core::voice::wake_engine::run_worker(&worker));
     }
     // T33.1: the same executable is the process of the neural voice.
+    #[cfg(windows)]
     if let Some(voice) = decka_core::voice::piper_engine::VoiceFiles::parse(&args) {
         std::process::exit(decka_core::voice::piper_engine::run_worker(&voice));
     }
+    #[cfg(not(windows))]
+    let _ = args;
     decka_core::logging::init_file_logging(&decka_core::paths::config_dir(None));
 
     let mut builder = tauri::Builder::default();

@@ -127,3 +127,12 @@ Apple Silicon (M1 or newer), macOS 13+. Shell — zsh. Work happens in the `mac`
    cargo build -p decka-core && cargo test -p decka-core
    npm run typecheck && npm test
    ```
+4. Run the app. `npm run tauri dev` needs port 5174 free (Vite); if another project holds it, build the debug app with the interface inside instead:
+   ```zsh
+   npm run build:ui
+   npm run tauri -- build --debug --no-bundle
+   DECKA_CONFIG_DIR=$PWD/.tmp/maccfg ./target/debug/decka-agent   # a test copy; without the variable — ~/Library/Application Support/Decka
+   curl -s http://127.0.0.1:9247/api/health
+   ```
+   The phone (or any browser in the same network) opens `http://<Mac address>:9247/`.
+5. Not on a Mac yet (answers "Not available on Mac yet"): see the TM.1 report in `docs/BLOCKERS-mac.md`.

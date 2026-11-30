@@ -526,6 +526,17 @@ impl Inner {
 mod tests {
     use std::sync::atomic::AtomicUsize;
 
+    /// A stand-in worker program that waits on its input.
+    fn waiting_command() -> Command {
+        #[cfg(windows)]
+        let (program, args): (&str, &[&str]) = ("cmd.exe", &["/c", "pause"]);
+        #[cfg(not(windows))]
+        let (program, args): (&str, &[&str]) = ("/bin/cat", &[]);
+        let mut command = Command::new(program);
+        command.args(args);
+        command
+    }
+
     use super::*;
 
     fn wake_in(dir: &std::path::Path, install: bool) -> Wake {
@@ -573,7 +584,7 @@ mod tests {
         }));
         wake.set(true, Sensitivity::Medium).unwrap();
         // A stand-in worker that waits on its input.
-        let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+        let child = waiting_command().stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
         let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None };
         wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: 7 });
         wake.test(true);
@@ -593,7 +604,7 @@ mod tests {
     /// Lets the stand-in worker fail with `reason` four times in a row.
     fn fail_four_times(wake: &Wake, reason: &str) {
         for id in 1..=4 {
-            let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+            let child = waiting_command().stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
             let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None };
             wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id });
             wake.inner.line(id, Line::Failed(reason.into()));
@@ -625,7 +636,7 @@ mod tests {
         let wake = wake_in(dir.path(), true);
         wake.set(true, Sensitivity::Medium).unwrap();
         for attempt in 1..=4u64 {
-            let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+            let child = waiting_command().stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
             let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None };
             wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: attempt });
             wake.inner.line(attempt, Line::Failed(crate::voice::mic::STALLED_ERROR.into()));
@@ -644,7 +655,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let wake = wake_in(dir.path(), true);
         wake.set(true, Sensitivity::Medium).unwrap();
-        let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+        let child = waiting_command().stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
         let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None };
         wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: 1 });
         wake.inner.line(1, Line::Ready);
@@ -664,7 +675,7 @@ mod tests {
         wake.on_wake(Arc::new(move || {
             count.fetch_add(1, Ordering::SeqCst);
         }));
-        let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+        let child = waiting_command().stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
         let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None };
         wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: 1 });
         // The word is off: a worker that runs for a reading only ends it.

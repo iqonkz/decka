@@ -107,6 +107,7 @@ export const kk: Dictionary = {
   // ----- Phone: errors of a press -----
   "press.unknown_action": "Әрекет ДК-де анықталмаған",
   "press.failed": "Әрекет ДК-де орындалмады",
+  "press.not_on_mac": "Mac-та әзірге қолжетімсіз",
   "press.webhook_code": "Вебхук {code} кодымен жауап берді",
   "press.webhook_silent": "Вебхук жауап бермеді",
   "press.rate_limited": "Тым жылдам",

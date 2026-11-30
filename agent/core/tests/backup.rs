@@ -71,6 +71,7 @@ async fn rich(dir: &Path) -> Agent {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(not(windows), ignore = "the secret store of a Mac comes in TM.3")]
 async fn a_backup_restores_everything_but_the_secrets() {
     let (a_dir, b_dir, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
     let a = rich(a_dir.path()).await;
@@ -135,6 +136,7 @@ async fn a_backup_restores_everything_but_the_secrets() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(not(windows), ignore = "the secret store of a Mac comes in TM.3")]
 async fn a_broken_or_foreign_file_changes_nothing() {
     let (dir, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
     let agent = rich(dir.path()).await;

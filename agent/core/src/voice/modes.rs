@@ -342,8 +342,13 @@ mod tests {
     fn a_mode_edited_in_the_settings_is_checked_replaced_and_deleted() {
         let dir = tempfile::tempdir().unwrap();
         let mode = |name: &str, exe: &str| Mode { name: name.into(), apps: vec![app(exe)], focus_minutes: Some(25) };
-        put(dir.path(), mode("work", "C:\\a.exe"), None).unwrap();
-        put(dir.path(), mode("study", "C:\\b.exe"), Some("work")).unwrap();
+        // A full path in the form of this system; the file itself need not exist here.
+        #[cfg(windows)]
+        let (a, b) = ("C:\\a.exe", "C:\\b.exe");
+        #[cfg(not(windows))]
+        let (a, b) = ("/Applications/a.app", "/Applications/b.app");
+        put(dir.path(), mode("work", a), None).unwrap();
+        put(dir.path(), mode("study", b), Some("work")).unwrap();
         assert_eq!(load(dir.path()).iter().map(|m| m.name.clone()).collect::<Vec<_>>(), vec!["study".to_string()], "renamed");
         assert!(put(dir.path(), mode("x", "a.exe"), None).is_err(), "not a full path");
         assert!(put(dir.path(), Mode { name: "y".into(), apps: vec![], focus_minutes: None }, None).is_err());

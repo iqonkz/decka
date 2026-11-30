@@ -90,7 +90,7 @@ pub struct Watch {
 
 /// Subscribes to the changes of the window `handle` (`None`: the one in front), of the focus and of new windows.
 pub fn watch(handle: Option<isize>, events: UnboundedSender<()>) -> Option<Watch> {
-    let (stop, stopped) = std::sync::mpsc::channel();
+    let (stop, stopped) = std::sync::mpsc::channel::<()>();
     #[cfg(windows)]
     {
         std::thread::Builder::new().name("decka-uia-events".into()).spawn(move || win::watch(handle, events, stopped)).ok()?;

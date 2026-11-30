@@ -1071,11 +1071,19 @@ pub(crate) mod stand_in {
                 let ngl: Option<u32> = args.iter().position(|a| a == "-ngl").and_then(|i| args.get(i + 1)).and_then(|v| v.parse().ok());
                 layers.lock().unwrap().extend(ngl);
                 let behaviour = queue.lock().unwrap().pop_front().expect("one more start than the test expects");
+                #[cfg(windows)]
                 let (program, arguments): (&str, &[&str]) = match behaviour {
                     Behaviour::Dies => ("cmd.exe", &["/C", "exit", "1"]),
                     // Waits for a signal nobody sends, without a word.
                     Behaviour::Silent(_) => ("waitfor.exe", &["/t", "120", "DeckaStandInNeverSignalled"]),
                     _ => ("ping.exe", &["-n", "120", "127.0.0.1"]),
+                };
+                // The same three behaviours out of the programs every Mac has.
+                #[cfg(not(windows))]
+                let (program, arguments): (&str, &[&str]) = match behaviour {
+                    Behaviour::Dies => ("/bin/sh", &["-c", "exit 1"]),
+                    Behaviour::Silent(_) => ("/bin/sleep", &["120"]),
+                    _ => ("/bin/sh", &["-c", "i=0; while [ $i -lt 120 ]; do echo .; sleep 1; i=$((i+1)); done"]),
                 };
                 if let Behaviour::Ready(after) | Behaviour::Silent(after) = behaviour {
                     serve(port, after, answer);

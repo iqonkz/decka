@@ -31,6 +31,7 @@ pub mod notes;
 pub mod obs;
 pub mod overlay;
 pub mod paths;
+pub mod platform;
 pub mod proto;
 pub mod qr;
 pub mod ratelimit;

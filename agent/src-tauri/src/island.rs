@@ -253,8 +253,7 @@ fn panel_radius(mode: Mode) -> i32 {
 
 /// Acrylic on the window, cut to the panel; off (and no cut) for the tab, which has no panel.
 fn apply_glass(window: &tauri::WebviewWindow, mode: Mode, rect: Option<Rect>) {
-    let Ok(hwnd) = window.hwnd() else { return };
-    let hwnd = hwnd.0 as isize;
+    let Some(hwnd) = hwnd_of(window) else { return };
     match rect {
         Some(r) if !matches!(mode, Mode::Tab | Mode::Orb) && r.width > 1.0 => {
             let scale = window.scale_factor().unwrap_or(1.0);
@@ -341,13 +340,25 @@ fn watch_browser(app: &AppHandle, window: &tauri::WebviewWindow) {
     let _ = (app, window);
 }
 
+/// The native handle of a window; there is none on a Mac yet (the island and the tray panel come in macOS stage 2), so
+/// every caller does nothing there.
+pub fn hwnd_of(window: &tauri::WebviewWindow) -> Option<isize> {
+    #[cfg(windows)]
+    return window.hwnd().ok().map(|h| h.0 as isize);
+    #[cfg(not(windows))]
+    {
+        let _ = window;
+        None
+    }
+}
+
 /// T29.1: an overlay window is shown, hidden and made click-through by `decka_core::overlay` on its own thread; the calls of
 /// the window library for these (`show`, `set_ignore_cursor_events`) would activate it and take the focus from the user.
 pub fn on_hwnd(window: &tauri::WebviewWindow, f: impl FnOnce(isize) + Send + 'static) {
     let target = window.clone();
     let _ = window.run_on_main_thread(move || {
-        if let Ok(hwnd) = target.hwnd() {
-            f(hwnd.0 as isize);
+        if let Some(hwnd) = hwnd_of(&target) {
+            f(hwnd);
         }
     });
 }

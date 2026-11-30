@@ -264,7 +264,7 @@ fn paste_system(text: &str) -> Result<String, String> {
 
 #[cfg(not(windows))]
 fn paste_system(_: &str) -> Result<String, String> {
-    Err("unsupported platform".into())
+    Err(crate::platform::UNAVAILABLE.into())
 }
 
 /// T29.1: a dictated or inserted text goes where the user was; into the new place only when that is a field; else to the
@@ -488,7 +488,7 @@ async fn transform_text(sup: &crate::ai::supervisor::Supervisor, focus: &FocusMe
 
 #[cfg(not(windows))]
 async fn transform_text(_: &crate::ai::supervisor::Supervisor, _: &FocusMemory, _: &str, _: super::textops::Op, _: Option<&str>, _: TextSource<'_>, _: f64) -> Result<Transformed, String> {
-    Err("unsupported platform".into())
+    Err(crate::platform::UNAVAILABLE.into())
 }
 
 /// The temperature of "another variant": different words, same meaning.
@@ -613,7 +613,7 @@ fn copy_to_clipboard(text: &str) -> Result<(), String> {
 
 #[cfg(not(windows))]
 fn copy_to_clipboard(_: &str) -> Result<(), String> {
-    Err("unsupported platform".into())
+    Err(crate::platform::UNAVAILABLE.into())
 }
 /// The value of the variable `voice.goto`: the page and a counter, so going to the same page twice is a new value.
 /// The phones watch the variable and navigate (they never send the page back).
@@ -1851,6 +1851,9 @@ impl Ports for Inner {
                     *heavy.lock().unwrap() = Some(HeavyList { at: Instant::now(), list, shown: true });
                     return Ok(super::status::encode(&said));
                 }
+                #[cfg(not(windows))]
+                ToolCall::CloseHeavy { .. } => return Err(crate::platform::UNAVAILABLE.into()),
+                #[cfg(windows)]
                 ToolCall::CloseHeavy { exe, name, force } => {
                     let (exe, name, force) = (exe.clone(), name.clone(), *force);
                     return tokio::task::spawn_blocking(move || {

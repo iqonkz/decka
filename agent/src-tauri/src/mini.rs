@@ -88,7 +88,7 @@ fn open(app: &AppHandle, mini: &Arc<Mini>, click: PhysicalPosition<f64>) {
     crate::island::on_hwnd(&window, overlay::show);
     let (app, mini) = (app.clone(), mini.clone());
     std::thread::spawn(move || {
-        let Some(hwnd) = window.hwnd().ok().map(|h| h.0 as isize) else { return };
+        let Some(hwnd) = crate::island::hwnd_of(&window) else { return };
         let mut before = tray_panel::input();
         while mini.turn.load(Ordering::SeqCst) == turn {
             std::thread::sleep(POLL);

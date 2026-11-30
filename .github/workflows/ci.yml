@@ -22,6 +22,21 @@ jobs:
       - run: npm run build:ui
       - run: cargo build -p decka-agent
 
+  # M39: the agent core on a Mac (Apple Silicon runner).
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: npm run build -w client
+      - run: cargo build -p decka-core
+      - run: cargo test -p decka-core
+
   # Screens against tools/visual-baseline (T31.1). Not required for a merge: fonts and rendering of the
   # runner may differ from the machine that wrote the baselines.
   visual:

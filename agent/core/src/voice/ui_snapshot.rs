@@ -241,7 +241,7 @@ pub fn click_centre(rect: Rect) -> Result<String, String> {
     #[cfg(not(windows))]
     {
         let _ = rect;
-        Err("unsupported platform".into())
+        Err(crate::platform::UNAVAILABLE.into())
     }
 }
 
@@ -271,7 +271,7 @@ pub fn perform(rect: Rect, action: super::screenhelp::UiAction) -> Result<String
     #[cfg(not(windows))]
     {
         let _ = (rect, action);
-        Err("unsupported platform".into())
+        Err(crate::platform::UNAVAILABLE.into())
     }
 }
 
