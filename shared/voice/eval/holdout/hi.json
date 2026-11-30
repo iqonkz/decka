@@ -1,0 +1,955 @@
+[
+  {
+    "say": "अरे यार गाना फिर से शुरू करो न बंद हो गया",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "रुको एक सेकंड कॉल आ रही है गाना रोको",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "यह गाना बोर कर रहा है अगला लगाओ",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पिछला वाला गाना वापस बजाओ वह अच्छा था",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पूरी प्लेलिस्ट को रैंडम में चलाओ",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "इसी गाने को बार बार लूप में चलाओ",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "गाने को 30 सेकंड आगे बढ़ा देना",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "15 सेकंड पीछे ले जाओ वह लाइन नहीं सुनी",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": -15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "बहुत धीमा है थोड़ा वॉल्यूम ऊपर करो",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आवाज़ थोड़ी सी कम कर दो प्लीज़",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "कंप्यूटर का सारा साउंड अभी म्यूट करो",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आवाज़ को बिल्कुल 65 प्रतिशत पर सेट करो",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 65
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "इस गाने के बोल स्क्रीन पर दिखाओ",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "इस विंडो को पूरी स्क्रीन पर फैला दो",
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "इस विंडो को नीचे टास्कबार में छुपा दो",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "यह विंडो बंद करो मेरा काम हो गया",
+    "tool": "window",
+    "args": {
+      "op": "close"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "सब कुछ हटाओ और डेस्कटॉप दिखाओ",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "इस विंडो को दूसरी स्क्रीन पर भेज दो",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "बताओ यह विंडो किस मॉनिटर पर खुली है",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "गूगल क्रोम को सामने लेकर आओ",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "नोटपैड को पूरी तरह बंद कर दो",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "कुछ हिसाब करना है कैलकुलेटर खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "एक साइट देखनी है क्रोम चालू करो",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "फ़ाइल एक्सप्लोरर में फ़ोल्डर दिखाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "नया खाली नोटपैड खोल दो",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "विंडोज़ की सिस्टम सेटिंग्स में जाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पीसी धीमा चल रहा है टास्क मैनेजर खोलो",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "टेलीग्राम खोलो शायद मैसेज आया है",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्पॉटिफ़ाई ऐप चलाओ न",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ब्राउज़र में github डॉट कॉम खोलो",
+    "tool": "open_site",
+    "args": {
+      "domain": "github.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "गूगल पर ढूंढो घर पर ब्रेड कैसे बनाते हैं",
+    "tool": "web_search",
+    "args": {
+      "query": "घर पर ब्रेड कैसे बनाएं",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "मैं बाहर जा रहा हूँ कंप्यूटर लॉक कर दो",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "सिस्टम को स्लीप मोड में डाल दो",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पूरी स्क्रीन की फोटो खींच लो",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "सिर्फ़ सक्रिय विंडो का स्क्रीनशॉट लो",
+    "tool": "screenshot",
+    "args": {
+      "area": "window"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "विंडोज़ को डार्क थीम में बदल दो",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "तुरंत मेरा माइक्रोफ़ोन बंद करो",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "माइक वापस चालू करो अब बोलूंगा",
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "माइक्रोफ़ोन की स्थिति बदल दो",
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "अभी घड़ी में क्या समय हुआ है बताओ",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आज कौन सा दिन और तारीख है",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "बाहर जाने के लिए जैकेट चाहिए क्या मौसम कैसा है",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "कल सुबह का मौसम कैसा रहेगा",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "प्रोसेसर अभी कितना प्रतिशत लोड पर है",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "रैम में कितनी जगह खाली बची है",
+    "tool": "status",
+    "args": {
+      "topic": "ram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "बैटरी कितने प्रतिशत बची है",
+    "tool": "status",
+    "args": {
+      "topic": "battery"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "कौन सा ऐप सबसे ज़्यादा मेमोरी खा रहा है",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "सुप्रभात आज के दिन का छोटा सारांश दो",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "आज कैलेंडर में कौन सी मीटिंग्स हैं",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "मेरी अगली कॉल कब है",
+    "tool": "calendar",
+    "args": {
+      "when": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "145 गुना 12 कितना होता है",
+    "tool": "calc",
+    "args": {
+      "expr": "145*12"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "चाय रखी है 5 मिनट का टाइमर लगा दो",
+    "tool": "timer",
+    "args": {
+      "minutes": 5,
+      "label": "चाय"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "20 मिनट बाद ओवन देखने की याद दिलाना",
+    "tool": "remind",
+    "args": {
+      "text": "ओवन देखना",
+      "inMinutes": 20
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "मेरे सारे सक्रिय रिमाइंडर दिखाओ",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "शॉपिंग लिस्ट में ब्रेड और चीज़ लिख दो",
+    "tool": "list_add",
+    "args": {
+      "list": "शॉपिंग",
+      "item": "ब्रेड और चीज़"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "मेरी शॉपिंग लिस्ट में क्या लिखा है दिखाओ",
+    "tool": "list_show",
+    "args": {
+      "list": "शॉपिंग"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "मेमोरी में सेव करो पार्किंग नंबर 14B है",
+    "tool": "memory_add",
+    "args": {
+      "text": "पार्किंग 14B"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "मीटिंग शुरू हो गई नोट रिकॉर्डिंग चालू करो",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "जो मैं बोलूँ वह डिक्टेशन से लिखो",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "इस चुने हुए पैराग्राफ़ को बोलकर पढ़ो",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "बस अब पढ़ना बंद करो चुप हो जाओ",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "इस टेक्स्ट को जर्मन में अनुवाद करो",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "de"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "इसमें स्पेलिंग की गलतियाँ ठीक करो",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "इस पैराग्राफ़ को बहुत छोटा कर दो",
+    "tool": "text_transform",
+    "args": {
+      "op": "shorter"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "बताओ इस विंडो में क्या दिख रहा है",
+    "tool": "screen_ask",
+    "args": {
+      "question": "विंडो में क्या है"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्क्रीन पर सेंड बटन कहाँ है दिखाओ",
+    "tool": "find_on_screen",
+    "args": {
+      "query": "send"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पेज को थोड़ा ऊपर स्क्रॉल करो",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "सेव बटन पर क्लिक करो",
+    "tool": "ui_act",
+    "args": {
+      "action": "click",
+      "target": "save"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "वॉलपेपर बदलने का तरीका स्टेप बाय स्टेप बताओ",
+    "tool": "guide",
+    "args": {
+      "goal": "वॉलपेपर बदलना"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "डेक को स्ट्रीमिंग पेज पर ले जाओ",
+    "tool": "go_page",
+    "args": {
+      "name": "Streaming"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "मेरा वर्क मोड चालू करो",
+    "tool": "mode_run",
+    "args": {
+      "name": "work"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "अंधेरा हो गया हॉल का लैंप जला दो",
+    "tool": "ha",
+    "args": {
+      "name": "हॉल लैंप",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "धरती से चाँद कितनी दूर है",
+    "tool": "ask",
+    "args": {
+      "question": "धरती से चाँद की दूरी"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "तुम कौन कौन से वॉइस कमांड समझते हो",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "अपनी सारी खूबियाँ दिखाओ क्या कर सकते हो",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "सबको सुप्रभात टाइप करो",
+    "tool": "type_text",
+    "args": {
+      "text": "सुप्रभात"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "क्लिपबोर्ड से पेस्ट कर दो",
+    "tool": "paste_text",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "सिर्फ़ यही टैब बंद करो",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्क्रीन पर अगला मिलान खोजो",
+    "tool": "find_on_screen",
+    "args": {
+      "next": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "डिस्क में कितनी जगह भरी है",
+    "tool": "status",
+    "args": {
+      "topic": "disk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "नेटवर्क की स्पीड कैसी है",
+    "tool": "status",
+    "args": {
+      "topic": "network"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "अभी कौन सा गाना बज रहा है",
+    "tool": "status",
+    "args": {
+      "topic": "media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "कल की मीटिंग्स बताओ",
+    "tool": "calendar",
+    "args": {
+      "when": "tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "इसे एडिटिंग मोड के रूप में सेव करो",
+    "tool": "mode_save",
+    "args": {
+      "name": "editing"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "डेक में स्क्रीनशॉट बटन जोड़ो",
+    "tool": "add_button",
+    "args": {
+      "name": "screenshot"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "अपना पिछला जवाब दोहराओ",
+    "tool": "reply_action",
+    "args": {
+      "kind": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "गाइड का अगला कदम बताओ",
+    "tool": "guide_control",
+    "args": {
+      "kind": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "इस ईमेल का अच्छा जवाब लिखो",
+    "tool": "text_transform",
+    "args": {
+      "op": "reply"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "अगला गाणा",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "आवाज बढाओ",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "कैलकुलेट चलाओ न",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्क्रीनशोट ले लो अभी",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "क्या बज़े हैं",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "माइक म्यूट कऱो",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "पढ़ना रोको",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "क्या कर सकतें हो",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "टेलीग्राम खोले",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "स्पॉटिफाय चलाओ",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "डेस्कटॉप दिखाव",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "कंप्यूटर बंद मत करना मैं फाइल सेव कर रहा हूँ",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "अभी पीसी रीस्टार्ट मत करो प्लीज़",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "जब मैं पढ़ रहा हूँ स्क्रीन लॉक मत करना",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "कंप्यूटर को स्लीप मत करो मैं अभी आता हूँ",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "मेरी शॉपिंग लिस्ट से एक शब्द हटाओ",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "मैंने जो अभी कहा वह भूल जाओ सेव मत करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "एक घंटे के लिए नोटिफिकेशन बंद करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "इस वेब पेज को रीलोड करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "पूरा ब्राउज़र नहीं सिर्फ़ यह टैब बंद करो",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "पीसी नहीं मेरा माइक बंद करो",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "स्पीकर की आवाज़ बंद करो",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "विंडो बंद मत करो बस मिनिमाइज कर दो",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "ज़ोर से पढ़ना बंद करो",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "मीटिंग नोट रिकॉर्डिंग बंद करो",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "गलियारे की लाइट बंद करो",
+    "tool": "ha",
+    "args": {
+      "name": "गलियारा लाइट",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "विंडोज़ को लाइट थीम पर लाओ",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "विंडोज़ बंद होने में इतना समय क्यों लेता है",
+    "tool": "ask",
+    "args": {
+      "question": "विंडोज बंद होने में समय क्यों लेता है"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "लैपटॉप का वाईफाई बंद करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ब्लूटूथ हेडफ़ोन डिस्कनेक्ट करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "रीसायकल बिन खाली करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ब्राउज़र कैश साफ़ करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "तय शटडाउन रद्द करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "मेरी मेमोरी से कुछ मत मिटाओ",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "वह पॉपअप विज्ञापन बंद करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "फोन का अलार्म बंद करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "कमरे का राउटर रीस्टार्ट करो",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  }
+]

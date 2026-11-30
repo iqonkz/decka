@@ -1,0 +1,955 @@
+[
+  {
+    "say": "اسمع تقدر تكمل تشغيل الاغنية لو سمحت",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "لحظة وقف المقطع شوي جاني اتصال",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "مليت من هالاغنية حط اللي بعدها",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "رجع الاغنية اللي قبلها كانت حلوة",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "شغل القائمة بالترتيب العشوائي",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "خلي هالاغنية تتكرر بدون توقف",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "مشّي الاغنية قدام 30 ثانية لو سمحت",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "رجع 15 ثانية ما سمعت الكلمة",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": -15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "الصوت واطي مرة ارفعه شوي",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "نزل مستوى الصوت شوي لو سمحت",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اكتم كل صوت الجهاز الحين",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اضبط الصوت بالضبط على 65 بالمية",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 65
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "طلع كلمات الاغنية على الشاشة",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "كبر هالنافذة على كامل الشاشة",
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "صغر هالنافذة النشطة لتحت",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "سكر هالنافذة خلاص خلصت منها",
+    "tool": "window",
+    "args": {
+      "op": "close"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اخفي كل النوافذ ووريني سطح المكتب",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "انقل هالنافذة للشاشة الثانية",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "قولي على اي شاشة هالنافذة الحين",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "جيب جوجل كروم لقدام",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "قفل برنامج المفكرة بالكامل",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ابي احسب شي افتح الالة الحاسبة",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "شغل جوجل كروم ابي اشوف موقع",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "افتح مستكشف الملفات اشوف المجلدات",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "افتح مفكرة فاضية جديدة",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ادخل على اعدادات نظام ويندوز",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "الجهاز ثقيل افتح مدير المهام",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "افتح تيليجرام يمكن وصلتني رسالة",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "شغل تطبيق سبوتيفاي لو سمحت",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "افتح موقع github دوت كوم بالمتصفح",
+    "tool": "open_site",
+    "args": {
+      "domain": "github.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "دور في جوجل كيف اسوي خبز بالبيت",
+    "tool": "web_search",
+    "args": {
+      "query": "كيف اسوي خبز بالبيت",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "انا قايم عن المكتب اقفل الجهاز",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "دخل الكمبيوتر في وضع السكون الحين",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "صور الشاشة كاملة لو سمحت",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "خذ لقطة للنافذة النشطة بس",
+    "tool": "screenshot",
+    "args": {
+      "area": "window"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "حول ويندوز للوضع الداكن",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اكتم المايك حقي فورا",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "رجع المايك شغال ابي اتكلم",
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "بدل حالة الميكروفون",
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "تقدر تقولي كم الساعة الحين بالضبط",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "وش اليوم والتاريخ اليوم",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "الجو برا بارد ولا لا",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "وش توقعات الطقس لبكرة الصبح",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "كم بالمية ضغط المعالج الحين",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "كم باقي مساحة فاضية بالرام",
+    "tool": "status",
+    "args": {
+      "topic": "ram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "كم باقي شحن بالبطارية",
+    "tool": "status",
+    "args": {
+      "topic": "battery"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "وش البرامج اللي تسحب ذاكرة اكثر",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "صباح الخير عطني ملخص سريع ليومي",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "وش الاجتماعات اللي عندي اليوم",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "متى مكالمتي الجاية",
+    "tool": "calendar",
+    "args": {
+      "when": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "كم يطلع 145 ضرب 12",
+    "tool": "calc",
+    "args": {
+      "expr": "145*12"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "حطيت الشاي احسب 5 دقائق مؤقت",
+    "tool": "timer",
+    "args": {
+      "minutes": 5,
+      "label": "شاي"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "نبهني بعد 20 دقيقة اشيك على الفرن",
+    "tool": "remind",
+    "args": {
+      "text": "اشيك على الفرن",
+      "inMinutes": 20
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "وريني كل التذكيرات الشغالة",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "سجل خبز وجبن في قائمة التسوق",
+    "tool": "list_add",
+    "args": {
+      "list": "التسوق",
+      "item": "خبز وجبن"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "وريني وش مكتوب في قائمة التسوق",
+    "tool": "list_show",
+    "args": {
+      "list": "التسوق"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "احفظ بالذاكرة ان موقفي رقم 14B",
+    "tool": "memory_add",
+    "args": {
+      "text": "موقف 14B"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "بدا الاجتماع شغل تسجيل الملاحظة",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اكتب الكلام اللي اقوله بالاملاء",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "اقرا لي هالفقرة المحددة بصوت عالي",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "خلاص وقف القراءة اسكت لو سمحت",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ترجم هالنص للالماني لو سمحت",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "de"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "صحح الاخطاء الاملائية هنا",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اختصر هالفقرة خليها اقصر",
+    "tool": "text_transform",
+    "args": {
+      "op": "shorter"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اوصف لي وش ظاهر في هالنافذة",
+    "tool": "screen_ask",
+    "args": {
+      "question": "وش في النافذة"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "دور زر ارسال على الشاشة",
+    "tool": "find_on_screen",
+    "args": {
+      "query": "ارسال"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اطلع لفوق شوي بالصفحة",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اضغط على زر حفظ",
+    "tool": "ui_act",
+    "args": {
+      "action": "click",
+      "target": "حفظ"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "علمني خطوة بخطوة كيف اغير الخلفية",
+    "tool": "guide",
+    "args": {
+      "goal": "تغيير الخلفية"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "روح لصفحة البث في اللوحة",
+    "tool": "go_page",
+    "args": {
+      "name": "البث"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "شغل وضع العمل حقي",
+    "tool": "mode_run",
+    "args": {
+      "name": "العمل"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "الدنيا ظلمت شغل لمبة الصالة",
+    "tool": "ha",
+    "args": {
+      "name": "لمبة الصالة",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "كم يبعد القمر عن الارض تقريبا",
+    "tool": "ask",
+    "args": {
+      "question": "بعد القمر عن الارض"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "وش الاوامر الصوتية اللي تفهمها",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "وريني الاشياء اللي تقدر تسويها",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "اكتب صباح الخير للجميع",
+    "tool": "type_text",
+    "args": {
+      "text": "صباح الخير للجميع"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "الصق اللي في الحافظة",
+    "tool": "paste_text",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "اقفل التبويب الحالي بس",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "دور النتيجة التالية على الشاشة",
+    "tool": "find_on_screen",
+    "args": {
+      "next": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "كم المساحة المستخدمة بالقرص",
+    "tool": "status",
+    "args": {
+      "topic": "disk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "كيف سرعة الشبكة الحين",
+    "tool": "status",
+    "args": {
+      "topic": "network"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "وش الاغنية اللي شغالة الحين",
+    "tool": "status",
+    "args": {
+      "topic": "media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "وش اجتماعاتي بكرة",
+    "tool": "calendar",
+    "args": {
+      "when": "tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "احفظ النوافذ كوضع المونتاج",
+    "tool": "mode_save",
+    "args": {
+      "name": "المونتاج"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اضف زر لقطة شاشة للوحة",
+    "tool": "add_button",
+    "args": {
+      "name": "لقطة شاشة"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "عيد اخر اجابة لو سمحت",
+    "tool": "reply_action",
+    "args": {
+      "kind": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "الخطوة الجاية في الدليل",
+    "tool": "guide_control",
+    "args": {
+      "kind": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اكتب رد لطيف على هالايميل",
+    "tool": "text_transform",
+    "args": {
+      "op": "reply"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "الاغنيه التاليه",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ارفع الصوط شوي",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "افتحلي الحاسبه بسرعه",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "سقرين شوت للشاشه",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "الساعه كم الحين",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "اكتم المايكروفون",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "وقف القرأة",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "وش تقدر تسويلي",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "افتح تلغرام",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "شغل سبوتيفايي",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "طلع سطح المكتپ",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "لا تطفي الكمبيوتر ابد انا قاعد احفظ ملف",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "لو سمحت لا تعيد تشغيل الجهاز الحين",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "لا تقفل الشاشة وانا قاعد اقرا",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "لا تنوم الكمبيوتر انا راجع الحين",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "احذف كلمة من قائمة التسوق",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "انسى اللي قلته تو لا تحفظه",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "اكتم الاشعارات لمدة ساعة",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "حدث صفحة الويب هذي",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "اقفل التبويب بس مو المتصفح كله",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "اكتم المايك مو الكمبيوتر",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "شيل صوت السماعات",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "صغر النافذة بدون ما تقفلها",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "اوقف القراءة بصوت عالي",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "انهي تسجيل الملاحظة",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "طفي لمبة الممر",
+    "tool": "ha",
+    "args": {
+      "name": "لمبة الممر",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "حول ويندوز للوضع الفاتح",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "ليش ويندوز يطول لما يطفي",
+    "tool": "ask",
+    "args": {
+      "question": "ليش ويندوز يطول في الاغلاق"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "طفي الواي فاي في اللابتوب",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "افصل سماعة البلوتوث",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "فرغ سلة المحذوفات",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "امسح كاش المتصفح",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "الغي الاغلاق المجدول",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "لا تمسح شي من ذاكرتي",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "قفل الاعلان المنبثق",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "طفي منبه الجوال",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "عيد تشغيل الراوتر",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  }
+]

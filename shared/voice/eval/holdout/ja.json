@@ -1,0 +1,955 @@
+[
+  {
+    "say": "ねえさっきの曲もう一回流してくれる",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ちょっと待って電話きたから音楽止めて",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "この曲飽きたから次いこう",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "一個前のトラックに戻してもらえる",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "プレイリストをランダム順にして",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "この曲をずっとループ再生にして",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "曲を30秒先に進めてくれる",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "15秒巻き戻して今のとこ聞き逃した",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": -15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "小さすぎて聞こえないから音大きくして",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ボリュームをちょっと下げておいて",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "パソコンの音を今すぐ全部消して",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "音量をちょうど65パーセントに合わせて",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 65
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今流れてる曲の歌詞を出して",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "このウィンドウを画面いっぱいに広げて",
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今のウィンドウをタスクバーにしまって",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "このウィンドウもう終わったから閉じて",
+    "tool": "window",
+    "args": {
+      "op": "close"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "全部引っ込めてデスクトップ見せて",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "このウィンドウを隣のモニターへ飛ばして",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "今どのモニターにフォーカスあるか教えて",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "google chromeを一番前に出して",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "メモ帳を完全に終了して",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ちょっと計算したいから電卓出して",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "サイト見たいからchrome立ち上げて",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "エクスプローラーでフォルダ見せて",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "新しいメモ帳を開いてくれる",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "windowsのシステム設定開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "パソコン重いからタスクマネージャー出して",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "メッセージ来たかもtelegram開いて",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "spotifyアプリを起動して",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ブラウザでgithubドットコム開いて",
+    "tool": "open_site",
+    "args": {
+      "domain": "github.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "食パンの作り方をgoogleで調べて",
+    "tool": "web_search",
+    "args": {
+      "query": "食パン 作り方",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "席を外すからpcロックしといて",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "パソコンをスリープ状態にしておいて",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "画面全体のスクショを撮って",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今のウィンドウだけスクショして",
+    "tool": "screenshot",
+    "args": {
+      "area": "window"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "windowsをダークテーマに切り替えて",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今すぐマイクをミュートにして",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "マイク戻して今からしゃべるよ",
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "マイクのオンオフ切り替えて",
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今何時何分か教えてくれる",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今日は何月何日の何曜日だっけ",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "外に出るのに上着いるかな天気教えて",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "明日の朝の天気予報どうなってる",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "cpuの使用率今どれくらい",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ramの空き容量どれくらい残ってる",
+    "tool": "status",
+    "args": {
+      "topic": "ram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "バッテリー残量何パーセントある",
+    "tool": "status",
+    "args": {
+      "topic": "battery"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "どのアプリがメモリ一番使ってる",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "おはよう今日の予定をざっくり教えて",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "今日のカレンダーに会議入ってる",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "次の通話って何時からだっけ",
+    "tool": "calendar",
+    "args": {
+      "when": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "145掛ける12はいくつになる",
+    "tool": "calc",
+    "args": {
+      "expr": "145*12"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "お茶入れるから5分タイマーセットして",
+    "tool": "timer",
+    "args": {
+      "minutes": 5,
+      "label": "お茶"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "20分後にオーブン見るようリマインドして",
+    "tool": "remind",
+    "args": {
+      "text": "オーブン見る",
+      "inMinutes": 20
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今あるリマインダー全部見せて",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "買い物リストにパンとチーズ足して",
+    "tool": "list_add",
+    "args": {
+      "list": "買い物",
+      "item": "パンとチーズ"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "買い物リストの中身見せて",
+    "tool": "list_show",
+    "args": {
+      "list": "買い物"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "駐車場の番号14Bって覚えといて",
+    "tool": "memory_add",
+    "args": {
+      "text": "駐車場 14B"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "会議始まるからメモ録音スタートして",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "しゃべったことそのままディクテーションして",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "この選んだ段落を声に出して読んで",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "もう読むのやめてストップして",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "選んだ文をドイツ語に翻訳して",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "de"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "この文章の誤字を直してくれる",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "この段落をもっと短くまとめて",
+    "tool": "text_transform",
+    "args": {
+      "op": "shorter"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "このウィンドウに何が映ってるか説明して",
+    "tool": "screen_ask",
+    "args": {
+      "question": "ウィンドウに何が映ってる"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "画面上の送信ボタンを探してハイライトして",
+    "tool": "find_on_screen",
+    "args": {
+      "query": "送信"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ページを少し上にスクロールして",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "保存ボタンをクリックして",
+    "tool": "ui_act",
+    "args": {
+      "action": "click",
+      "target": "保存"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "壁紙を変える手順をステップごとに教えて",
+    "tool": "guide",
+    "args": {
+      "goal": "壁紙を変える"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "デッキを配信ページに切り替えて",
+    "tool": "go_page",
+    "args": {
+      "name": "配信"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "作業モードを起動して",
+    "tool": "mode_run",
+    "args": {
+      "name": "作業"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "暗くなってきたからリビングのランプつけて",
+    "tool": "ha",
+    "args": {
+      "name": "リビングランプ",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "地球から月までだいたい何キロある",
+    "tool": "ask",
+    "args": {
+      "question": "地球から月までの距離"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "どんな音声コマンドが使えるの",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "できること一覧を見せてくれる",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "おはようございますと入力して",
+    "tool": "type_text",
+    "args": {
+      "text": "おはようございます"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "クリップボードの中身を貼り付けて",
+    "tool": "paste_text",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "今のタブだけ閉じて",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "画面上で次の一致を探して",
+    "tool": "find_on_screen",
+    "args": {
+      "next": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ディスクの空き容量どうなってる",
+    "tool": "status",
+    "args": {
+      "topic": "disk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ネットワーク速度今どれくらい",
+    "tool": "status",
+    "args": {
+      "topic": "network"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今再生してる曲名は何",
+    "tool": "status",
+    "args": {
+      "topic": "media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "明日の会議予定を教えて",
+    "tool": "calendar",
+    "args": {
+      "when": "tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "この配置を編集モードとして保存",
+    "tool": "mode_save",
+    "args": {
+      "name": "編集"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "スクショボタンをデッキに追加して",
+    "tool": "add_button",
+    "args": {
+      "name": "スクショ"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "さっきの返事をもう一回言って",
+    "tool": "reply_action",
+    "args": {
+      "kind": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ガイドの次のステップへ進んで",
+    "tool": "guide_control",
+    "args": {
+      "kind": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "このメールに丁寧な返信を作って",
+    "tool": "text_transform",
+    "args": {
+      "op": "reply"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "つぎのきょく",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "おんりょうをあげてね",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "でんたくひらいて",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "すくりーんしょっと",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "いまなんじ",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "まいくみゅーと",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "よみあげやめて",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "なにができるの",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "てれぐらむひらいて",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "すぽてぃふぁい",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ですくとっぷみせて",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "まだ保存中だから絶対にシャットダウンしないで",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "今はパソコンを再起動しないでね",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "読んでる最中に画面ロックしないで",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "すぐ戻るからスリープにしないで",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "買い物リストから一言消して",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "今言ったこと忘れて保存しないで",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "通知を1時間ミュートにして",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "このウェブページを再読み込みして",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ブラウザ全体じゃなくて今のタブだけ閉じて",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "pcじゃなくてマイクを切って",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "スピーカーの音を消して",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "閉じないでウィンドウを最小化して",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "読み上げをストップして",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "会議メモの録音を終了して",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "廊下の電気を消して",
+    "tool": "ha",
+    "args": {
+      "name": "廊下の電気",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "windowsをライトテーマに戻して",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "なんでwindowsのシャットダウンって遅いの",
+    "tool": "ask",
+    "args": {
+      "question": "windowsのシャットダウンが遅い理由"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "ノートpcのwifiをオフにして",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "bluetoothイヤホンを切断して",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ゴミ箱を空にして",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "ブラウザのキャッシュを消して",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "予約シャットダウンをキャンセルして",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "メモリから何も消さないで",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "そのポップアップ広告を閉じて",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "スマホのアラームを止めて",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "部屋のルーターを再起動して",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  }
+]

@@ -1,0 +1,955 @@
+[
+  {
+    "say": "hör mal kannst du die musik wieder weiterlaufen lassen",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "halt mal kurz die wiedergabe an ich telefonier gleich",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "überspring das lied bitte mal",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "geh nochmal einen song zurück der war gut",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "spiel die playlist doch mal bunt gemischt ab",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "lass diesen track in endlosschleife laufen",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "spul im lied bitte 30 sekunden nach vorn",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "geh 15 sekunden zurück hab den text nicht verstanden",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": -15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mach den ton ein kleines stück lauter man hört kaum was",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "dreh die lautstärke bitte etwas runter",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "schalt den ganzen ton am rechner sofort stumm",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "stell die lautstärke genau auf 65 prozent",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 65
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "zeig mir mal den text zu diesem song",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "zieh das aktive fenster bitte auf vollbild auf",
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "klapp das aktuelle fenster in die taskleiste runter",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mach dieses fenster hier zu ich bin fertig",
+    "tool": "window",
+    "args": {
+      "op": "close"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "räum alles weg und zeig mir den desktop",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "schieb das programm rüber auf den anderen monitor",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "sag mir auf welchem bildschirm das fenster gerade liegt",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "hol google chrome wieder nach vorn",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "beende bitte den editor notepad",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ich muss kurz was ausrechnen starte den taschenrechner",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mach mal google chrome auf",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "zeig mir meine ordner im datei explorer",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "öffne einen leeren editor zum mitschreiben",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "geh bitte in die windows einstellungen",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "der pc hängt starte mal den task manager",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "öffne telegram ich hab ne nachricht",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "starte bitte die spotify app",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ruf im browser github punkt com auf",
+    "tool": "open_site",
+    "args": {
+      "domain": "github.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "such bei google wie man sauerteigbrot backt",
+    "tool": "web_search",
+    "args": {
+      "query": "sauerteigbrot backen",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "ich geh kurz weg sperr bitte den computer",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "schick den rechner in den energiesparmodus",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mach bitte ein bild vom ganzen bildschirm",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "knips nur das aktive fenster",
+    "tool": "screenshot",
+    "args": {
+      "area": "window"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "stell windows auf das dunkle farbschema um",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "schalt mein mikrofon sofort stumm",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mach das mikro wieder an ich rede jetzt",
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "schalt das mikrofon um",
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "kannst du mir sagen wie spät es gerade ist",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "welchen tag und welches datum haben wir heute",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "brauch ich draußen gerade eine jacke",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wie wird das wetter morgen früh",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wie stark ist der prozessor ausgelastet",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wie viel arbeitsspeicher ist noch frei",
+    "tool": "status",
+    "args": {
+      "topic": "ram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wie viel akku hat das gerät noch",
+    "tool": "status",
+    "args": {
+      "topic": "battery"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "welche programme fressen gerade den meisten ram",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "guten morgen gib mir mal den überblick für heute",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "welche termine stehen heute im kalender",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wann ist mein nächster anruf",
+    "tool": "calendar",
+    "args": {
+      "when": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "was ergibt 145 mal 12",
+    "tool": "calc",
+    "args": {
+      "expr": "145*12"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "stell einen 5 minuten timer für den tee",
+    "tool": "timer",
+    "args": {
+      "minutes": 5,
+      "label": "tee"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "erinnere mich in 20 minuten nach dem ofen zu schauen",
+    "tool": "remind",
+    "args": {
+      "text": "ofen schauen",
+      "inMinutes": 20
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "zeig mir alle offenen erinnerungen",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "schreib brot und käse auf die einkaufsliste",
+    "tool": "list_add",
+    "args": {
+      "list": "einkaufsliste",
+      "item": "brot und käse"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "was steht auf meiner einkaufsliste",
+    "tool": "list_show",
+    "args": {
+      "list": "einkaufsliste"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "merk dir mein parkplatz ist 14B",
+    "tool": "memory_add",
+    "args": {
+      "text": "parkplatz ist 14B"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wir starten das meeting nimm eine notiz auf",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "schreib per spracheingabe mit",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "lies mir diesen markierten absatz bitte vor",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "hör auf vorzulesen bitte sei still",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "übersetze den markierten text ins französische",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "fr"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "korrigier mal die tippfehler hier drin",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "fass den markierten text viel kürzer zusammen",
+    "tool": "text_transform",
+    "args": {
+      "op": "shorter"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "beschreib mir was gerade im aktiven fenster steht",
+    "tool": "screen_ask",
+    "args": {
+      "question": "was steht im fenster"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "markier den senden button auf dem bildschirm",
+    "tool": "find_on_screen",
+    "args": {
+      "query": "senden"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "scroll auf der seite wieder hoch",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "klick auf speichern",
+    "tool": "ui_act",
+    "args": {
+      "action": "click",
+      "target": "speichern"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "zeig mir schritt für schritt wie man den hintergrund ändert",
+    "tool": "guide",
+    "args": {
+      "goal": "hintergrund ändern"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wechsle auf die streaming seite im deck",
+    "tool": "go_page",
+    "args": {
+      "name": "Streaming"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "starte meinen arbeitsmodus",
+    "tool": "mode_run",
+    "args": {
+      "name": "arbeit"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "es wird dunkel mach die stehlampe im wohnzimmer an",
+    "tool": "ha",
+    "args": {
+      "name": "stehlampe wohnzimmer",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wie weit ist der mond von der erde entfernt",
+    "tool": "ask",
+    "args": {
+      "question": "wie weit ist der mond von der erde"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "welche sprachbefehle beherrschst du denn",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "zeig mir deine befehle und hilfe",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "tippe guten morgen zusammen ein",
+    "tool": "type_text",
+    "args": {
+      "text": "guten morgen zusammen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "füge den text aus der zwischenablage ein",
+    "tool": "paste_text",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "schließ nur den aktuellen tab",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "nächsten treffer auf dem bildschirm suchen",
+    "tool": "find_on_screen",
+    "args": {
+      "next": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wie viel speicherplatz ist auf der platte belegt",
+    "tool": "status",
+    "args": {
+      "topic": "disk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wie schnell ist das netzwerk gerade",
+    "tool": "status",
+    "args": {
+      "topic": "network"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "welches lied läuft da gerade",
+    "tool": "status",
+    "args": {
+      "topic": "media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "welche termine habe ich morgen",
+    "tool": "calendar",
+    "args": {
+      "when": "tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "speichere diese fenster als schnitt modus",
+    "tool": "mode_save",
+    "args": {
+      "name": "schnitt"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "füge eine screenshot taste hinzu",
+    "tool": "add_button",
+    "args": {
+      "name": "screenshot"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wiederhole bitte deine letzte antwort",
+    "tool": "reply_action",
+    "args": {
+      "kind": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "nächster schritt der anleitung bitte",
+    "tool": "guide_control",
+    "args": {
+      "kind": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "schreib eine höfliche antwort auf diese mail",
+    "tool": "text_transform",
+    "args": {
+      "op": "reply"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "näschtes lied bitte",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mach mal lauda",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "taschenrecher starten",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "bildschrimfoto machen",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "wie späd ist es",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "mikrofon stum schalten",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "hör auf vorzulesn",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "was kansd du machen",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "telegräm öffnen",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "spotifi aufmachen",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "desk top zeigen",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "schalte den pc bloß nicht aus ich speichere noch",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "bitte starte den rechner jetzt nicht neu",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "sperr den bildschirm nicht während ich lese",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "versetz den pc noch nicht in den ruhezustand",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "lösch bitte das wort aus meiner einkaufsliste",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "vergiss was ich gerade gesagt habe",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "schalte benachrichtigungen für eine stunde stumm",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "lade diese webseite bitte neu",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "schließ nur den tab nicht das ganze fenster",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "mach mein mikrofon aus nicht den computer",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "schalte den lautsprecher ton aus",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "minimiere das fenster ohne es zu schließen",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "stoppe das vorlesen sofort",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "beende die notizaufnahme",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "mach die flurlampe aus",
+    "tool": "ha",
+    "args": {
+      "name": "flurlampe",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "stell windows auf helles design um",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "warum dauert das herunterfahren bei windows so lange",
+    "tool": "ask",
+    "args": {
+      "question": "warum dauert herunterfahren lange"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "schalte wlan am laptop aus",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "trenne die bluetooth kopfhörer",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "leere bitte den papierkorb",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "lösch den browser cache",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "brich das geplante herunterfahren ab",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "lösch nichts aus meinem gedächtnis",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "schließ dieses popup banner",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "mach den wecker auf dem handy aus",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "starte den router im flur neu",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  }
+]

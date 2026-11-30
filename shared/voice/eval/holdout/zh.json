@@ -1,0 +1,955 @@
+[
+  {
+    "say": "那个麻烦帮我继续放一下刚才的歌",
+    "tool": "media",
+    "args": {
+      "op": "play"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "等一下先暂停播放有人打电话来了",
+    "tool": "media",
+    "args": {
+      "op": "play_pause"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "这首歌听腻了换下一曲吧",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "切回刚才那一首我挺喜欢的",
+    "tool": "media",
+    "args": {
+      "op": "prev"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把播放列表打乱顺序放吧",
+    "tool": "media",
+    "args": {
+      "op": "shuffle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "这首歌一直循环放下去",
+    "tool": "media",
+    "args": {
+      "op": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "帮我把这首歌往后跳30秒",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "倒回15秒刚才那句没听清",
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": -15
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "太小声了把声音拧大一点",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "稍微把音量降下来一点",
+    "tool": "volume",
+    "args": {
+      "op": "down"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "赶紧把电脑声音全关掉",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "帮我把音量精准调到百分之65",
+    "tool": "volume",
+    "args": {
+      "op": "set",
+      "value": 65
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把当前这首歌的歌词显示出来",
+    "tool": "lyrics_window",
+    "args": {
+      "show": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把这个窗口铺满整个屏幕",
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把当前窗口收进任务栏里",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "关掉现在这个窗口我用完了",
+    "tool": "window",
+    "args": {
+      "op": "close"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把所有窗口都收起来露出桌面",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "把这个窗口扔到另一台显示器上",
+    "tool": "window_other_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "告诉我当前窗口在哪块屏幕上",
+    "tool": "which_monitor",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "把谷歌浏览器切到最前面来",
+    "tool": "switch_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "彻底退出记事本程序",
+    "tool": "close_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "我得算个账开一下计算器",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "启动谷歌浏览器我要查个网页",
+    "tool": "open_app",
+    "args": {
+      "name": "Google Chrome"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "打开资源管理器看看文件夹",
+    "tool": "open_app",
+    "args": {
+      "name": "Explorer"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "新建一个空白记事本窗口",
+    "tool": "open_app",
+    "args": {
+      "name": "Notepad"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "进一下windows系统设置页面",
+    "tool": "open_app",
+    "args": {
+      "name": "Settings"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "电脑有点卡开一下任务管理器",
+    "tool": "open_app",
+    "args": {
+      "name": "Task Manager"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "切出电报我好像收到消息了",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "启动一下spotify软件",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "在浏览器里打开github官网",
+    "tool": "open_site",
+    "args": {
+      "domain": "github.com"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "用谷歌查一下怎么在家烤面包",
+    "tool": "web_search",
+    "args": {
+      "query": "怎么烤面包",
+      "site": "web"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "我离开一下座位帮我锁屏",
+    "tool": "system",
+    "args": {
+      "op": "lock"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "让电脑暂时进入休眠状态",
+    "tool": "system",
+    "args": {
+      "op": "sleep"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "帮我截取整个屏幕的画面",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "只截当前活动窗口的图",
+    "tool": "screenshot",
+    "args": {
+      "area": "window"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把windows外观换成深色",
+    "tool": "system_theme",
+    "args": {
+      "mode": "dark",
+      "target": "windows"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "马上把我的麦克风静音",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "重新打开麦克风我要说话了",
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "切换一下麦克风开关状态",
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "请问现在几点钟了",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "今天是几月几号星期几",
+    "tool": "status",
+    "args": {
+      "topic": "date"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "现在出门需要穿外套吗",
+    "tool": "status",
+    "args": {
+      "topic": "weather"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "告诉我明天的天气预报",
+    "tool": "status",
+    "args": {
+      "topic": "weather_tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "看看处理器现在占用多少",
+    "tool": "status",
+    "args": {
+      "topic": "cpu"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "电脑还剩多少可用内存",
+    "tool": "status",
+    "args": {
+      "topic": "ram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "电池还剩多少电量",
+    "tool": "status",
+    "args": {
+      "topic": "battery"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "看看哪几个软件最占内存",
+    "tool": "memory_top",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "早安帮我汇总一下今天的安排",
+    "tool": "day_brief",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "日程表里今天有哪些会",
+    "tool": "calendar",
+    "args": {
+      "when": "today"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "下一场会议是什么时候",
+    "tool": "calendar",
+    "args": {
+      "when": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "145乘以12等于多少",
+    "tool": "calc",
+    "args": {
+      "expr": "145*12"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "我泡了茶帮忙倒计时5分钟",
+    "tool": "timer",
+    "args": {
+      "minutes": 5,
+      "label": "茶"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "20分钟之后提醒我去看一下烤箱",
+    "tool": "remind",
+    "args": {
+      "text": "看烤箱",
+      "inMinutes": 20
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "列出所有正在生效的提醒",
+    "tool": "reminders_show",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "往采购清单里加上面包和奶酪",
+    "tool": "list_add",
+    "args": {
+      "list": "采购",
+      "item": "面包和奶酪"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "看看我的采购清单里写了什么",
+    "tool": "list_show",
+    "args": {
+      "list": "采购"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "帮我记住我的车位号是14B",
+    "tool": "memory_add",
+    "args": {
+      "text": "车位号14B"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "开会了开始录制会议笔记",
+    "tool": "notes_record",
+    "args": {
+      "op": "start"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "打开语音听写我说什么你打什么",
+    "tool": "dictate",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "把选中的这一段念出来听听",
+    "tool": "read_aloud",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "别念了快停下来",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把这段选中的话翻译成德语",
+    "tool": "text_transform",
+    "args": {
+      "op": "translate",
+      "lang": "de"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "帮我检查并改正这段文字里的错字",
+    "tool": "text_transform",
+    "args": {
+      "op": "fix"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把这段文字精简得更短一些",
+    "tool": "text_transform",
+    "args": {
+      "op": "shorter"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "给我讲讲当前窗口里显示了啥",
+    "tool": "screen_ask",
+    "args": {
+      "question": "窗口里显示了啥"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "在屏幕上帮我标出发送按钮在哪",
+    "tool": "find_on_screen",
+    "args": {
+      "query": "发送"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把网页往上滚一点",
+    "tool": "ui_act",
+    "args": {
+      "action": "scroll_up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "点击屏幕上的保存按钮",
+    "tool": "ui_act",
+    "args": {
+      "action": "click",
+      "target": "保存"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "一步步教我怎么更换桌面壁纸",
+    "tool": "guide",
+    "args": {
+      "goal": "更换桌面壁纸"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把面板切到直播那一页",
+    "tool": "go_page",
+    "args": {
+      "name": "直播"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "启动我的工作模式布局",
+    "tool": "mode_run",
+    "args": {
+      "name": "工作"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "天黑了把客厅落地灯打开",
+    "tool": "ha",
+    "args": {
+      "name": "客厅落地灯",
+      "service": "turn_on"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "月亮距离地球大概有多远",
+    "tool": "ask",
+    "args": {
+      "question": "月亮距离地球多远"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "你到底能听懂哪些语音指令",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "把你的功能列表展示给我看看",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "输入大家早上好",
+    "tool": "type_text",
+    "args": {
+      "text": "大家早上好"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把剪贴板里的内容粘贴出来",
+    "tool": "paste_text",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "只关闭当前这个标签页",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "在屏幕上找下一个匹配项",
+    "tool": "find_on_screen",
+    "args": {
+      "next": true
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "硬盘空间还剩多少",
+    "tool": "status",
+    "args": {
+      "topic": "disk"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "现在网速怎么样",
+    "tool": "status",
+    "args": {
+      "topic": "network"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "现在正在播放哪首歌",
+    "tool": "status",
+    "args": {
+      "topic": "media"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "明天有哪些会议安排",
+    "tool": "calendar",
+    "args": {
+      "when": "tomorrow"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "把当前窗口保存为剪辑模式",
+    "tool": "mode_save",
+    "args": {
+      "name": "剪辑"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "给面板加一个截屏按键",
+    "tool": "add_button",
+    "args": {
+      "name": "截屏"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "请再重复一遍刚才的回答",
+    "tool": "reply_action",
+    "args": {
+      "kind": "repeat"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "引导的下一步是什么",
+    "tool": "guide_control",
+    "args": {
+      "kind": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "帮我起草一封礼貌的邮件回复",
+    "tool": "text_transform",
+    "args": {
+      "op": "reply"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "下壹首歌",
+    "tool": "media",
+    "args": {
+      "op": "next"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "音亮大一点",
+    "tool": "volume",
+    "args": {
+      "op": "up"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "帮我打开计蒜起",
+    "tool": "open_app",
+    "args": {
+      "name": "Calculator"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "接屏一下",
+    "tool": "screenshot",
+    "args": {
+      "area": "screen"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "现在极点了",
+    "tool": "status",
+    "args": {
+      "topic": "time"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "麦克风静因",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "停只朗读",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "你都会作什么",
+    "tool": "help",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "打开电报吧",
+    "tool": "open_app",
+    "args": {
+      "name": "Telegram"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "开一下声波天",
+    "tool": "open_app",
+    "args": {
+      "name": "Spotify"
+    },
+    "kind": "positive"
+  },
+  {
+    "say": "显示桌棉",
+    "tool": "show_desktop",
+    "args": {},
+    "kind": "positive"
+  },
+  {
+    "say": "千万别关机我还在保存文件呢",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "现在请不要重启电脑",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "我看书的时候别锁屏",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "别让电脑休眠我马上回来",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "从购物清单里删掉一个词",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "忘掉我刚才说的话别存",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "把消息通知静音一小时",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "刷新一下当前网页",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "只关当前标签页别关整个浏览器",
+    "tool": "ui_act",
+    "args": {
+      "action": "close_tab"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "关掉我的麦克风不是关电脑",
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "把扬声器声音关掉",
+    "tool": "volume",
+    "args": {
+      "op": "mute"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "最小化窗口不要关掉它",
+    "tool": "window",
+    "args": {
+      "op": "minimize"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "停止语音朗读",
+    "tool": "read_aloud",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "结束会议笔记录音",
+    "tool": "notes_record",
+    "args": {
+      "op": "stop"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "把走廊的灯关了",
+    "tool": "ha",
+    "args": {
+      "name": "走廊灯",
+      "service": "turn_off"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "把windows切换成浅色主题",
+    "tool": "system_theme",
+    "args": {
+      "mode": "light",
+      "target": "windows"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "为什么windows关机这么慢",
+    "tool": "ask",
+    "args": {
+      "question": "为什么windows关机慢"
+    },
+    "kind": "negative"
+  },
+  {
+    "say": "关掉笔记本的wifi",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "断开蓝牙耳机连接",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "清空回收站",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "清理浏览器缓存",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "取消定时关机",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "不要删掉我记忆里的任何东西",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "关掉那个弹窗广告",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "关掉手机闹钟",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "重启一下客厅的路由器",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  }
+]

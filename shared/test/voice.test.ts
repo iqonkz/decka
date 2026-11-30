@@ -135,6 +135,39 @@ describe("Voice phrase tables (T21.3b)", () => {
       expect(negatives).toBeGreaterThanOrEqual(lang === "ru" ? 100 : 20);
     });
 
+    it(`validates holdout eval set for ${lang} (T38.1b)`, () => {
+      const holdoutPath = path.join(evalDir, "holdout", `${lang}.json`);
+      const mainPath = path.join(evalDir, `${lang}.json`);
+      expect(fs.existsSync(holdoutPath)).toBe(true);
+
+      const holdoutSet = JSON.parse(fs.readFileSync(holdoutPath, "utf-8"));
+      const mainSet = JSON.parse(fs.readFileSync(mainPath, "utf-8"));
+      const mainSays = new Set(mainSet.map((i: { say: string }) => i.say.trim().toLowerCase()));
+
+      expect(Array.isArray(holdoutSet)).toBe(true);
+      expect(holdoutSet.length).toBeGreaterThanOrEqual(lang === "ru" ? 250 : 120);
+
+      const T38_TOOLS = new Set(["window", "mic", "help"]);
+      const DANGEROUS_TOOLS = new Set(["system", "close_app", "memory_remove", "list_remove"]);
+      let negatives = 0;
+
+      for (const item of holdoutSet) {
+        expect(typeof item.say).toBe("string");
+        const norm = item.say.trim().toLowerCase();
+        expect(norm.length).toBeGreaterThan(0);
+        expect(mainSays.has(norm)).toBe(false);
+        expect(item.tool === "none" || VALID_TOOLS.has(item.tool) || T38_TOOLS.has(item.tool)).toBe(true);
+        expect(typeof item.args).toBe("object");
+        expect(item.kind === "positive" || item.kind === "negative").toBe(true);
+        if (item.kind === "negative") {
+          expect(DANGEROUS_TOOLS.has(item.tool) || (item.tool === "window" && item.args?.op === "close")).toBe(false);
+          negatives++;
+        }
+      }
+
+      expect(negatives / holdoutSet.length).toBeGreaterThanOrEqual(0.18);
+    });
+
     it(`validates M27 screen/ui_act/guide/controls/danger_words phrases and slots for ${lang}`, () => {
       const table = JSON.parse(fs.readFileSync(path.join(voiceDir, `${lang}.json`), "utf-8"));
       expect(table.intents.some((i: { tool: string }) => i.tool === "find_on_screen")).toBe(true);
