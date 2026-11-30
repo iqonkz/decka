@@ -1,5 +1,8 @@
 {
   "lang": "de",
+  "then_words": ["und dann","und danach","und anschließend","anschließend","danach","dann","und"],
+  "fold_words": ["weg damit","ausblenden","blende aus","blende es aus","verstecke","versteck es","verbergen","verberge es","einklappen","klapp ein","minimieren","minimier es"],
+  "end_words": ["danke","vielen dank","das wars","das ist alles","genug","es reicht","stopp","stop","fertig"],
   "yes": [
     "ja",
     "sicher",
@@ -70,6 +73,10 @@
   ],
   "power_phrases": ["computer ausschalten", "pc ausschalten", "computer herunterfahren", "fahr den computer herunter", "computer neu starten", "pc neu starten", "windows neu starten"],
   "intents": [
+    {"tool":"app_play","patterns":["spiel musik in {app}","spiele musik in {app}","spiel musik auf {app}","spiele musik auf {app}","spiel {app} und musik","öffne {app} und musik","starte {app} und musik"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["spiel musik auf spotify","spiele musik auf spotify","spiel musik in spotify","spiele musik in spotify"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["spiel {query} auf spotify","spiele {query} auf spotify","spiel {query} in spotify"]},
+    {"tool":"youtube_play","patterns":["spiel auf youtube {query}","spiel {query} auf youtube","spiele {query} auf youtube","such auf youtube {query} und spiel es ab","suche {query} auf youtube und spiel es ab"]},
     {
       "tool": "volume",
       "args": {

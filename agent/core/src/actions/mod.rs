@@ -16,6 +16,8 @@ pub trait ActionRunner: Send + Sync {
     /// T38.2: voice controls that are no action of `actions.json`: the window in focus and the position of the track.
     fn window(&self, op: WindowOp) -> Result<(), String>;
     fn seek(&self, seconds: i32) -> Result<(), String>;
+    /// T43.1: a step of "play in a program" or "play on YouTube" that touches or looks at the PC; whether it succeeded.
+    fn media(&self, step: &crate::voice::play::Step) -> bool;
 }
 
 /// Prints `DRY <id> <type>` instead of doing anything (headless tests, `--dry-run`).
@@ -35,6 +37,12 @@ impl ActionRunner for DryRunner {
     fn seek(&self, seconds: i32) -> Result<(), String> {
         println!("DRY voice seek {seconds}");
         Ok(())
+    }
+
+    /// Nothing runs, and everything that is asked for succeeds.
+    fn media(&self, step: &crate::voice::play::Step) -> bool {
+        println!("DRY voice media {}", step.name());
+        !matches!(step, crate::voice::play::Step::IsRunning { .. })
     }
 }
 

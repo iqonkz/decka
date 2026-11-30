@@ -2000,6 +2000,16 @@ impl Ports for Inner {
                     .await
                     .map_err(|e| format!("The action did not finish: {e}"))?;
                 }
+                ToolCall::AppPlay { .. } | ToolCall::YoutubePlay { .. } => {
+                    let (runner, call) = (agent.runner().clone(), call.clone());
+                    return tokio::task::spawn_blocking(move || match &call {
+                        ToolCall::AppPlay { name, program, query } => super::play::app_play(runner.as_ref(), name, program, query.as_deref()),
+                        ToolCall::YoutubePlay { query } => super::play::youtube_play(runner.as_ref(), query),
+                        _ => Err("not a thing to play".into()),
+                    })
+                    .await
+                    .map_err(|e| format!("The action did not finish: {e}"))?;
+                }
                 ToolCall::LyricsWindow { show } => {
                     agent.show_lyrics(*show)?;
                     return Ok(if *show { "Lyrics shown".into() } else { "Lyrics hidden".into() });
@@ -2147,6 +2157,13 @@ impl Ports for Inner {
                 .await
                 .map_err(|e| format!("The action did not finish: {e}"))??;
             Ok(text)
+        })
+    }
+
+    fn settle(&self, call: ToolCall) -> BoxFut<Result<(), String>> {
+        let runner = self.agent.runner().clone();
+        Box::pin(async move {
+            tokio::task::spawn_blocking(move || super::play::settle(runner.as_ref(), &call)).await.map_err(|e| format!("The action did not finish: {e}"))?
         })
     }
 

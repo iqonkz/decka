@@ -1,5 +1,8 @@
 {
   "lang": "pt",
+  "then_words": ["e depois","e então","e em seguida","em seguida","depois","então","e"],
+  "fold_words": ["tira","tira isso","oculta","ocultar","esconde","esconde isso","recolhe","minimiza"],
+  "end_words": ["obrigado","obrigada","muito obrigado","é só isso","é tudo","chega","basta","pare","para","só isso"],
   "yes": [
     "sim",
     "claro",
@@ -77,6 +80,10 @@
   ],
   "power_phrases": ["desliga o computador", "desliga o pc", "desligue o computador", "reinicia o computador", "reinicia o pc", "reiniciar o computador"],
   "intents": [
+    {"tool":"app_play","patterns":["toca música no {app}","toque música no {app}","coloca música no {app}","põe música no {app}","abre {app} e música","toca {app} e música"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["toca música no spotify","toque música no spotify","coloca música no spotify","põe música no spotify"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["toca {query} no spotify","toque {query} no spotify","coloca {query} no spotify"]},
+    {"tool":"youtube_play","patterns":["toca no youtube {query}","toca {query} no youtube","coloca {query} no youtube","pesquisa {query} no youtube e toca","procure {query} no youtube e toque"]},
     {
       "tool": "volume",
       "args": {

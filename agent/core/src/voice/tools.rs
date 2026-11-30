@@ -28,6 +28,9 @@ pub const TOOLS: &[&str] = &[
     "window", "mic", "help",
 ];
 
+/// T43.1: commands that only the phrase tables make: the model is not offered them, `validate` takes them all the same.
+pub const TABLE_TOOLS: &[&str] = &["app_play", "youtube_play"];
+
 pub const MAX_TEXT: usize = 2000;
 pub const MAX_QUERY: usize = 300;
 const MAX_LABEL: usize = 40;
@@ -154,6 +157,13 @@ pub enum ToolCall {
     WhichMonitor,
     /// T26.0: hide (`show: false`) or show the lyrics window of the PC; not stored in config.
     LyricsWindow { show: bool },
+    /// T43.4: "hide" said alone while the words of a song are open: the island folds, the setting stays. Only the
+    /// pipeline makes it.
+    LyricsFold,
+    /// T43.1: music in a program of this PC (opened first when it is not running); `query`: a song looked for in Spotify.
+    AppPlay { name: String, program: String, query: Option<String> },
+    /// T43.1: the search of YouTube, then its first video.
+    YoutubePlay { query: String },
     /// T26.3: what to do with the answer that was just shown (copy, insert, read aloud, another variant); only within 30 s of it.
     ReplyAction { kind: super::followup::Kind },
     /// T26.1: a fact about this PC or its widgets, answered from the store by a fixed template (never from the internet).
@@ -423,7 +433,7 @@ pub fn is_domain(s: &str) -> bool {
 
 /// The single entrance of a voice request into Decka's executors.
 pub fn validate(raw: &RawCall, ctx: &Context) -> Resolved {
-    if !TOOLS.contains(&raw.tool.as_str()) {
+    if !TOOLS.contains(&raw.tool.as_str()) && !TABLE_TOOLS.contains(&raw.tool.as_str()) {
         return Resolved::Reject(format!("unknown tool: {}", raw.tool));
     }
     let empty = serde_json::Map::new();
@@ -545,6 +555,37 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
                     Resolved::Ask { question: format!("Which one: {shown}?"), options, apps: true }
                 }
             }
+        }
+        "app_play" => {
+            only(args, &["name", "query"])?;
+            let name = text(args, "name", 100)?;
+            let query = match args.get("query") {
+                None => None,
+                Some(_) => Some(text(args, "query", MAX_QUERY)?.to_string()),
+            };
+            let found = find_apps(name, ctx).0;
+            match found.as_slice() {
+                [] => reject(NOT_INSTALLED),
+                [i] => {
+                    let app = &ctx.apps[*i];
+                    // Only Spotify has a search that Decka knows how to open.
+                    if query.is_some() && !app.name.to_lowercase().contains("spotify") {
+                        return Err(reject("songs can only be looked for in Spotify"));
+                    }
+                    let (n, p) = (app.name.clone(), app.program.clone());
+                    ready(ToolCall::AppPlay { name: n.clone(), program: p, query }, false, format!("Play in {n}"))
+                }
+                many => {
+                    let options: Vec<String> = many.iter().map(|i| ctx.apps[*i].name.clone()).collect();
+                    let shown = options.iter().take(3).cloned().collect::<Vec<_>>().join(" or ");
+                    Resolved::Ask { question: format!("Which one: {shown}?"), options, apps: true }
+                }
+            }
+        }
+        "youtube_play" => {
+            only(args, &["query"])?;
+            let query = text(args, "query", MAX_QUERY)?.to_string();
+            ready(ToolCall::YoutubePlay { query: query.clone() }, false, format!("Play on YouTube: {query}"))
         }
         "show_desktop" => {
             only(args, &[])?;

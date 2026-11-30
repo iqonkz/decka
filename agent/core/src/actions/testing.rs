@@ -14,11 +14,18 @@ pub struct RecordingRunner {
     error: Option<String>,
     fail_on: Option<(String, String)>,
     pause: Duration,
+    answers: Vec<(&'static str, bool)>,
 }
 
 impl RecordingRunner {
     pub fn new() -> RecordingRunner {
-        RecordingRunner { calls: Mutex::new(Vec::new()), error: None, fail_on: None, pause: Duration::ZERO }
+        RecordingRunner { calls: Mutex::new(Vec::new()), error: None, fail_on: None, pause: Duration::ZERO, answers: Vec::new() }
+    }
+
+    /// The media step of this name answers `yes`; every other one succeeds.
+    pub fn answering(mut self, step: &'static str, yes: bool) -> RecordingRunner {
+        self.answers.push((step, yes));
+        self
     }
 
     pub fn failing(msg: &str) -> RecordingRunner {
@@ -83,5 +90,10 @@ impl ActionRunner for RecordingRunner {
 
     fn seek(&self, seconds: i32) -> Result<(), String> {
         self.note(format!("seek:{seconds}"))
+    }
+
+    fn media(&self, step: &crate::voice::play::Step) -> bool {
+        self.calls.lock().unwrap().push((format!("media:{}", step.name()), Instant::now()));
+        self.answers.iter().find(|a| a.0 == step.name()).is_none_or(|a| a.1)
     }
 }

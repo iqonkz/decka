@@ -44,6 +44,9 @@ const VALID_TOOLS = new Set([
   "window",
   "mic",
   "help",
+  // M43: only the tables make these (the model is not offered them).
+  "app_play",
+  "youtube_play",
 ]);
 
 const LANGUAGES = ["en", "zh", "hi", "es", "ar", "fr", "pt", "ru", "de", "ja", "kk"];

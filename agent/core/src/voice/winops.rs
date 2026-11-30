@@ -134,7 +134,7 @@ pub fn volume_text(percent: u8) -> String {
 }
 
 #[cfg(windows)]
-pub use win::{close_app, move_to_other_monitor, switch_app, which_monitor, window_op};
+pub use win::{close_app, move_to_other_monitor, program_windows, switch_app, titled_windows, which_monitor, window_op};
 
 /// The pause between two typed characters.
 #[cfg(windows)]
@@ -188,7 +188,7 @@ mod win {
         AttachThreadInput, GetCurrentThreadId, OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
     };
     use windows::Win32::UI::WindowsAndMessaging::{
-        GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, PostMessageW,
+        GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowTextLengthW, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, PostMessageW,
         SetForegroundWindow, SetWindowPos, ShowWindow, SWP_NOACTIVATE, SWP_NOZORDER, SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE, WM_CLOSE,
     };
 
@@ -262,6 +262,31 @@ mod win {
             }
             if ok { Ok(()) } else { Err(format!("Windows did not let Decka switch to {name}")) }
         }
+    }
+
+    /// T43.1: the windows of `program`, as numbers.
+    pub fn program_windows(program: &str) -> Vec<isize> {
+        windows_of(program).into_iter().map(|h| h.0 as isize).collect()
+    }
+
+    /// T43.1: every window of the taskbar with its title and the exe of its process, the one in front first.
+    pub fn titled_windows() -> Vec<(isize, String, String)> {
+        // SAFETY: a plain query.
+        let front = unsafe { GetForegroundWindow() };
+        let mut list = app_windows();
+        list.sort_by_key(|h| *h != front);
+        list.into_iter()
+            .map(|h| {
+                let mut title = [0u16; 512];
+                let mut pid = 0u32;
+                // SAFETY: the buffer lives for the call; plain queries of a window handle.
+                let n = unsafe {
+                    GetWindowThreadProcessId(h, Some(&mut pid));
+                    GetWindowTextW(h, &mut title)
+                };
+                (h.0 as isize, String::from_utf16_lossy(&title[..n.max(0) as usize]), exe_path(pid).unwrap_or_default())
+            })
+            .collect()
     }
 
     /// Asks every window of `program` to close (`WM_CLOSE`): the program itself asks about unsaved work.

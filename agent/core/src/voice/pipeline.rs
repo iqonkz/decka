@@ -38,6 +38,8 @@ pub mod msg {
     pub const NO_SOUND: &str = crate::voice::mic::NO_SOUND;
     pub const WRONG: &str = "Something went wrong, try again";
     pub const ASK_WEB: &str = "I can't know that offline, search the web?";
+    /// T43.1: a phrase with more commands than are done at once.
+    pub const TOO_MANY: &str = "Say up to three commands at once";
     /// T29.1: there was no field to type into; the text waits on the clipboard.
     pub const COPIED_PASTE: &str = "Copied: paste with Ctrl+V";
     pub use crate::voice::calc::{DIV_ZERO, NOT_NUMBER};
@@ -70,6 +72,9 @@ pub mod key {
     /// A confirmation, not a reply: the question "search the web?" after an `ask` the model could not answer.
     pub const ASK_WEB: &str = "voice.confirm.ask_web";
     pub const COPIED_PASTE: &str = "voice.reply.copied_paste";
+    pub const TOO_MANY: &str = "voice.reply.too_many_steps";
+    /// T43.1: the window of a program that a chain opened did not come: the chain stops.
+    pub const NOT_OPENED: &str = "voice.reply.not_opened";
     pub const NO_ROOM: &str = "voice.reply.no_room";
     pub const NO_MODE: &str = "voice.reply.no_mode";
     pub const FAIL_VRAM: &str = "m28.err_vram_short";
@@ -120,7 +125,8 @@ pub fn understood(v: &Validated) -> ConfirmInfo {
         ToolCall::TypeText { .. } | ToolCall::PasteText { .. } | ToolCall::Dictate => plain("voice.did.type"),
         ToolCall::Volume(_) => plain("voice.did.volume"),
         ToolCall::ShowDesktop => plain("voice.did.desktop"),
-        ToolCall::Media(_) | ToolCall::MediaPlay | ToolCall::MediaSeek { .. } => plain("voice.did.media"),
+        ToolCall::Media(_) | ToolCall::MediaPlay | ToolCall::MediaSeek { .. } | ToolCall::AppPlay { query: None, .. } => plain("voice.did.media"),
+        ToolCall::AppPlay { .. } | ToolCall::YoutubePlay { .. } => plain("voice.did.web"),
         ToolCall::Window(_) => plain("voice.did.window"),
         ToolCall::Mic(_) => plain("voice.did.mic"),
         ToolCall::Help => plain("voice.did.question"),
@@ -257,11 +263,15 @@ pub struct State {
     pub paste: Option<&'static str>,
     /// T35.10: the model was asked a second time already.
     pub retried: bool,
+    /// T43.1: the commands of the phrase that wait for their turn.
+    pub rest: Vec<String>,
+    /// T43.1: the call of a command that is not the last one of its phrase: the next one waits until it is ready.
+    pub running: Option<ToolCall>,
 }
 
 impl State {
     pub fn idle() -> State {
-        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None, retried: false }
+        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None, retried: false, rest: Vec::new(), running: None }
     }
 
     /// Whether sound is being recorded now: the phrase, or the answer to a question.
@@ -382,6 +392,7 @@ fn event_name(e: &Event) -> &'static str {
         Event::Confirm { .. } => "Confirm",
         Event::Tick { .. } => "Tick",
         Event::Executed(_) => "Executed",
+        Event::Settled(_) => "Settled",
         Event::Reset => "Reset",
         #[allow(unreachable_patterns)]
         _ => "Other",
@@ -430,6 +441,8 @@ pub enum Event {
     Confirm { id: String, yes: bool },
     Tick { now_ms: u64 },
     Executed(Result<String, String>),
+    /// T43.1: what a command of a chain started is there (or did not come): the next command may begin.
+    Settled(Result<(), String>),
     Reset,
     /// M30: the PC itself asks (a button of the island): the call waits for the "yes" like a spoken one.
     Propose { id: String, call: Validated },
@@ -444,6 +457,8 @@ pub enum Effect {
     /// T35.10: the model chose what the phrase has no word for: asked once more without that tool (or that action).
     AskAgain { text: String, tool: String, action: Option<String> },
     Execute(ToolCall),
+    /// T43.1: wait until what this call started is ready, then send `Event::Settled`.
+    Settle(ToolCall),
     /// Send `Event::Tick` after this many milliseconds.
     ScheduleTick(u64),
 }
@@ -550,12 +565,32 @@ fn executing(mut s: State, v: &Validated) -> (State, Vec<Effect>) {
     }
     // An answer that is shown (not pasted) can be continued; the flag only counts when the result is not empty.
     s.actions = matches!(call, ToolCall::TextTransform { .. } | ToolCall::ReplyAction { kind: super::followup::Kind::Again });
+    s.running = (!s.rest.is_empty()).then(|| call.clone());
     (s, vec![Effect::Execute(call)])
+}
+
+/// T43.1: "open Spotify and turn the music on": the program that was just opened is where the music is started.
+fn in_that_program(previous: Option<&ToolCall>, resolved: Resolved) -> Resolved {
+    match (previous, resolved) {
+        (Some(ToolCall::OpenApp { name, program }), Resolved::Ready(v)) if matches!(v.call, ToolCall::MediaPlay) => {
+            Resolved::Ready(Validated { call: ToolCall::AppPlay { name: name.clone(), program: program.clone(), query: None }, ..v })
+        }
+        (_, resolved) => resolved,
+    }
+}
+
+/// Whatever ends a request ends its chain.
+fn ends_chain(s: &mut State) {
+    if matches!(s.phase, Phase::Done(_) | Phase::Failed(_)) {
+        s.rest.clear();
+        s.running = None;
+    }
 }
 
 fn finish(mut s: State, phase: Phase) -> (State, Vec<Effect>) {
     s.phase = phase;
     s.reply_key = None;
+    ends_chain(&mut s);
     if !matches!(s.phase, Phase::Done(ref t) if !t.is_empty()) {
         s.actions = false;
     }
@@ -565,6 +600,7 @@ fn finish(mut s: State, phase: Phase) -> (State, Vec<Effect>) {
 /// `finish` for a fixed phrase: the text is the English fallback of `key`.
 fn finish_key(mut s: State, phase: Phase, key: ReplyKey) -> (State, Vec<Effect>) {
     s.phase = phase;
+    ends_chain(&mut s);
     s.reply_key = Some(key);
     s.actions = false;
     (s, Vec::new())
@@ -576,7 +612,7 @@ fn resolve(s: State, raw: &RawCall, now_ms: u64, env: &Env, from_model: bool) ->
 }
 
 fn proceed(s: State, resolved: Resolved, now_ms: u64, env: &Env, from_model: bool) -> (State, Vec<Effect>) {
-    match resolved {
+    match in_that_program(s.running.as_ref(), resolved) {
         Resolved::Ready(v) if v.confirm => confirming(s, v, now_ms, env),
         Resolved::Ready(v) => executing(s, &v),
         Resolved::Ask { question, options, apps } => {
@@ -623,6 +659,82 @@ fn hearing(mut s: State, ear: Ear) -> State {
         *now = ear;
     }
     s
+}
+
+/// One command: what the words mean, by the tables, by a name, by sound, or else by the model.
+fn understand(mut s: State, text: String, now_ms: u64, env: &Env) -> (State, Vec<Effect>) {
+    match env.table.matches(&text) {
+        Match::Hit(intent) => {
+            // "weather in Paris" is not the weather of the widget: the model searches the web for it (T26.F-6).
+            // The same for the time or the date somewhere else (T36.1).
+            if intent.tool == "status"
+                && matches!(intent.args.get("topic").and_then(|t| t.as_str()), Some("weather" | "time" | "date"))
+                && !env.table.is_written(&text)
+                && env.table.names_other_place(&text, env.ctx.weather_place.as_deref())
+            {
+                s.phase = Phase::Thinking;
+                return (s, vec![Effect::AskLlm(text)]);
+            }
+            // T38.1: a removal that speaks of no list is for the model to read.
+            if intent.tool == "list_remove" {
+                let list = intent.args.get("list").and_then(|l| l.as_str()).unwrap_or_default();
+                if !super::guard::list_meant(list, &text, env.ctx) {
+                    s.phase = Phase::Thinking;
+                    return (s, vec![Effect::AskLlm(text)]);
+                }
+            }
+            // T38.2: an action of the user with this very name is meant, not the built-in command.
+            let built_in = matches!(intent.tool.as_str(), "mic" | "window" | "help") || intent.args.get("op").and_then(|v| v.as_str()) == Some("seek");
+            // T38.F: a program found only by likeness does not win over an action that has the very name.
+            let alike = intent.tool == "open_app" && intent.args.get("name").and_then(|n| n.as_str()).is_some_and(|n| super::tools::find_apps(n, env.ctx).1);
+            if let Some(own) = super::guard::named(&text, env.ctx, env.table).filter(|c| (built_in || alike) && c.tool == "run_action") {
+                return resolve(s, &own, now_ms, env, false);
+            }
+            let raw = RawCall { tool: intent.tool, args: serde_json::Value::Object(intent.args) };
+            // A template can swallow a phrase meant for another tool ("open main page" is no program): the
+            // model gets the phrase before it is given up on.
+            if let Resolved::Reject(_) = validate(&raw, env.ctx) {
+                // T35.10: "open <name>" may name an action of the user and no program.
+                if let Some(raw) = super::guard::named(&text, env.ctx, env.table) {
+                    return resolve(s, &raw, now_ms, env, false);
+                }
+                if !cfg!(test) {
+                    // The reason can quote the user's words: only the tool is written down.
+                    super::mic::log_line(&format!("table hit {} but refused (apps known: {})", raw.tool, env.ctx.apps.len()));
+                }
+                s.phase = Phase::Thinking;
+                return (s, vec![Effect::AskLlm(text)]);
+            }
+            resolve(s, &raw, now_ms, env, false)
+        }
+        Match::Ambiguous(list) => {
+            let names: Vec<String> = list.iter().take(3).map(describe).collect();
+            let shown = names.join(" / ");
+            finish_key(s, Phase::Done(format!("Which one: {}?", names.join(" or "))), ReplyKey::with(key::WHICH, "options", &shown))
+        }
+        Match::None => {
+            // T35.10: the name of an action or of a button needs no model.
+            if let Some(raw) = super::guard::named(&text, env.ctx, env.table) {
+                return resolve(s, &raw, now_ms, env, false);
+            }
+            if let Some((raw, resolved)) = repaired(&text, env) {
+                if !cfg!(test) {
+                    super::mic::log_line(&format!("command heard by sound: {}", raw.tool));
+                }
+                return proceed(s, resolved, now_ms, env, false);
+            }
+            // T38.1: the words tell the command; only one that can be done as it is, else the model reads it.
+            if let Some(intent) = env.table.cue(&text) {
+                let raw = RawCall { tool: intent.tool, args: serde_json::Value::Object(intent.args) };
+                let elsewhere = raw.tool == "status" && env.table.names_other_place(&text, env.ctx.weather_place.as_deref());
+                if !elsewhere && matches!(validate(&raw, env.ctx), Resolved::Ready(_)) {
+                    return resolve(s, &raw, now_ms, env, false);
+                }
+            }
+            s.phase = Phase::Thinking;
+            (s, vec![Effect::AskLlm(text)])
+        }
+    }
 }
 
 /// The state machine. Events that make no sense in the current phase change nothing.
@@ -710,77 +822,16 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                     return resolve(s, &raw, now_ms, env, false);
                 }
             }
-            match env.table.matches(&text) {
-                Match::Hit(intent) => {
-                    // "weather in Paris" is not the weather of the widget: the model searches the web for it (T26.F-6).
-                    // The same for the time or the date somewhere else (T36.1).
-                    if intent.tool == "status"
-                        && matches!(intent.args.get("topic").and_then(|t| t.as_str()), Some("weather" | "time" | "date"))
-                        && !env.table.is_written(&text)
-                        && env.table.names_other_place(&text, env.ctx.weather_place.as_deref())
-                    {
-                        s.phase = Phase::Thinking;
-                        return (s, vec![Effect::AskLlm(text)]);
-                    }
-                    // T38.1: a removal that speaks of no list is for the model to read.
-                    if intent.tool == "list_remove" {
-                        let list = intent.args.get("list").and_then(|l| l.as_str()).unwrap_or_default();
-                        if !super::guard::list_meant(list, &text, env.ctx) {
-                            s.phase = Phase::Thinking;
-                            return (s, vec![Effect::AskLlm(text)]);
-                        }
-                    }
-                    // T38.2: an action of the user with this very name is meant, not the built-in command.
-                    let built_in = matches!(intent.tool.as_str(), "mic" | "window" | "help") || intent.args.get("op").and_then(|v| v.as_str()) == Some("seek");
-                    // T38.F: a program found only by likeness does not win over an action that has the very name.
-                    let alike = intent.tool == "open_app" && intent.args.get("name").and_then(|n| n.as_str()).is_some_and(|n| super::tools::find_apps(n, env.ctx).1);
-                    if let Some(own) = super::guard::named(&text, env.ctx, env.table).filter(|c| (built_in || alike) && c.tool == "run_action") {
-                        return resolve(s, &own, now_ms, env, false);
-                    }
-                    let raw = RawCall { tool: intent.tool, args: serde_json::Value::Object(intent.args) };
-                    // A template can swallow a phrase meant for another tool ("open main page" is no program): the
-                    // model gets the phrase before it is given up on.
-                    if let Resolved::Reject(_) = validate(&raw, env.ctx) {
-                        // T35.10: "open <name>" may name an action of the user and no program.
-                        if let Some(raw) = super::guard::named(&text, env.ctx, env.table) {
-                            return resolve(s, &raw, now_ms, env, false);
-                        }
-                        if !cfg!(test) {
-                            // The reason can quote the user's words: only the tool is written down.
-                            super::mic::log_line(&format!("table hit {} but refused (apps known: {})", raw.tool, env.ctx.apps.len()));
-                        }
-                        s.phase = Phase::Thinking;
-                        return (s, vec![Effect::AskLlm(text)]);
-                    }
-                    resolve(s, &raw, now_ms, env, false)
+            // T43.1: several commands in one phrase are done one after another.
+            match super::chain::split(&text, env.table, env.ctx) {
+                super::chain::Split::One => understand(s, text, now_ms, env),
+                super::chain::Split::Steps(mut steps) => {
+                    let first = steps.remove(0);
+                    s.rest = steps;
+                    s.heard = Some(first.clone());
+                    understand(s, first, now_ms, env)
                 }
-                Match::Ambiguous(list) => {
-                    let names: Vec<String> = list.iter().take(3).map(describe).collect();
-                    let shown = names.join(" / ");
-                    finish_key(s, Phase::Done(format!("Which one: {}?", names.join(" or "))), ReplyKey::with(key::WHICH, "options", &shown))
-                }
-                Match::None => {
-                    // T35.10: the name of an action or of a button needs no model.
-                    if let Some(raw) = super::guard::named(&text, env.ctx, env.table) {
-                        return resolve(s, &raw, now_ms, env, false);
-                    }
-                    if let Some((raw, resolved)) = repaired(&text, env) {
-                        if !cfg!(test) {
-                            super::mic::log_line(&format!("command heard by sound: {}", raw.tool));
-                        }
-                        return proceed(s, resolved, now_ms, env, false);
-                    }
-                    // T38.1: the words tell the command; only one that can be done as it is, else the model reads it.
-                    if let Some(intent) = env.table.cue(&text) {
-                        let raw = RawCall { tool: intent.tool, args: serde_json::Value::Object(intent.args) };
-                        let elsewhere = raw.tool == "status" && env.table.names_other_place(&text, env.ctx.weather_place.as_deref());
-                        if !elsewhere && matches!(validate(&raw, env.ctx), Resolved::Ready(_)) {
-                            return resolve(s, &raw, now_ms, env, false);
-                        }
-                    }
-                    s.phase = Phase::Thinking;
-                    (s, vec![Effect::AskLlm(text)])
-                }
+                super::chain::Split::TooMany => finish_key(s, Phase::Failed(msg::TOO_MANY.into()), ReplyKey::plain(key::TOO_MANY)),
             }
         }
         (Phase::Thinking | Phase::Loading | Phase::Transcribing, Event::LlmAnswer(answer)) => match answer {
@@ -873,6 +924,25 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
             s.say = None;
             confirming(s, call, now_ms, env)
         }
+        // T43.1: a command of a chain is done; the next one waits until what it started is there. A question of the
+        // executor (search the web? close by force?) ends the chain and is asked as always.
+        (Phase::Executing, Event::Executed(Ok(reply))) if !s.rest.is_empty() && s.running.is_some() && super::ask::web_question(&reply).is_none() && super::heavy::force_question(&reply).is_none() => {
+            let call = s.running.clone().expect("checked above");
+            (s, vec![Effect::Settle(call)])
+        }
+        (Phase::Executing, Event::Settled(Ok(()))) if !s.rest.is_empty() => {
+            let mut s = s;
+            let next = s.rest.remove(0);
+            (s.heard, s.say, s.retried) = (Some(next.clone()), None, false);
+            understand(s, next, now_ms, env)
+        }
+        (Phase::Executing, Event::Settled(Err(e))) => {
+            let name = match &s.running {
+                Some(ToolCall::OpenApp { name, .. }) => name.clone(),
+                _ => String::new(),
+            };
+            finish_key(s, Phase::Failed(e), ReplyKey::with(key::NOT_OPENED, "name", &name))
+        }
         // A `status` answer: a template key with its numbers, the text is the English fallback.
         (Phase::Executing, Event::Executed(Ok(reply))) if super::status::decode(&reply).is_some() => {
             let (k, args, text) = super::status::decode(&reply).unwrap_or(("", Default::default(), String::new()));
@@ -952,6 +1022,10 @@ pub trait Ports: Send + Sync + 'static {
     }
     /// Runs a validated call with Decka's own executors; the text is the result for the user.
     fn execute(&self, call: ToolCall) -> BoxFut<Result<String, String>>;
+    /// T43.1: waits until what `call` started is ready for the next command (default: it is at once).
+    fn settle(&self, _call: ToolCall) -> BoxFut<Result<(), String>> {
+        Box::pin(async { Ok(()) })
+    }
     /// The PC microphone on (`true`) or off.
     fn capture(&self, on: bool);
     /// The new `voice` section.
@@ -1126,6 +1200,12 @@ impl Driver {
                     me.handle_event(Event::Executed(r));
                 });
             }
+            Effect::Settle(call) => {
+                self.handle.spawn(async move {
+                    let r = me.ports.settle(call).await;
+                    me.handle_event(Event::Settled(r));
+                });
+            }
             Effect::ScheduleTick(ms) => {
                 self.handle.spawn(async move {
                     tokio::time::sleep(Duration::from_millis(ms)).await;
@@ -1194,6 +1274,131 @@ mod tests {
             Effect::Execute(call) => Some(call),
             _ => None,
         })
+    }
+
+    /// The calls of a phrase in their order, when every command succeeds; and the state at the end.
+    fn chain(table: &Table, ctx: &Context, say: &str) -> (Vec<String>, State) {
+        let env = Env { table, ctx, confirm_ms: 8000, dictate: false };
+        let listening = State { phase: Phase::Transcribing, id: Some("1".into()), source: Some(Source::Phone), ..State::idle() };
+        let (mut state, mut effects) = step(&listening, Event::Transcript(Ok(say.to_string())), 0, &env);
+        let mut calls = Vec::new();
+        while let Some(effect) = effects.pop() {
+            let event = match effect {
+                Effect::Execute(call) => {
+                    calls.push(crate::voice::intent_eval::label(&call));
+                    Event::Executed(Ok(String::new()))
+                }
+                Effect::Settle(_) => Event::Settled(Ok(())),
+                _ => continue,
+            };
+            let (next, more) = step(&state, event, 0, &env);
+            (state, effects) = (next, more);
+        }
+        (calls, state)
+    }
+
+    /// T43.1: three phrases with two commands in each of the 11 languages, done in their order.
+    #[test]
+    fn two_commands_of_one_phrase_run_in_their_order_in_all_11_languages() {
+        const LOUDER: [&str; 2] = ["open_app:Discord", "volume:up"];
+        const NEXT: [&str; 2] = ["open_app:Discord", "media:next"];
+        // "Open a program and play music" starts the music in that program.
+        const MUSIC: [&str; 2] = ["open_app:Discord", "app_play:Discord"];
+        let rows: [(&str, [&str; 3]); 11] = [
+            ("en", ["open discord and then louder", "launch discord and play next one", "open discord, then play music"]),
+            ("ru", ["Открой Discord и сделай громче.", "открой discord, потом следующий трек", "запусти discord а потом включи музыку"]),
+            ("es", ["abre discord y sube el volumen", "abre discord y luego siguiente pista", "inicia discord después pon música"]),
+            ("de", ["öffne discord und lauter", "starte discord und dann nächster titel", "öffne discord danach spiel musik"]),
+            ("fr", ["ouvre discord et monte le son", "ouvre discord puis piste suivante", "lance discord ensuite mets de la musique"]),
+            ("pt", ["abre discord e aumentar volume", "abrir discord depois próxima faixa", "abre discord e então coloca música"]),
+            ("zh", ["打开discord然后大点声", "打开discord，并下一首", "启动discord接着播放音乐"]),
+            ("ja", ["discordを開いて、そして音量を上げて", "discordを開いてそれから次の曲", "discordを起動してそして音楽をかけて"]),
+            ("kk", ["discord аш және дыбысты көтер", "discord аш сосын келесі трек", "discord іске қос содан кейін музыка қос"]),
+            ("hi", ["discord खोलो और आवाज़ बढ़ाओ", "discord खोलो फिर अगला गाना", "discord शुरू करो उसके बाद गाना चलाओ"]),
+            ("ar", ["افتح discord ثم ارفع الصوت", "افتح discord وبعد ذلك المقطع التالي", "افتح discord وشغل الموسيقى"]),
+        ];
+        let mut wrong = Vec::new();
+        for (lang, phrases) in rows {
+            let table = Table::parse(crate::voice::host::table_text(lang)).unwrap();
+            for (say, want) in phrases.into_iter().zip([LOUDER, NEXT, MUSIC]) {
+                let (calls, state) = chain(&table, &pc(lang), say);
+                if calls != want || !matches!(state.phase, Phase::Done(_)) || !state.rest.is_empty() {
+                    wrong.push(format!("{lang} {say}: {calls:?} {:?}", state.phase));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+        let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        let (calls, _) = chain(&ru, &pc("ru"), "открой discord и сделай громче, а потом следующий трек");
+        assert_eq!(calls, ["open_app:Discord", "volume:up", "media:next"]);
+        let (calls, state) = chain(&ru, &pc("ru"), "открой discord и громче и следующий трек и пауза");
+        assert!(calls.is_empty(), "more than three: nothing is done");
+        assert_eq!(state.reply_key.map(|k| k.key), Some(key::TOO_MANY));
+    }
+
+    /// T43.1: music in a program, a song in Spotify and a video of YouTube, in each language.
+    #[test]
+    fn music_songs_and_videos_are_one_command_in_all_11_languages() {
+        let rows: [(&str, [&str; 4]); 11] = [
+            ("en", ["play music in discord", "play Spotify and music", "play queen on spotify", "find lofi beats on youtube and play it"]),
+            ("ru", ["включи музыку в discord", "включи Spotify и музыку", "включи кино на ютубе в спотифае", "найди на ютубе котиков и включи"]),
+            ("es", ["pon música en discord", "pon spotify y música", "pon queen en spotify", "busca lofi en youtube y ponlo"]),
+            ("de", ["spiel musik in discord", "spiel spotify und musik", "spiel queen auf spotify", "suche lofi auf youtube und spiel es ab"]),
+            ("fr", ["mets de la musique sur discord", "lance spotify et la musique", "mets queen sur spotify", "cherche lofi sur youtube et lance le"]),
+            ("pt", ["toca música no discord", "abre spotify e música", "toca queen no spotify", "pesquisa lofi no youtube e toca"]),
+            ("zh", ["在discord播放音乐", "打开spotify和音乐", "在spotify播放queen", "在youtube上搜索lofi并播放"]),
+            ("ja", ["discordで音楽をかけて", "spotifyと音楽を再生して", "spotifyでqueenをかけて", "youtubeでlofiを検索して再生して"]),
+            ("kk", ["discord ішінде музыка қос", "spotify мен музыканы қос", "spotify да queen қос", "ютубтан lofi тауып қос"]),
+            ("hi", ["discord में संगीत चलाओ", "spotify और संगीत चलाओ", "spotify पर queen चलाओ", "youtube पर lofi खोजकर चलाओ"]),
+            ("ar", ["شغل الموسيقى في discord", "شغل spotify والموسيقى", "شغل queen على spotify", "ابحث عن lofi على يوتيوب وشغله"]),
+        ];
+        let mut wrong = Vec::new();
+        for (lang, [music, and_music, song, video]) in rows {
+            let table = Table::parse(crate::voice::host::table_text(lang)).unwrap();
+            let call = |say: &str| without_model(&table, &pc(lang), say);
+            let ok = [
+                (music, matches!(call(music), Some(ToolCall::AppPlay { ref name, query: None, .. }) if name == "Discord")),
+                (and_music, matches!(call(and_music), Some(ToolCall::AppPlay { ref name, query: None, .. }) if name == "Spotify")),
+                (song, matches!(call(song), Some(ToolCall::AppPlay { ref name, query: Some(_), .. }) if name == "Spotify")),
+                (video, matches!(call(video), Some(ToolCall::YoutubePlay { .. }))),
+            ];
+            wrong.extend(ok.into_iter().filter(|o| !o.1).map(|(say, _)| format!("{lang} {say}: {:?}", call(say))));
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+    }
+
+    /// T43.1: "and" inside a name cuts nothing, and neither does it inside a text that is typed.
+    #[test]
+    fn and_inside_a_name_does_not_cut_the_phrase() {
+        let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        let ctx = pc("ru");
+        for say in ["включи Тома и Джерри на ютубе", "открой Тома и Джерри", "напечатай привет и открой дверь", "найди на ютубе том и джерри и включи"] {
+            assert_eq!(crate::voice::chain::split(say, &ru, &ctx), crate::voice::chain::Split::One, "{say}");
+        }
+        assert!(matches!(without_model(&ru, &ctx, "включи Тома и Джерри на ютубе"), Some(ToolCall::YoutubePlay { ref query }) if query == "тома и джерри"));
+    }
+
+    /// T43.1: a command that fails, or a program that does not come, ends the chain with what went wrong; a dangerous
+    /// one asks as it does alone.
+    #[test]
+    fn a_chain_stops_at_a_failure_and_asks_like_a_single_command() {
+        let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        let ctx = pc("ru");
+        let env = Env { table: &ru, ctx: &ctx, confirm_ms: 8000, dictate: false };
+        let listening = State { phase: Phase::Transcribing, id: Some("1".into()), source: Some(Source::Phone), ..State::idle() };
+        let (first, effects) = step(&listening, Event::Transcript(Ok("открой discord и сделай громче".into())), 0, &env);
+        assert!(matches!(effects.as_slice(), [Effect::Execute(ToolCall::OpenApp { .. })]));
+        let (waiting, effects) = step(&first, Event::Executed(Ok(String::new())), 0, &env);
+        assert!(matches!(effects.as_slice(), [Effect::Settle(ToolCall::OpenApp { .. })]), "{effects:?}");
+        let (gone, effects) = step(&waiting, Event::Settled(Err("Discord did not open".into())), 0, &env);
+        assert!(effects.is_empty() && gone.rest.is_empty());
+        assert_eq!((gone.phase.clone(), gone.reply_key.map(|k| k.key)), (Phase::Failed("Discord did not open".into()), Some(key::NOT_OPENED)));
+        let (failed, effects) = step(&first, Event::Executed(Err("no".into())), 0, &env);
+        assert!(effects.is_empty() && failed.rest.is_empty() && matches!(failed.phase, Phase::Failed(_)));
+        // The second command is dangerous: it waits for its "yes".
+        let (calls, state) = chain(&ru, &ctx, "открой discord и заблокируй компьютер");
+        assert_eq!(calls, ["open_app:Discord"]);
+        assert!(matches!(state.phase, Phase::Confirming { .. }), "{:?}", state.phase);
     }
 
     /// T38.F: three phrases "open <program>" with a name heard wrong, in each of the 11 languages.

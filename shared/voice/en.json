@@ -1,5 +1,8 @@
 {
   "lang": "en",
+  "then_words": ["and then","and after that","after that","then","and also","and"],
+  "fold_words": ["hide","hide it","hide that","hide this","collapse","collapse it","minimize","minimise","put it away","remove","remove it","remove that","dismiss"],
+  "end_words": ["thanks","thank you","thats all","that is all","enough","thats enough","stop","never mind","nevermind","that will be all"],
   "yes": [
     "yes",
     "yeah",
@@ -75,6 +78,10 @@
   ],
   "power_phrases": ["shut down", "shutdown", "turn off the computer", "turn off my computer", "turn off the pc", "power off", "restart the computer", "restart my computer", "restart the pc", "reboot"],
   "intents": [
+    {"tool":"app_play","patterns":["play music in {app}","play music on {app}","start music in {app}","put on music in {app}","play {app} and music","open {app} and music","start {app} and music"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["play music in spotify","play music on spotify"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["play {query} on spotify","play {query} in spotify","put on {query} on spotify"]},
+    {"tool":"youtube_play","patterns":["play on youtube {query}","play {query} on youtube","find {query} on youtube and play it","find {query} on youtube and play","search youtube for {query} and play it","put on {query} on youtube"]},
     {
       "tool": "open_site",
       "args": {"domain": "youtube.com"},

@@ -101,6 +101,10 @@ impl ActionRunner for WindowsRunner {
         }
     }
 
+    fn media(&self, step: &crate::voice::play::Step) -> bool {
+        crate::voice::play::run_step(step)
+    }
+
     fn run(&self, _id: &str, action: &Action) -> Result<(), String> {
         use super::{keys, process};
         match action {
@@ -161,6 +165,10 @@ impl ActionRunner for WindowsRunner {
 
     fn seek(&self, _seconds: i32) -> Result<(), String> {
         Err("unsupported platform".to_string())
+    }
+
+    fn media(&self, _step: &crate::voice::play::Step) -> bool {
+        false
     }
 }
 

@@ -76,6 +76,9 @@ export const VALID_TOOLS = new Set([
   "window",
   "mic",
   "help",
+  // M43: only the tables make these (the model is not offered them).
+  "app_play",
+  "youtube_play",
 ]);
 
 // Accuracy targets per DATA_MODEL.md §12.8:

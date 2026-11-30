@@ -92,6 +92,20 @@ pub fn resume() -> SessionOutcome {
     }
 }
 
+/// T43.1: "play" in the media session of one program (`voice::play::session_of` with `hints`), whichever session is the
+/// current one. `NoSession`: the program has none. Blocks for at most about 2 s.
+pub fn resume_in(hints: &[String]) -> SessionOutcome {
+    #[cfg(windows)]
+    {
+        win::resume_in(hints)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = hints;
+        SessionOutcome::NoSession
+    }
+}
+
 /// The second a seek goes to: within the track. `None`: the length is unknown (a live stream), there is nowhere to move.
 pub fn clamp_seek(position_sec: u64, duration_sec: Option<u64>) -> Option<u64> {
     duration_sec.filter(|d| *d > 0).map(|d| position_sec.min(d))
@@ -148,9 +162,11 @@ mod win {
     /// The session needs a moment to report the new state before it is read again.
     const SETTLE: Duration = Duration::from_millis(150);
 
-    #[derive(Clone, Copy)]
+    #[derive(Clone)]
     enum Request {
         Resume,
+        /// "Play" in the session of the program these hints name.
+        ResumeIn(Vec<String>),
         Op(MediaOp),
         /// To this second of the track.
         Seek(u64),
@@ -178,7 +194,7 @@ mod win {
                         }
                         let mut manager: Option<GlobalSystemMediaTransportControlsSessionManager> = None;
                         for job in rx {
-                            let outcome = run(&mut manager, job.request);
+                            let outcome = run(&mut manager, &job.request);
                             let _ = job.reply.send(outcome);
                             if outcome == SessionOutcome::Done {
                                 std::thread::sleep(SETTLE);
@@ -197,7 +213,7 @@ mod win {
             .clone()
     }
 
-    fn run(manager: &mut Option<GlobalSystemMediaTransportControlsSessionManager>, request: Request) -> SessionOutcome {
+    fn run(manager: &mut Option<GlobalSystemMediaTransportControlsSessionManager>, request: &Request) -> SessionOutcome {
         if manager.is_none() {
             match GlobalSystemMediaTransportControlsSessionManager::RequestAsync().and_then(|r| r.join()) {
                 Ok(m) => *manager = Some(m),
@@ -207,10 +223,25 @@ mod win {
                 }
             }
         }
-        let Ok(session) = manager.as_ref().expect("set above").GetCurrentSession() else {
+        let all = manager.as_ref().expect("set above");
+        let found = match request {
+            Request::ResumeIn(hints) => all.GetSessions().ok().and_then(|list| {
+                (0..list.Size().unwrap_or(0))
+                    .filter_map(|i| list.GetAt(i).ok())
+                    .find(|s| s.SourceAppUserModelId().is_ok_and(|id| crate::voice::play::session_of(&id.to_string(), hints)))
+            }),
+            _ => all.GetCurrentSession().ok(),
+        };
+        let Some(session) = found else {
             return SessionOutcome::NoSession;
         };
-        let started = match request {
+        let started = match *request {
+            Request::ResumeIn(_) => {
+                if session.GetPlaybackInfo().and_then(|i| i.PlaybackStatus()).is_ok_and(|s| s == Playback::Playing) {
+                    return SessionOutcome::Done;
+                }
+                session.TryPlayAsync()
+            }
             Request::SeekBy(delta) => {
                 let info = session.GetPlaybackInfo();
                 let enabled = info.as_ref().ok().and_then(|i| i.Controls().ok()).and_then(|c| c.IsPlaybackPositionEnabled().ok()).unwrap_or(false);
@@ -304,6 +335,10 @@ mod win {
 
     pub fn resume() -> SessionOutcome {
         send(Request::Resume)
+    }
+
+    pub fn resume_in(hints: &[String]) -> SessionOutcome {
+        send(Request::ResumeIn(hints.to_vec()))
     }
 
     pub fn seek(position_sec: u64) -> SessionOutcome {

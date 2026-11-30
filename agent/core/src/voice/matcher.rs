@@ -83,6 +83,15 @@ struct RawTable {
     /// T38.1: commands told by their words.
     #[serde(default)]
     cues: super::cues::RawCues,
+    /// T43.1: the words that join the commands of one phrase ("and", "then").
+    #[serde(default)]
+    then_words: Vec<String>,
+    /// T43.4: "hide" said alone: it folds the words of a song while they are open.
+    #[serde(default)]
+    fold_words: Vec<String>,
+    /// T43.2: what ends a conversation ("thanks", "that is all", "stop").
+    #[serde(default)]
+    end_words: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -133,6 +142,9 @@ pub struct Table {
     place_suffixes: Vec<String>,
     place_ignore: Vec<String>,
     cues: super::cues::Cues,
+    then_words: Vec<Vec<String>>,
+    fold_words: Vec<Vec<String>>,
+    end_words: Vec<Vec<String>>,
 }
 
 // ---- Normalisation ----------------------------------------------------------------------------------------------
@@ -551,7 +563,64 @@ impl Table {
             place_postpositions: lower(raw.place_postpositions),
             place_suffixes: lower(raw.place_suffixes),
             place_ignore: lower(raw.place_ignore),
+            then_words: words(raw.then_words),
+            fold_words: words(raw.fold_words),
+            end_words: words(raw.end_words),
         })
+    }
+
+    pub fn then_words(&self) -> &[Vec<String>] {
+        &self.then_words
+    }
+
+    /// Whether the phrase is one of `list` and nothing else but the name of the assistant and polite words.
+    fn only(&self, list: &[Vec<String>], phrase: &str) -> bool {
+        let toks = tokens(phrase);
+        // `reach[i]`: the first `i` words are covered; the flag says that one of them is a word of the list.
+        let mut reach: Vec<Option<bool>> = vec![None; toks.len() + 1];
+        reach[0] = Some(false);
+        for at in 0..toks.len() {
+            let Some(found) = reach[at] else { continue };
+            for (words, of_list) in list.iter().map(|w| (w, true)).chain(self.fillers.iter().map(|w| (w, false))) {
+                if toks[at..].starts_with(words) {
+                    let end = at + words.len();
+                    reach[end] = Some(reach[end] == Some(true) || found || of_list);
+                }
+            }
+        }
+        reach[toks.len()] == Some(true)
+    }
+
+    /// T43.4: "hide", "put it away" with nothing named.
+    pub fn is_fold(&self, phrase: &str) -> bool {
+        self.only(&self.fold_words, phrase)
+    }
+
+    /// T43.2: "thanks", "that is all", "stop": the conversation is over.
+    pub fn is_end(&self, phrase: &str) -> bool {
+        self.only(&self.end_words, phrase)
+    }
+
+    /// T43.1: whether the phrase starts as a command does: with the first word of a template, or as a whole template.
+    pub fn begins_command(&self, phrase: &str) -> bool {
+        let bare = self.without_fillers(phrase);
+        let toks = tokens(bare.as_deref().unwrap_or(phrase));
+        let Some(first) = toks.first() else { return false };
+        self.patterns.iter().any(|c| match c.pieces.first() {
+            Some(Piece::Lit(lit)) => lit.first() == Some(first),
+            _ => match_pieces(&c.pieces, &toks).is_some(),
+        })
+    }
+
+    /// T43.1: whether a template that holds a word of order itself ("... on YouTube and play it") matches the phrase:
+    /// then the phrase is that one command.
+    pub fn holds_connector(&self, phrase: &str) -> bool {
+        let toks = tokens(phrase);
+        let joined = |lit: &[String]| self.then_words.iter().any(|w| lit.windows(w.len()).any(|x| x == w.as_slice()));
+        self.patterns
+            .iter()
+            .filter(|c| c.pieces.iter().any(|p| matches!(p, Piece::Lit(lit) if joined(lit))))
+            .any(|c| (0..=MAX_LEAD.min(toks.len().saturating_sub(1))).any(|lead| match_pieces(&c.pieces, &toks[lead..]).is_some()))
     }
 
     /// Whether a weather phrase names a place other than `configured` according to this language's place rules.

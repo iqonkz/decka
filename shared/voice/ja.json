@@ -1,5 +1,8 @@
 {
   "lang": "ja",
+  "then_words": ["そして","それから","その後","次に","あとで"],
+  "fold_words": ["閉じて","隠して","非表示にして","消して","しまって","小さくして","最小化して"],
+  "end_words": ["ありがとう","ありがとうございます","もういい","以上","ストップ","やめて","終わり","大丈夫"],
   "yes": [
     "はい",
     "ええ",
@@ -69,6 +72,10 @@
   ],
   "power_phrases": ["シャットダウン", "パソコンを切って", "再起動"],
   "intents": [
+    {"tool":"app_play","patterns":["{app}で音楽を再生して","{app}で音楽をかけて","{app}と音楽を再生して"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["spotifyで音楽を再生して","spotifyで音楽をかけて","スポティファイで音楽をかけて"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["spotifyで{query}を再生して","spotifyで{query}をかけて","スポティファイで{query}をかけて"]},
+    {"tool":"youtube_play","patterns":["youtubeで{query}を再生して","youtubeで{query}を流して","youtubeで{query}を検索して再生して","ユーチューブで{query}を再生して"]},
     {
       "tool": "volume",
       "args": {
