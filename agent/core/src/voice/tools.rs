@@ -103,6 +103,8 @@ pub struct Context {
     pub show_desktop: Option<String>,
     /// T35.10: a tool the model chose without a word for it: it is asked again without it.
     pub without: Option<String>,
+    /// T38.1: the names of the lists of the user: "take the milk off the shopping" means one of them.
+    pub lists: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1105,6 +1107,7 @@ mod tests {
         guarded: Vec::new(),
         show_desktop: None,
         without: None,
+        lists: Vec::new(),
         }
     }
 

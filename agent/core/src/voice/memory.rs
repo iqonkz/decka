@@ -82,6 +82,9 @@ const CUES: &[&str] = &[
     "behalte", "speicher", "merken", "gedächtnis", "garde en", "mémoris", "en mémoire", "n'oublie pas", "não esque", "记一下", "保存事实", "别忘", "दिमाग में", "याद", "خزن", "لا تنس", "記憶", "メモリー", "жадыңда", "жадыңа", "ұмытпа",
     "remember", "запомни", "запомн", "есте сақта", "есіңде сақта", "есіңде болсын", "记住", "记得", "याद रख", "recuerda", "recuérda", "retiens", "rappelle-toi",
     "souviens", "lembra", "lembre", "merk dir", "merke dir", "تذكر", "احفظ", "覚えて", "覚えておいて",
+    // T38.1: more of the same.
+    "имей в виду", "возьми на заметку", "запиши себе", "make a note", "bear in mind", "apunta que", "anota que", "ten en cuenta", "ten presente", "prends note", "note bien", "anote que", "tenha em mente", "guarde que",
+    "denk daran dass", "notier dir", "帮我记", "记下", "不要忘记", "覚えと", "忘れないで", "ध्यान रख", "تذكّر", "سجل عندك", "ضع في اعتبارك", "есіңде ұста", "есте ұста", "ескере жүр",
 ];
 
 /// Whether the phrase asks to remember something.

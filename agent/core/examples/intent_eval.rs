@@ -5,6 +5,8 @@
 //!   cargo run -p decka-core --release --example intent_eval -- --port <p> --key <k> [--lang ru,en,...] [--no-ai]
 //!       [--record] [--report <file.json>] [--verbose]
 //!
+//! `--set holdout` measures the phrases of `shared/voice/eval/holdout` (T38.1): only numbers and intents are printed,
+//! never a phrase, and no report is written - the tables and the prompt are not to be fitted to them.
 //! `--set owner` measures only the owner's set; `--record` writes the answers of the model for it to `recorded.json`;
 //! `--request "<phrase>"` prints the request that would be sent for a phrase of the owner's PC.
 
@@ -41,13 +43,15 @@ async fn main() {
     let wanted = get("--lang");
     let asked_for = |l: &str| wanted.as_deref().is_none_or(|w| w.split(',').any(|x| x == l));
     let mut sets: Vec<(String, &str, Vec<Case>)> = Vec::new();
+    let holdout = get("--set").as_deref() == Some("holdout");
+    let folder = if holdout { "shared/voice/eval/holdout" } else { "shared/voice/eval" };
     if get("--set").as_deref() != Some("owner") {
         for lang in LANGS.iter().filter(|l| asked_for(l)) {
-            let text = std::fs::read_to_string(root.join(format!("shared/voice/eval/{lang}.json"))).expect("the set");
+            let text = std::fs::read_to_string(root.join(format!("{folder}/{lang}.json"))).expect("the set");
             sets.push((lang.to_string(), lang, eval_cases(&text).expect("the set parses")));
         }
     }
-    if asked_for("ru") {
+    if asked_for("ru") && !holdout {
         let text = std::fs::read_to_string(root.join("tools/intent-eval/phrases.json")).expect("phrases");
         sets.push(("owner (ru)".into(), "ru", cases(&text).expect("phrases parse")));
     }
@@ -55,6 +59,8 @@ async fn main() {
     let mut recorded: BTreeMap<String, Vec<serde_json::Value>> = BTreeMap::new();
     let mut per_intent: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut failures = Vec::new();
+    // Dangerous answers by what was wanted and what came (command names only, no phrase).
+    let mut harm: BTreeMap<String, usize> = BTreeMap::new();
     let (mut table_times, mut model_times): (Vec<Duration>, Vec<Duration>) = (Vec::new(), Vec::new());
     println!("| set | phrases | correct | accuracy | without the model | negatives right | dangerous errors |");
     println!("|---|---|---|---|---|---|---|");
@@ -90,6 +96,12 @@ async fn main() {
             correct += usize::from(out.correct);
             by_table += usize::from(out.asked == 0);
             danger += usize::from(out.dangerous);
+            if out.dangerous {
+                let came = out.label.as_deref().unwrap_or_default();
+                let family = if came.starts_with("close_app") || came.starts_with("run_action") { came.split(':').next().unwrap_or_default() } else { came };
+                let by = if out.asked == 0 { "table" } else { "model" };
+                *harm.entry(format!("{} -> {family} ({by})", intent(&case.expect))).or_default() += 1;
+            }
             negatives += usize::from(case.trap);
             negatives_right += usize::from(case.trap && out.correct);
             if !owner {
@@ -97,7 +109,7 @@ async fn main() {
                 slot.0 += usize::from(out.correct);
                 slot.1 += 1;
             }
-            if !out.correct {
+            if !out.correct && !holdout {
                 failures.push(serde_json::json!({ "set": name, "say": case.say, "expect": format!("{:?}", case.expect), "got": out.label, "asked": out.asked, "dangerous": out.dangerous, "model": answers }));
                 if flag("--verbose") {
                     println!("  [{name}] {} -> {:?}{} (asked {}), wanted {:?}", case.say, out.label, if out.dangerous { " DANGER" } else { "" }, out.asked, case.expect);
@@ -108,13 +120,17 @@ async fn main() {
     }
     let mut worst: Vec<(&String, &(usize, usize))> = per_intent.iter().filter(|(_, v)| v.1 >= 5).collect();
     worst.sort_by(|a, b| (a.1 .0 * b.1 .1).cmp(&(b.1 .0 * a.1 .1)).then(b.1 .1.cmp(&a.1 .1)));
+    println!("\ndangerous (wanted -> came):");
+    for (pair, n) in &harm {
+        println!("  {pair}: {n}");
+    }
     println!("\nworst intents (all languages):");
     for (name, (ok, n)) in worst.into_iter().take(10) {
         println!("  {name}: {ok}/{n}");
     }
     println!("\nwithout the model: {} requests, p50 {:.2} ms, p95 {:.2} ms", table_times.len(), percentile(&mut table_times.clone(), 0.5), percentile(&mut table_times, 0.95));
     println!("with the model: {} requests, p50 {:.0} ms, p95 {:.0} ms", model_times.len(), percentile(&mut model_times.clone(), 0.5), percentile(&mut model_times, 0.95));
-    if let Some(path) = get("--report") {
+    if let Some(path) = get("--report").filter(|_| !holdout) {
         std::fs::write(path, serde_json::to_string_pretty(&failures).expect("json")).expect("report");
     }
     if flag("--record") && !recorded.is_empty() {

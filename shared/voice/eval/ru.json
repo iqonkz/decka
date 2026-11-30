@@ -4527,9 +4527,12 @@
   },
   {
     "say": "удали слово из списка",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "list_remove",
+    "args": {
+      "list": "список",
+      "item": "слово"
+    },
+    "kind": "positive"
   },
   {
     "say": "закрой вкладку в браузере",

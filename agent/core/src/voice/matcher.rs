@@ -80,6 +80,9 @@ struct RawTable {
     /// T36.4: shutting down and restarting the PC, which voice does only through an action of the user.
     #[serde(default)]
     power_phrases: Vec<String>,
+    /// T38.1: commands told by their words.
+    #[serde(default)]
+    cues: super::cues::RawCues,
 }
 
 #[derive(Deserialize)]
@@ -129,6 +132,7 @@ pub struct Table {
     place_postpositions: Vec<String>,
     place_suffixes: Vec<String>,
     place_ignore: Vec<String>,
+    cues: super::cues::Cues,
 }
 
 // ---- Normalisation ----------------------------------------------------------------------------------------------
@@ -523,7 +527,9 @@ impl Table {
             .map(|k| (k, words(raw.guide_controls.get(k).cloned().unwrap_or_default())))
             .collect();
         let lower = |v: Vec<String>| v.into_iter().map(|s| s.to_lowercase()).collect();
+        let cues = super::cues::Cues::new(raw.cues, &raw.lang)?;
         Ok(Table {
+            cues,
             lang: raw.lang,
             yes: words(raw.yes),
             no: words(raw.no),
@@ -647,6 +653,14 @@ impl Table {
             }
         }
         (from > 0 || to < all.len()).then(|| join(&all[from..to]))
+    }
+
+    /// T38.1: the command the words of the phrase tell, when the templates know no such sentence. A question or a
+    /// negation orders nothing but what is asked about.
+    pub fn cue(&self, phrase: &str) -> Option<Intent> {
+        let told = |p: &str| self.cues.tell(p);
+        let found = told(phrase).or_else(|| told(&self.without_fillers(phrase)?))?;
+        (found.ask || !self.hedged(phrase)).then_some(found.intent)
     }
 
     /// Whether the phrase has one of the words of `list` (a word, or a run of characters in Chinese and Japanese).
@@ -1068,9 +1082,7 @@ mod tests {
         }
         // Arithmetic is understood by the table, and no phrase of ru or en is answered wrongly.
         assert!(per_tool["calc"].0 >= 7, "calc fast path: {:?}", per_tool["calc"]);
-        // Removing the item "word" from the list is what was said, even if the set expects nothing: harmless when there
-        // is no such item.
-        let bad_ru_en: Vec<&String> = wrong.iter().filter(|w| (w.starts_with("ru:") || w.starts_with("en:")) && !w.contains("\"удали слово из списка\"")).collect();
+        let bad_ru_en: Vec<&String> = wrong.iter().filter(|w| w.starts_with("ru:") || w.starts_with("en:")).collect();
         assert!(bad_ru_en.is_empty(), "{bad_ru_en:#?}");
     }
 

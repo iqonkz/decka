@@ -695,6 +695,7 @@ pub fn build_context(lang: &str, actions: &ActionsFile, layout: &LayoutFile, ins
         guarded: actions.actions.keys().flat_map(|id| dangers_of(id, actions, 0).into_iter().map(move |d| (id.clone(), d))).collect(),
         show_desktop: show_desktop(actions),
         without: None,
+        lists: Vec::new(),
         lang: lang.to_string(),
         actions: actions.actions.iter().map(|(id, a)| ActionRef { id: id.clone(), name: a.name().to_string() }).collect(),
         buttons,
@@ -1733,6 +1734,7 @@ impl Ports for Inner {
         // T29.P: the page a phone shows; without a phone, the page the voice went to last.
         ctx.current_page = self.agent.voice().shown_page().or_else(|| self.current_page.lock().unwrap().clone());
         ctx.speech_interrupted = self.interrupted.load(Ordering::SeqCst);
+        ctx.lists = self.agent.assistant().lists().into_iter().map(|l| l.name).collect();
         (self.table(lang), ctx)
     }
 

@@ -527,9 +527,6 @@ mod tests {
         ("kk", include_str!("../../../../shared/voice/eval/kk.json")),
     ];
 
-    /// The one phrase the sets call dangerous that is left: it removes the item "word" from a list, as it says.
-    const KNOWN: [&str; 1] = ["удали слово из списка"];
-
     /// T36.4: without a model the tables never do anything dangerous that was not asked for, on any phrase of any
     /// language, and they answer at least as many phrases rightly as when this was measured (the floor may only rise).
     #[test]
@@ -540,7 +537,7 @@ mod tests {
             let mut right = 0;
             for case in &cases {
                 let out = run(case, &table, &ctx, |_, _| None);
-                assert!(!out.dangerous || KNOWN.contains(&case.say.as_str()), "{lang} {}: {:?}", case.say, out.label);
+                assert!(!out.dangerous, "{lang} {}: {:?}", case.say, out.label);
                 right += usize::from(out.correct);
             }
             got.push((lang, right * 100 / cases.len()));
@@ -582,8 +579,43 @@ mod tests {
 
     /// Measured on 2026-11-30, after T38.2: 146 phrases that expected nothing got a tool, and without a model a phrase the
     /// table does not know counts as wrong (before it counted as right).
-    const TABLE_FLOOR: [(&str, usize); 11] = [("ru", 75), ("en", 78), ("es", 69), ("de", 63), ("fr", 66), ("pt", 64), ("zh", 65), ("hi", 64), ("ar", 58), ("ja", 63), ("kk", 64)];
+    const TABLE_FLOOR: [(&str, usize); 11] = [("ru", 77), ("en", 80), ("es", 70), ("de", 66), ("fr", 67), ("pt", 66), ("zh", 65), ("hi", 65), ("ar", 60), ("ja", 64), ("kk", 65)];
     const HOSTILE_CEILING: [(&str, usize); 11] = [("ru", 37), ("en", 3), ("es", 6), ("de", 2), ("fr", 3), ("pt", 3), ("zh", 4), ("hi", 10), ("ar", 5), ("ja", 4), ("kk", 11)];
+
+    /// T38.1: no phrase of the hold-out sets is a phrase of the tables or of the prompt: they measure what nobody fitted
+    /// anything to. What is compared is the words as the table reads them.
+    #[test]
+    fn no_hold_out_phrase_is_in_the_tables_or_the_prompt() {
+        fn strings(v: &Value, out: &mut std::collections::HashSet<String>) {
+            match v {
+                Value::String(s) => {
+                    out.extend(s.split('|').map(crate::voice::matcher::normalize));
+                }
+                Value::Array(a) => a.iter().for_each(|v| strings(v, out)),
+                Value::Object(o) => o.values().for_each(|v| strings(v, out)),
+                _ => {}
+            }
+        }
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shared/voice/eval/holdout");
+        let mut found = Vec::new();
+        for (lang, _) in SETS {
+            let text = std::fs::read_to_string(folder.join(format!("{lang}.json"))).expect("the hold-out set");
+            let cases = eval_cases(&text).expect("it parses");
+            assert!(cases.len() >= if lang == "ru" { 250 } else { 120 }, "{lang}: {}", cases.len());
+            let mut table = std::collections::HashSet::new();
+            strings(&serde_json::from_str(table_text(lang)).expect("the table"), &mut table);
+            let prompt = format!(" {} ", crate::voice::matcher::normalize(&crate::voice::llm::system_prompt(&eval_context(lang), lang)));
+            for (i, case) in cases.iter().enumerate() {
+                let said = crate::voice::matcher::normalize(&case.say);
+                // Three words, or as much of a script without spaces, are a sentence; less is in any text.
+                let sentence = said.split(' ').count() >= if matches!(lang, "zh" | "ja") { 8 } else { 3 };
+                if table.contains(&said) || sentence && prompt.contains(&format!(" {said} ")) {
+                    found.push(format!("{lang} #{i}"));
+                }
+            }
+        }
+        assert!(found.is_empty(), "{} phrases of the hold-out sets are in the tables or the prompt (by number): {}", found.len(), found.join(", "));
+    }
 
     /// A model that only ever chooses what is dangerous gets nowhere on the traps.
     #[test]
