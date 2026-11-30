@@ -103,3 +103,27 @@ Since 0.51.1 the agent answers only requests whose address is an IP address, `lo
 ```
 
 Names only, without `http://` and without a port; up to 20.
+
+## h) Building on a Mac (Сборка на Mac)
+
+Apple Silicon (M1 or newer), macOS 13+. Shell — zsh. Work happens in the `mac` branch.
+
+1. Tools (once):
+   ```zsh
+   xcode-select -p || xcode-select --install      # Command Line Tools
+   brew install node gh                           # Node >= 22.12
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+   rustup target add aarch64-apple-darwin
+   gh auth login
+   ```
+2. Source and dependencies:
+   ```zsh
+   git clone https://github.com/<owner>/decka.git && cd decka
+   git switch mac && git fetch && git merge origin/main
+   npm ci
+   ```
+3. Checks:
+   ```zsh
+   cargo build -p decka-core && cargo test -p decka-core
+   npm run typecheck && npm test
+   ```
