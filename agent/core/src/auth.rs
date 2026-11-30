@@ -107,9 +107,15 @@ impl Pairing {
         }
     }
 
-    /// The active code was used: it works once.
-    pub fn burn(&self) {
-        *self.active.lock().unwrap() = None;
+    /// T37.2: takes the active code for one pairing. False when it is gone already: two proofs of one code that were
+    /// checked at the same moment pair one phone, not two.
+    pub fn claim(&self, code: &str) -> bool {
+        let mut guard = self.active.lock().unwrap();
+        if guard.as_ref().is_some_and(|a| a.code == code) {
+            *guard = None;
+            return true;
+        }
+        false
     }
 
     pub fn try_consume(&self, code: &str) -> bool {
@@ -167,6 +173,20 @@ pub fn is_app_version(v: &str) -> bool {
         && parts.len() == 3
         && parts.iter().all(|p| !p.is_empty() && p.len() <= 6 && p.bytes().all(|b| b.is_ascii_digit()))
         && tail.bytes().all(|b| b.is_ascii_alphanumeric() || b"-+.".contains(&b))
+}
+
+/// The longest name of a phone that is kept.
+const MAX_DEVICE_NAME: usize = 64;
+
+/// T37.2: the name a phone gives itself is shown in the window and written into the log: one line, no control or
+/// direction characters, at most 64 characters.
+pub fn clean_device_name(name: &str) -> String {
+    let plain: String = name.chars().filter(|c| !c.is_control() && !matches!(c, '\u{2028}' | '\u{2029}' | '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')).collect();
+    let short: String = plain.trim().chars().take(MAX_DEVICE_NAME).collect();
+    match short.trim_end() {
+        "" => "Phone".to_string(),
+        name => name.to_string(),
+    }
 }
 
 /// Paired devices. Only `K_dev` (the SHA-256 of the token), protected by DPAPI, is stored; devices.json is saved on every change.
@@ -250,6 +270,7 @@ impl Devices {
 
     /// Returns the new record and the plain token (shown to the device once, never stored).
     pub fn create(&self, name: &str) -> (DeviceRecord, String) {
+        let name = clean_device_name(name);
         let token = URL_SAFE_NO_PAD.encode(random_bytes(32));
         let mut file = self.file.lock().unwrap();
         let id = loop {
@@ -261,7 +282,7 @@ impl Devices {
         let now = now_ms();
         let (key_dpapi, token_hash) = store_key(&crate::secure::k_dev(&token));
         // A new phone may not answer Claude Code until the owner allows it in the window (DATA_MODEL.md 11.3).
-        let record = DeviceRecord { id, name: name.to_string(), token_hash, key_dpapi, can_approve: Some(false), created_at: now, last_seen_at: now, app_version: None };
+        let record = DeviceRecord { id, name, token_hash, key_dpapi, can_approve: Some(false), created_at: now, last_seen_at: now, app_version: None };
         file.devices.push(record.clone());
         self.save(&file);
         (record, token)
@@ -431,9 +452,18 @@ mod tests {
             p.record_failure();
         }
         assert!(p.candidates().active.is_none());
-        let (_, _, _) = p.start_with_secret();
-        p.burn();
-        assert!(p.candidates().active.is_none());
+        let (code, _, _) = p.start_with_secret();
+        assert!(!p.claim("AAAA2222"), "another code");
+        assert!(p.claim(&code));
+        assert!(p.candidates().active.is_none() && !p.claim(&code), "a code works once");
+    }
+
+    #[test]
+    fn the_name_of_a_phone_is_one_short_line() {
+        assert_eq!(clean_device_name("Galaxy S9"), "Galaxy S9");
+        assert_eq!(clean_device_name("a\r\n2026 WARN fake\u{202E}b "), "a2026 WARN fakeb");
+        assert_eq!(clean_device_name(&"x".repeat(500)).chars().count(), 64);
+        assert_eq!(clean_device_name(" \t\u{200F}"), "Phone");
     }
 
     #[test]

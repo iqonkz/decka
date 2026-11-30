@@ -181,6 +181,66 @@ async fn pair_by_qr_works_once() {
     e.agent.shutdown().await;
 }
 
+/// T37.2: the code of the window pairs one phone, also when two prove it at the same moment (the agent derives the key
+/// of a typed code slowly, so both proofs are checked while the code is still there).
+#[tokio::test]
+async fn two_proofs_of_one_code_at_once_pair_one_phone() {
+    let e = env().await;
+    let code = e.agent.start_pairing().code;
+    let mut sockets = Vec::new();
+    for _ in 0..2 {
+        let (ws, cn, sn) = hello2("127.0.0.1", e.port, "pair_code", None).await;
+        let keys = secure::derive_keys(&secure::s_code(&code, &cn, &sn), &cn, &sn);
+        let mac = secure::mac(&keys.auth, secure::LABEL_CLIENT, &cn, &sn);
+        sockets.push((ws, URL_SAFE_NO_PAD.encode(mac)));
+    }
+    for (ws, mac) in &mut sockets {
+        ws.send(Message::text(json!({ "t": "auth", "mac": mac }).to_string())).await.unwrap();
+    }
+    let mut answers = Vec::new();
+    for (ws, _) in &mut sockets {
+        let reply = recv_text(ws).await;
+        answers.push(reply["code"].as_str().or(reply["t"].as_str()).unwrap().to_string());
+    }
+    answers.sort();
+    assert_eq!(answers, ["PAIR_CODE_INVALID", "auth_ok"]);
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert_eq!(e.agent.devices().list().len(), 1);
+    e.agent.shutdown().await;
+}
+
+/// The connection ends: a close frame, an error or the end of the stream, within the limit.
+async fn ends(ws: &mut Ws) -> bool {
+    timeout(Duration::from_secs(3), async {
+        while let Some(Ok(msg)) = ws.next().await {
+            if matches!(msg, Message::Close(_)) {
+                break;
+            }
+        }
+    })
+    .await
+    .is_ok()
+}
+
+/// T37.2: a message over the limit of a frame ends the connection, before and after the handshake; nothing runs.
+#[tokio::test]
+async fn a_message_over_the_limit_ends_the_connection() {
+    let e = env().await;
+    let big = json!({ "t": "press", "id": 1, "actionId": "x".repeat(64 * 1024) }).to_string();
+
+    let mut ws = connect_async(format!("ws://127.0.0.1:{}/ws", e.port)).await.unwrap().0;
+    let _ = ws.send(Message::text(big.clone())).await;
+    assert!(ends(&mut ws).await, "before the handshake");
+
+    let (id, token) = pair_by_code(&e).await;
+    let mut s = handshake(e.port, Proof::Device(id, secure::k_dev(&token))).await;
+    assert_eq!(s.recv().await["t"], "welcome");
+    let frame = s.tx.seal(big.as_bytes());
+    let _ = s.ws.send(Message::Binary(frame.into())).await;
+    assert!(ends(&mut s.ws).await, "after the handshake");
+    e.agent.shutdown().await;
+}
+
 #[tokio::test]
 async fn a_wrong_mac_closes_with_4401() {
     let e = env().await;

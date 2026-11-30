@@ -131,8 +131,6 @@ struct Peer {
 /// What the handshake knows about the other side once it has proven itself.
 struct Proven {
     keys: Keys,
-    /// The proof was made with the active pairing code or its QR secret (the code is then used up).
-    used_active_code: bool,
 }
 
 async fn connection(agent: Agent, conn: ConnInfo, socket: WebSocket) {
@@ -176,9 +174,6 @@ async fn connection(agent: Agent, conn: ConnInfo, socket: WebSocket) {
                     run_device(agent, remote, link, id, client).await;
                 }
                 Hello2Mode::PairQr | Hello2Mode::PairCode => {
-                    if proven.used_active_code {
-                        agent.pairing().burn();
-                    }
                     let (record, token) = agent.devices().create(&client.name);
                     agent.devices().touch_with_version(&record.id, Some(&client.version));
                     // The token is shown to the phone once, encrypted; the phone then reconnects as a device.
@@ -262,14 +257,14 @@ async fn handshake_v2(
         return None;
     };
 
-    // Every secret this connection could legitimately know; (secret, is it the active pairing code).
-    let mut secrets: Vec<([u8; 32], bool)> = Vec::new();
+    // Every secret this connection could legitimately know; (secret, the active pairing code it belongs to).
+    let mut secrets: Vec<([u8; 32], Option<String>)> = Vec::new();
     match mode {
-        Hello2Mode::Device => secrets.push((device_id.and_then(|id| agent.devices().key(id)).unwrap_or_else(secure::random::<32>), false)),
-        Hello2Mode::PairQr => {
-            let s = agent.pairing().candidates().active.map(|(_, s)| s);
-            secrets.push((s.unwrap_or_else(secure::random::<32>), true));
-        }
+        Hello2Mode::Device => secrets.push((device_id.and_then(|id| agent.devices().key(id)).unwrap_or_else(secure::random::<32>), None)),
+        Hello2Mode::PairQr => match agent.pairing().candidates().active {
+            Some((code, s)) => secrets.push((s, Some(code))),
+            None => secrets.push((secure::random::<32>(), None)),
+        },
         Hello2Mode::PairCode => {
             let c = agent.pairing().candidates();
             let mut codes: Vec<(String, bool)> = Vec::new();
@@ -280,9 +275,10 @@ async fn handshake_v2(
                 codes.push((code, false));
             }
             for (code, active) in codes {
+                let used = active.then(|| code.clone());
                 // PBKDF2 is deliberately slow: keep it off the async threads.
                 let derived = tokio::task::spawn_blocking(move || secure::s_code(&code, &cn, &sn)).await.ok()?;
-                secrets.push((derived, active));
+                secrets.push((derived, used));
             }
         }
     }
@@ -290,11 +286,11 @@ async fn handshake_v2(
     for (secret, active) in secrets {
         let keys = secure::derive_keys(&secret, &cn, &sn);
         if secure::verify_mac(&keys.auth, secure::LABEL_CLIENT, &cn, &sn, &proof) {
-            proven = Some(Proven { keys, used_active_code: active });
+            proven = Some((Proven { keys }, active));
             break;
         }
     }
-    let Some(proven) = proven else {
+    let Some((proven, active)) = proven else {
         agent.auth_fail_limiter().check(&ip);
         let code = match mode {
             Hello2Mode::Device => ErrorCode::Unauthorized,
@@ -306,6 +302,11 @@ async fn handshake_v2(
         link.fatal(code, "authentication failed", CLOSE_UNAUTHORIZED, None).await;
         return None;
     };
+    // The code works once: whoever takes it first pairs (T37.2).
+    if active.is_some_and(|code| !agent.pairing().claim(&code)) {
+        link.fatal(ErrorCode::PairCodeInvalid, "authentication failed", CLOSE_UNAUTHORIZED, None).await;
+        return None;
+    }
     let server_mac = secure::mac(&proven.keys.auth, secure::LABEL_SERVER, &cn, &sn);
     if !link.send(&ServerMsg::AuthOk { mac: URL_SAFE_NO_PAD.encode(server_mac) }).await {
         return None;
