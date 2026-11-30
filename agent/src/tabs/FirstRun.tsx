@@ -285,7 +285,7 @@ export default function FirstRun({
             <PageHeader icon="check-circle" title={t("m31.wizard_done_title")} subtitle={doneHint} />
             <Group>
               {phrases.map((phrase, idx) => (
-                <Row key={idx} icon="chats-circle" title={`«${phrase}»`} />
+                <Row key={idx} icon="chats-circle" title={phrase} />
               ))}
             </Group>
           </div>

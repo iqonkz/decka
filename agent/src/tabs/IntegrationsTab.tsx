@@ -5,6 +5,7 @@ import Banner from "../ui/Banner";
 import Button from "../ui/Button";
 import Field from "../ui/Field";
 import PhIcon from "../ui/PhIcon";
+import SearchField from "../ui/SearchField";
 import { Group, PageHeader, Row, SectionHeader } from "../ui/SettingsGroup";
 import { makeActionId } from "../editor/addButton";
 import WeatherSection from "./WeatherSection";
@@ -384,16 +385,13 @@ export default function IntegrationsTab() {
       {/* Top Status Bar: up to 4 overlapping connected icons and N connected with caret-right */}
       {/* Search + Filter Chips in one row */}
       <div className="integrations-toolbar">
-        <div className="integrations-search">
-          <PhIcon name="magnifying-glass" size={16} />
-          <input
-            type="search"
-            className="integrations-search-input"
-            placeholder={t("sidebar.search")}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+        <SearchField
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder={t("sidebar.search")}
+          ariaLabel={t("sidebar.search")}
+          clearLabel={t("library.clear")}
+        />
 
         <div className="integrations-chips" role="radiogroup">
           {(
