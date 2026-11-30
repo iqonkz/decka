@@ -67,6 +67,8 @@ pub struct VoiceStatus {
     pub speak: bool,
     /// T43.2: seconds after an answer in which a command needs no name of the assistant; 0 = off.
     pub follow_up_sec: u32,
+    /// T43.3: a short soft signal when Decka starts to listen.
+    pub start_sound: bool,
     /// T33.2: the speed of speech, percent of the normal one.
     pub speech_percent: u32,
     pub phone_button: bool,
@@ -101,6 +103,7 @@ pub struct VoiceSetArgs {
     pub unload_after_min: Option<u32>,
     pub speak: Option<bool>,
     pub follow_up_sec: Option<u32>,
+    pub start_sound: Option<bool>,
     pub speech_percent: Option<u32>,
     pub phone_button: Option<bool>,
     pub mic: Option<String>,
@@ -118,6 +121,8 @@ pub struct VoiceSettings {
     pub speak: bool,
     /// T43.2: `followUpSec`: 0 (off) or `MIN_FOLLOW_UP_SEC`..`MAX_FOLLOW_UP_SEC`.
     pub follow_up_sec: u32,
+    /// T43.3: `startSound`, on by default.
+    pub start_sound: bool,
     /// T33.2: percent of the normal speed of speech (`speak::MIN_SPEED`..`MAX_SPEED`).
     pub speech_percent: u32,
     /// "Change the voice": which of the installed voices of a language reads, counted round.
@@ -166,6 +171,7 @@ impl Default for VoiceSettings {
             unload_after_min: DEFAULT_UNLOAD_MIN,
             speak: false,
             follow_up_sec: DEFAULT_FOLLOW_UP_SEC,
+            start_sound: true,
             speech_percent: crate::voice::speak::DEFAULT_SPEED,
             speech_voice: 0,
             reply_engine: "piper".into(),
@@ -742,6 +748,7 @@ impl VoiceService {
             unload_after_min: st.settings.unload_after_min,
             speak: st.settings.speak,
             follow_up_sec: follow_up_sec(st.settings.follow_up_sec),
+            start_sound: st.settings.start_sound,
             speech_percent: st.settings.speech_percent,
             phone_button: st.settings.phone_button,
             mic: st.settings.mic.clone(),
@@ -936,6 +943,9 @@ impl VoiceService {
             }
             if let Some(v) = args.speak {
                 st.settings.speak = v;
+            }
+            if let Some(v) = args.start_sound {
+                st.settings.start_sound = v;
             }
             if let Some(v) = args.follow_up_sec {
                 st.settings.follow_up_sec = follow_up_sec(v);

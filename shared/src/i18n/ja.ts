@@ -1050,6 +1050,7 @@ export const ja: Dictionary = {
   "m43.follow_desc": "応答のあとは「Decka」と言わずに次の指示ができます。「ありがとう」か「ストップ」で会話を終えます。",
   "m43.follow_off": "オフ",
   "m43.follow_sec": "{sec} 秒",
+  "m43.sound_title": "聞き取り開始の音",
   "voice.reply.which_app": "どちらですか：{a} か {b}？",
   "voice.reply.which_app3": "どれですか：{a}、{b}、{c}？",
   "voice.reply.no_mic": "マイクが見つかりません",

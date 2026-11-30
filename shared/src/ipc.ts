@@ -116,6 +116,7 @@ export interface VoiceStatus {
   unloadAfterMin: number;          // T29.A: minutes without voice before the model leaves the memory; 0 = never
   speak: boolean;
   followUpSec?: number;            // T43.2: seconds a continuation is waited for after an answer: 0 = off, else 2..10 (default 4)
+  startSound?: boolean;            // T43.3: a short soft signal when Decka starts to listen (on by default)
   speechPercent: number;           // T33.2: speed of speech, percent of the normal one (80..130, default 105)
   phoneButton: boolean;
   mic?: string;
@@ -203,6 +204,7 @@ export interface VoiceSetArgs {
   unloadAfterMin?: number;
   speak?: boolean;
   followUpSec?: number;
+  startSound?: boolean;
   speechPercent?: number;
   phoneButton?: boolean;
   mic?: string;

@@ -1114,6 +1114,8 @@ struct Shared {
     audio: Vec<u8>,
     /// Speech the endpoint heard in this recording (`None`: not known, e.g. a phone).
     speech_ms: Option<u32>,
+    /// T43.3: takes the start signal out of the beginning of a recording that comes from a phone.
+    signal: Option<super::startsound::Cleaner>,
 }
 
 /// T32.H.3: the end of a phone recording of which nothing but zeros (or less than one chunk of 100 ms) arrived: the
@@ -1158,7 +1160,7 @@ impl Driver {
     }
 
     pub fn with_confirm_timeout(handle: tokio::runtime::Handle, ports: Arc<dyn Ports>, confirm_ms: u64) -> Driver {
-        Driver { ports, shared: Arc::new(Mutex::new(Shared { state: State::idle(), audio: Vec::new(), speech_ms: None })), handle, t0: std::time::Instant::now(), confirm_ms }
+        Driver { ports, shared: Arc::new(Mutex::new(Shared { state: State::idle(), audio: Vec::new(), speech_ms: None, signal: None })), handle, t0: std::time::Instant::now(), confirm_ms }
     }
 
     pub fn state(&self) -> State {
@@ -1174,10 +1176,23 @@ impl Driver {
     }
 
     pub fn push_audio(&self, pcm: &[u8]) {
-        let mut sh = self.shared.lock().unwrap();
+        let mut guard = self.shared.lock().unwrap();
+        let sh = &mut *guard;
         if sh.state.is_hearing() {
-            sh.audio.extend_from_slice(pcm);
+            match &mut sh.signal {
+                Some(signal) => {
+                    let mut samples: Vec<i16> = pcm.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]])).collect();
+                    signal.clean(&mut samples);
+                    sh.audio.extend(samples.iter().flat_map(|s| s.to_le_bytes()));
+                }
+                None => sh.audio.extend_from_slice(pcm),
+            }
         }
+    }
+
+    /// T43.3: the start signal sounds now: it is taken out of the sound that comes next.
+    pub fn after_signal(&self) {
+        self.shared.lock().unwrap().signal = Some(super::startsound::Cleaner::new(16_000));
     }
 
     /// Feeds one event; effects run in the background and answer with further events.
@@ -1220,6 +1235,7 @@ impl Driver {
             if effects.contains(&Effect::StartCapture) || (next.is_hearing() && !sh.state.is_hearing()) {
                 sh.audio.clear();
                 sh.speech_ms = None;
+                sh.signal = None;
             }
             let pcm = if effects.contains(&Effect::Transcribe) { std::mem::take(&mut sh.audio) } else { Vec::new() };
             sh.state = next;

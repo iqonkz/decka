@@ -1050,6 +1050,7 @@ export const zh: Dictionary = {
   "m43.follow_desc": "回答之后，下一条命令不用说“Decka”。说“谢谢”或“停”结束对话。",
   "m43.follow_off": "关闭",
   "m43.follow_sec": "{sec} 秒",
+  "m43.sound_title": "开始聆听时的提示音",
   "voice.reply.which_app": "打开哪一个：{a} 还是 {b}？",
   "voice.reply.which_app3": "打开哪一个：{a}、{b} 还是 {c}？",
   "voice.reply.no_mic": "未找到麦克风",

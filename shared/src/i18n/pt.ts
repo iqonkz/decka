@@ -1050,6 +1050,7 @@ export const pt: Dictionary = {
   "m43.follow_desc": "Depois de uma resposta, o próximo comando não precisa de “Decka”. “Obrigado” ou “pare” termina a conversa.",
   "m43.follow_off": "Desligado",
   "m43.follow_sec": "{sec} s",
+  "m43.sound_title": "Som ao começar a ouvir",
   "voice.reply.which_app": "Qual: {a} ou {b}?",
   "voice.reply.which_app3": "Qual: {a}, {b} ou {c}?",
   "voice.reply.no_mic": "Nenhum microfone encontrado",

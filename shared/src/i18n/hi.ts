@@ -1050,6 +1050,7 @@ export const hi: Dictionary = {
   "m43.follow_desc": "उत्तर के बाद अगला आदेश “Decka” कहे बिना दे सकते हैं। “धन्यवाद” या “रुको” से बातचीत ख़त्म होती है।",
   "m43.follow_off": "बंद",
   "m43.follow_sec": "{sec} से.",
+  "m43.sound_title": "सुनना शुरू होने पर ध्वनि",
   "voice.reply.which_app": "कौन सा: {a} या {b}?",
   "voice.reply.which_app3": "कौन सा: {a}, {b} या {c}?",
   "voice.reply.no_mic": "माइक्रोफ़ोन नहीं मिला",

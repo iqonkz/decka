@@ -177,6 +177,7 @@ export default function VoiceSection({
     unloadAfterMin?: number;
     speak?: boolean;
     followUpSec?: number;
+    startSound?: boolean;
     speechPercent?: number;
     phoneButton?: boolean;
     mic?: string;
@@ -412,6 +413,10 @@ export default function VoiceSection({
 
             <Row id="section-voice-speak" title={t("m29.voice_speak")} description={t("m29.voice_speak_hint")}>
               <Switch checked={status.speak} onChange={(val) => void setConfig({ speak: val })} />
+            </Row>
+
+            <Row id="section-voice-sound" title={t("m43.sound_title")}>
+              <Switch checked={status.startSound !== false} onChange={(val) => void setConfig({ startSound: val })} />
             </Row>
 
             <Row id="section-voice-follow" title={t("m43.follow_title")} description={t("m43.follow_desc")}>

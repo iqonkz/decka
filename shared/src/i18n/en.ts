@@ -1059,6 +1059,7 @@ export const en = {
   "m43.follow_desc": "After an answer you can give the next command without saying “Decka”. “Thanks” or “stop” ends the conversation.",
   "m43.follow_off": "Off",
   "m43.follow_sec": "{sec} s",
+  "m43.sound_title": "Sound when listening starts",
   "voice.reply.which_app": "Which one: {a} or {b}?",
   "voice.reply.which_app3": "Which one: {a}, {b} or {c}?",
   "voice.reply.no_mic": "No microphone found",

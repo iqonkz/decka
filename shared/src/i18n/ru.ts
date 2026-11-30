@@ -1083,6 +1083,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "m43.follow_desc": "После ответа следующую команду можно сказать без слова «Декка». «Спасибо» или «стоп» заканчивают разговор.",
   "m43.follow_off": "Выкл.",
   "m43.follow_sec": "{sec} с",
+  "m43.sound_title": "Звук при запуске",
   "voice.reply.which_app": "Какую: {a} или {b}?",
   "voice.reply.which_app3": "Какую: {a}, {b} или {c}?",
   "voice.reply.no_mic": "Микрофон не найден",

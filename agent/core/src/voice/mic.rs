@@ -242,6 +242,8 @@ pub fn downmix(interleaved: &[i16], channels: u16) -> Vec<i16> {
 pub struct Listen {
     /// T43.2: the continuation of a conversation: speech is waited for this long.
     pub wait_ms: Option<u32>,
+    /// T43.3: the start signal sounds as the recording begins and is taken out of it.
+    pub after_signal: bool,
 }
 
 /// The device-rate samples -> 16 kHz chunks of 100 ms with the silence decision.
@@ -253,6 +255,7 @@ pub struct Capture {
     rate: u32,
     endpointer: Endpointer,
     smoother: LevelSmoother,
+    signal: Option<super::startsound::Cleaner>,
 }
 
 impl Capture {
@@ -265,6 +268,7 @@ impl Capture {
             rate,
             endpointer: Endpointer::new(),
             smoother: LevelSmoother::default(),
+            signal: None,
         }
     }
 
@@ -274,6 +278,7 @@ impl Capture {
         if let Some(wait) = listen.wait_ms {
             capture.endpointer = Endpointer::waiting(wait);
         }
+        capture.signal = listen.after_signal.then(|| super::startsound::Cleaner::new(16_000));
         capture
     }
 
@@ -283,7 +288,10 @@ impl Capture {
         let mut out = Vec::new();
         while self.pending.len() >= self.chunk_len {
             let chunk: Vec<i16> = self.pending.drain(..self.chunk_len).collect();
-            let mono16 = resample_to_16k(&chunk, self.rate);
+            let mut mono16 = resample_to_16k(&chunk, self.rate);
+            if let Some(signal) = &mut self.signal {
+                signal.clean(&mut mono16);
+            }
             let rms = calculate_rms(&mono16) / 32768.0;
             let verdict = self.endpointer.feed(rms);
             let level = self.smoother.feed(rms);

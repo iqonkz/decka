@@ -39,6 +39,12 @@ pub const MAX_FOLLOW_TURNS: u32 = 8;
 /// island asks for the reading after it shows the answer.
 const FOLLOW_AFTER_MS: u64 = 300;
 const FOLLOW_AFTER_SPOKEN_MS: u64 = 1_200;
+/// T43.3: whether the start signal sounds as `state` begins to listen: for every request that was asked for (by the
+/// name, the key or a phone), not for the continuation of a conversation.
+pub fn signals(state: &State, on: bool) -> bool {
+    on && state.phase == Phase::Listening && state.follow.is_none()
+}
+
 /// T43.2: whether the answer is over: it was on show for `wait` and nothing is being read. Until then the microphone
 /// stays closed, so what Decka says is never taken for a command.
 pub fn answer_is_over(shown: Duration, wait: Duration, speaking: bool) -> bool {
@@ -2239,8 +2245,12 @@ impl Ports for Inner {
                 let hotkey = self.service.status().hotkey;
                 let last = self.last.clone();
                 // T43.2: a continuation waits its own time for speech and says when it hears some.
-                let follow = self.driver().state().follow;
-                let listen = mic::Listen { wait_ms: follow.as_ref().map(|f| f.window_ms) };
+                let state = self.driver().state();
+                let follow = state.follow.clone();
+                // T43.3: the start signal sounds with a request that was asked for (not with a continuation, not with
+                // the answer to a question).
+                let after_signal = signals(&state, self.service.status().start_sound);
+                let listen = mic::Listen { wait_ms: follow.as_ref().map(|f| f.window_ms), after_signal };
                 let mut waiting = follow.is_some();
                 mic::ring_clear();
                 let decided = Arc::new(AtomicBool::new(false));
@@ -2320,6 +2330,15 @@ impl Ports for Inner {
         }
         if info.state == "idle" {
             super::speak::stop();
+        }
+        // T43.3: "I am listening". The microphone takes it out of the recording; a phone's sound is cleaned here.
+        if info.state == "listening" && !was_listening && signals(&state, self.service.status().start_sound) {
+            if state.source == Some(Source::Phone) {
+                self.driver().after_signal();
+            }
+            if !cfg!(test) {
+                super::startsound::play();
+            }
         }
         // T33.1: an answer that will be spoken finds its voice loaded.
         if info.state == "listening" && !was_listening && self.service.status().speak {
@@ -2588,6 +2607,20 @@ mod tests {
         assert!(answer_is_over(ms(300), wait, false));
         assert!(!answer_is_over(ms(300), wait, true) && !answer_is_over(ms(60_000), wait, true), "reading");
         assert_eq!([0, 1, 2, 4, 10, 11, 600].map(crate::ai::service::follow_up_sec), [0, 2, 2, 4, 10, 10, 10]);
+    }
+
+    /// T43.3: the signal sounds for a request, whoever starts it, and not for a continuation or when it is off.
+    #[test]
+    fn the_start_signal_sounds_for_a_request_and_not_for_a_continuation() {
+        let listening = |source| State { phase: Phase::Listening, source: Some(source), ..State::idle() };
+        assert!(signals(&listening(Source::Pc), true) && signals(&listening(Source::Phone), true));
+        assert!(!signals(&listening(Source::Pc), false));
+        assert!(!signals(&State::idle(), true));
+        let answered = State { phase: Phase::Done("ok".into()), source: Some(Source::Pc), ..State::idle() };
+        let table = Table::parse(table_text("en")).unwrap();
+        let env = super::super::pipeline::Env { table: &table, ctx: &Context::default(), confirm_ms: 8000, dictate: false };
+        let (waiting, _) = super::super::pipeline::step(&answered, Event::FollowUp { id: "2".into(), window_ms: 4000 }, 0, &env);
+        assert!(waiting.phase == Phase::Listening && !signals(&waiting, true));
     }
 
     #[test]

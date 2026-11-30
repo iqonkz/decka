@@ -1057,6 +1057,7 @@ export const kk: Dictionary = {
   "m43.follow_desc": "Жауаптан кейін келесі команданы «Декка» демей айтуға болады. «Рақмет» немесе «тоқта» әңгімені аяқтайды.",
   "m43.follow_off": "Өшірулі",
   "m43.follow_sec": "{sec} с",
+  "m43.sound_title": "Тыңдай бастағандағы дыбыс",
   "voice.reply.which_app": "Қайсысы: {a} әлде {b}?",
   "voice.reply.which_app3": "Қайсысы: {a}, {b} әлде {c}?",
   "voice.reply.no_mic": "Микрофон табылмады",

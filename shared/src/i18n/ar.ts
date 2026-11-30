@@ -1094,6 +1094,7 @@ export const ar: Dictionary = {
   "m43.follow_desc": "بعد الرد يمكنك قول الأمر التالي دون «Decka». «شكرًا» أو «توقف» تنهي المحادثة.",
   "m43.follow_off": "إيقاف",
   "m43.follow_sec": "{sec} ث",
+  "m43.sound_title": "صوت عند بدء الاستماع",
   "voice.reply.which_app": "أيهما: {a} أم {b}؟",
   "voice.reply.which_app3": "أي واحد: {a} أم {b} أم {c}؟",
   "voice.reply.no_mic": "لم يتم العثور على ميكروفون",

@@ -43,6 +43,7 @@ pub mod wake_host;
 pub mod chain;
 pub mod followup;
 pub mod play;
+pub mod startsound;
 pub mod guard;
 pub mod screenhelp;
 pub mod screenrun;
