@@ -96,6 +96,8 @@ pub fn run() {
             commands::get_update_status,
             commands::check_updates,
             commands::open_release,
+            commands::control_permission_missing,
+            commands::open_control_settings,
             commands::search_place,
             commands::obs_status,
             commands::set_obs_password,

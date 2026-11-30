@@ -5,10 +5,18 @@ pub mod process;
 #[cfg(target_os = "macos")]
 #[path = "process_macos.rs"]
 pub mod process;
+#[cfg(target_os = "macos")]
+mod keys_macos;
+#[cfg(target_os = "macos")]
+pub mod macos;
 pub mod testing;
 pub mod windows;
 
+#[cfg(not(target_os = "macos"))]
 pub use windows::WindowsRunner;
+// The agent and `decka-headless` take "the runner of this system" by this name.
+#[cfg(target_os = "macos")]
+pub use macos::MacRunner as WindowsRunner;
 
 use crate::model::Action;
 use crate::voice::winops::WindowOp;

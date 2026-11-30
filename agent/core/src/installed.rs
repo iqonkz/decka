@@ -73,7 +73,11 @@ pub fn list_installed_apps() -> Vec<InstalledApp> {
     {
         crate::sta::run(win::scan).unwrap_or_default()
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        crate::apps_macos::scan()
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         Vec::new()
     }
@@ -91,7 +95,11 @@ pub fn stem_of(path: &str) -> String {
 /// What the picker would show for one file dropped or chosen by the user (PROTOCOL.md 9, `describe_program`):
 /// `.exe` -> the file's `FileDescription` (else its name without `.exe`); `.lnk` -> the shortcut's target, arguments and
 /// working folder. Only reads the file; nothing is started.
+#[cfg_attr(target_os = "macos", allow(unreachable_code, unused_variables))]
 pub fn describe_program(path: &str) -> Result<InstalledApp, String> {
+    // On a Mac a program is an `.app` bundle (a folder).
+    #[cfg(target_os = "macos")]
+    return crate::apps_macos::describe(path);
     let lower = path.to_lowercase();
     let is_exe = lower.ends_with(".exe");
     let is_lnk = lower.ends_with(".lnk");
@@ -360,6 +368,8 @@ mod tests {
         assert_eq!(stem_of(r"C:\x\.hidden"), ".hidden");
     }
 
+    // The rules of `.exe` and `.lnk`; a Mac takes `.app` bundles (`apps_macos` tests).
+    #[cfg(not(target_os = "macos"))]
     #[test]
     fn other_extensions_and_missing_files_are_errors() {
         assert!(describe_program(r"C:\Windows\System32\drivers\etc\hosts").is_err());

@@ -1014,6 +1014,7 @@ dependencies = [
  "local-ip-address",
  "minisign-verify",
  "notify",
+ "plist",
  "qrcode",
  "rand 0.10.3",
  "reqwest",

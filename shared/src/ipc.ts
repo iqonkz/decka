@@ -310,6 +310,8 @@ export interface IpcCommands {
   get_update_status(): UpdateStatus;                           // M14: the answer of the last check (ARCHITECTURE.md 8a)
   check_updates(): UpdateStatus;                               // M14: `Check now`: asks GitHub at once
   open_release(args: { url: string }): void;                   // M14: `Download`; only release pages of the project are opened
+  control_permission_missing(): boolean;                      // M39: a Mac without the Accessibility permission cannot press keys
+  open_control_settings(): void;                               // M39: System Settings → Privacy & Security → Accessibility (a Mac only)
   get_config(): ConfigFile;
   save_config(args: { config: ConfigFile }): SaveResult;       // port/bind apply after restart_server
   restart_server(): AgentStatus;

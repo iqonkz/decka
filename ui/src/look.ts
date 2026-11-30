@@ -67,6 +67,8 @@ function definedOnly(look: ButtonLook): ButtonLook {
 /** Toast title for a failed press, by error code. */
 /** The text of `decka_core::platform::UNAVAILABLE`. */
 const NOT_ON_MAC = "Not available on Mac";
+/** The text of `decka_core::platform::NEED_ACCESS`: a Mac without the Accessibility permission. */
+const NEED_ACCESS = "Allow Decka to control this Mac";
 
 export function pressErrorTitle(e: { code: string; message?: string }): string {
   switch (e.code) {
@@ -79,6 +81,7 @@ export function pressErrorTitle(e: { code: string; message?: string }): string {
       if (e.message?.endsWith("The webhook did not answer")) return t("press.webhook_silent");
       // M39: the agent on a Mac answers this for what it cannot do there yet (agent/core/src/platform.rs).
       if (e.message?.endsWith(NOT_ON_MAC)) return t("press.not_on_mac");
+      if (e.message?.endsWith(NEED_ACCESS)) return t("press.mac_access");
       return t("press.failed");
     }
     case "RATE_LIMITED":

@@ -344,6 +344,18 @@ pub fn set_youtube_secret(app: AppHandle, secret: String) -> Result<(), String> 
     agent(&app)?.set_youtube_secret(&secret)
 }
 
+/// M39: whether a Mac still has to allow Decka to press keys (Accessibility); always `false` on Windows.
+#[tauri::command]
+pub fn control_permission_missing() -> bool {
+    decka_core::platform::control_permission_missing()
+}
+
+/// M39: opens the Accessibility page of System Settings on a Mac; the page is a constant of the agent.
+#[tauri::command]
+pub fn open_control_settings() -> Result<(), String> {
+    decka_core::platform::open_control_settings()
+}
+
 /// `Download`: opens a release page of the project in the browser (other addresses are refused).
 #[tauri::command]
 pub fn open_release(app: AppHandle, url: String) -> Result<(), String> {

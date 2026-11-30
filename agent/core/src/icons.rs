@@ -426,7 +426,14 @@ pub fn icon_from_program(config_dir: &Path, path: &str) -> Result<String, String
             Ok(icon)
         })?
     }
-    #[cfg(not(windows))]
+    // TM.2: the `.icns` of an `.app`.
+    #[cfg(target_os = "macos")]
+    {
+        let icon = save_first_that_fits(config_dir, |side| crate::apps_macos::program_png(path, side))?;
+        mark_current(config_dir, &icon);
+        Ok(icon)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = (config_dir, path);
         Err("Program icons are available on Windows only".to_string())

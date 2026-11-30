@@ -254,6 +254,7 @@
     },
     {
       "id": "win.hibernate",
+      "platforms": ["windows"],
       "label": {
         "en": "Hibernate",
         "ru": "Гибернация"
@@ -288,6 +289,7 @@
     },
     {
       "id": "win.recycle",
+      "platforms": ["windows"],
       "label": {
         "en": "Empty bin",
         "ru": "Корзина"
@@ -321,6 +323,7 @@
     },
     {
       "id": "win.taskmgr",
+      "platforms": ["windows"],
       "label": {
         "en": "Task mgr",
         "ru": "Задачи"
@@ -391,6 +394,7 @@
     },
     {
       "id": "win.clipboard",
+      "platforms": ["windows"],
       "label": {
         "en": "Clipboard",
         "ru": "Буфер"
@@ -410,6 +414,7 @@
     },
     {
       "id": "win.settings",
+      "platforms": ["windows"],
       "label": {
         "en": "Settings",
         "ru": "Параметры"
@@ -1376,6 +1381,7 @@
     },
     {
       "id": "win.screenshot.window",
+      "platforms": ["windows"],
       "label": {
         "en": "Window shot",
         "ru": "Снимок окна"

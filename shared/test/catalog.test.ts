@@ -4,7 +4,7 @@ import path from "node:path";
 import Ajv2020 from "ajv/dist/2020";
 import { describe, expect, test } from "vitest";
 import catalogSchema from "../schemas/catalog.schema.json";
-import { CATALOG, LABEL_MAX, SETS, catalogItem, categoryItems, searchCatalog, type CatalogItem } from "../src/catalog";
+import { CATALOG, LABEL_MAX, SETS, availableOn, catalogFor, catalogItem, categoryItems, searchCatalog, type CatalogItem } from "../src/catalog";
 import { LANGUAGES } from "../src/languages";
 import { pickText } from "../src/localized";
 import { insertItem, insertSet, previewSet, type Answer, type InsertContext } from "../src/insertSet";
@@ -408,3 +408,37 @@ function seeded(seed: number): () => number {
     return s / 4294967296;
   };
 }
+
+describe("platforms (M39)", () => {
+  const WINDOWS_ONLY = ["win.hibernate", "win.recycle", "win.taskmgr", "win.clipboard", "win.settings", "win.screenshot.window"];
+
+  test("the Windows-only items say so and everything else is everywhere", () => {
+    const marked = CATALOG.items.filter((i) => i.platforms !== undefined).map((i) => i.id).sort();
+    expect(marked).toEqual([...WINDOWS_ONLY].sort());
+    for (const id of WINDOWS_ONLY) {
+      const item = catalogItem(id)!;
+      expect(availableOn(item, "windows")).toBe(true);
+      expect(availableOn(item, "macos")).toBe(false);
+    }
+    expect(availableOn(catalogItem("win.desktop")!, "macos")).toBe(true);
+  });
+
+  test("a Mac catalog has no Windows-only item in its items, categories or sets", () => {
+    const { catalog, sets } = catalogFor(CATALOG, SETS, "macos");
+    const ids = new Set(catalog.items.map((i) => i.id));
+    expect(catalog.items.length).toBe(CATALOG.items.length - WINDOWS_ONLY.length);
+    for (const id of WINDOWS_ONLY) expect(ids.has(id)).toBe(false);
+    for (const c of catalog.categories) for (const id of c.items) expect(ids.has(id)).toBe(true);
+    for (const set of sets) for (const row of set.rows) for (const id of row) if (id !== null) expect(ids.has(id)).toBe(true);
+    // The shape of a set stays: a removed item leaves an empty cell.
+    expect(sets.map((s) => s.rows.map((r) => r.length))).toEqual(SETS.map((s) => s.rows.map((r) => r.length)));
+  });
+
+  test("Windows keeps the whole catalog and the input is not changed", () => {
+    const before = JSON.stringify(CATALOG);
+    const { catalog, sets } = catalogFor(CATALOG, SETS, "windows");
+    expect(catalog.items.length).toBe(CATALOG.items.length);
+    expect(sets).toEqual(SETS);
+    expect(JSON.stringify(CATALOG)).toBe(before);
+  });
+});

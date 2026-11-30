@@ -32,6 +32,8 @@ pub mod obs;
 pub mod overlay;
 pub mod paths;
 pub mod platform;
+#[cfg(target_os = "macos")]
+pub mod apps_macos;
 pub mod proto;
 pub mod qr;
 pub mod ratelimit;

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { t, type LanguageSetting, type WindowTheme } from "@decka/shared";
+import { narrowCatalogTo, t, type LanguageSetting, type WindowTheme } from "@decka/shared";
 import { useApplyLanguage } from "@decka/ui";
 import { applyAccent } from "./accent";
 import { call, onNavigate } from "./ipc";
@@ -8,12 +8,17 @@ import { LANGUAGE_EVENT } from "./language";
 import { useApplyWindowTheme, WINDOW_THEME_EVENT } from "./windowTheme";
 import ToastContainer from "./ui/Toast";
 import UpdateBanner from "./tabs/UpdateBanner";
+import ControlAccessBanner from "./tabs/ControlAccessBanner";
 import { useUpdates } from "./updates";
 import { showVoiceCommands } from "./tabs/showVoiceCommands";
 import FirstRun, { wizardDone } from "./tabs/FirstRun";
 import { isMoreSection, type MoreSection } from "./tabs/moreSections";
 import Sidebar from "./ui/Sidebar";
 import type { SearchTargetPage } from "./ui/searchRegistry";
+import { PLATFORM } from "./platform";
+
+// M39: the settings window of a Mac does not show the Windows-only items of the catalog (before any page reads it).
+if (PLATFORM === "macos") narrowCatalogTo(PLATFORM);
 
 // T31.5: the pages are loaded when shown, so the frame of the window (the menu) is on screen first.
 const AppearanceTab = lazy(() => import("./tabs/AppearanceTab"));
@@ -184,6 +189,7 @@ export default function App() {
       />
       <main className="content">
         <UpdateBanner status={updates.status} />
+        {PLATFORM === "macos" && <ControlAccessBanner />}
         <Suspense fallback={<p className="muted">{t("common.loading")}</p>}>
           <TabBody tab={tab} section={section} updates={updates} />
         </Suspense>

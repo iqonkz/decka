@@ -34,6 +34,9 @@ export interface CatalogBindState {
 export type CatalogAsk = "url" | "keys" | "obs_scene" | "obs_input" | "page" | "sequence" | "text" | "ha_entity";
 export type Integration = "obs" | "weather" | "twitch" | "youtube";
 
+/** The system of the agent (DATA_MODEL.md 9, «Каталог действий: платформы»). */
+export type Platform = "windows" | "macos";
+
 export interface CatalogItem {
   /** `media.shuffle`, `sound.mic`: unique. */
   id: string;
@@ -55,6 +58,8 @@ export interface CatalogItem {
   bind?: { var: string; states: Record<string, CatalogBindState> };
   navigate?: "$back";
   widget?: { kind: LayoutItem["kind"]; w: number; h: number; /** Values `@<item id>` become the id of that item's action. */ options?: Record<string, unknown> };
+  /** M39: the systems that have this item; none means every system. A Windows-only item (Win+…, Task Manager) is hidden on a Mac. */
+  platforms?: Platform[];
   requires?: Integration;
 }
 
@@ -116,8 +121,30 @@ export function mergeOverlays(catalog: CatalogFile, sets: CatalogSet[], overlays
 }
 
 const merged = mergeOverlays(catalogJson as unknown as CatalogFile, (setsJson as unknown as SetsFile).sets);
-export const CATALOG: CatalogFile = merged.catalog;
-export const SETS: CatalogSet[] = merged.sets;
+// `let`: the window of a Mac narrows them once at start (`narrowCatalogTo`); everything else sees the whole catalog.
+export let CATALOG: CatalogFile = merged.catalog;
+export let SETS: CatalogSet[] = merged.sets;
+
+/** Whether the item exists on `platform`. */
+export function availableOn(item: CatalogItem, platform: Platform): boolean {
+  return item.platforms === undefined || item.platforms.includes(platform);
+}
+
+/** The catalog and the sets without the items `platform` does not have; a set keeps its shape with an empty cell there. */
+export function catalogFor(catalog: CatalogFile, sets: CatalogSet[], platform: Platform): { catalog: CatalogFile; sets: CatalogSet[] } {
+  const items = catalog.items.filter((item) => availableOn(item, platform));
+  const kept = new Set(items.map((item) => item.id));
+  const categories = catalog.categories.map((c) => ({ ...c, items: c.items.filter((id) => kept.has(id)) }));
+  const rows = (set: CatalogSet) => set.rows.map((row) => row.map((id) => (id !== null && !kept.has(id) ? null : id)));
+  return { catalog: { ...catalog, categories, items }, sets: sets.map((set) => ({ ...set, rows: rows(set) })) };
+}
+
+/** Narrows `CATALOG` and `SETS` to the system of the window; called once, before the first render. */
+export function narrowCatalogTo(platform: Platform): void {
+  const narrowed = catalogFor(merged.catalog, merged.sets, platform);
+  CATALOG = narrowed.catalog;
+  SETS = narrowed.sets;
+}
 
 export const LABEL_MAX = 12;
 

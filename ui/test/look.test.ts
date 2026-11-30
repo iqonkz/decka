@@ -56,5 +56,6 @@ describe("pressErrorTitle", () => {
   test("an action the Mac agent cannot do yet says so", () => {
     expect(pressErrorTitle({ code: "ACTION_FAILED", message: "Not available on Mac" })).toBe("Not available on Mac yet");
     expect(pressErrorTitle({ code: "ACTION_FAILED", message: "Step 1: Not available on Mac" })).toBe("Not available on Mac yet");
+    expect(pressErrorTitle({ code: "ACTION_FAILED", message: "Allow Decka to control this Mac" })).toBe("Allow Decka to control this Mac");
   });
 });
