@@ -70,3 +70,6 @@ pub use agent::{Agent, AgentOptions, AgentStatus, SaveResult, StartError};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const PROTOCOL_VERSION: u32 = 2;
+/// T38.G: the oldest phone app this PC works fully with, sent as `welcome.agent.phoneMin`. It is the version of the last
+/// released APK (also `PHONE_MIN` in shared/src/version.ts); raise it only together with a new APK.
+pub const PHONE_MIN: &str = "0.74.0";

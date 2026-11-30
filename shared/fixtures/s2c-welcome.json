@@ -1,6 +1,6 @@
 {
   "t": "welcome", "v": 1,
-  "agent": { "name": "DESKTOP-MAIN", "version": "0.1.0" },
+  "agent": { "name": "DESKTOP-MAIN", "version": "0.1.0", "phoneMin": "0.74.0" },
   "deviceId": "d-3f9a1c", "rev": 42,
   "state": {
     "layout": {

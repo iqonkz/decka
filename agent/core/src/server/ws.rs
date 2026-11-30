@@ -251,7 +251,7 @@ async fn handshake_v2(
         return None;
     };
     let sn: [u8; 16] = secure::random();
-    let agent_info = AgentInfo { name: agent.config().agent_name, version: crate::VERSION.to_string() };
+    let agent_info = AgentInfo { name: agent.config().agent_name, version: crate::VERSION.to_string(), phone_min: None };
     if !link.send(&ServerMsg::Challenge { sn: URL_SAFE_NO_PAD.encode(sn), agent: agent_info }).await {
         return None;
     }
@@ -332,7 +332,7 @@ async fn run_device(agent: Agent, remote: SocketAddr, mut link: Link, device_id:
     let version = if link.sec.is_some() { crate::PROTOCOL_VERSION } else { 1 };
     let welcome = ServerMsg::Welcome {
         v: version,
-        agent: AgentInfo { name: agent.config().agent_name, version: crate::VERSION.to_string() },
+        agent: AgentInfo { name: agent.config().agent_name, version: crate::VERSION.to_string(), phone_min: Some(crate::PHONE_MIN.to_string()) },
         device_id: device_id.clone(),
         rev: snapshot_rev,
         state,

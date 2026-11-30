@@ -926,7 +926,7 @@ export const zh: Dictionary = {
   // ----- Versions and updates -----
   "menu.app_version": "应用 {app}",
   "menu.pc_version_short": "电脑 {pc}",
-  "menu.pc_version": "电脑的版本是 {version}——请更新应用",
+  "menu.phone_update": "请更新手机应用",
   "pairing.col_version": "应用",
   "pairing.version_unknown": "未知",
   "pairing.update_recommended": "手机应用 {version}——建议更新",

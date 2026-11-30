@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { sameMinor, t } from "@decka/shared";
+import { phoneTooOld, t } from "@decka/shared";
 import { Icon } from "@decka/ui";
 import { Check, LayoutGrid, Monitor, PlusCircle, Usb, Wifi, WifiOff } from "lucide-react";
 import pkg from "../../package.json";
@@ -50,6 +50,7 @@ export default function PhoneMenu({
   const via = useAppState((s) => s.via);
   const agentName = useAppState((s) => s.agentName);
   const agentVersion = useAppState((s) => s.agentVersion);
+  const phoneMin = useAppState((s) => s.phoneMin);
   const offered = useAppState((s) => s.state?.update?.app);
   const appUpdate = useAppState((s) => s.appUpdate);
   const appVer = import.meta.env.VITE_APP_VERSION || pkg.version;
@@ -221,9 +222,7 @@ export default function PhoneMenu({
           </div>
 
           <div className="menu-version">{versionLine(appVer, agentVersion)}</div>
-          {agentVersion !== null && !sameMinor(appVer, agentVersion) && (
-            <div className="menu-version warn">{t("menu.pc_version", { version: agentVersion })}</div>
-          )}
+          {phoneTooOld(appVer, phoneMin ?? undefined) && <div className="menu-version warn">{t("menu.phone_update")}</div>}
         </div>
       </div>
     </div>

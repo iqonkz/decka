@@ -19,6 +19,7 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 - **Voice understands new wordings much better.** Many commands said in your own words are now done at once, without the model, and the model chooses the command more reliably. On phrases it was never prepared for, the share of right answers rose from 71–82 % to 81–88 % depending on the language, and wrong "dangerous" answers fell from 38 to 16 out of 1,505.
 - Something is taken off a list only when the phrase speaks of a list; a window or a tab is closed only when it is named; forgetting a fact needs a word like "forget" or "memory".
 - After a paused download the button says "Continue (… GB left)".
+- A newer PC no longer asks to update the phone app: the phone says "Update the phone app" only when the app is older than the PC needs (0.74.0). Releases without changes to the phone app come without an APK.
 
 ### Security
 - At most 8 connections of one device and 64 together may wait for the handshake.

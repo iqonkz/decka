@@ -69,7 +69,8 @@ export interface AuthOkMsg { t: "auth_ok"; mac: string; }
 export interface PairedMsg  { t: "paired"; deviceId: Id; token: string; }
 export interface WelcomeMsg {
   t: "welcome"; v: number;
-  agent: { name: string; version: string };
+  /** `phoneMin` (T38.G): the oldest phone app this PC works fully with; absent from agents before it. */
+  agent: { name: string; version: string; phoneMin?: string };
   deviceId: Id; rev: number; state: FullState;
 }
 export interface PatchMsg<K extends SectionName = SectionName> {

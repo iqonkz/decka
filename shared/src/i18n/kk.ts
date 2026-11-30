@@ -926,7 +926,7 @@ export const kk: Dictionary = {
   // ----- Versions and updates -----
   "menu.app_version": "Қолданба {app}",
   "menu.pc_version_short": "ДК {pc}",
-  "menu.pc_version": "ДК нұсқасы {version} — қолданбаны жаңартыңыз",
+  "menu.phone_update": "Телефон қолданбасын жаңартыңыз",
   "pairing.col_version": "Қолданба",
   "pairing.version_unknown": "белгісіз",
   "pairing.update_recommended": "Телефон қолданбасы {version} — жаңарту ұсынылады",

@@ -147,7 +147,7 @@
       "properties": { "t": { "const": "paired" }, "deviceId": { "$ref": "#/$defs/Id" }, "token": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" } } },
     "WelcomeMsg": { "type": "object", "required": ["t","v","agent","deviceId","rev","state"],
       "properties": { "t": { "const": "welcome" }, "v": { "type": "integer" },
-        "agent": { "type": "object", "required": ["name","version"], "properties": { "name": { "type": "string" }, "version": { "type": "string" } } },
+        "agent": { "type": "object", "required": ["name","version"], "properties": { "name": { "type": "string" }, "version": { "type": "string" }, "phoneMin": { "type": "string" } } },
         "deviceId": { "$ref": "#/$defs/Id" }, "rev": { "type": "integer", "minimum": 0 }, "state": { "$ref": "#/$defs/FullState" } } },
     "PatchMsg": { "type": "object", "required": ["t","rev","section","value"],
       "properties": { "t": { "const": "patch" }, "rev": { "type": "integer", "minimum": 0 }, "section": { "type": "string" }, "value": {} } },

@@ -926,7 +926,7 @@ export const ja: Dictionary = {
   // ----- Versions and updates -----
   "menu.app_version": "アプリ {app}",
   "menu.pc_version_short": "PC {pc}",
-  "menu.pc_version": "PC はバージョン {version} です。アプリを更新してください",
+  "menu.phone_update": "スマートフォンのアプリを更新してください",
   "pairing.col_version": "アプリ",
   "pairing.version_unknown": "不明",
   "pairing.update_recommended": "スマートフォンのアプリ {version} — 更新をおすすめします",

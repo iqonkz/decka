@@ -950,7 +950,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   // ----- Versions and updates -----
   "menu.app_version": "Приложение {app}",
   "menu.pc_version_short": "ПК {pc}",
-  "menu.pc_version": "На ПК версия {version} — обновите приложение",
+  "menu.phone_update": "Обновите приложение телефона",
   "pairing.col_version": "Приложение",
   "pairing.version_unknown": "неизвестна",
   "pairing.update_recommended": "Приложение на телефоне {version} — рекомендуем обновить",

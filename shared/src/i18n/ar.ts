@@ -966,7 +966,7 @@ export const ar: Dictionary = {
   // ----- Versions and updates -----
   "menu.app_version": "التطبيق {app}",
   "menu.pc_version_short": "الحاسوب {pc}",
-  "menu.pc_version": "إصدار الحاسوب {version} — حدّث التطبيق",
+  "menu.phone_update": "حدّث تطبيق الهاتف",
   "pairing.col_version": "التطبيق",
   "pairing.version_unknown": "غير معروف",
   "pairing.update_recommended": "تطبيق الهاتف {version} — يُنصح بالتحديث",

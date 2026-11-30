@@ -29,6 +29,19 @@ describe("T31.8b phone surrounding screens", () => {
     expect(html).toContain("<svg");
   });
 
+  test("PhoneMenu asks for an update only below phoneMin (T38.G)", () => {
+    const menu = (phoneMin: string, agentVersion: string) => {
+      setState({ phoneMin, agentVersion });
+      return renderToStaticMarkup(
+        <PhoneMenu reduced={false} onToggleReduced={() => {}} haptics onToggleHaptics={() => {}} onUnpair={() => {}} onClose={() => {}} />,
+      );
+    };
+    // The app of the test is the version of package.json: far above 0.0.1, below 99.0.0.
+    expect(menu("0.0.1", "99.0.0")).not.toContain("Обновите приложение телефона");
+    expect(menu("99.0.0", "99.0.0")).toContain("Обновите приложение телефона");
+    expect(menu("0.0.1", "99.0.0")).toContain("99.0.0"); // the line of versions stays
+  });
+
   test("PairScreen in a browser renders the code form and the word error, and no scanner frame", () => {
     setState({ lastError: "Код неверный или устарел. Создайте новый на ПК." });
     const html = renderToStaticMarkup(<PairScreen />);

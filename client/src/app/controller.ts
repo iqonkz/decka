@@ -123,7 +123,7 @@ export function cancelConnectAgain(): void {
 }
 
 /** Nothing of the PC that was shown stays on the screen. */
-const NOTHING = { via: null, agentName: null, agentVersion: null, state: null, rev: 0, pageIndex: 0, homePageIndex: 0, autoPageId: null, hint: null, popup: null, lastError: null };
+const NOTHING = { via: null, agentName: null, agentVersion: null, phoneMin: null, state: null, rev: 0, pageIndex: 0, homePageIndex: 0, autoPageId: null, hint: null, popup: null, lastError: null };
 
 let voiceError: (code: string, message: string) => void = () => {};
 let pcLeave: () => void = () => {};

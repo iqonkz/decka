@@ -928,7 +928,7 @@ export const en = {
   // ----- Versions and updates -----
   "menu.app_version": "App {app}",
   "menu.pc_version_short": "PC {pc}",
-  "menu.pc_version": "PC has version {version} — update the app",
+  "menu.phone_update": "Update the phone app",
   "pairing.col_version": "App",
   "pairing.version_unknown": "unknown",
   "pairing.update_recommended": "Phone app {version} — update recommended",

@@ -926,7 +926,7 @@ export const fr: Dictionary = {
   // ----- Versions and updates -----
   "menu.app_version": "Application {app}",
   "menu.pc_version_short": "PC {pc}",
-  "menu.pc_version": "Le PC est en version {version} — mettez à jour l'application",
+  "menu.phone_update": "Mettez à jour l'application du téléphone",
   "pairing.col_version": "Application",
   "pairing.version_unknown": "inconnue",
   "pairing.update_recommended": "Application du téléphone {version} — mise à jour recommandée",

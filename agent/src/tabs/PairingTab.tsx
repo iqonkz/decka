@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { locale, sameMinor, t, type DeviceInfo, type PairingInfo } from "@decka/shared";
+import { locale, PHONE_MIN, phoneTooOld, t, type DeviceInfo, type PairingInfo } from "@decka/shared";
 import { call, onStatus } from "../ipc";
 import { RELEASES_URL } from "../updates";
 import Banner from "../ui/Banner";
@@ -20,12 +20,6 @@ export default function PairingTab({ embedded = false }: { embedded?: boolean } 
   const [devices, setDevices] = useState<DeviceInfo[]>([]);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // The version of this agent, to compare with the phones' (ARCHITECTURE.md 8a).
-  const [agentVersion, setAgentVersion] = useState<string | null>(null);
-  useEffect(() => {
-    call("get_status").then((s) => setAgentVersion(s.version), () => {});
-  }, []);
-
   // Devices known when the code was issued; a new id means the pairing succeeded.
   const knownIds = useRef<Set<string>>(new Set());
   const active = useRef(false);
@@ -188,7 +182,7 @@ export default function PairingTab({ embedded = false }: { embedded?: boolean } 
                     {t("pairing.col_paired")}: {fmtTime(d.createdAt)} · {t("pairing.col_last_seen")}: {fmtTime(d.lastSeenAt)} ·{" "}
                     {t("pairing.col_version")}: {d.appVersion ?? t("pairing.version_unknown")}
                   </span>
-                  {d.appVersion !== undefined && agentVersion !== null && !sameMinor(d.appVersion, agentVersion) && (
+                  {d.appVersion !== undefined && phoneTooOld(d.appVersion, PHONE_MIN) && (
                     <span className="version-warn">
                       {t("pairing.update_recommended", { version: d.appVersion })}{" "}
                       <button type="button" className="link" onClick={() => void call("open_release", { url: RELEASES_URL })}>

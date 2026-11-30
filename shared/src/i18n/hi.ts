@@ -926,7 +926,7 @@ export const hi: Dictionary = {
   // ----- Versions and updates -----
   "menu.app_version": "ऐप {app}",
   "menu.pc_version_short": "पीसी {pc}",
-  "menu.pc_version": "पीसी का संस्करण {version} है — ऐप अपडेट करें",
+  "menu.phone_update": "फ़ोन ऐप अपडेट करें",
   "pairing.col_version": "ऐप",
   "pairing.version_unknown": "अज्ञात",
   "pairing.update_recommended": "फ़ोन ऐप {version} — अपडेट करना बेहतर है",

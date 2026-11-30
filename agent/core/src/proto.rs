@@ -108,6 +108,9 @@ pub enum PermDecision {
 pub struct AgentInfo {
     pub name: String,
     pub version: String,
+    /// T38.G: `crate::PHONE_MIN` in `welcome`; absent in `challenge`.
+    #[serde(default, rename = "phoneMin", skip_serializing_if = "Option::is_none")]
+    pub phone_min: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

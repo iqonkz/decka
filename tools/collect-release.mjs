@@ -1,7 +1,9 @@
 // `npm run release:collect`: gathers the files for the GitHub release into release/ (git-ignored):
-// Decka-Setup-<version>.exe (NSIS installer), Decka-<version>.apk (signed release APK), latest.json (one-click update), SHA256SUMS.txt
-// with its signature SHA256SUMS.txt.sig (updater key) and notes.md (this version's CHANGELOG section + install steps).
-// Run after `npm run release:agent` and `npm run release:apk`; fails with a clear message if a build is missing.
+// Decka-Setup-<version>.exe (NSIS installer), latest.json (one-click update), SHA256SUMS.txt with its signature
+// SHA256SUMS.txt.sig (updater key) and notes.md (this version's CHANGELOG section + install steps).
+// `npm run release:collect -- --apk` also takes Decka-<version>.apk (signed release APK); without the flag the release has
+// no phone app, even if an old build lies in client/android (T38.G).
+// Run after `npm run release:agent` (and `npm run release:apk` for --apk); fails with a clear message if a build is missing.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -14,14 +16,17 @@ import { readVersions } from "./lib/version-files.mjs";
 export const installerName = (version) => `Decka-Setup-${version}.exe`;
 export const apkName = (version) => `Decka-${version}.apk`;
 
-export const installBlock = (version) => `## Install
+export const installBlock = (version, { apk = false } = {}) => `## Install
 
 1. Windows: run ${installerName(version)}. SmartScreen may warn because the installer is not code-signed: More info → Run anyway.
-2. Android: open this page on the phone, download ${apkName(version)}, allow installing from this source, open it. If you have an older Decka (debug-signed) installed, uninstall it first: the APK is signed with a new key, so it cannot be installed over the old one. Then pair again.
+2. ${apk ? `Android: open this page on the phone, download ${apkName(version)}, allow installing from this source, open it. If you have an older Decka (debug-signed) installed, uninstall it first: the APK is signed with a new key, so it cannot be installed over the old one. Then pair again.` : "Android: the phone app did not change in this release. If it is already installed, keep it; if not, download the `Decka-….apk` of the newest release on the Releases page that has one."}
 3. Scan the QR code shown in the Decka window on the PC.
 
 To check a download, compare \`Get-FileHash .\\${installerName(version)}\` with the line in \`SHA256SUMS.txt\`.
 `;
+
+/** The files that `SHA256SUMS.txt` lists. The APK is part of a release only when it is asked for with `--apk` (T38.G). */
+export const releaseNames = (version, { apk = false } = {}) => (apk ? [installerName(version), apkName(version)] : [installerName(version)]);
 
 /** `SHA256SUMS.txt`: one `<sha256 hex>  <file name>` line per file, so that `Get-FileHash` output can be compared by eye (README: Verify the download). */
 export function sumsText(dir, names) {
@@ -37,29 +42,30 @@ export function changelogSection(changelog, version) {
   return m[1].trim();
 }
 
-export function collect(root) {
+export function collect(root, { apk: withApk = false } = {}) {
   const version = readVersions(root)[0].value;
   const nsisDir = join(root, "target", "release", "bundle", "nsis");
   const installer = existsSync(nsisDir) ? readdirSync(nsisDir).find((f) => f.startsWith(`Decka_${version}_`) && f.endsWith("-setup.exe")) : undefined;
   if (!installer) throw new Error(`no NSIS installer for ${version} in ${nsisDir}; run "npm run release:agent" first`);
   const apk = join(root, "client", "android", "app", "build", "outputs", "apk", "release", "app-release.apk");
-  if (!existsSync(apk)) throw new Error(`no signed release APK at ${apk}; run "npm run release:apk" first`);
+  if (withApk && !existsSync(apk)) throw new Error(`no signed release APK at ${apk}; run "npm run release:apk" first`);
   const sigFile = join(nsisDir, `${installer}.sig`);
   if (!existsSync(sigFile)) throw new Error(`no update signature ${sigFile}; "npm run release:agent" builds it with the updater key (T20.3)`);
   const changes = changelogSection(readFileSync(join(root, "CHANGELOG.md"), "utf8"), version);
-  const notes = `${changes}\n\n${installBlock(version)}`;
+  const notes = `${changes}\n\n${installBlock(version, { apk: withApk })}`;
   const out = join(root, "release");
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   copyFileSync(join(nsisDir, installer), join(out, installerName(version)));
-  copyFileSync(apk, join(out, apkName(version)));
+  if (withApk) copyFileSync(apk, join(out, apkName(version)));
   writeFileSync(join(out, "notes.md"), notes);
-  writeFileSync(join(out, "SHA256SUMS.txt"), sumsText(out, [installerName(version), apkName(version)]));
+  const names = releaseNames(version, { apk: withApk });
+  writeFileSync(join(out, "SHA256SUMS.txt"), sumsText(out, names));
   // The one-click update of the agent reads latest.json; the phone's update checks SHA256SUMS.txt against its signature.
   const manifest = latestJson({ version, notes: changes, signature: readFileSync(sigFile, "utf8"), installerName: installerName(version), pubDate: new Date().toISOString().replace(/\.\d{3}Z$/, "Z") });
   writeFileSync(join(out, "latest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   signFile(root, join(out, "SHA256SUMS.txt"));
-  return { version, out };
+  return { version, out, names };
 }
 
 /** Signs `file` with the updater key (TAURI_SIGNING_PRIVATE_KEY and its password come from the process environment) -> `<file>.sig`. */
@@ -72,8 +78,8 @@ export function signFile(root, file) {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   try {
     const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
-    const { version, out } = collect(root);
-    console.log(`release ${version}: ${out} (${installerName(version)}, ${apkName(version)}, latest.json, SHA256SUMS.txt, SHA256SUMS.txt.sig, notes.md)`);
+    const { version, out, names } = collect(root, { apk: process.argv.includes("--apk") });
+    console.log(`release ${version}: ${out} (${names.join(", ")}, latest.json, SHA256SUMS.txt, SHA256SUMS.txt.sig, notes.md)`);
   } catch (e) {
     console.error(`release:collect: ${e.message}`);
     process.exit(1);

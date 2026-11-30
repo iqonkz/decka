@@ -1,21 +1,30 @@
-import { describe, expect, test } from "vitest";
-import { sameMinor } from "../src";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { PHONE_MIN, phoneTooOld } from "../src";
 
-describe("sameMinor (ARCHITECTURE.md 8a)", () => {
-  test("the same MAJOR.MINOR is the same whatever the PATCH", () => {
-    expect(sameMinor("0.3.0", "0.3.9")).toBe(true);
-    expect(sameMinor("1.2.3", "1.2.3")).toBe(true);
-    expect(sameMinor("1.2.3-beta.1", "1.2.0")).toBe(true);
-    expect(sameMinor("v1.2.3", "1.2.0")).toBe(true);
+describe("phoneTooOld (T38.G, PROTOCOL welcome.agent.phoneMin)", () => {
+  it("says nothing while the phone is not older than phoneMin, whatever the PC version is", () => {
+    expect(phoneTooOld("0.74.0", "0.74.0")).toBe(false); // a 0.80 PC still sends phoneMin 0.74.0
+    expect(phoneTooOld("0.74.2", "0.74.0")).toBe(false);
+    expect(phoneTooOld("0.80.0", "0.74.0")).toBe(false);
+    expect(phoneTooOld("1.0.0", "0.74.0")).toBe(false);
   });
-  test("a different MINOR or MAJOR is different", () => {
-    expect(sameMinor("0.3.0", "0.4.0")).toBe(false);
-    expect(sameMinor("0.9.0", "0.10.0")).toBe(false);
-    expect(sameMinor("1.0.0", "2.0.0")).toBe(false);
+
+  it("warns about a phone below phoneMin, comparing numbers and not text", () => {
+    expect(phoneTooOld("0.70.0", "0.74.0")).toBe(true);
+    expect(phoneTooOld("0.73.9", "0.74.0")).toBe(true);
+    expect(phoneTooOld("0.9.0", "0.10.0")).toBe(true);
+    expect(phoneTooOld("v0.70.1-beta.1", "0.74.0")).toBe(true);
   });
-  test("a version that is unknown or unreadable raises no warning", () => {
-    expect(sameMinor(undefined, "0.3.0")).toBe(true);
-    expect(sameMinor("0.3.0", undefined)).toBe(true);
-    expect(sameMinor("garbage", "0.3.0")).toBe(true);
+
+  it("says nothing when a version is missing or unreadable", () => {
+    expect(phoneTooOld(undefined, "0.74.0")).toBe(false);
+    expect(phoneTooOld("0.70.0", undefined)).toBe(false);
+    expect(phoneTooOld("garbage", "0.74.0")).toBe(false);
+  });
+
+  it("is the same constant as the agent's", () => {
+    const rust = readFileSync(new URL("../../agent/core/src/lib.rs", import.meta.url), "utf8");
+    expect(/pub const PHONE_MIN: &str = "([^"]+)";/.exec(rust)?.[1]).toBe(PHONE_MIN);
   });
 });

@@ -61,6 +61,16 @@ fn the_built_in_key_is_the_one_of_the_updater_config() {
     assert_eq!(conf["plugins"]["updater"]["pubkey"].as_str(), Some(UPDATE_PUBKEY));
 }
 
+/// T38.G: a release of the PC only has no line for the APK. Nothing is downloaded and nothing is left behind.
+#[tokio::test]
+async fn a_release_without_a_phone_app_offers_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let base = fake_release(release_files(SUMS, SIG, APK)).await;
+    // The signed list names only Decka-9.9.0.apk: for 9.9.1 there is no entry.
+    assert_eq!(apk_update::prepare(&base, "9.9.1", dir.path(), UPDATE_PUBKEY).await, Err(ApkError::NoEntry));
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+}
+
 #[test]
 fn the_signature_of_the_sums_file_is_checked() {
     assert_eq!(apk_update::verify_sums(SUMS, SIG), Ok(()));

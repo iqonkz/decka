@@ -157,6 +157,8 @@ async fn pair_by_code_then_device_login_gives_an_encrypted_welcome() {
     let mut s = handshake(e.port, Proof::Device(id.clone(), secure::k_dev(&token))).await;
     let welcome = s.recv().await;
     assert_eq!((welcome["t"].as_str(), welcome["v"].as_u64(), welcome["deviceId"].as_str()), (Some("welcome"), Some(2), Some(id.as_str())));
+    // T38.G: the phone is told the oldest app this PC works with, which is not the version of the PC.
+    assert_eq!(welcome["agent"]["phoneMin"].as_str(), Some(decka_core::PHONE_MIN));
     s.send(json!({ "t": "ping", "ts": 7 })).await;
     assert_eq!(s.recv().await, json!({ "t": "pong", "ts": 7 }));
     e.agent.shutdown().await;

@@ -2517,6 +2517,11 @@ impl Agent {
                 self.inner.store.set("update", info);
                 true
             }
+            // T38.G: a release without an APK is the normal case (the phone app did not change).
+            Err(crate::apk_update::ApkError::NoEntry) => {
+                tracing::info!("app update {version}: the release has no phone app, nothing is offered");
+                false
+            }
             Err(e) => {
                 tracing::warn!("app update {version}: not offered ({e:?})");
                 false
