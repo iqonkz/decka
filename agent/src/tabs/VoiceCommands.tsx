@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { locale, t, type TranslationKey } from "@decka/shared";
 import PhIcon from "../ui/PhIcon";
 import { Group, SectionHeader } from "../ui/SettingsGroup";
-import { VOICE_COMMAND_GROUPS, type CommandBadge } from "./voiceCommandsData";
+import { VOICE_COMMAND_GROUPS, type CommandBadge, type CommandExample } from "./voiceCommandsData";
+import { onShowVoiceCommands } from "./showVoiceCommands";
 
 const BADGE_KEYS: Record<CommandBadge, TranslationKey> = {
   no_ai: "m29.cmd_badge_no_ai",
@@ -20,6 +21,10 @@ export default function VoiceCommands({ initialQuery = "" }: VoiceCommandsProps 
   const [query, setQuery] = useState(initialQuery);
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
   const isRu = locale() === "ru";
+  const phraseOf = (ex: CommandExample) => (ex.key ? t(ex.key) : isRu ? ex.ru : ex.en);
+  // T38.2: "what can you do" opens the window here: the list is brought into view.
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => onShowVoiceCommands(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" })), []);
 
   const q = query.trim().toLowerCase();
 
@@ -30,7 +35,7 @@ export default function VoiceCommands({ initialQuery = "" }: VoiceCommandsProps 
       const groupMatch = q === "" || title.toLowerCase().includes(q) || desc.toLowerCase().includes(q);
       const examples = g.examples.filter((ex) => {
         if (groupMatch || q === "") return true;
-        const phrase = isRu ? ex.ru : ex.en;
+        const phrase = phraseOf(ex);
         return phrase.toLowerCase().includes(q) || ex.tool.toLowerCase().includes(q);
       });
       return { ...g, title, desc, examples };
@@ -42,7 +47,7 @@ export default function VoiceCommands({ initialQuery = "" }: VoiceCommandsProps 
   }
 
   return (
-    <div id="voice-commands">
+    <div id="voice-commands" ref={top}>
       <SectionHeader title={t("m29.cmd_title")} />
       <p style={{ margin: "0 0 12px", fontSize: "var(--fs-sm)", color: "var(--muted)" }}>
         {t("m32.cmd_wake_hint")}
@@ -123,7 +128,7 @@ export default function VoiceCommands({ initialQuery = "" }: VoiceCommandsProps 
                             fontSize: "var(--font-sm)",
                           }}
                         >
-                          <span>«{isRu ? ex.ru : ex.en}»</span>
+                          <span>«{phraseOf(ex)}»</span>
                           <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                             {ex.badges.map((b) => (
                               <span

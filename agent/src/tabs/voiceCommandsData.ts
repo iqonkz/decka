@@ -6,6 +6,8 @@ export interface CommandExample {
   tool: string;
   ru: string;
   en: string;
+  /** The phrase in the language of the interface; `ru`/`en` serve the examples that have no key. */
+  key?: TranslationKey;
   badges: CommandBadge[];
 }
 
@@ -68,6 +70,9 @@ export const WHITELISTED_VOICE_TOOLS = [
   "notes_record",
   "memory_top",
   "ha",
+  "window",
+  "mic",
+  "help",
 ] as const;
 
 export const VOICE_COMMAND_GROUPS: CommandGroup[] = [
@@ -81,6 +86,8 @@ export const VOICE_COMMAND_GROUPS: CommandGroup[] = [
       { tool: "volume", ru: "Сделай потише на 15%", en: "Turn volume down by 15%", badges: ["no_ai"] },
       { tool: "volume", ru: "Выключи звук", en: "Mute audio", badges: ["no_ai"] },
       { tool: "lyrics_window", ru: "Покажи текст песни", en: "Show song lyrics", badges: ["no_ai"] },
+      { tool: "media", ru: "Перемотай вперёд на 30 секунд", en: "Skip forward 30 seconds", key: "m38.cmd_seek", badges: ["no_ai"] },
+      { tool: "mic", ru: "Выключи микрофон", en: "Mute the microphone", key: "m38.cmd_mic", badges: ["no_ai"] },
     ],
   },
   {
@@ -94,6 +101,8 @@ export const VOICE_COMMAND_GROUPS: CommandGroup[] = [
       { tool: "show_desktop", ru: "Сверни все окна", en: "Minimize all windows", badges: ["no_ai"] },
       { tool: "window_other_monitor", ru: "Перенеси окно на другой монитор", en: "Move window to other monitor", badges: ["no_ai"] },
       { tool: "which_monitor", ru: "На каком мониторе это окно?", en: "Which monitor is this window on?", badges: ["no_ai"] },
+      { tool: "window", ru: "Разверни окно", en: "Maximize the window", key: "m38.cmd_window_max", badges: ["no_ai"] },
+      { tool: "window", ru: "Закрой окно", en: "Close this window", key: "m38.cmd_window_close", badges: ["no_ai"] },
     ],
   },
   {
@@ -199,6 +208,7 @@ export const VOICE_COMMAND_GROUPS: CommandGroup[] = [
       { tool: "go_page", ru: "Открой страницу «Стрим»", en: "Go to Streaming page", badges: ["no_ai"] },
       { tool: "add_button", ru: "Добавь кнопку «Калькулятор»", en: "Add button Calculator", badges: ["no_ai"] },
       { tool: "run_action", ru: "Запусти вебхук", en: "Run the webhook", badges: ["no_ai"] },
+      { tool: "help", ru: "Что ты умеешь?", en: "What can you do?", key: "m38.cmd_help", badges: ["no_ai"] },
     ],
   },
   {
@@ -208,7 +218,7 @@ export const VOICE_COMMAND_GROUPS: CommandGroup[] = [
     examples: [
       { tool: "read_aloud", ru: "Прочитай выделенный текст вслух", en: "Read selected text aloud", badges: ["no_ai"] },
       { tool: "read_aloud", ru: "Озвучь этот абзац", en: "Read this paragraph aloud", badges: ["no_ai"] },
-      { tool: "read_aloud", ru: "Останови чтение вслух", en: "Stop reading aloud", badges: ["no_ai"] },
+      { tool: "read_aloud", ru: "Хватит читать", en: "Stop reading", key: "m38.cmd_stop_reading", badges: ["no_ai"] },
       { tool: "read_aloud", ru: "Прочитай ответ голосом", en: "Speak the reply aloud", badges: ["no_ai"] },
       { tool: "read_aloud", ru: "Говори быстрее / говори медленнее", en: "Speak faster / speak slower", badges: ["no_ai"] },
       { tool: "read_aloud", ru: "Смени голос", en: "Change the voice", badges: ["no_ai"] },

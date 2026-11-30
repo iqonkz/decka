@@ -50,7 +50,7 @@
   "seek_words": ["avance rapide", "rembobine", "secondes", "minute", "minutes"],
   "model_examples": [
     ["baisse la luminosité de l'écran", "ask", {"question": "baisse la luminosité de l'écran"}],
-    ["agrandis cette fenêtre en grand", "ask", {"question": "agrandis cette fenêtre"}],
+    ["mets cette fenêtre en très grand", "window", {"op": "maximize"}],
     ["ajoute des piles à la liste de courses", "list_add", {"list": "courses", "item": "piles"}],
     ["passe sur chrome", "switch_app", {"name": "Google Chrome"}],
     ["va sur le site youtube", "open_site", {"domain": "youtube.com"}],
@@ -65,7 +65,9 @@
     ["sur quel écran est cette fenêtre", "which_monitor", {}],
     ["quelles réunions ai-je aujourd'hui", "calendar", {"when": "today"}],
     ["pourquoi la compilation a échoué dans cette fenêtre", "screen_ask", {"question": "pourquoi la compilation a échoué dans cette fenêtre"}],
-    ["avance la chanson d'une minute", "ask", {"question": "avance la chanson d'une minute"}]
+    ["saute une minute plus loin dans le morceau", "media", {"op": "seek", "seconds": 60}],
+    ["fais en sorte qu'on ne m'entende pas", "mic", {"op": "mute"}],
+    ["dis-moi quels ordres tu comprends", "help", {}]
   ],
   "power_phrases": ["éteins l ordinateur", "éteins le pc", "arrête le pc", "arrête l ordinateur", "redémarre l ordinateur", "redémarre le pc", "redémarrage windows"],
   "intents": [
@@ -1003,6 +1005,166 @@
         "passe sur l'autre écran",
         "déplace la fenêtre sur l'autre écran",
         "envoie sur le deuxième moniteur"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 10
+      },
+      "patterns": [
+        "avance la chanson",
+        "avance la piste",
+        "avance un peu la musique",
+        "avance rapide"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -10
+      },
+      "patterns": [
+        "recule la chanson",
+        "rembobine",
+        "rembobine la piste",
+        "reviens en arrière dans la chanson"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 60
+      },
+      "patterns": [
+        "avance d'une minute",
+        "avance de {n} minutes"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -60
+      },
+      "patterns": [
+        "recule d'une minute",
+        "rembobine d'une minute",
+        "recule de {n} minutes",
+        "rembobine de {n} minutes"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 1
+      },
+      "patterns": [
+        "avance de {n} secondes"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -1
+      },
+      "patterns": [
+        "recule de {n} secondes",
+        "rembobine de {n} secondes"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "maximize"
+      },
+      "patterns": [
+        "agrandis la fenêtre",
+        "agrandis cette fenêtre",
+        "maximise la fenêtre",
+        "mets la fenêtre en plein écran"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "minimize"
+      },
+      "patterns": [
+        "réduis la fenêtre",
+        "réduis cette fenêtre",
+        "minimise la fenêtre"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "close"
+      },
+      "patterns": [
+        "ferme la fenêtre",
+        "ferme cette fenêtre",
+        "fermer la fenêtre"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "mute"
+      },
+      "patterns": [
+        "coupe le micro",
+        "désactive le micro",
+        "éteins le micro",
+        "micro coupé"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "unmute"
+      },
+      "patterns": [
+        "active le micro",
+        "réactive le micro",
+        "allume le micro",
+        "remets le micro"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "toggle"
+      },
+      "patterns": [
+        "bascule le micro"
+      ]
+    },
+    {
+      "tool": "help",
+      "args": {},
+      "patterns": [
+        "que sais-tu faire",
+        "qu'est-ce que je peux dire",
+        "montre les commandes",
+        "quelles sont les commandes"
+      ]
+    },
+    {
+      "tool": "read_aloud",
+      "args": {
+        "op": "stop"
+      },
+      "patterns": [
+        "arrête de lire",
+        "arrête la lecture à voix haute",
+        "stop la lecture",
+        "ne lis plus"
       ]
     }
   ],

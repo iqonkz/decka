@@ -1045,20 +1045,27 @@
   },
   {
     "say": "30 sekunden vorspulen",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
     "kind": "positive"
   },
   {
     "say": "decka lied zurückspulen",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek"
+    },
     "kind": "positive"
   },
   {
     "say": "im track springen",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek"
+    },
     "kind": "positive"
   },
   {
@@ -1165,20 +1172,26 @@
   },
   {
     "say": "fenster maximieren",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
     "say": "decka vollbild machen",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
     "say": "fenster groß ziehen",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
@@ -1581,20 +1594,26 @@
   },
   {
     "say": "mikrofon stummschalten",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
     "kind": "positive"
   },
   {
     "say": "decka mikro aus",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
     "kind": "positive"
   },
   {
     "say": "mikrofon umschalten",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
     "kind": "positive"
   },
   {
@@ -2159,19 +2178,19 @@
   },
   {
     "say": "was kannst du alles",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },
   {
     "say": "decka zeig deine befehle",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },
   {
     "say": "wobei kannst du helfen",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },

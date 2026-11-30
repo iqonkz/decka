@@ -49,7 +49,7 @@
   "seek_words": ["im track springen", "spule", "vorspulen", "zurückspulen", "sekunden", "minute", "minuten"],
   "model_examples": [
     ["stell die helligkeit runter", "ask", {"question": "stell die helligkeit runter"}],
-    ["maximiere dieses fenster", "ask", {"question": "maximiere dieses fenster"}],
+    ["zieh das fenster ganz groß", "window", {"op": "maximize"}],
     ["schreib batterien auf die einkaufsliste", "list_add", {"list": "Einkaufsliste", "item": "Batterien"}],
     ["spring rüber zu chrome", "switch_app", {"name": "Google Chrome"}],
     ["geh auf die youtube seite", "open_site", {"domain": "youtube.com"}],
@@ -64,7 +64,9 @@
     ["auf welchem bildschirm ist das fenster", "which_monitor", {}],
     ["welche termine habe ich heute", "calendar", {"when": "today"}],
     ["warum schlug der build in diesem fenster fehl", "screen_ask", {"question": "warum schlug der build in diesem fenster fehl"}],
-    ["spul das lied eine minute vor", "ask", {"question": "spul das lied eine minute vor"}]
+    ["spring im song eine minute weiter", "media", {"op": "seek", "seconds": 60}],
+    ["sorge dafür, dass mich keiner hört", "mic", {"op": "mute"}],
+    ["erzähl mir, welche befehle du verstehst", "help", {}]
   ],
   "power_phrases": ["computer ausschalten", "pc ausschalten", "computer herunterfahren", "fahr den computer herunter", "computer neu starten", "pc neu starten", "windows neu starten"],
   "intents": [
@@ -997,6 +999,176 @@
         "auf zweiten bildschirm schieben",
         "fenster auf anderen monitor",
         "rüber auf den anderen monitor"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 10
+      },
+      "patterns": [
+        "spul vor",
+        "vorspulen",
+        "spule vor",
+        "spring vor im lied"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -10
+      },
+      "patterns": [
+        "spul zurück",
+        "zurückspulen",
+        "spule zurück",
+        "spring zurück im lied"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 60
+      },
+      "patterns": [
+        "spul eine minute vor",
+        "eine minute vorspulen",
+        "spul {n} minuten vor",
+        "spule {n} minuten vor",
+        "{n} minuten vorspulen"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -60
+      },
+      "patterns": [
+        "spul eine minute zurück",
+        "eine minute zurückspulen",
+        "spul {n} minuten zurück",
+        "spule {n} minuten zurück",
+        "{n} minuten zurückspulen"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 1
+      },
+      "patterns": [
+        "spul {n} sekunden vor",
+        "spule {n} sekunden vor",
+        "{n} sekunden vorspulen"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -1
+      },
+      "patterns": [
+        "spul {n} sekunden zurück",
+        "spule {n} sekunden zurück",
+        "{n} sekunden zurückspulen"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "maximize"
+      },
+      "patterns": [
+        "fenster maximieren",
+        "maximiere das fenster",
+        "maximiere dieses fenster",
+        "fenster im vollbild"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "minimize"
+      },
+      "patterns": [
+        "fenster minimieren",
+        "minimiere das fenster",
+        "minimiere dieses fenster"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "close"
+      },
+      "patterns": [
+        "fenster schließen",
+        "schließe das fenster",
+        "schließ dieses fenster",
+        "mach das fenster zu"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "mute"
+      },
+      "patterns": [
+        "mikrofon ausschalten",
+        "schalte das mikrofon aus",
+        "mikrofon aus",
+        "mikrofon stumm",
+        "mikro aus"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "unmute"
+      },
+      "patterns": [
+        "mikrofon einschalten",
+        "schalte das mikrofon ein",
+        "mikrofon an",
+        "mikro an"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "toggle"
+      },
+      "patterns": [
+        "mikrofon umschalten",
+        "schalte das mikrofon um"
+      ]
+    },
+    {
+      "tool": "help",
+      "args": {},
+      "patterns": [
+        "was kannst du",
+        "was kann ich sagen",
+        "zeige die befehle",
+        "welche befehle gibt es"
+      ]
+    },
+    {
+      "tool": "read_aloud",
+      "args": {
+        "op": "stop"
+      },
+      "patterns": [
+        "hör auf zu lesen",
+        "vorlesen stoppen",
+        "stopp das vorlesen",
+        "nicht weiterlesen"
       ]
     }
   ],

@@ -1045,14 +1045,19 @@
   },
   {
     "say": "30秒早送りして",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
     "kind": "positive"
   },
   {
     "say": "decka 曲を巻き戻して",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek"
+    },
     "kind": "positive"
   },
   {
@@ -1173,20 +1178,26 @@
   },
   {
     "say": "ウィンドウを最大化",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
     "say": "decka 全画面にして",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
     "say": "画面いっぱいに",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
@@ -1589,20 +1600,26 @@
   },
   {
     "say": "マイクをミュート",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
     "kind": "positive"
   },
   {
     "say": "decka マイク切って",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
     "kind": "positive"
   },
   {
     "say": "マイク切り替え",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
     "kind": "positive"
   },
   {
@@ -2166,19 +2183,19 @@
   },
   {
     "say": "何ができるの",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },
   {
     "say": "decka コマンド一覧教えて",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },
   {
     "say": "できること教えて",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },

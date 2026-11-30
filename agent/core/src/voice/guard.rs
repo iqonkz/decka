@@ -83,7 +83,7 @@ fn dangers(call: &ToolCall, ctx: &Context) -> Vec<Danger> {
         ToolCall::System(SystemOp::Sleep) => vec![Danger::Sleep],
         ToolCall::NotesRecord { .. } => vec![Danger::Note],
         ToolCall::ModeRun { .. } | ToolCall::ModeSave { .. } => vec![Danger::Mode],
-        ToolCall::CloseApp { .. } | ToolCall::CloseHeavy { .. } => vec![Danger::Close],
+        ToolCall::CloseApp { .. } | ToolCall::CloseHeavy { .. } | ToolCall::Window(super::winops::WindowOp::Close) => vec![Danger::Close],
         ToolCall::UiAct { action: super::screenhelp::UiAction::Click | super::screenhelp::UiAction::CloseTab, .. } => vec![Danger::Press],
         ToolCall::ListRemove { .. } => vec![Danger::Remove],
         ToolCall::MemoryRemove { .. } => vec![Danger::Forget],
@@ -143,6 +143,8 @@ mod tests {
     use crate::voice::host::{build_context, table_text};
     use crate::voice::pipeline::{step, Effect, Env, Event, Phase, Source, State, CONFIRM_TIMEOUT_MS};
     use crate::voice::status::Topic;
+    use crate::voice::tools::MicOp;
+    use crate::voice::winops::WindowOp;
     use serde_json::json;
 
     /// The actions of a PC like the owner's: the desktop, sleep, a note.
@@ -330,6 +332,69 @@ mod tests {
         }
     }
 
+    /// T38.2: every phrase of the tables for the new tools runs it without the model, in all 11 languages; an action
+    /// of the user with this very name is meant instead.
+    #[test]
+    fn the_new_tools_of_every_table_need_no_model() {
+        let mut wrong = Vec::new();
+        for lang in ["en", "ru", "zh", "hi", "es", "ar", "fr", "pt", "de", "ja", "kk"] {
+            let table: serde_json::Value = serde_json::from_str(table_text(lang)).unwrap();
+            let ctx = pc(lang);
+            let mut seen = std::collections::HashSet::new();
+            for intent in table["intents"].as_array().unwrap() {
+                let (tool, args) = (intent["tool"].as_str().unwrap(), &intent["args"]);
+                let op = args["op"].as_str();
+                if !(matches!(tool, "mic" | "window" | "help") || matches!((tool, op), ("media", Some("seek")) | ("read_aloud", Some("stop")))) {
+                    continue;
+                }
+                seen.insert(match op {
+                    Some(op) => format!("{tool}:{op}"),
+                    None => tool.to_string(),
+                });
+                for pattern in intent["patterns"].as_array().unwrap() {
+                    let pattern = pattern.as_str().unwrap();
+                    let phrase = pattern.replace("{n}", "5");
+                    let want = match (tool, op) {
+                        ("mic", Some("mute")) => ToolCall::Mic(MicOp::Mute),
+                        ("mic", Some("unmute")) => ToolCall::Mic(MicOp::Unmute),
+                        ("mic", _) => ToolCall::Mic(MicOp::Toggle),
+                        ("window", Some("maximize")) => ToolCall::Window(WindowOp::Maximize),
+                        ("window", Some("minimize")) => ToolCall::Window(WindowOp::Minimize),
+                        ("window", _) => ToolCall::Window(WindowOp::Close),
+                        ("help", _) => ToolCall::Help,
+                        ("read_aloud", _) => ToolCall::StopReading,
+                        _ => {
+                            let unit = args["seconds"].as_i64().unwrap();
+                            let n = if pattern.contains("{n}") { 5 } else { 1 };
+                            ToolCall::MediaSeek { seconds: (unit * n) as i32 }
+                        }
+                    };
+                    let (_, calls, asked) = say(lang, &ctx, &phrase, &[]);
+                    if calls != [want.clone()] || !asked.is_empty() {
+                        wrong.push(format!("{lang} {phrase:?}: {calls:?}, wanted {want:?}"));
+                    }
+                }
+            }
+            assert_eq!(seen.len(), 9, "{lang}: {seen:?}");
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("
+"));
+        let mut ctx = pc("ru");
+        ctx.actions.push(crate::voice::tools::ActionRef { id: "mine".into(), name: "Выключи микрофон".into() });
+        let (_, calls, _) = say("ru", &ctx, "Выключи микрофон", &[]);
+        assert_eq!(calls, [run_id("mine")]);
+        // A negation closes nothing, and a window the model wants closed needs the word for it.
+        let (_, calls, _) = say("ru", &pc("ru"), "не закрывай окно", &[("window", json!({ "op": "close" }))]);
+        assert!(calls.is_empty(), "{calls:?}");
+        let (_, calls, _) = say("ru", &pc("ru"), "покажи что-нибудь другое", &[("window", json!({ "op": "close" })), ("window", json!({ "op": "close" }))]);
+        assert!(calls.is_empty(), "{calls:?}");
+        // The model winds a track on a phrase with a word of winding; the next track it may not choose there.
+        let (_, calls, _) = say("ru", &pc("ru"), "промотай чуть подальше", &[("media", json!({ "op": "seek", "seconds": 15 }))]);
+        assert_eq!(calls, [ToolCall::MediaSeek { seconds: 15 }]);
+        let (_, calls, _) = say("ru", &pc("ru"), "промотай чуть подальше", &[("media", json!({ "op": "next" }))]);
+        assert!(calls.is_empty(), "{calls:?}");
+    }
+
     /// Every command of the tables that is dangerous has the word the model would need for it.
     #[test]
     fn the_dangerous_commands_of_every_table_say_their_word() {
@@ -342,7 +407,7 @@ mod tests {
                     ("system", Some("sleep")) => Danger::Sleep,
                     ("notes_record", _) => Danger::Note,
                     ("mode_run", _) => Danger::Mode,
-                    ("close_app", _) => Danger::Close,
+                    ("close_app", _) | ("window", Some("close")) => Danger::Close,
                     ("list_remove", _) => Danger::Remove,
                     ("memory_remove", _) => Danger::Forget,
                     _ => continue,

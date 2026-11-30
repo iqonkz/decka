@@ -1021,14 +1021,19 @@
   },
   {
     "say": "快进30秒",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
     "kind": "positive"
   },
   {
     "say": "decka 倒退歌曲",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek"
+    },
     "kind": "positive"
   },
   {
@@ -1149,20 +1154,26 @@
   },
   {
     "say": "最大化窗口",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
     "say": "decka 窗口全屏",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
     "say": "放大当前窗口",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
@@ -1565,20 +1576,26 @@
   },
   {
     "say": "关闭麦克风",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
     "kind": "positive"
   },
   {
     "say": "decka 麦克风静音",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
     "kind": "positive"
   },
   {
     "say": "切换麦克风开关",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
     "kind": "positive"
   },
   {
@@ -2137,19 +2154,19 @@
   },
   {
     "say": "你会做什么",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },
   {
     "say": "decka 你有哪些功能",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },
   {
     "say": "能帮我干什么",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },

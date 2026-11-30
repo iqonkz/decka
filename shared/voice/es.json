@@ -49,7 +49,7 @@
   "seek_words": ["adelanta", "rebobina", "segundos", "minuto", "minutos"],
   "model_examples": [
     ["baja el brillo del monitor", "ask", {"question": "baja el brillo del monitor"}],
-    ["maximiza esta ventana", "ask", {"question": "maximiza esta ventana"}],
+    ["haz esta ventana lo más grande posible", "window", {"op": "maximize"}],
     ["añade pilas a la lista de la compra", "list_add", {"list": "compra", "item": "pilas"}],
     ["salta a chrome", "switch_app", {"name": "Google Chrome"}],
     ["entra en la web de youtube", "open_site", {"domain": "youtube.com"}],
@@ -64,7 +64,9 @@
     ["en qué pantalla está esta ventana", "which_monitor", {}],
     ["qué reuniones tengo hoy", "calendar", {"when": "today"}],
     ["por qué falló la compilación en esta ventana", "screen_ask", {"question": "por qué falló la compilación en esta ventana"}],
-    ["adelanta la canción un minuto", "ask", {"question": "adelanta la canción un minuto"}]
+    ["salta un minuto más adelante en la canción", "media", {"op": "seek", "seconds": 60}],
+    ["que nadie me oiga", "mic", {"op": "mute"}],
+    ["dime qué órdenes entiendes", "help", {}]
   ],
   "power_phrases": ["apaga el ordenador", "apaga el pc", "apaga la computadora", "reinicia el ordenador", "reinicia el pc", "reinicia la computadora"],
   "intents": [
@@ -1091,6 +1093,170 @@
         "quitar modo aleatorio",
         "modo aleatorio",
         "mezcla las canciones"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 10
+      },
+      "patterns": [
+        "adelanta la canción",
+        "avanza la canción",
+        "adelanta la pista",
+        "adelanta un poco"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -10
+      },
+      "patterns": [
+        "retrocede la canción",
+        "rebobina",
+        "rebobina la pista",
+        "atrasa la canción"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 60
+      },
+      "patterns": [
+        "adelanta un minuto",
+        "avanza un minuto",
+        "adelanta {n} minutos",
+        "avanza {n} minutos"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -60
+      },
+      "patterns": [
+        "retrocede un minuto",
+        "rebobina un minuto",
+        "retrocede {n} minutos",
+        "rebobina {n} minutos"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 1
+      },
+      "patterns": [
+        "adelanta {n} segundos",
+        "avanza {n} segundos"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -1
+      },
+      "patterns": [
+        "retrocede {n} segundos",
+        "rebobina {n} segundos",
+        "atrasa {n} segundos"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "maximize"
+      },
+      "patterns": [
+        "maximiza la ventana",
+        "maximiza esta ventana",
+        "pon la ventana en pantalla completa",
+        "maximizar ventana"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "minimize"
+      },
+      "patterns": [
+        "minimiza la ventana",
+        "minimiza esta ventana",
+        "minimizar ventana"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "close"
+      },
+      "patterns": [
+        "cierra la ventana",
+        "cierra esta ventana",
+        "cerrar ventana"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "mute"
+      },
+      "patterns": [
+        "silencia el micrófono",
+        "apaga el micrófono",
+        "desactiva el micrófono",
+        "micrófono apagado"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "unmute"
+      },
+      "patterns": [
+        "activa el micrófono",
+        "enciende el micrófono",
+        "reactiva el micrófono"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "toggle"
+      },
+      "patterns": [
+        "alterna el micrófono",
+        "cambia el estado del micrófono"
+      ]
+    },
+    {
+      "tool": "help",
+      "args": {},
+      "patterns": [
+        "qué puedes hacer",
+        "qué puedo decir",
+        "muestra los comandos",
+        "qué comandos hay"
+      ]
+    },
+    {
+      "tool": "read_aloud",
+      "args": {
+        "op": "stop"
+      },
+      "patterns": [
+        "deja de leer",
+        "para de leer",
+        "detén la lectura",
+        "no leas más"
       ]
     }
   ],

@@ -1045,20 +1045,27 @@
   },
   {
     "say": "गाना 30 सेकंड आगे बढ़ाओ",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
     "kind": "positive"
   },
   {
     "say": "decka ट्रैक पीछे करो",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek"
+    },
     "kind": "positive"
   },
   {
     "say": "गाने को आगे खिसकाओ",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek"
+    },
     "kind": "positive"
   },
   {
@@ -1173,20 +1180,26 @@
   },
   {
     "say": "विंडो बड़ी करो",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
     "say": "decka फुल स्क्रीन कर दो",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
     "say": "विंडो मैक्सिमाइज करो",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
@@ -1589,20 +1602,26 @@
   },
   {
     "say": "माइक बंद करो",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
     "kind": "positive"
   },
   {
     "say": "decka माइक्रोफ़ोन म्यूट करो",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
     "kind": "positive"
   },
   {
     "say": "माइक टॉगल करो",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "toggle"
+    },
     "kind": "positive"
   },
   {
@@ -2177,19 +2196,19 @@
   },
   {
     "say": "तुम क्या कर सकते हो",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },
   {
     "say": "decka अपने कमांड बताओ",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },
   {
     "say": "कैसे मदद कर सकते हो",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },

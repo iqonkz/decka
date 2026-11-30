@@ -20,7 +20,8 @@ use super::matcher::Table;
 use super::mic;
 use super::pipeline::{key, msg, BoxFut, Driver, Ear, Event, Phase, Ports, Source, State, VoiceInfo};
 use super::winops;
-use super::tools::{ActionRef, AppRef, ButtonRef, Context, PageRef, RawCall, ToolCall, VolumeOp};
+use super::tools::{ActionRef, AppRef, ButtonRef, Context, MicOp, PageRef, RawCall, ToolCall, VolumeOp};
+use crate::actions::ActionRunner;
 use crate::agent::Agent;
 use crate::ai::failure::{Reason, Server};
 use crate::ai::service::{VoiceService, VoiceSetArgs, VoiceState, VoiceStatus};
@@ -209,6 +210,41 @@ pub fn tool_action(call: &ToolCall) -> Result<(Action, String), String> {
         // The rest has no action of its own: `Ports::execute` runs it through `winops`, the timer and the host.
         _ => Err("not an action of its own".into()),
     }
+}
+
+/// T38.2: whether the microphone is switched to reach `op`: it is, unless it is that way already.
+pub fn mic_toggles(op: MicOp, muted: Option<bool>) -> bool {
+    !matches!((op, muted), (MicOp::Mute, Some(true)) | (MicOp::Unmute, Some(false)))
+}
+
+/// T38.2: the window, the microphone and the winding of a track. Everything that changes something goes through the
+/// runner, so a copy started with `--dry-run` only prints it. `muted`: how the microphone is now (`None`: not known).
+pub fn run_control(runner: &dyn ActionRunner, call: &ToolCall, muted: impl FnOnce() -> Option<bool>) -> Option<Result<String, String>> {
+    Some(match call {
+        ToolCall::Window(op) => runner.window(*op).map(|_| String::new()),
+        ToolCall::MediaSeek { seconds } => runner.seek(*seconds).map(|_| String::new()),
+        ToolCall::Mic(op) => {
+            let before = muted();
+            // Without a known state "off" and "on" cannot be told from each other: nothing is switched blind.
+            if before.is_none() && *op != MicOp::Toggle {
+                return Some(Err(msg::NO_MIC.to_string()));
+            }
+            if mic_toggles(*op, before) {
+                let action = Action::Audio { name: "voice".into(), toggle_var: None, op: crate::model::AudioOp::MicToggle };
+                if let Err(e) = runner.run("voice", &action) {
+                    return Some(Err(if e == "No microphone" { msg::NO_MIC.to_string() } else { e }));
+                }
+            }
+            let off = match op {
+                MicOp::Mute => true,
+                MicOp::Unmute => false,
+                MicOp::Toggle => !before.unwrap_or(false),
+            };
+            let (key, text) = if off { ("voice.reply.mic_off", "Microphone off") } else { ("voice.reply.mic_on", "Microphone on") };
+            Ok(super::status::encode(&super::status::Answer { key, args: Default::default(), text: text.into() }))
+        }
+        _ => return None,
+    })
 }
 
 /// How long "dictate" waits for the phrase to type; later the next phrase is an ordinary command again.
@@ -1901,6 +1937,22 @@ impl Ports for Inner {
                     let (voice, change) = (service.clone(), *change);
                     return tokio::task::spawn_blocking(move || change_reply_voice(&voice, lang, change)).await.map_err(|e| format!("The action did not finish: {e}"))?;
                 }
+                ToolCall::StopReading => {
+                    super::speak::stop();
+                    return Ok(String::new());
+                }
+                ToolCall::Window(_) | ToolCall::Mic(_) | ToolCall::MediaSeek { .. } => {
+                    let (runner, call) = (agent.runner().clone(), call.clone());
+                    return tokio::task::spawn_blocking(move || run_control(runner.as_ref(), &call, || crate::audio::read_state().mic_muted).unwrap_or_else(|| Err("not an action of its own".into())))
+                        .await
+                        .map_err(|e| format!("The action did not finish: {e}"))?;
+                }
+                ToolCall::Help => {
+                    let Some(open) = settings else { return Err("Open Decka settings to see what you can say".into()) };
+                    open("voice-commands");
+                    let text = "You can open programs, change the sound, set timers and ask questions. The full list is on the screen";
+                    return Ok(super::status::encode(&super::status::Answer { key: "voice.reply.help", args: Default::default(), text: text.into() }));
+                }
                 ToolCall::ReadAloud => {
                     let style = service.speech_style();
                     return tokio::task::spawn_blocking(move || {
@@ -2276,7 +2328,46 @@ impl Ports for Inner {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::actions::testing::RecordingRunner;
+    use crate::actions::DryRunner;
     use crate::model::SystemOp;
+    use crate::voice::winops::WindowOp;
+
+    /// T38.2: the window, the microphone and the winding of a track go through the runner: a copy with `--dry-run`
+    /// touches nothing.
+    #[test]
+    fn the_new_controls_go_through_the_runner() {
+        let ran = |call: ToolCall, muted: Option<bool>| {
+            let runner = RecordingRunner::new();
+            let reply = run_control(&runner, &call, || muted).expect("a control");
+            let key = reply.as_ref().ok().and_then(|r| crate::voice::status::decode(r)).map(|d| d.0);
+            (runner.calls(), key, reply.is_ok())
+        };
+        for (op, name) in [(WindowOp::Maximize, "window:maximize"), (WindowOp::Minimize, "window:minimize"), (WindowOp::Close, "window:close")] {
+            assert_eq!(ran(ToolCall::Window(op), None), (vec![name.to_string()], None, true));
+        }
+        assert_eq!(ran(ToolCall::MediaSeek { seconds: -60 }, None).0, ["seek:-60"]);
+        // The microphone is switched only when that is needed, and the answer says how it is now.
+        for (op, muted, runs, key) in [
+            (MicOp::Mute, false, true, "voice.reply.mic_off"),
+            (MicOp::Mute, true, false, "voice.reply.mic_off"),
+            (MicOp::Unmute, true, true, "voice.reply.mic_on"),
+            (MicOp::Unmute, false, false, "voice.reply.mic_on"),
+            (MicOp::Toggle, false, true, "voice.reply.mic_off"),
+            (MicOp::Toggle, true, true, "voice.reply.mic_on"),
+        ] {
+            let (calls, got, ok) = ran(ToolCall::Mic(op), Some(muted));
+            assert_eq!((calls.len(), got, ok), (usize::from(runs), Some(key), true), "{op:?} {muted}");
+        }
+        let runner = RecordingRunner::new();
+        assert_eq!(run_control(&runner, &ToolCall::Mic(MicOp::Mute), || None), Some(Err(msg::NO_MIC.to_string())));
+        assert!(runner.calls().is_empty());
+        // The dry runner answers without doing anything, and other tools are not controls.
+        assert!(matches!(run_control(&DryRunner, &ToolCall::Window(WindowOp::Close), || None), Some(Ok(_))));
+        assert!(matches!(run_control(&DryRunner, &ToolCall::MediaSeek { seconds: 10 }, || None), Some(Ok(_))));
+        assert_eq!(run_control(&DryRunner, &ToolCall::Help, || None), None);
+        assert!(crate::voice::winops::is_shell_window("Progman") && crate::voice::winops::is_shell_window("Shell_TrayWnd") && !crate::voice::winops::is_shell_window("Notepad"));
+    }
 
     #[test]
     fn the_first_answer_of_a_started_model_gets_longer() {

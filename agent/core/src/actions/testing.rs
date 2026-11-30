@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 
 use super::ActionRunner;
 use crate::model::Action;
+use crate::voice::winops::WindowOp;
 
 /// Records the ids of executed actions (with the time of each); `failing` always returns an error instead,
 /// `failing_on` only for one action id, `slow` takes its time for every action.
@@ -38,6 +39,14 @@ impl RecordingRunner {
         self.calls.lock().unwrap().iter().map(|(id, _)| id.clone()).collect()
     }
 
+    fn note(&self, what: String) -> Result<(), String> {
+        if let Some(msg) = &self.error {
+            return Err(msg.clone());
+        }
+        self.calls.lock().unwrap().push((what, Instant::now()));
+        Ok(())
+    }
+
     /// The ids with the moment each action started.
     pub fn timed_calls(&self) -> Vec<(String, Instant)> {
         self.calls.lock().unwrap().clone()
@@ -66,5 +75,13 @@ impl ActionRunner for RecordingRunner {
         }
         self.calls.lock().unwrap().push((id.to_string(), started));
         Ok(())
+    }
+
+    fn window(&self, op: WindowOp) -> Result<(), String> {
+        self.note(format!("window:{}", op.name()))
+    }
+
+    fn seek(&self, seconds: i32) -> Result<(), String> {
+        self.note(format!("seek:{seconds}"))
     }
 }

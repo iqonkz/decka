@@ -1037,14 +1037,19 @@
   },
   {
     "say": "adelanta 30 segundos",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek",
+      "seconds": 30
+    },
     "kind": "positive"
   },
   {
     "say": "decka retrocede la canción",
-    "tool": "none",
-    "args": {},
+    "tool": "media",
+    "args": {
+      "op": "seek"
+    },
     "kind": "positive"
   },
   {
@@ -1165,20 +1170,26 @@
   },
   {
     "say": "maximiza la ventana",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
     "say": "decka pon pantalla completa",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
     "say": "agranda esta ventana",
-    "tool": "none",
-    "args": {},
+    "tool": "window",
+    "args": {
+      "op": "maximize"
+    },
     "kind": "positive"
   },
   {
@@ -1573,20 +1584,26 @@
   },
   {
     "say": "silencia el micrófono",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
     "kind": "positive"
   },
   {
     "say": "decka apaga el micro",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "mute"
+    },
     "kind": "positive"
   },
   {
     "say": "activa el micrófono",
-    "tool": "none",
-    "args": {},
+    "tool": "mic",
+    "args": {
+      "op": "unmute"
+    },
     "kind": "positive"
   },
   {
@@ -2147,19 +2164,19 @@
   },
   {
     "say": "qué sabes hacer",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },
   {
     "say": "decka dime tus comandos",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },
   {
     "say": "en qué me ayudas",
-    "tool": "none",
+    "tool": "help",
     "args": {},
     "kind": "positive"
   },

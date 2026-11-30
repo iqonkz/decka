@@ -97,6 +97,27 @@ pub fn clamp_seek(position_sec: u64, duration_sec: Option<u64>) -> Option<u64> {
     duration_sec.filter(|d| *d > 0).map(|d| position_sec.min(d))
 }
 
+/// T38.2: the second a seek by `delta` goes to. `position` is what the player last said, `elapsed` the time since then
+/// when it plays; the result stays within the track. `None`: the length is unknown.
+pub fn seek_target(position: u64, elapsed: u64, delta: i32, duration: Option<u64>) -> Option<u64> {
+    let duration = duration.filter(|d| *d > 0)?;
+    let now = position.saturating_add(elapsed).min(duration);
+    Some(now.saturating_add_signed(i64::from(delta)).min(duration))
+}
+
+/// Winds the current session by `seconds` (negative: back). Outcomes as of `seek`.
+pub fn seek_by(seconds: i32) -> SessionOutcome {
+    #[cfg(windows)]
+    {
+        win::seek_by(seconds)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = seconds;
+        SessionOutcome::NoSession
+    }
+}
+
 /// Moves the current session to `position_sec` (clamped to the track). `Refused`: the player takes no position commands,
 /// the length is unknown, or it said no. Blocks for at most about 2 s. Other platforms: `NoSession`.
 pub fn seek(position_sec: u64) -> SessionOutcome {
@@ -133,6 +154,8 @@ mod win {
         Op(MediaOp),
         /// To this second of the track.
         Seek(u64),
+        /// By this many seconds from where it is.
+        SeekBy(i32),
     }
 
     struct Job {
@@ -160,7 +183,7 @@ mod win {
                             if outcome == SessionOutcome::Done {
                                 std::thread::sleep(SETTLE);
                                 match job.request {
-                                    Request::Seek(_) => crate::collectors::media::note_seek(),
+                                    Request::Seek(_) | Request::SeekBy(_) => crate::collectors::media::note_seek(),
                                     _ => crate::collectors::media::request_refresh(),
                                 }
                             }
@@ -188,6 +211,26 @@ mod win {
             return SessionOutcome::NoSession;
         };
         let started = match request {
+            Request::SeekBy(delta) => {
+                let info = session.GetPlaybackInfo();
+                let enabled = info.as_ref().ok().and_then(|i| i.Controls().ok()).and_then(|c| c.IsPlaybackPositionEnabled().ok()).unwrap_or(false);
+                let playing = info.and_then(|i| i.PlaybackStatus()).is_ok_and(|s| s == Playback::Playing);
+                let Ok(timeline) = session.GetTimelineProperties() else { return SessionOutcome::Refused };
+                let seconds = |ticks: i64| (ticks.max(0) / 10_000_000) as u64;
+                let duration = timeline.EndTime().ok().map(|e| seconds(e.Duration));
+                let position = timeline.Position().map(|p| seconds(p.Duration)).unwrap_or(0);
+                // A player reports its position now and then only: while it plays, the time since the report is added.
+                // A report without a time (before 2000) adds nothing.
+                let elapsed = timeline.LastUpdatedTime().ok().filter(|_| playing).map_or(0, |at| {
+                    let at_ms = at.UniversalTime / 10_000 - 11_644_473_600_000;
+                    let now_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+                    if at_ms > 946_684_800_000 { ((now_ms - at_ms).max(0) / 1_000) as u64 } else { 0 }
+                });
+                let Some(to) = super::seek_target(position, elapsed, delta, duration).filter(|_| enabled) else {
+                    return SessionOutcome::Refused;
+                };
+                session.TryChangePlaybackPositionAsync(to as i64 * 10_000_000)
+            }
             Request::Seek(wanted) => {
                 let enabled = session.GetPlaybackInfo().and_then(|i| i.Controls()).and_then(|c| c.IsPlaybackPositionEnabled()).unwrap_or(false);
                 // In 100 ns ticks, like the position the collector reads.
@@ -267,6 +310,10 @@ mod win {
         send(Request::Seek(position_sec))
     }
 
+    pub fn seek_by(seconds: i32) -> SessionOutcome {
+        send(Request::SeekBy(seconds))
+    }
+
     fn send(request: Request) -> SessionOutcome {
         let (reply, answer) = mpsc::channel();
         if worker().send(Job { request, reply }).is_err() {
@@ -304,6 +351,16 @@ mod tests {
     fn a_seek_stays_within_the_track_and_needs_its_length() {
         assert_eq!([clamp_seek(0, Some(200)), clamp_seek(90, Some(200)), clamp_seek(200, Some(200)), clamp_seek(u64::from(u32::MAX), Some(200))], [Some(0), Some(90), Some(200), Some(200)]);
         assert_eq!((clamp_seek(5, None), clamp_seek(5, Some(0))), (None, None));
+    }
+
+    #[test]
+    fn winding_counts_from_where_the_track_is_and_stays_in_it() {
+        assert_eq!(seek_target(60, 5, 30, Some(200)), Some(95));
+        assert_eq!(seek_target(60, 0, -90, Some(200)), Some(0));
+        assert_eq!(seek_target(190, 0, 60, Some(200)), Some(200));
+        // A report that is older than the track is long does not push past its end.
+        assert_eq!(seek_target(10, 10_000, -30, Some(200)), Some(170));
+        assert_eq!((seek_target(10, 0, 5, None), seek_target(10, 0, 5, Some(0))), (None, None));
     }
 
     #[test]

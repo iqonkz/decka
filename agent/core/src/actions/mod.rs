@@ -8,10 +8,14 @@ pub mod windows;
 pub use windows::WindowsRunner;
 
 use crate::model::Action;
+use crate::voice::winops::WindowOp;
 
 /// Executes an action on the PC. Implementations must not block for long: spawn and return.
 pub trait ActionRunner: Send + Sync {
     fn run(&self, id: &str, action: &Action) -> Result<(), String>;
+    /// T38.2: voice controls that are no action of `actions.json`: the window in focus and the position of the track.
+    fn window(&self, op: WindowOp) -> Result<(), String>;
+    fn seek(&self, seconds: i32) -> Result<(), String>;
 }
 
 /// Prints `DRY <id> <type>` instead of doing anything (headless tests, `--dry-run`).
@@ -20,6 +24,16 @@ pub struct DryRunner;
 impl ActionRunner for DryRunner {
     fn run(&self, id: &str, action: &Action) -> Result<(), String> {
         println!("DRY {} {}", id, action.type_name());
+        Ok(())
+    }
+
+    fn window(&self, op: WindowOp) -> Result<(), String> {
+        println!("DRY voice window {}", op.name());
+        Ok(())
+    }
+
+    fn seek(&self, seconds: i32) -> Result<(), String> {
+        println!("DRY voice seek {seconds}");
         Ok(())
     }
 }

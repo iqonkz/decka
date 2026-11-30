@@ -41,6 +41,9 @@ const VALID_TOOLS = new Set([
   "mode_run",
   "mode_save",
   "guide_control",
+  "window",
+  "mic",
+  "help",
 ]);
 
 const LANGUAGES = ["en", "zh", "hi", "es", "ar", "fr", "pt", "ru", "de", "ja", "kk"];

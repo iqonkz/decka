@@ -24,6 +24,8 @@ pub const TOOLS: &[&str] = &[
     "notes_record", "memory_top", "ha",
     // M32: the events of the calendar.
     "calendar",
+    // T38.2: the window in focus, the microphone, "what can you do".
+    "window", "mic", "help",
 ];
 
 pub const MAX_TEXT: usize = 2000;
@@ -111,6 +113,17 @@ pub enum GuideCtl {
     Done,
 }
 
+/// T38.2: what is done to the microphone of the PC.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MicOp {
+    Mute,
+    Unmute,
+    Toggle,
+}
+
+/// The furthest a track is wound in one command, seconds.
+pub const MAX_SEEK_SEC: i64 = 3_600;
+
 /// What is changed in the voice that reads the answers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VoiceChange {
@@ -158,6 +171,15 @@ pub enum ToolCall {
     ReadAloud,
     /// T33.1b: "speak faster / slower", "change the voice".
     ReplyVoice(VoiceChange),
+    /// T38.2: "stop reading".
+    StopReading,
+    /// T38.2: maximize, minimize or close the window in focus.
+    Window(crate::voice::winops::WindowOp),
+    Mic(MicOp),
+    /// T38.2: "what can you do": the list of phrases opens and a short answer is read.
+    Help,
+    /// T38.2: wind the current track by this many seconds (negative: back).
+    MediaSeek { seconds: i32 },
     /// T27.10: open and arrange the programs of a saved mode / save the present layout as a mode.
     ModeRun { name: String },
     ModeSave { name: String },
@@ -563,6 +585,7 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
                 Some(Some("faster")) => ready(ToolCall::ReplyVoice(VoiceChange::Faster), false, "Speak faster"),
                 Some(Some("slower")) => ready(ToolCall::ReplyVoice(VoiceChange::Slower), false, "Speak slower"),
                 Some(Some("change_voice")) => ready(ToolCall::ReplyVoice(VoiceChange::Another), false, "Change the voice"),
+                Some(Some("stop")) => ready(ToolCall::StopReading, false, "Stop reading"),
                 Some(_) => reject("unknown change of the voice"),
             }
         }
@@ -626,8 +649,41 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
                 _ => reject("unknown volume op"),
             }
         }
-        "media" => {
+        "window" => {
             only(args, &["op"])?;
+            use crate::voice::winops::WindowOp;
+            let (op, summary) = match text(args, "op", 10)? {
+                "maximize" => (WindowOp::Maximize, "Maximize the window"),
+                "minimize" => (WindowOp::Minimize, "Minimize the window"),
+                "close" => (WindowOp::Close, "Close the window"),
+                _ => return Err(reject("unknown window op")),
+            };
+            // No question before closing: the program itself asks about unsaved work.
+            ready(ToolCall::Window(op), false, summary)
+        }
+        "mic" => {
+            only(args, &["op"])?;
+            let (op, summary) = match text(args, "op", 10)? {
+                "mute" => (MicOp::Mute, "Mute the microphone"),
+                "unmute" => (MicOp::Unmute, "Unmute the microphone"),
+                "toggle" => (MicOp::Toggle, "Toggle the microphone"),
+                _ => return Err(reject("unknown microphone op")),
+            };
+            ready(ToolCall::Mic(op), false, summary)
+        }
+        "help" => {
+            only(args, &[])?;
+            ready(ToolCall::Help, false, "What can you say")
+        }
+        "media" => {
+            only(args, &["op", "seconds"])?;
+            if args.get("op").and_then(Value::as_str) == Some("seek") {
+                let seconds = args.get("seconds").and_then(Value::as_i64).filter(|s| *s != 0 && s.abs() <= MAX_SEEK_SEC).ok_or_else(|| reject("seconds must be -3600..3600 and not 0"))?;
+                return Ok(ready(ToolCall::MediaSeek { seconds: seconds as i32 }, false, format!("Wind {seconds} s")));
+            }
+            if args.contains_key("seconds") {
+                return Err(reject("only a seek takes seconds"));
+            }
             // T29.2: "play music" only ever starts; it is not the play/pause toggle.
             if args.get("op").and_then(Value::as_str) == Some("play") {
                 return Ok(ready(ToolCall::MediaPlay, false, "Media"));

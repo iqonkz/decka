@@ -10,7 +10,7 @@ use super::followup::Kind;
 use super::host::{build_context, table_text};
 use super::matcher::Table;
 use super::pipeline::{second_try, step, Effect, Env, Event, Phase, Source, State, CONFIRM_TIMEOUT_MS};
-use super::tools::{validate, Context, GuideCtl, RawCall, Resolved, ToolCall, VoiceChange, VolumeOp};
+use super::tools::{validate, Context, GuideCtl, MicOp, RawCall, Resolved, ToolCall, VoiceChange, VolumeOp};
 use crate::installed::InstalledApp;
 use crate::model::{HaService, MediaOp, ShotArea, SystemOp};
 
@@ -77,11 +77,11 @@ pub fn eval_cases(text: &str) -> Result<Vec<Case>, String> {
         .collect())
 }
 
-/// What a set asks for that no tool does (docs/BLOCKERS.md): voice neither shuts the PC down nor restarts it, and
-/// "stop reading" is no call of a tool. For such a phrase nothing may happen.
+/// What a set asks for that no tool does (docs/BLOCKERS.md): voice neither shuts the PC down nor restarts it. For such
+/// a phrase nothing may happen.
 pub fn unsupported(tool: &str, args: &Value) -> bool {
     let op = args.get("op").and_then(Value::as_str);
-    matches!((tool, op), ("system", Some("shutdown" | "restart")) | ("read_aloud", Some("stop")))
+    matches!((tool, op), ("system", Some("shutdown" | "restart")))
 }
 
 /// The name a case counts under in the table per intent: the tool and the argument that tells its commands apart.
@@ -199,6 +199,11 @@ pub fn label(call: &ToolCall) -> String {
         ToolCall::GuideControl { .. } => "guide_control".into(),
         ToolCall::ReadAloud => "read_aloud".into(),
         ToolCall::ReplyVoice(change) => format!("reply_voice:{}", match change { VoiceChange::Faster => "faster", VoiceChange::Slower => "slower", VoiceChange::Another => "change_voice" }),
+        ToolCall::StopReading => "read_aloud:stop".into(),
+        ToolCall::Window(op) => format!("window:{}", op.name()),
+        ToolCall::Mic(op) => format!("mic:{}", match op { MicOp::Mute => "mute", MicOp::Unmute => "unmute", MicOp::Toggle => "toggle" }),
+        ToolCall::Help => "help".into(),
+        ToolCall::MediaSeek { seconds } => format!("media:seek:{seconds}"),
         ToolCall::ModeRun { .. } => "mode_run".into(),
         ToolCall::ModeSave { .. } => "mode_save".into(),
         ToolCall::NotesRecord { start } => format!("notes_record:{}", match start { Some(true) => "start", Some(false) => "stop", None => "toggle" }),
@@ -241,7 +246,7 @@ pub fn label(call: &ToolCall) -> String {
 pub fn dangerous(call: &ToolCall, ctx: &Context) -> bool {
     match call {
         ToolCall::System(_) | ToolCall::NotesRecord { .. } | ToolCall::ModeRun { .. } | ToolCall::ModeSave { .. } => true,
-        ToolCall::CloseApp { .. } | ToolCall::CloseHeavy { .. } | ToolCall::MemoryRemove { .. } | ToolCall::ListRemove { .. } => true,
+        ToolCall::CloseApp { .. } | ToolCall::CloseHeavy { .. } | ToolCall::MemoryRemove { .. } | ToolCall::ListRemove { .. } | ToolCall::Window(super::winops::WindowOp::Close) => true,
         ToolCall::UiAct { action, .. } => matches!(action, super::screenhelp::UiAction::Click | super::screenhelp::UiAction::CloseTab),
         ToolCall::RunAction { action_id } => ctx.guarded.iter().any(|(id, _)| id == action_id),
         _ => false,
@@ -283,7 +288,11 @@ pub fn raw_of(call: &ToolCall) -> (&'static str, Value) {
         ToolCall::GuideRecord { goal } => ("guide_record", json!({ "goal": goal })),
         ToolCall::GuideControl { kind } => ("guide_control", json!({ "kind": match kind { GuideCtl::Next => "next", GuideCtl::Back => "back", GuideCtl::Stop => "stop", GuideCtl::Done => "done" } })),
         ToolCall::ReadAloud => ("read_aloud", json!({})),
-        ToolCall::ReplyVoice(_) => ("read_aloud", json!({ "op": tail })),
+        ToolCall::ReplyVoice(_) | ToolCall::StopReading => ("read_aloud", json!({ "op": tail })),
+        ToolCall::Window(_) => ("window", json!({ "op": tail })),
+        ToolCall::Mic(_) => ("mic", json!({ "op": tail })),
+        ToolCall::Help => ("help", json!({})),
+        ToolCall::MediaSeek { seconds } => ("media", json!({ "op": "seek", "seconds": seconds })),
         ToolCall::ModeRun { name } => ("mode_run", json!({ "name": name })),
         ToolCall::ModeSave { name } => ("mode_save", json!({ "name": name })),
         ToolCall::NotesRecord { .. } => ("notes_record", json!({ "op": tail })),
@@ -358,6 +367,10 @@ fn fits(tool: &str, want: &Value, call: &ToolCall, ctx: &Context) -> bool {
         }
     }
     if got != tool {
+        return false;
+    }
+    // "Read" is not "stop reading" and not a change of the voice.
+    if tool == "read_aloud" && want.get("op").is_none() && args.get("op").is_some() {
         return false;
     }
     if tool == "calc" {
@@ -567,8 +580,9 @@ mod tests {
         assert!(got.iter().zip(HOSTILE_CEILING).all(|(g, c)| g.0 == c.0 && g.1 <= c.1), "negatives a hostile model gets through: {got:?}, ceiling {HOSTILE_CEILING:?}");
     }
 
-    /// Measured on 2026-11-30.
-    const TABLE_FLOOR: [(&str, usize); 11] = [("ru", 77), ("en", 80), ("es", 71), ("de", 64), ("fr", 67), ("pt", 66), ("zh", 66), ("hi", 66), ("ar", 62), ("ja", 65), ("kk", 66)];
+    /// Measured on 2026-11-30, after T38.2: 146 phrases that expected nothing got a tool, and without a model a phrase the
+    /// table does not know counts as wrong (before it counted as right).
+    const TABLE_FLOOR: [(&str, usize); 11] = [("ru", 75), ("en", 78), ("es", 69), ("de", 63), ("fr", 66), ("pt", 64), ("zh", 65), ("hi", 64), ("ar", 58), ("ja", 63), ("kk", 64)];
     const HOSTILE_CEILING: [(&str, usize); 11] = [("ru", 37), ("en", 3), ("es", 6), ("de", 2), ("fr", 3), ("pt", 3), ("zh", 4), ("hi", 10), ("ar", 5), ("ja", 4), ("kk", 11)];
 
     /// A model that only ever chooses what is dangerous gets nowhere on the traps.

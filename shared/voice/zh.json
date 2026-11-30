@@ -47,7 +47,7 @@
   "seek_words": ["快进", "快退", "倒带", "秒", "分钟"],
   "model_examples": [
     ["把屏幕亮度调低", "ask", {"question": "把屏幕亮度调低"}],
-    ["把这个窗口最大化", "ask", {"question": "把这个窗口最大化"}],
+    ["让这个窗口铺满屏幕", "window", {"op": "maximize"}],
     ["把电池加到购物清单", "list_add", {"list": "购物清单", "item": "电池"}],
     ["跳到浏览器 chrome", "switch_app", {"name": "Google Chrome"}],
     ["上 youtube 网站", "open_site", {"domain": "youtube.com"}],
@@ -62,7 +62,9 @@
     ["这个窗口在哪个屏幕上", "which_monitor", {}],
     ["我今天有什么会议", "calendar", {"when": "today"}],
     ["这个窗口里为什么编译失败", "screen_ask", {"question": "这个窗口里为什么编译失败"}],
-    ["把歌曲快进一分钟", "ask", {"question": "把歌曲快进一分钟"}]
+    ["这首歌往后跳一分钟", "media", {"op": "seek", "seconds": 60}],
+    ["别让别人听到我说话", "mic", {"op": "mute"}],
+    ["说说你能听懂哪些指令", "help", {}]
   ],
   "negated_orders": ["不要记住", "别记住"],
   "power_phrases": ["关机", "关闭电脑", "重启电脑", "重新启动"],
@@ -998,6 +1000,166 @@
         "音量设为百分之 {n}",
         "声音调成 {n}",
         "把音量调到 {n}"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 10
+      },
+      "patterns": [
+        "快进",
+        "往前快进",
+        "歌曲快进"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -10
+      },
+      "patterns": [
+        "快退",
+        "倒带",
+        "往回倒一点",
+        "歌曲快退"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 60
+      },
+      "patterns": [
+        "快进一分钟",
+        "快进{n}分钟",
+        "往前快进{n}分钟"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -60
+      },
+      "patterns": [
+        "快退一分钟",
+        "倒退一分钟",
+        "快退{n}分钟",
+        "倒退{n}分钟"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 1
+      },
+      "patterns": [
+        "快进{n}秒",
+        "往前快进{n}秒"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -1
+      },
+      "patterns": [
+        "快退{n}秒",
+        "倒退{n}秒",
+        "往回倒{n}秒"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "maximize"
+      },
+      "patterns": [
+        "最大化窗口",
+        "把窗口最大化",
+        "窗口全屏",
+        "放大这个窗口"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "minimize"
+      },
+      "patterns": [
+        "最小化窗口",
+        "把窗口最小化",
+        "最小化这个窗口"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "close"
+      },
+      "patterns": [
+        "关闭窗口",
+        "关掉这个窗口",
+        "把窗口关掉"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "mute"
+      },
+      "patterns": [
+        "关闭麦克风",
+        "麦克风静音",
+        "关掉麦克风"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "unmute"
+      },
+      "patterns": [
+        "打开麦克风",
+        "开启麦克风",
+        "取消麦克风静音"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "toggle"
+      },
+      "patterns": [
+        "切换麦克风"
+      ]
+    },
+    {
+      "tool": "help",
+      "args": {},
+      "patterns": [
+        "你会做什么",
+        "你能做什么",
+        "我可以说什么",
+        "显示语音命令"
+      ]
+    },
+    {
+      "tool": "read_aloud",
+      "args": {
+        "op": "stop"
+      },
+      "patterns": [
+        "别读了",
+        "停止朗读",
+        "不要再念了",
+        "停止阅读"
       ]
     }
   ],

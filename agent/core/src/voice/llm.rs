@@ -69,7 +69,13 @@ fn args_schema(tool: &str, ctx: &Context) -> Value {
         }
         "open_app" | "switch_app" | "close_app" | "go_page" => obj(json!({ "name": s }), &["name"]),
         "volume" => obj(json!({ "op": { "enum": ["up", "down", "mute", "set"] }, "value": { "type": "integer", "minimum": 0, "maximum": 100 } }), &["op"]),
-        "media" => obj(json!({ "op": { "enum": ["play", "play_pause", "next", "prev", "shuffle", "repeat"] } }), &["op"]),
+        "media" => obj(
+            json!({ "op": { "enum": ["play", "play_pause", "next", "prev", "shuffle", "repeat", "seek"] }, "seconds": { "type": "integer", "minimum": -super::tools::MAX_SEEK_SEC, "maximum": super::tools::MAX_SEEK_SEC } }),
+            &["op"],
+        ),
+        "window" => obj(json!({ "op": { "enum": ["maximize", "minimize", "close"] } }), &["op"]),
+        "mic" => obj(json!({ "op": { "enum": ["mute", "unmute", "toggle"] } }), &["op"]),
+        "read_aloud" => obj(json!({ "op": { "enum": ["faster", "slower", "change_voice", "stop"] } }), &[]),
         "web_search" => obj(json!({ "query": { "type": "string", "minLength": 1, "maxLength": MAX_QUERY }, "site": { "enum": ["web", "youtube", "maps"] } }), &["query", "site"]),
         "open_site" => obj(json!({ "domain": { "type": "string", "minLength": 3, "maxLength": 253 } }), &["domain"]),
         "type_text" => obj(json!({ "text": { "type": "string", "minLength": 1, "maxLength": MAX_TEXT } }), &["text"]),
@@ -118,7 +124,7 @@ fn args_schema(tool: &str, ctx: &Context) -> Value {
             obj(json!({ "entity": { "enum": ids }, "service": { "enum": ["turn_on", "turn_off", "toggle", "scene"] } }), &["entity", "service"])
         }
         "mode_run" | "mode_save" => obj(json!({ "name": { "type": "string", "minLength": 1, "maxLength": 60 } }), &["name"]),
-        // window_other_monitor, which_monitor, dictate, read_aloud
+        // window_other_monitor, which_monitor, dictate, help
         _ => obj(json!({}), &[]),
     }
 }
@@ -298,16 +304,19 @@ pub fn context_text(ctx: &Context) -> String {
 const INSTRUCTIONS: &str = "You control a Windows PC by voice. The user's phrase was recognised from speech and may contain mistakes. \
 Choose exactly one tool that does what the user wants done and fill in its arguments. Decide by the whole meaning, not by one word.\n\
 A question (what, why, how, что такое, как) never runs a command, even if it names one: it is ask, unless a line below fits it exactly.\n\
-Dangerous tools - system, notes_record, mode_run, ui_act, close_app, list_remove, memory_remove - ONLY when the phrase orders exactly that.\n\
-No tool for it (the microphone, brightness, Wi-Fi, Bluetooth, maximizing a window, winding a track, shutting down or restarting the PC, blocking notifications or calls, closing a menu or a hint) -> ask(question) with the phrase; never a tool that only sounds alike.\n\
+Dangerous tools - system, notes_record, mode_run, ui_act, close_app, window close, list_remove, memory_remove - ONLY when the phrase orders exactly that.\n\
+No tool for it (brightness, Wi-Fi, Bluetooth, shutting down or restarting the PC, blocking notifications or calls, closing a menu or a hint) -> ask(question) with the phrase; never a tool that only sounds alike.\n\
 Tools:\n\
 - window_other_monitor(): the phrase moves a window to another monitor or screen (перекинь, перенеси, перемести окно на монитор / экран); it presses nothing.\n\
 - ha(entity, service turn_on|turn_off|toggle|scene): every light or lamp (свет, лампа, люстра) and other device under Home devices: turn_on включи / зажги, turn_off выключи / погаси / потуши.\n\
-- read_aloud(): reads the selected text aloud (\"прочти это вслух\", \"озвучь на колонках\"); it is not media.\n\
+- read_aloud(op): without op reads the selected text aloud (\"прочти это вслух\", \"озвучь на колонках\"); stop = stop reading (\"хватит читать\"); faster, slower, change_voice = the reading voice; it is not media.\n\
+- window(op maximize|minimize|close): ONE window in front (\"разверни окно\", \"сверни это окно\", \"закрой окно\"); all windows = show_desktop; a program called by its name = close_app.\n\
+- mic(op mute|unmute|toggle): the microphone of the PC (\"выключи микрофон\").\n\
+- help(): what the user can say, what you can do (\"что ты умеешь\").\n\
 - show_desktop(): minimizes all windows (\"сверни всё\", \"убери окна с экрана\").\n\
 - which_monitor(): which monitor is this.\n\
 - volume(op up|down|mute|set, value 0-100 only for set): loudness of the PC; mute = sound off.\n\
-- media(op): play = resume paused music (\"верни музыку\"; not when a song must start over); play_pause = pause or stop it (\"хватит музыки\", \"выруби музыку\"); next = next track; prev = previous track, also this song again from its beginning (\"сначала\", \"с самого начала\" = prev, never next); shuffle; repeat.\n\
+- media(op): play = resume paused music (\"верни музыку\"; not when a song must start over); play_pause = pause or stop it (\"хватит музыки\", \"выруби музыку\"); next = next track; prev = previous track, also this song again from its beginning (\"сначала\", \"с самого начала\" = prev, never next); shuffle; repeat; seek with seconds = wind the track inside it (+ forward, - back; \"на минуту вперёд\" = 60, no number = 10).\n\
 - lyrics_window(show true|false): ONLY for the words of a song (\"текст песни\", \"слова песни\").\n\
 - open_app(name), switch_app(name), close_app(name): programs.\n\
 - press_button(label): a button named in Buttons; run_action(id): an action named in Actions; go_page(name): a page of the deck.\n\

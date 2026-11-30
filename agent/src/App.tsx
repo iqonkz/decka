@@ -9,6 +9,7 @@ import { useApplyWindowTheme, WINDOW_THEME_EVENT } from "./windowTheme";
 import ToastContainer from "./ui/Toast";
 import UpdateBanner from "./tabs/UpdateBanner";
 import { useUpdates } from "./updates";
+import { showVoiceCommands } from "./tabs/showVoiceCommands";
 import FirstRun, { wizardDone } from "./tabs/FirstRun";
 import { isMoreSection, type MoreSection } from "./tabs/moreSections";
 import Sidebar from "./ui/Sidebar";
@@ -42,6 +43,9 @@ export function resolveTarget(target: string): { tab: TabId; section?: MoreSecti
       return { tab: "phone" };
     case "appearance":
       return { tab: "look" };
+    // T38.2: the list of what can be said, on the voice page.
+    case "voice-commands":
+      return { tab: "more", section: "voice" };
     default:
       return isMoreSection(name) ? { tab: "more", section: name } : null;
   }
@@ -77,6 +81,7 @@ export default function App() {
     setTab(r.tab);
     if (r.section) setSection(r.section);
     requestCatalogItem(target);
+    if (target === "voice-commands") showVoiceCommands();
   }, []);
   // A window that was created for a target finds it in its address (`?go=`).
   useEffect(() => {

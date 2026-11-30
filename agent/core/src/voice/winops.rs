@@ -3,6 +3,35 @@
 //! The decisions (which monitor is next, where the window goes, which windows belong to a program, the text of a timer)
 //! are pure functions with tests; the `win` module is the thin layer over the Win32 calls.
 
+/// T38.2: what is done to the window in focus.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WindowOp {
+    Maximize,
+    Minimize,
+    Close,
+}
+
+impl WindowOp {
+    pub fn name(self) -> &'static str {
+        match self {
+            WindowOp::Maximize => "maximize",
+            WindowOp::Minimize => "minimize",
+            WindowOp::Close => "close",
+        }
+    }
+}
+
+pub const NO_WINDOW: &str = "There is no active window";
+/// T38.2: why a track was not wound.
+pub const NO_SEEK: &str = "The player cannot wind the track";
+pub const NO_PLAYER: &str = "No player to wind";
+
+/// The windows of the desktop and of the taskbar: they are never maximized, minimized or asked to close by voice
+/// (closing the desktop opens the "shut down" dialog of Windows).
+pub fn is_shell_window(class: &str) -> bool {
+    matches!(class, "Progman" | "WorkerW" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd")
+}
+
 /// A rectangle in screen coordinates (`right` and `bottom` are exclusive, as in Win32).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
@@ -99,7 +128,7 @@ pub fn volume_text(percent: u8) -> String {
 }
 
 #[cfg(windows)]
-pub use win::{close_app, move_to_other_monitor, switch_app, which_monitor};
+pub use win::{close_app, move_to_other_monitor, switch_app, which_monitor, window_op};
 
 /// The pause between two typed characters.
 #[cfg(windows)]
@@ -134,12 +163,15 @@ mod other {
     pub fn which_monitor() -> Result<String, String> {
         Err(NO.into())
     }
+    pub fn window_op(_: super::WindowOp) -> Result<(), String> {
+        Err(NO.into())
+    }
     pub fn type_text(_: &str) -> Result<(), String> {
         Err(NO.into())
     }
 }
 #[cfg(not(windows))]
-pub use other::{close_app, move_to_other_monitor, switch_app, type_text, which_monitor};
+pub use other::{close_app, move_to_other_monitor, switch_app, type_text, which_monitor, window_op};
 
 #[cfg(windows)]
 mod win {
@@ -150,8 +182,8 @@ mod win {
         AttachThreadInput, GetCurrentThreadId, OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
     };
     use windows::Win32::UI::WindowsAndMessaging::{
-        GetForegroundWindow, GetWindowRect, GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, PostMessageW,
-        SetForegroundWindow, SetWindowPos, ShowWindow, SWP_NOACTIVATE, SWP_NOZORDER, SW_MAXIMIZE, SW_RESTORE, WM_CLOSE,
+        GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, PostMessageW,
+        SetForegroundWindow, SetWindowPos, ShowWindow, SWP_NOACTIVATE, SWP_NOZORDER, SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE, WM_CLOSE,
     };
 
     use super::{monitor_of, monitor_text, move_window, next_monitor, order_monitors, same_program, Rect};
@@ -256,6 +288,29 @@ mod win {
         let areas = order_monitors(list.iter().map(|(_, r)| rect(*r)).collect());
         // The same order for the handles: look each area up.
         areas.into_iter().filter_map(|a| list.iter().find(|(_, r)| rect(*r) == a).map(|(h, _)| (*h, a))).collect()
+    }
+
+    /// T38.2: maximizes, minimizes or asks to close (`WM_CLOSE`) the window in focus.
+    pub fn window_op(op: super::WindowOp) -> Result<(), String> {
+        // SAFETY: plain calls on the foreground window handle; `class` outlives the call that fills it.
+        unsafe {
+            let hwnd = GetForegroundWindow();
+            let mut class = [0u16; 64];
+            let len = if hwnd.0.is_null() { 0 } else { GetClassNameW(hwnd, &mut class).max(0) as usize };
+            if hwnd.0.is_null() || super::is_shell_window(&String::from_utf16_lossy(&class[..len])) {
+                return Err(super::NO_WINDOW.into());
+            }
+            match op {
+                super::WindowOp::Maximize => {
+                    let _ = ShowWindow(hwnd, SW_MAXIMIZE);
+                }
+                super::WindowOp::Minimize => {
+                    let _ = ShowWindow(hwnd, SW_MINIMIZE);
+                }
+                super::WindowOp::Close => PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0)).map_err(|e| e.message())?,
+            }
+        }
+        Ok(())
     }
 
     /// The active window, its rectangle and the index of its monitor.

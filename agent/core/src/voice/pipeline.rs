@@ -116,9 +116,12 @@ pub fn understood(v: &Validated) -> ConfirmInfo {
         ToolCall::TypeText { .. } | ToolCall::PasteText { .. } | ToolCall::Dictate => plain("voice.did.type"),
         ToolCall::Volume(_) => plain("voice.did.volume"),
         ToolCall::ShowDesktop => plain("voice.did.desktop"),
-        ToolCall::Media(_) | ToolCall::MediaPlay => plain("voice.did.media"),
+        ToolCall::Media(_) | ToolCall::MediaPlay | ToolCall::MediaSeek { .. } => plain("voice.did.media"),
+        ToolCall::Window(_) => plain("voice.did.window"),
+        ToolCall::Mic(_) => plain("voice.did.mic"),
+        ToolCall::Help => plain("voice.did.question"),
         ToolCall::FindOnScreen { .. } | ToolCall::UiAct { .. } | ToolCall::ReadAloud => plain("voice.did.screen"),
-        ToolCall::ReplyVoice(_) => plain("voice.did.speech"),
+        ToolCall::ReplyVoice(_) | ToolCall::StopReading => plain("voice.did.speech"),
         ToolCall::Guide { .. } | ToolCall::GuideRecord { .. } | ToolCall::GuideControl { .. } => plain("voice.did.guide"),
         ToolCall::Ask { .. } | ToolCall::Calc { .. } | ToolCall::Status { .. } | ToolCall::Calendar { .. } => plain("voice.did.question"),
         ToolCall::TextTransform { .. } | ToolCall::ReplyAction { .. } => plain("voice.did.text"),
@@ -155,6 +158,9 @@ pub(crate) fn executor_key(text: &str) -> Option<&'static str> {
         crate::voice::heavy::NOT_RUNNING => Some("voice.reply.close_not_running"),
         crate::voice::heavy::NOT_CLOSED => Some("voice.reply.close_failed"),
         crate::notes::NO_DISK => Some("voice.reply.note_no_disk"),
+        crate::voice::winops::NO_SEEK => Some("voice.reply.no_seek"),
+        crate::voice::winops::NO_PLAYER => Some("voice.reply.no_player"),
+        msg::NO_MIC => Some(key::NO_MIC),
         msg::SELECT_FIRST => Some(key::SELECT_FIRST),
         msg::TOO_LONG => Some(key::TOO_LONG),
         msg::NO_CONTEXT => Some(key::NO_CONTEXT),
@@ -679,6 +685,11 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                         s.phase = Phase::Thinking;
                         return (s, vec![Effect::AskLlm(text)]);
                     }
+                    // T38.2: an action of the user with this very name is meant, not the built-in command.
+                    let built_in = matches!(intent.tool.as_str(), "mic" | "window" | "help") || intent.args.get("op").and_then(|v| v.as_str()) == Some("seek");
+                    if let Some(own) = super::guard::named(&text, env.ctx, env.table).filter(|c| built_in && c.tool == "run_action") {
+                        return resolve(s, &own, now_ms, env, false);
+                    }
                     let raw = RawCall { tool: intent.tool, args: serde_json::Value::Object(intent.args) };
                     // A template can swallow a phrase meant for another tool ("open main page" is no program): the
                     // model gets the phrase before it is given up on.
@@ -734,7 +745,7 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
                 let resolved = validate(&raw, env.ctx);
                 // T36.4: a thing no tool does is not done by a tool that sounds like it, and a second try would only
                 // find the next one.
-                if matches!(resolved, Resolved::Ready(_)) && s.heard.as_deref().is_some_and(|heard| env.table.misfit(&raw.tool, heard)) {
+                if matches!(resolved, Resolved::Ready(_)) && s.heard.as_deref().is_some_and(|heard| env.table.misfit(&raw.tool, &raw.args, heard)) {
                     return finish_key(s, Phase::Failed(msg::DIDNT_GET.into()), ReplyKey::plain(key::DIDNT_GET));
                 }
                 if let (Resolved::Ready(v), Some(heard)) = (&resolved, s.heard.clone()) {

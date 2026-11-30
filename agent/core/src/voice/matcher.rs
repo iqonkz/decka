@@ -369,8 +369,15 @@ fn match_pieces(pieces: &[Piece], toks: &[String]) -> Option<Vec<(String, Vec<St
 }
 
 /// Commands of the tables that do harm or are hard to take back when nobody asked for them (T36.4).
-fn is_dangerous_hit(tool: &str, _args: &Map<String, Value>) -> bool {
-    matches!(tool, "system" | "close_app" | "notes_record" | "mode_run" | "mode_save" | "memory_remove" | "list_remove")
+fn is_dangerous_hit(tool: &str, args: &Map<String, Value>) -> bool {
+    matches!(tool, "system" | "close_app" | "notes_record" | "mode_run" | "mode_save" | "memory_remove" | "list_remove") || tool == "window" && args.get("op").and_then(Value::as_str) == Some("close")
+}
+
+/// T38.2: commands that match only as they are written: a word apart is the opposite ("unmute" holds "mute") or
+/// another command ("minimize all windows" holds "minimize window").
+fn is_exact_only(tool: &str, args: &Map<String, Value>) -> bool {
+    let op = args.get("op").and_then(Value::as_str);
+    matches!(tool, "mic" | "window" | "help") || matches!((tool, op), ("media", Some("seek")) | ("read_aloud", Some("stop")))
 }
 
 /// Last words of a spoken web address.
@@ -441,6 +448,7 @@ fn arg_name(tool: &str, slot: &str) -> &'static str {
     match (slot, tool) {
         ("n", "volume") => "value",
         ("n", "remind") => "inMinutes",
+        ("n", "media") => "seconds",
         ("text", "screen_ask") => "question",
         ("text", _) => "text",
         ("item", _) => "item",
@@ -575,6 +583,10 @@ impl Table {
             } else if name == "time" {
                 // "at 9:30" needs the clock to know the day: the model resolves it, not this table.
                 return None;
+            } else if name == "seconds" {
+                // T38.2: the template says the unit and the direction (`-60`: minutes back), the slot how many.
+                let unit = base.get("seconds").and_then(Value::as_i64).unwrap_or(1);
+                args.insert(name.into(), json!(i64::from(toks.first()?.parse::<u32>().ok()?).checked_mul(unit)?));
             } else if name == "minutes" || name == "value" || name == "inMinutes" {
                 args.insert(name.into(), json!(toks.first()?.parse::<u32>().ok()?));
             } else {
@@ -595,12 +607,13 @@ impl Table {
 
     /// A call of the model that only sounds like what was asked, for a thing no tool does: the loudness for the
     /// microphone, another track for winding this one, anything at all for shutting the PC down (T36.4).
-    pub fn misfit(&self, tool: &str, phrase: &str) -> bool {
+    pub fn misfit(&self, tool: &str, args: &Value, phrase: &str) -> bool {
         let power = Table::has(&self.power_phrases, phrase) && !matches!(tool, "run_action" | "press_button" | "ask" | "remind" | "timer" | "web_search" | "text_transform" | "type_text" | "memory_add" | "list_add");
+        let seek = args.get("op").and_then(Value::as_str) == Some("seek");
         power
             || match tool {
                 "volume" | "reply_action" | "ui_act" | "read_aloud" => Table::has(&self.microphone_words, phrase) || tool == "volume" && Table::has(&self.seek_words, phrase),
-                "media" => Table::has(&self.seek_words, phrase) || Table::has(&self.microphone_words, phrase),
+                "media" => Table::has(&self.seek_words, phrase) && !seek || Table::has(&self.microphone_words, phrase),
                 _ => false,
             }
     }
@@ -642,13 +655,20 @@ impl Table {
         list.iter().any(|h| toks.windows(h.len()).any(|w| w == h.as_slice()))
     }
 
+    fn asks_for_desktop(&self, phrase: &str) -> bool {
+        let (all, bare) = (tokens(phrase), self.without_fillers(phrase).map(|b| tokens(&b)));
+        self.desktop_phrases.iter().any(|d| *d == all || bare.as_ref() == Some(d))
+    }
+
     /// A hit that does something dangerous counts only in a phrase that neither negates nor asks.
     fn careful(&self, found: Match, phrase: &str) -> Match {
         match &found {
             Match::Hit(i) if is_dangerous_hit(&i.tool, &i.args) && self.hedged(phrase) => Match::None,
             // T36.4: "mute the microphone" is not the loudness, and "wind forward a minute" is not the next track.
+            // T38.2: "alle Fenster minimieren" holds "Fenster minimieren": what asks for the desktop is not one window.
+            Match::Hit(i) if i.tool == "window" && self.asks_for_desktop(phrase) => Match::None,
             Match::Hit(i) if i.tool == "volume" && Table::has(&self.microphone_words, phrase) => Match::None,
-            Match::Hit(i) if i.tool == "media" && Table::has(&self.seek_words, phrase) => Match::None,
+            Match::Hit(i) if i.tool == "media" && i.args.get("op").and_then(Value::as_str) != Some("seek") && Table::has(&self.seek_words, phrase) => Match::None,
             // "Explain why the sky is blue" is a question for the model, not work on the selected text.
             Match::Hit(i) if i.tool == "text_transform" && self.hedged(phrase) => Match::None,
             _ => found,
@@ -716,7 +736,7 @@ impl Table {
             // T36.1: "how much time does it take to ..." is no question about the clock: these match as written only.
             let (tool, args) = &self.intents[c.intent];
             // "Describe my screen" is no screenshot, and the Kazakh "switch off" is a letter away from "copy".
-            if matches!(tool.as_str(), "screenshot" | "reply_action") || tool == "status" && matches!(args.get("topic").and_then(Value::as_str), Some("time" | "date")) {
+            if is_exact_only(tool, args) || matches!(tool.as_str(), "screenshot" | "reply_action") || tool == "status" && matches!(args.get("topic").and_then(Value::as_str), Some("time" | "date")) {
                 continue;
             }
             if toks.len() > lit.len() + MAX_EXTRA {
@@ -772,7 +792,7 @@ impl Table {
                         }
                     }
                 }
-                [Piece::Lit(words)] if SOFT_TOOLS.contains(&tool) && toks.len().abs_diff(words.len()) <= 1 => {
+                [Piece::Lit(words)] if SOFT_TOOLS.contains(&tool) && !is_exact_only(tool, &self.intents[c.intent].1) && toks.len().abs_diff(words.len()) <= 1 => {
                     let said = sound(words);
                     let d = distance(&sound(&toks), &said);
                     if d <= allowed(said.len()) {
@@ -799,7 +819,7 @@ impl Table {
             .iter()
             .flat_map(|tool| {
                 // Of the work on a text only the translation is frequent enough to be named.
-                let frequent = move |(t, args): &(String, Map<String, Value>)| t == tool && (t != "text_transform" || args.get("op").and_then(Value::as_str) == Some("translate"));
+                let frequent = move |(t, args): &(String, Map<String, Value>)| t == tool && !is_exact_only(t, args) && (t != "text_transform" || args.get("op").and_then(Value::as_str) == Some("translate"));
                 (0..self.intents.len()).filter(move |i| frequent(&self.intents[*i])).map(|i| {
                     self.patterns
                         .iter()

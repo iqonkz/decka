@@ -1,5 +1,6 @@
 use super::ActionRunner;
 use crate::model::Action;
+use crate::voice::winops::WindowOp;
 
 /// Real executor for Windows. On other platforms every action fails with "unsupported platform".
 ///
@@ -87,6 +88,19 @@ impl WindowsRunner {
 
 #[cfg(windows)]
 impl ActionRunner for WindowsRunner {
+    fn window(&self, op: WindowOp) -> Result<(), String> {
+        crate::voice::winops::window_op(op)
+    }
+
+    fn seek(&self, seconds: i32) -> Result<(), String> {
+        use crate::media_control::SessionOutcome;
+        match crate::media_control::seek_by(seconds) {
+            SessionOutcome::Done => Ok(()),
+            SessionOutcome::NoSession => Err(crate::voice::winops::NO_PLAYER.to_string()),
+            SessionOutcome::Refused | SessionOutcome::Error => Err(crate::voice::winops::NO_SEEK.to_string()),
+        }
+    }
+
     fn run(&self, _id: &str, action: &Action) -> Result<(), String> {
         use super::{keys, process};
         match action {
@@ -138,6 +152,14 @@ impl WindowsRunner {
 #[cfg(not(windows))]
 impl ActionRunner for WindowsRunner {
     fn run(&self, _id: &str, _action: &Action) -> Result<(), String> {
+        Err("unsupported platform".to_string())
+    }
+
+    fn window(&self, _op: WindowOp) -> Result<(), String> {
+        Err("unsupported platform".to_string())
+    }
+
+    fn seek(&self, _seconds: i32) -> Result<(), String> {
         Err("unsupported platform".to_string())
     }
 }

@@ -56,7 +56,7 @@
   "seek_words": ["rewind", "skip ahead", "seek", "forward a", "back a", "seconds", "minute", "minutes"],
   "model_examples": [
     ["turn the screen brightness down", "ask", {"question": "turn the screen brightness down"}],
-    ["maximize this window", "ask", {"question": "maximize this window"}],
+    ["make that window as big as it gets", "window", {"op": "maximize"}],
     ["put batteries on the shopping list", "list_add", {"list": "shopping", "item": "batteries"}],
     ["jump over to chrome", "switch_app", {"name": "Google Chrome"}],
     ["bring up the youtube website", "open_site", {"domain": "youtube.com"}],
@@ -69,7 +69,9 @@
     ["which screen is this window on", "which_monitor", {}],
     ["what meetings do i have today", "calendar", {"when": "today"}],
     ["why did the build fail in this window", "screen_ask", {"question": "why did the build fail in this window"}],
-    ["wind the song forward a minute", "ask", {"question": "wind the song forward a minute"}]
+    ["jump a minute further in this song", "media", {"op": "seek", "seconds": 60}],
+    ["don't let anyone hear me", "mic", {"op": "mute"}],
+    ["which commands do you understand", "help", {}]
   ],
   "power_phrases": ["shut down", "shutdown", "turn off the computer", "turn off my computer", "turn off the pc", "power off", "restart the computer", "restart my computer", "restart the pc", "reboot"],
   "intents": [
@@ -1215,6 +1217,192 @@
         "repeat track",
         "turn off repeat",
         "turn on repeat"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 10
+      },
+      "patterns": [
+        "skip forward",
+        "skip ahead",
+        "wind forward",
+        "fast forward",
+        "seek forward"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -10
+      },
+      "patterns": [
+        "skip back",
+        "wind back",
+        "rewind",
+        "seek back",
+        "go back a bit in the song",
+        "rewind the track"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 60
+      },
+      "patterns": [
+        "forward a minute",
+        "skip ahead a minute",
+        "wind forward a minute",
+        "skip {n} minutes",
+        "forward {n} minutes",
+        "skip ahead {n} minutes"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -60
+      },
+      "patterns": [
+        "back a minute",
+        "rewind a minute",
+        "wind back a minute",
+        "back {n} minutes",
+        "rewind {n} minutes",
+        "skip back {n} minutes"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 1
+      },
+      "patterns": [
+        "forward {n} seconds",
+        "skip {n} seconds",
+        "skip ahead {n} seconds",
+        "skip forward {n} seconds",
+        "fast forward {n} seconds"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -1
+      },
+      "patterns": [
+        "back {n} seconds",
+        "rewind {n} seconds",
+        "skip back {n} seconds",
+        "go back {n} seconds"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "maximize"
+      },
+      "patterns": [
+        "maximize window",
+        "maximize the window",
+        "maximize this window",
+        "make this window full screen",
+        "full screen window"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "minimize"
+      },
+      "patterns": [
+        "minimize window",
+        "minimize the window",
+        "minimize this window",
+        "hide this window"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "close"
+      },
+      "patterns": [
+        "close window",
+        "close the window",
+        "close this window"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "mute"
+      },
+      "patterns": [
+        "mute microphone",
+        "mute the microphone",
+        "mute my mic",
+        "mute mic",
+        "turn off the microphone",
+        "turn off my mic",
+        "microphone off"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "unmute"
+      },
+      "patterns": [
+        "unmute microphone",
+        "unmute the microphone",
+        "unmute my mic",
+        "unmute mic",
+        "turn on the microphone",
+        "turn on my mic",
+        "microphone on"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "toggle"
+      },
+      "patterns": [
+        "toggle microphone",
+        "toggle mic",
+        "toggle my microphone"
+      ]
+    },
+    {
+      "tool": "help",
+      "args": {},
+      "patterns": [
+        "what can you do",
+        "what can i say",
+        "help me with commands",
+        "show voice commands",
+        "list of commands"
+      ]
+    },
+    {
+      "tool": "read_aloud",
+      "args": {
+        "op": "stop"
+      },
+      "patterns": [
+        "stop reading",
+        "stop reading aloud",
+        "quit reading",
+        "enough reading"
       ]
     }
   ],

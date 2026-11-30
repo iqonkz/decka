@@ -56,7 +56,7 @@
   "seek_words": ["retrocede", "segundos", "minuto", "minutos"],
   "model_examples": [
     ["diminui o brilho do monitor", "ask", {"question": "diminui o brilho do monitor"}],
-    ["maximiza esta janela", "ask", {"question": "maximiza esta janela"}],
+    ["deixa essa janela bem grande", "window", {"op": "maximize"}],
     ["coloca pilhas na lista de compras", "list_add", {"list": "compras", "item": "pilhas"}],
     ["pula para o chrome", "switch_app", {"name": "Google Chrome"}],
     ["entra no site do youtube", "open_site", {"domain": "youtube.com"}],
@@ -71,7 +71,9 @@
     ["em que tela está esta janela", "which_monitor", {}],
     ["que reuniões tenho hoje", "calendar", {"when": "today"}],
     ["por que a compilação falhou nesta janela", "screen_ask", {"question": "por que a compilação falhou nesta janela"}],
-    ["avança a música um minuto", "ask", {"question": "avança a música um minuto"}]
+    ["pula um minuto para frente na música", "media", {"op": "seek", "seconds": 60}],
+    ["não deixa ninguém me ouvir", "mic", {"op": "mute"}],
+    ["me diga quais ordens você entende", "help", {}]
   ],
   "power_phrases": ["desliga o computador", "desliga o pc", "desligue o computador", "reinicia o computador", "reinicia o pc", "reiniciar o computador"],
   "intents": [
@@ -1025,6 +1027,169 @@
         "move a janela para o outro monitor",
         "joga na segunda tela",
         "mover janela para o outro monitor"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 10
+      },
+      "patterns": [
+        "avança a música",
+        "avance a faixa",
+        "adianta a música",
+        "avança um pouco a música"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -10
+      },
+      "patterns": [
+        "volta a música",
+        "retrocede a faixa",
+        "rebobina a música",
+        "volta um pouco a música"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 60
+      },
+      "patterns": [
+        "avança um minuto",
+        "adianta um minuto",
+        "avança {n} minutos",
+        "adianta {n} minutos"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -60
+      },
+      "patterns": [
+        "volta um minuto",
+        "retrocede um minuto",
+        "volta {n} minutos",
+        "retrocede {n} minutos"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": 1
+      },
+      "patterns": [
+        "avança {n} segundos",
+        "adianta {n} segundos"
+      ]
+    },
+    {
+      "tool": "media",
+      "args": {
+        "op": "seek",
+        "seconds": -1
+      },
+      "patterns": [
+        "volta {n} segundos",
+        "retrocede {n} segundos"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "maximize"
+      },
+      "patterns": [
+        "maximiza a janela",
+        "maximiza esta janela",
+        "maximizar janela",
+        "janela em tela cheia"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "minimize"
+      },
+      "patterns": [
+        "minimiza a janela",
+        "minimiza esta janela",
+        "minimizar janela"
+      ]
+    },
+    {
+      "tool": "window",
+      "args": {
+        "op": "close"
+      },
+      "patterns": [
+        "fecha a janela",
+        "feche esta janela",
+        "fechar janela"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "mute"
+      },
+      "patterns": [
+        "desliga o microfone",
+        "desative o microfone",
+        "silencia o microfone",
+        "microfone desligado"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "unmute"
+      },
+      "patterns": [
+        "liga o microfone",
+        "ative o microfone",
+        "reative o microfone"
+      ]
+    },
+    {
+      "tool": "mic",
+      "args": {
+        "op": "toggle"
+      },
+      "patterns": [
+        "alterna o microfone",
+        "alternar microfone"
+      ]
+    },
+    {
+      "tool": "help",
+      "args": {},
+      "patterns": [
+        "o que você sabe fazer",
+        "o que posso dizer",
+        "mostra os comandos",
+        "quais são os comandos"
+      ]
+    },
+    {
+      "tool": "read_aloud",
+      "args": {
+        "op": "stop"
+      },
+      "patterns": [
+        "para de ler",
+        "pare a leitura",
+        "chega de ler",
+        "não leia mais"
       ]
     }
   ],

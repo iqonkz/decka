@@ -72,6 +72,10 @@ export const VALID_TOOLS = new Set([
   "memory_top",
   "ha",
   "guide_control",
+  // M38: the window in focus, the microphone, "what can you do".
+  "window",
+  "mic",
+  "help",
 ]);
 
 // Accuracy targets per DATA_MODEL.md §12.8:
