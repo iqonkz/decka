@@ -4,6 +4,8 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.75.0 — 2026-11-30
+
 ### Added
 - **Several commands in one phrase** ("open Notepad and turn it up"), up to three, one after another; a command that fails stops the rest and Decka says what did not work. All 11 languages.
 - **Music in a program**: "play music in Spotify" opens it if needed and starts the music; "play <song> on Spotify" looks the song up and starts the first result.
