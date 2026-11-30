@@ -297,6 +297,21 @@ pub fn run() {
                 }
             }
 
+            // For checks of a test copy only (T38.4): the file `test-press` in its folder presses the voice hotkey once.
+            if std::env::var_os("DECKA_TEST_PRESS").is_some() {
+                if let Some(file) = std::env::var_os("DECKA_CONFIG_DIR").map(|d| std::path::PathBuf::from(d).join("test-press")) {
+                    let handle = app.handle().clone();
+                    std::thread::spawn(move || loop {
+                        std::thread::sleep(std::time::Duration::from_millis(200));
+                        if std::fs::remove_file(&file).is_ok() {
+                            if let Some(host) = handle.try_state::<decka_core::voice::host::Host>() {
+                                host.press();
+                            }
+                        }
+                    });
+                }
+            }
+
             // `--minimized` keeps the window hidden, except on the very first run.
             if !minimized || first_run {
                 tray::show_settings(app.handle());

@@ -57,6 +57,9 @@ pub struct VoiceStatus {
     pub hardware: HardwareInfo,
     pub model: ModelChoice,
     pub download_gb: f64,
+    /// T38.4: bytes still to download after a pause or a break: only while voice is off and a part is on the disk.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remaining_bytes: Option<u64>,
     pub hotkey: Vec<String>,
     pub keep_loaded: bool,
     /// Minutes without voice after which the model and the recognition leave the memory; 0 = never.
@@ -222,6 +225,22 @@ fn is_present(root: &Path, e: &ManifestEntry) -> bool {
     } else {
         std::fs::metadata(&t).map(|m| m.len() == e.size).unwrap_or(false)
     }
+}
+
+/// Where a file of the manifest is downloaded to; an archive is unpacked from there into `target_of`.
+fn download_file(root: &Path, e: &ManifestEntry) -> PathBuf {
+    root.join(if is_archive(e) { "downloads" } else { "models" }).join(url_file_name(&e.url))
+}
+
+/// T38.4: how many bytes of a file of the manifest are still to come: none when it is there, its size less what the
+/// partial download holds otherwise.
+fn left_of(root: &Path, e: &ManifestEntry) -> u64 {
+    if is_present(root, e) {
+        return 0;
+    }
+    let file = download_file(root, e);
+    let got = |p: &Path| std::fs::metadata(p).map(|m| m.len()).unwrap_or(0);
+    e.size.saturating_sub(got(&file).max(got(&super::download::part_path(&file))))
 }
 
 /// Finds `name` inside `dir` (archives may keep the executables in a sub-folder).
@@ -667,6 +686,7 @@ impl VoiceService {
         let installed = self.installed();
         let sup = self.inner.supervisor.state();
         let total: u64 = self.files().iter().map(|e| e.size).sum();
+        let remaining = if installed { total } else { self.files().iter().map(|e| left_of(&self.inner.root, e)).sum() };
         let light_stt = self.light_stt();
         let st = self.inner.state.lock().unwrap();
         let mut failure = None;
@@ -700,6 +720,7 @@ impl VoiceService {
             hardware: hw,
             model,
             download_gb: total as f64 / 1e9,
+            remaining_bytes: (state == VoiceState::Off && remaining > 0 && remaining < total).then_some(remaining),
             hotkey: st.settings.hotkey.clone(),
             keep_loaded: st.settings.keep_loaded,
             unload_after_min: st.settings.unload_after_min,
@@ -802,8 +823,7 @@ impl VoiceService {
                 finished += e.size;
                 continue;
             }
-            let dir = if is_archive(e) { "downloads" } else { "models" };
-            let dest = self.inner.root.join(dir).join(url_file_name(&e.url));
+            let dest = download_file(&self.inner.root, e);
             let me = self.clone();
             let last_emit = last_emit.clone();
             let base = finished;
@@ -1246,6 +1266,28 @@ mod tests {
         let s = svc.set(VoiceSetArgs { model: Some(ModelChoice::Light), ..Default::default() }).unwrap();
         assert_eq!(s.model, ModelChoice::Light);
         assert!(s.download_gb < before);
+    }
+
+    /// T38.4: after a pause the status says what is left; with nothing on the disk, or everything, it says nothing.
+    #[tokio::test]
+    async fn the_rest_of_a_paused_download_is_counted() {
+        let dir = tempfile::tempdir().unwrap();
+        let (svc, _) = service(dir.path(), hw(None, 16.0));
+        assert_eq!(svc.status().remaining_bytes, None);
+        assert!(serde_json::to_value(svc.status()).unwrap().get("remainingBytes").is_none());
+        let root = dir.path().join("ai");
+        // 1 + 2 + 4 + 3 bytes of test data: the first runtime is unpacked, the second archive is half there, the model
+        // is partly there.
+        let files: Vec<ManifestEntry> = svc.files().into_iter().cloned().collect();
+        std::fs::create_dir_all(target_of(&root, &files[0])).unwrap();
+        for (e, bytes) in [(&files[1], 2), (&files[2], 3)] {
+            let dest = download_file(&root, e);
+            std::fs::create_dir_all(dest.parent().unwrap()).unwrap();
+            std::fs::write(super::super::download::part_path(&dest), vec![0u8; bytes]).unwrap();
+        }
+        let s = svc.status();
+        assert_eq!((s.state, s.remaining_bytes), (VoiceState::Off, Some(1 + 3)));
+        assert_eq!(serde_json::to_value(&s).unwrap()["remainingBytes"], 4);
     }
 
     #[tokio::test]

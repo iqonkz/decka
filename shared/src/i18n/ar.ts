@@ -1634,6 +1634,7 @@ export const ar: Dictionary = {
   "voice.reply.help": "يمكنك فتح البرامج وتغيير الصوت وضبط المؤقتات وطرح الأسئلة. القائمة الكاملة على الشاشة",
   "voice.reply.no_seek": "لا يستطيع هذا المشغل تقديم المقطع",
   "voice.reply.no_player": "لا يوجد شيء قيد التشغيل لتقديمه",
+  "m38.continue_download": "متابعة (المتبقي {size} غيغابايت)",
   "m38.cmd_seek": "قدّم 30 ثانية",
   "m38.cmd_window_max": "كبّر النافذة",
   "m38.cmd_window_close": "أغلق النافذة",

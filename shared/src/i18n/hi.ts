@@ -1590,6 +1590,7 @@ export const hi: Dictionary = {
   "voice.reply.help": "आप प्रोग्राम खोल सकते हैं, आवाज़ बदल सकते हैं, टाइमर लगा सकते हैं और सवाल पूछ सकते हैं। पूरी सूची स्क्रीन पर है",
   "voice.reply.no_seek": "यह प्लेयर ट्रैक आगे-पीछे नहीं कर सकता",
   "voice.reply.no_player": "आगे करने के लिए कुछ नहीं चल रहा",
+  "m38.continue_download": "जारी रखें ({size} GB बाकी)",
   "m38.cmd_seek": "30 सेकंड आगे करो",
   "m38.cmd_window_max": "विंडो बड़ी करो",
   "m38.cmd_window_close": "विंडो बंद करो",

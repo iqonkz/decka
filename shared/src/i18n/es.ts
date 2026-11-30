@@ -1590,6 +1590,7 @@ export const es: Dictionary = {
   "voice.reply.help": "Puedes abrir programas, cambiar el sonido, poner temporizadores y hacer preguntas. La lista completa está en la pantalla",
   "voice.reply.no_seek": "Este reproductor no puede adelantar la pista",
   "voice.reply.no_player": "No hay nada sonando para adelantar",
+  "m38.continue_download": "Continuar (quedan {size} GB)",
   "m38.cmd_seek": "Adelanta 30 segundos",
   "m38.cmd_window_max": "Maximiza la ventana",
   "m38.cmd_window_close": "Cierra la ventana",

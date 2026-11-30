@@ -1590,6 +1590,7 @@ export const ja: Dictionary = {
   "voice.reply.help": "アプリを開く、音量を変える、タイマーをかける、質問するなどができます。一覧は画面にあります",
   "voice.reply.no_seek": "このプレーヤーは早送りできません",
   "voice.reply.no_player": "早送りできる再生がありません",
+  "m38.continue_download": "再開（残り {size} GB）",
   "m38.cmd_seek": "30秒早送りして",
   "m38.cmd_window_max": "ウィンドウを最大化して",
   "m38.cmd_window_close": "ウィンドウを閉じて",

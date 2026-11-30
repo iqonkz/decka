@@ -1625,6 +1625,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.reply.help": "Можно открывать программы, менять звук, ставить таймеры и задавать вопросы. Весь список на экране",
   "voice.reply.no_seek": "Этот плеер не умеет перематывать",
   "voice.reply.no_player": "Нечего перематывать: ничего не играет",
+  "m38.continue_download": "Продолжить (осталось {size} ГБ)",
   "m38.cmd_seek": "Перемотай вперёд на 30 секунд",
   "m38.cmd_window_max": "Разверни окно",
   "m38.cmd_window_close": "Закрой окно",

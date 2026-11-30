@@ -1,8 +1,12 @@
 // M38 (0.74.0): the new voice tools in "What can you say".
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createElement, type FunctionComponent } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { LANGUAGES, setLanguage, t } from "@decka/shared";
+import { LANGUAGES, setLanguage, t, type VoiceStatus } from "@decka/shared";
+import { enableLabel } from "../src/tabs/downloadEta";
+import VoiceSection from "../src/tabs/VoiceSection";
 import { resolveTarget } from "../src/App";
 import { onShowVoiceCommands, showVoiceCommands } from "../src/tabs/showVoiceCommands";
 import { VOICE_COMMAND_GROUPS } from "../src/tabs/voiceCommandsData";
@@ -38,5 +42,20 @@ describe("T38.2 new voice tools", () => {
     const later = vi.fn();
     onShowVoiceCommands(later)();
     expect(later).not.toHaveBeenCalled();
+  });
+});
+
+describe("T38.4 a paused download", () => {
+  const status: VoiceStatus = { state: "off", hardware: { ramGb: 16 }, model: "standard", downloadGb: 4.1, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: [], suggestLight: false, lightStt: false, suggestLightStt: false, autoLightStt: false };
+  const section = VoiceSection as FunctionComponent<{ initialStatus: VoiceStatus }>;
+
+  it("offers to go on with what is left instead of the whole size", () => {
+    setLanguage("ru");
+    expect(enableLabel({ remainingBytes: 1_234_000_000 }, "4.1")).toBe("Продолжить (осталось 1,2 ГБ)");
+    expect(enableLabel({ remainingBytes: 3 }, "4.1")).toContain("0,1");
+    expect(enableLabel({}, "4.1")).toContain("4.1");
+    const paused = renderToStaticMarkup(createElement(section, { initialStatus: { ...status, remainingBytes: 1_234_000_000 } }));
+    expect(paused).toContain("Продолжить (осталось 1,2 ГБ)");
+    expect(renderToStaticMarkup(createElement(section, { initialStatus: status }))).not.toContain("Продолжить (осталось");
   });
 });

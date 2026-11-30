@@ -110,6 +110,7 @@ export interface VoiceStatus {
   hardware: { gpu?: string; vramGb?: number; ramGb: number };
   model: VoiceModelTier;
   downloadGb: number;
+  remainingBytes?: number;         // T38.4: still to download, only while "off" with a part on the disk
   hotkey: string[];
   keepLoaded: boolean;
   unloadAfterMin: number;          // T29.A: minutes without voice before the model leaves the memory; 0 = never

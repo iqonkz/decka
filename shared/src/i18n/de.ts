@@ -1590,6 +1590,7 @@ export const de: Dictionary = {
   "voice.reply.help": "Du kannst Programme öffnen, den Ton ändern, Timer stellen und Fragen stellen. Die ganze Liste steht auf dem Bildschirm",
   "voice.reply.no_seek": "Dieser Player kann nicht spulen",
   "voice.reply.no_player": "Es läuft nichts zum Spulen",
+  "m38.continue_download": "Fortsetzen (noch {size} GB)",
   "m38.cmd_seek": "Spul 30 Sekunden vor",
   "m38.cmd_window_max": "Maximiere das Fenster",
   "m38.cmd_window_close": "Schließe das Fenster",

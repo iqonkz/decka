@@ -808,6 +808,11 @@ pub struct Host {
 }
 
 impl Host {
+    /// T38.4: what the main hotkey does, for the checks of a test copy: a script never presses keys on the desktop.
+    pub fn press(&self) {
+        self.inner.pressed(Pressed::Main);
+    }
+
     /// While the model or the recognition is being loaded: the seconds that are probably left.
     pub fn loading_eta_sec(&self) -> Option<u32> {
         self.inner.service.supervisor().loading_eta_sec()

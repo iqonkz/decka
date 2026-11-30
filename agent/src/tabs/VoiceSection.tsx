@@ -21,7 +21,7 @@ import { Group, PageHeader, Row, SectionHeader } from "../ui/SettingsGroup";
 import Disclosure from "../ui/Disclosure";
 import Select from "../ui/Select";
 import Switch from "../ui/Switch";
-import { useDownloadEta } from "./downloadEta";
+import { enableLabel, useDownloadEta } from "./downloadEta";
 
 const MODEL_9B_GB = "6.4";
 
@@ -231,7 +231,7 @@ export default function VoiceSection({
             <p className="muted">{formatHardware(status.hardware, status.model)}</p>
             <div style={{ marginTop: 12 }}>
               <Button variant="primary" disabled={busy} onClick={() => void run("voice_enable")}>
-                {t("voice.turn_on", { size: sizeGb })}
+                {enableLabel(status, sizeGb)}
               </Button>
               <p className="muted" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>
                 {t("voice.privacy")}

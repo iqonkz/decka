@@ -1590,6 +1590,7 @@ export const fr: Dictionary = {
   "voice.reply.help": "Vous pouvez ouvrir des programmes, régler le son, lancer des minuteurs et poser des questions. La liste complète est à l'écran",
   "voice.reply.no_seek": "Ce lecteur ne permet pas d'avancer dans le morceau",
   "voice.reply.no_player": "Rien ne joue : impossible d'avancer",
+  "m38.continue_download": "Reprendre (encore {size} Go)",
   "m38.cmd_seek": "Avance de 30 secondes",
   "m38.cmd_window_max": "Agrandis la fenêtre",
   "m38.cmd_window_close": "Ferme la fenêtre",

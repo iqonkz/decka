@@ -1590,6 +1590,7 @@ export const pt: Dictionary = {
   "voice.reply.help": "Você pode abrir programas, mudar o som, criar temporizadores e fazer perguntas. A lista completa está na tela",
   "voice.reply.no_seek": "Este player não consegue avançar a faixa",
   "voice.reply.no_player": "Não há nada tocando para avançar",
+  "m38.continue_download": "Continuar (faltam {size} GB)",
   "m38.cmd_seek": "Avança 30 segundos",
   "m38.cmd_window_max": "Maximiza a janela",
   "m38.cmd_window_close": "Fecha a janela",

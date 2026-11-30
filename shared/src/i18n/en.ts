@@ -1601,6 +1601,7 @@ export const en = {
   "voice.reply.help": "You can open programs, change the sound, set timers and ask questions. The full list is on the screen",
   "voice.reply.no_seek": "This player cannot wind the track",
   "voice.reply.no_player": "Nothing is playing to wind",
+  "m38.continue_download": "Continue ({size} GB left)",
   "m38.cmd_seek": "Skip forward 30 seconds",
   "m38.cmd_window_max": "Maximize the window",
   "m38.cmd_window_close": "Close this window",

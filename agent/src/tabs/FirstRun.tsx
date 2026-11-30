@@ -12,7 +12,7 @@ import { Group, PageHeader, Row } from "../ui/SettingsGroup";
 import PairingTab from "./PairingTab";
 import { formatHardware } from "./VoiceSection";
 import { voiceErrorCopy } from "./voiceM28Types";
-import { useDownloadEta } from "./downloadEta";
+import { enableLabel, useDownloadEta } from "./downloadEta";
 import { formatChord } from "../editor/addButton";
 
 export const WIZARD_KEY = "decka.wizard.done.v1";
@@ -267,7 +267,7 @@ export default function FirstRun({
                     <Banner kind="error">{voice.reason ? voiceErrorCopy(voice.reason, voice.exitCode).reason : voice.error}</Banner>
                   )}
                   <Button variant="primary" disabled={busy} onClick={() => void runVoice("voice_enable")}>
-                    {t("voice.turn_on", { size: downloadSize })}
+                    {enableLabel(voice, downloadSize)}
                   </Button>
                   <p className="muted" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>
                     {t("voice.privacy")}

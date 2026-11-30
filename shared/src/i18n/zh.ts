@@ -1590,6 +1590,7 @@ export const zh: Dictionary = {
   "voice.reply.help": "你可以打开程序、调节声音、设置计时器和提问。完整列表在屏幕上",
   "voice.reply.no_seek": "此播放器无法快进",
   "voice.reply.no_player": "没有正在播放的内容",
+  "m38.continue_download": "继续（还剩 {size} GB）",
   "m38.cmd_seek": "快进30秒",
   "m38.cmd_window_max": "最大化窗口",
   "m38.cmd_window_close": "关闭窗口",
