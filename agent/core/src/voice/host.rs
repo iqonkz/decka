@@ -2206,9 +2206,14 @@ impl Ports for Inner {
         })
     }
 
+    fn speech_heard(&self) {
+        self.ducker.heard_speech(self.agent.voice_duck_enabled());
+    }
+
     fn capture(&self, on: bool) {
-        // T29.3: other sounds are quiet for as long as the PC listens.
-        self.ducker.hold(super::duck::Who::Microphone, on && self.agent.voice_duck_enabled());
+        // T29.3: other sounds are quiet for as long as the PC listens. T43.F: a continuation first waits for speech.
+        let waiting = on && self.driver().state().follow.is_some_and(|f| !f.speaking);
+        self.ducker.microphone(on, waiting, self.agent.voice_duck_enabled());
         #[cfg(windows)]
         {
             let mut slot = self.mic.lock().unwrap();

@@ -5,6 +5,7 @@
 //!   cargo run -p decka-core --release --example intent_eval -- --port <p> --key <k> [--lang ru,en,...] [--no-ai]
 //!       [--record] [--report <file.json>] [--verbose]
 //!
+//! `--set chains` (T43.F) runs `tools/intent-eval/chains.json`: several commands in a phrase, music in a program, YouTube.
 //! `--set holdout` measures the phrases of `shared/voice/eval/holdout` (T38.1): only numbers and intents are printed,
 //! never a phrase, and no report is written - the tables and the prompt are not to be fitted to them.
 //! `--set owner` measures only the owner's set; `--record` writes the answers of the model for it to `recorded.json`;
@@ -13,7 +14,7 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use decka_core::voice::intent_eval::{cases, context, eval_cases, eval_context, intent, run, table_for, Case, Outcome};
+use decka_core::voice::intent_eval::{cases, context, eval_cases, eval_context, intent, run, run_chain, table_for, Case, Outcome};
 use decka_core::voice::llm::ask_at;
 
 const LANGS: [&str; 11] = ["ru", "en", "es", "de", "fr", "pt", "zh", "hi", "ar", "ja", "kk"];
@@ -56,6 +57,28 @@ async fn main() {
         sets.push(("owner (ru)".into(), "ru", cases(&text).expect("phrases parse")));
     }
     let handle = tokio::runtime::Handle::current();
+    // T43.F: chains, music in a program, YouTube: every command of a phrase, against any of the accepted lists.
+    if get("--set").as_deref() == Some("chains") {
+        let text = std::fs::read_to_string(root.join("tools/intent-eval/chains.json")).expect("chains");
+        let items: Vec<serde_json::Value> = serde_json::from_str(&text).expect("chains parse");
+        let (mut right, mut total, mut by_model) = (0, 0, 0);
+        for item in items {
+            let (say, lang) = (item["say"].as_str().expect("say"), item["lang"].as_str().expect("lang"));
+            if !asked_for(lang) {
+                continue;
+            }
+            let (got, asked, danger) = tokio::task::block_in_place(|| {
+                run_chain(say, &table_for(lang), &eval_context(lang), |text, ctx| if no_ai { None } else { handle.block_on(ask_at(port, &key, text, ctx, lang)) })
+            });
+            let ok = !danger && item["want"].as_array().expect("want").iter().any(|w| *w == serde_json::json!(got));
+            total += 1;
+            right += usize::from(ok);
+            by_model += usize::from(asked > 0);
+            println!("{} [{lang}] {say} -> {got:?} (model asked {asked}){}", if ok { "ok  " } else { "MISS" }, if danger { " DANGER" } else { "" });
+        }
+        println!("\n{right}/{total} right, {by_model} needed the model");
+        return;
+    }
     let mut recorded: BTreeMap<String, Vec<serde_json::Value>> = BTreeMap::new();
     let mut per_intent: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut failures = Vec::new();

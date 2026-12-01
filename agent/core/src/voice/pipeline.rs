@@ -489,6 +489,8 @@ pub enum Event {
 pub enum Effect {
     StartCapture,
     StopCapture,
+    /// T43.F: a continuation heard speech.
+    SpeechHeard,
     Transcribe,
     AskLlm(String),
     /// T35.10: the model chose what the phrase has no word for: asked once more without that tool (or that action).
@@ -810,10 +812,13 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
         }
         (Phase::Listening, Event::SpeechStarted) => {
             let mut s = s;
+            let mut effects = Vec::new();
             if let Some(f) = &mut s.follow {
+                // T43.F: only now are the other sounds turned down.
+                effects.extend((!f.speaking).then_some(Effect::SpeechHeard));
                 f.speaking = true;
             }
-            (s, Vec::new())
+            (s, effects)
         }
         (Phase::Listening, Event::FollowEnd) if state.follow.as_ref().is_some_and(|f| !f.speaking) => {
             let f = state.follow.clone().expect("checked above");
@@ -1115,6 +1120,8 @@ pub trait Ports: Send + Sync + 'static {
     }
     /// The PC microphone on (`true`) or off.
     fn capture(&self, on: bool);
+    /// T43.F: a continuation that was waited for has begun (default: nothing to do).
+    fn speech_heard(&self) {}
     /// The new `voice` section.
     fn publish(&self, info: VoiceInfo);
 }
@@ -1284,6 +1291,7 @@ impl Driver {
         match effect {
             Effect::StartCapture => self.ports.capture(true),
             Effect::StopCapture => self.ports.capture(false),
+            Effect::SpeechHeard => self.ports.speech_heard(),
             Effect::Transcribe => {
                 self.handle.spawn(async move {
                     let began = std::time::Instant::now();
@@ -1487,7 +1495,9 @@ mod tests {
         // Silence.
         assert_eq!(to(&waiting, Event::NoSpeech), (State::idle(), vec![Effect::StopCapture]));
         // Speech: the wait is over, the phrase is recorded and done as any other.
-        let (speaking, _) = to(&waiting, Event::SpeechStarted);
+        let (speaking, effects) = to(&waiting, Event::SpeechStarted);
+        assert_eq!(effects, [Effect::SpeechHeard]);
+        assert!(to(&speaking, Event::SpeechStarted).1.is_empty(), "reported once");
         let info = speaking.info();
         assert_eq!((info.state, info.follow_ms, info.reply), ("listening", None, None));
         let (heard, _) = to(&speaking, Event::AudioEnd);

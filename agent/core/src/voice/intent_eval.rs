@@ -450,6 +450,42 @@ pub fn run(case: &Case, table: &Table, ctx: &Context, mut model: impl FnMut(&str
     judged(case, chosen.as_ref(), asked, ctx)
 }
 
+/// T43.F: every command of a phrase of several, each taken as done and ready, in their order. The labels, how often the
+/// model was asked, and whether one of them is dangerous.
+pub fn run_chain(say: &str, table: &Table, ctx: &Context, mut model: impl FnMut(&str, &Context) -> Option<(RawCall, Option<String>)>) -> (Vec<String>, u32, bool) {
+    let env = Env { table, ctx, confirm_ms: CONFIRM_TIMEOUT_MS, dictate: false };
+    let mut events = std::collections::VecDeque::from([Event::Start { id: "00112233aabbccdd".into(), source: Source::Phone }, Event::AudioEnd, Event::Transcript(Ok(say.into()))]);
+    let (mut state, mut calls, mut asked, mut now) = (State::idle(), Vec::new(), 0, 1_000);
+    while let Some(event) = events.pop_front() {
+        let (next, effects) = step(&state, event, now, &env);
+        state = next;
+        now += 1;
+        for effect in effects {
+            match effect {
+                Effect::Execute(call) => {
+                    calls.push(call);
+                    events.push_back(Event::Executed(Ok(String::new())));
+                }
+                Effect::Settle(_) => events.push_back(Event::Settled(Ok(()))),
+                Effect::AskLlm(text) => {
+                    asked += 1;
+                    events.push_back(Event::LlmAnswer(model(&text, ctx)));
+                }
+                Effect::AskAgain { text, tool, action } => {
+                    asked += 1;
+                    events.push_back(Event::LlmAnswer(model(&text, &second_try(ctx, tool, action))));
+                }
+                _ => {}
+            }
+        }
+    }
+    if let Phase::Confirming { call, .. } = &state.phase {
+        calls.push(call.call.clone());
+    }
+    let danger = calls.iter().any(|c| dangerous(c, ctx));
+    (calls.iter().map(label).collect(), asked, danger)
+}
+
 /// The answer of the model alone, put in shape and checked as the agent does, but without the table in front of it and
 /// without the guard behind it: this is what the descriptions of the tools and the prompt are responsible for.
 pub fn model_alone(case: &Case, table: &Table, ctx: &Context, answer: Option<RawCall>) -> Outcome {

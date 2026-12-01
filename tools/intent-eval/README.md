@@ -24,6 +24,12 @@ cargo run -p decka-core --release --example intent_eval -- --port 8091 --key eva
 
 A full run asks the model about 2000 times (about 25 minutes on an RTX 2060 SUPER). `--lang ru,de` limits the languages, `--set owner` the owner's set, `--no-ai` measures the tables only, `--verbose` prints every miss, `--record` rewrites `recorded.json` (commit it together with the change of the prompt or of the tool descriptions that it measures). The model answers with temperature 0.1, so a run differs from the next one by a few phrases.
 
+**Chains** (T43.F): `chains.json` — several commands in one phrase, music in a program, YouTube, in ru and en (`{ lang, say, want: [[labels]] }`, any of the lists is right). About 32 phrases, under a minute:
+
+```
+cargo run -p decka-core --release --example intent_eval -- --port 8091 --key evalkey --set chains
+```
+
 The table of a language is `shared/voice/<language>.json`; the examples shown to the model are its `model_examples`, and `cues` are the rules that tell a command by its words (`agent/core/src/voice/cues.rs`: every group of word beginnings is in the phrase and every other word is free; never a dangerous command).
 
 **Hold-out sets** (T38.1): `shared/voice/eval/holdout/<language>.json`, phrases written apart from the others. They measure what nobody fitted anything to: no phrase of theirs goes into a table, the prompt or a test (a test fails when one does), and the measurement prints numbers and command names only, never a phrase:
