@@ -4,6 +4,7 @@ import { call } from "../ipc";
 import Banner from "../ui/Banner";
 import Button from "../ui/Button";
 import PhIcon from "../ui/PhIcon";
+import SearchField from "../ui/SearchField";
 import { makeActionId } from "../editor/addButton";
 import { describeAction } from "../editor/describeAction";
 import ActionForm, { emptyDraft, fromDraft, toDraft, type Draft } from "./actionForm";
@@ -106,17 +107,14 @@ export default function ActionsTab() {
       <PageHeader icon="lightning" title={t("more.actions")} />
       <div className="split">
         <div id="actions-list" className="list-pane">
-          <div className="integrations-search actions-search">
-            <PhIcon name="magnifying-glass" size={16} />
-            <input
-              type="search"
-              className="integrations-search-input"
-              aria-label={t("sidebar.search")}
-              placeholder={t("sidebar.search")}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
+          <SearchField
+            className="actions-search"
+            value={query}
+            onChange={setQuery}
+            placeholder={t("sidebar.search")}
+            ariaLabel={t("sidebar.search")}
+            clearLabel={t("library.clear")}
+          />
           <Button id="actions-new" variant="primary" onClick={() => select(NEW)}>
             {t("actions.new")}
           </Button>

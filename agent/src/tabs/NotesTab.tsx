@@ -5,6 +5,7 @@ import { call } from "../ipc";
 import Banner from "../ui/Banner";
 import Button from "../ui/Button";
 import PhIcon from "../ui/PhIcon";
+import SearchField from "../ui/SearchField";
 import { Group, PageHeader, Row } from "../ui/SettingsGroup";
 import Switch from "../ui/Switch";
 import { loadNotes, removeNote } from "./m30Ipc";
@@ -141,15 +142,13 @@ export default function NotesTab({ initialNotes }: NotesTabProps = {}) {
       {error && <Banner kind="error">{error}</Banner>}
 
       <div className="notes-toolbar">
-        <div className="integrations-search" style={{ flex: 1, minWidth: 220, marginBottom: 0 }}>
-          <PhIcon name="magnifying-glass" size={16} />
-          <input
-            type="search"
-            className="integrations-search-input"
-            aria-label={t("m30.notes_search")}
-            placeholder={t("m30.notes_search")}
+        <div style={{ flex: 1, minWidth: 220 }}>
+          <SearchField
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={setQuery}
+            placeholder={t("m30.notes_search")}
+            ariaLabel={t("m30.notes_search")}
+            clearLabel={t("library.clear")}
           />
         </div>
         <Button onClick={() => void call("notes_open_folder").catch((e) => setError(String(e)))}>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { locale, t, type TranslationKey } from "@decka/shared";
 import PhIcon from "../ui/PhIcon";
+import SearchField from "../ui/SearchField";
 import { Group, SectionHeader } from "../ui/SettingsGroup";
 import { VOICE_COMMAND_GROUPS, type CommandBadge, type CommandExample } from "./voiceCommandsData";
 import { onShowVoiceCommands } from "./showVoiceCommands";
@@ -52,21 +53,19 @@ export default function VoiceCommands({ initialQuery = "" }: VoiceCommandsProps 
       <p style={{ margin: "0 0 12px", fontSize: "var(--fs-sm)", color: "var(--muted)" }}>
         {t("m32.cmd_wake_hint")}
       </p>
-      <div className="integrations-search">
-        <PhIcon name="magnifying-glass" size={16} color="var(--muted)" />
-        <input
-          type="search"
-          className="integrations-search-input"
-          aria-label={t("m29.cmd_search")}
-          placeholder={t("m29.cmd_search")}
+      <div style={{ marginBottom: 12 }}>
+        <SearchField
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={setQuery}
+          placeholder={t("m29.cmd_search")}
+          ariaLabel={t("m29.cmd_search")}
+          clearLabel={t("library.clear")}
         />
       </div>
 
       {filtered.length === 0 ? (
         <Group>
-          <div style={{ padding: "14px 16px", fontSize: "var(--font-sm)", color: "var(--text-muted)" }}>
+          <div style={{ padding: "14px 0", fontSize: "var(--fs-sm)", color: "var(--muted)" }}>
             {t("m29.cmd_empty")}
           </div>
         </Group>
@@ -91,13 +90,13 @@ export default function VoiceCommands({ initialQuery = "" }: VoiceCommandsProps 
                     alignItems: "center",
                     justifyContent: "space-between",
                     gap: 10,
-                    padding: "12px 16px",
+                    padding: "12px 0",
                     background: "transparent",
                     border: "none",
                     color: "var(--text)",
                     textAlign: "left",
                     cursor: "pointer",
-                    fontSize: "var(--font-base)",
+                    fontSize: "var(--fs-base)",
                     fontWeight: 600,
                   }}
                 >
@@ -110,25 +109,15 @@ export default function VoiceCommands({ initialQuery = "" }: VoiceCommandsProps 
                   </span>
                 </button>
                 {isOpen && (
-                  <div style={{ padding: "0 16px 14px 40px", display: "flex", flexDirection: "column", gap: 8 }}>
-                    <div style={{ fontSize: "var(--font-sm)", color: "var(--text-muted)" }}>{g.desc}</div>
+                  <div style={{ padding: "0 0 14px 24px", display: "flex", flexDirection: "column", gap: 8 }}>
+                    <div style={{ fontSize: "var(--fs-sm)", color: "var(--muted)" }}>{g.desc}</div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       {g.examples.map((ex, i) => (
                         <div
                           key={`${g.id}-${ex.tool}-${i}`}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            flexWrap: "wrap",
-                            gap: 8,
-                            padding: "6px 10px",
-                            borderRadius: "var(--r-control)",
-                            background: "var(--bg-subtle, rgba(128,128,128,0.08))",
-                            fontSize: "var(--font-sm)",
-                          }}
+                          className="phrase-chip-row"
                         >
-                          <span>«{phraseOf(ex)}»</span>
+                          <span className="phrase-chip">{phraseOf(ex)}</span>
                           <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                             {ex.badges.map((b) => (
                               <span

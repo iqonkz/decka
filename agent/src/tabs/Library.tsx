@@ -3,6 +3,7 @@ import { highlightParts } from "./librarySearch";
 import EntryIcon from "../ui/EntryIcon";
 import { CATALOG, SETS, catalogItem, categoryItems, getLanguage, insertSet, pickText, searchCatalog, textHits, t, type ActionsFile, type CatalogItem, type CatalogSet, type InstalledApp, type LayoutFile } from "@decka/shared";
 import PhIcon from "../ui/PhIcon";
+import SearchField from "../ui/SearchField";
 import { hintOf } from "../editor/libraryHint";
 import { cachedApps, loadApps } from "../editor/apps";
 import { libraryCategories, type Integrations } from "../editor/catalogUi";
@@ -112,28 +113,21 @@ export default function Library({ layout, actions, pageIndex, integrations, onBe
   return (
     <aside className="palette library">
       <div className="library-top">
-        <div className="search-box">
-          <PhIcon name="magnifying-glass" size={16} />
-          <input
-            ref={searchRef}
-            aria-label={t("library.search")}
-            placeholder={t("library.search")}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setQuery("");
-              else if (e.key === "ArrowDown") {
-                e.preventDefault();
-                document.querySelector<HTMLElement>(".library .palette-list [data-row]")?.focus();
-              }
-            }}
-          />
-          {query !== "" && (
-            <button type="button" className="search-clear" aria-label={t("library.clear")} title={t("library.clear")} onClick={() => setQuery("")}>
-              <PhIcon name="x" size={14} />
-            </button>
-          )}
-        </div>
+        <SearchField
+          inputRef={searchRef}
+          value={query}
+          onChange={setQuery}
+          placeholder={t("library.search")}
+          ariaLabel={t("library.search")}
+          clearLabel={t("library.clear")}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setQuery("");
+            else if (e.key === "ArrowDown") {
+              e.preventDefault();
+              document.querySelector<HTMLElement>(".library .palette-list [data-row]")?.focus();
+            }
+          }}
+        />
         <div className="segments" role="tablist">
           {(["library", "sets", "apps"] as Tab[]).map((id) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "segment active" : "segment"} onClick={() => setTab(id)}>
