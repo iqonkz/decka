@@ -51,9 +51,9 @@ export default function ActionsTab() {
     setDraft(action ? toDraft(id, action) : emptyDraft());
   }
 
-  /** Ids of layout buttons that run this action. */
+  /** Ids of layout buttons that run this action, by a tap or by one of their gestures. */
   const usedBy = (id: string): string[] =>
-    (layout?.pages ?? []).flatMap((p) => p.items.filter((i) => i.kind === "button" && i.actionId === id).map((i) => i.id));
+    (layout?.pages ?? []).flatMap((p) => p.items.filter((i) => i.kind === "button" && [i.actionId, i.doubleActionId, i.holdActionId].includes(id)).map((i) => i.id));
 
   async function save() {
     if (!file) return;

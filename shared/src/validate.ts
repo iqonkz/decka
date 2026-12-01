@@ -211,6 +211,16 @@ export function validateLayout(layout: LayoutFile, actions: ActionsFile): Valida
         if (item.confirm !== undefined && !hasAction) {
           add(path, "confirm is only allowed with actionId");
         }
+        // M44: the gestures name actions that exist; a confirmed key is already held.
+        for (const field of ["doubleActionId", "holdActionId"] as const) {
+          const gesture = item[field];
+          if (gesture !== undefined && !Object.hasOwn(actions.actions, gesture)) {
+            add(`${path}/${field}`, `action "${gesture}" no longer exists — choose another`);
+          }
+        }
+        if (item.confirm === true && item.holdActionId !== undefined) {
+          add(`${path}/holdActionId`, "a key that is confirmed by holding cannot have a hold action");
+        }
       }
     });
   });

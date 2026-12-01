@@ -439,6 +439,12 @@ pub struct ButtonItem {
     pub popup: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confirm: Option<bool>,
+    /// M44: the action of a double tap; the phone sends it in an ordinary `press`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub double_action_id: Option<String>,
+    /// M44: the action of a hold; never together with `confirm: true`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hold_action_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bind: Option<Bind>,
     /// T31.R: the catalog item the button was made from; its caption follows the language of the phone until renamed.
@@ -592,6 +598,8 @@ pub struct ListWidgetItem {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
+// A button is the largest item and the most common one: a few hundred of them at most, so no box.
+#[allow(clippy::large_enum_variant)]
 pub enum LayoutItem {
     Button(ButtonItem),
     Clock(ClockItem),

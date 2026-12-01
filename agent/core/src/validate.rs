@@ -451,6 +451,15 @@ pub fn validate_layout(layout: &LayoutFile, actions: &ActionsFile) -> Vec<Valida
                     if b.confirm.is_some() && b.action_id.is_none() {
                         out.push(issue(path.clone(), "confirm is only allowed with actionId"));
                     }
+                    // M44: the gestures name actions that exist; a confirmed key is already held.
+                    for (field, gesture) in [("doubleActionId", &b.double_action_id), ("holdActionId", &b.hold_action_id)] {
+                        if let Some(a) = gesture.as_ref().filter(|a| !actions.actions.contains_key(*a)) {
+                            out.push(issue(format!("{path}/{field}"), format!("action \"{a}\" no longer exists — choose another")));
+                        }
+                    }
+                    if b.confirm == Some(true) && b.hold_action_id.is_some() {
+                        out.push(issue(format!("{path}/holdActionId"), "a key that is confirmed by holding cannot have a hold action"));
+                    }
                     if let Some(bind) = &b.bind {
                         if !is_var_name(&bind.var) {
                             out.push(issue(format!("{path}/bind/var"), "invalid variable name"));

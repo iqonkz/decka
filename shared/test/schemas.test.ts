@@ -252,8 +252,18 @@ describe("invalid inputs are rejected", () => {
     expect(valid(layoutRef, withIcon("img:0123456789ABCDEF"))).toBe(false);
   });
 
+  test("M44 gestures: two more action ids, and no hold action on a confirmed key", () => {
+    const gestures = { ...button, doubleActionId: "media-next", holdActionId: "media-prev" };
+    expect(valid(layoutRef, layoutWith(gestures))).toBe(true);
+    expect(valid(layoutRef, layoutWith({ ...gestures, confirm: false }))).toBe(true);
+    expect(valid(layoutRef, layoutWith({ ...gestures, holdActionId: undefined, confirm: true }))).toBe(true);
+    expect(valid(layoutRef, layoutWith({ ...gestures, confirm: true }))).toBe(false);
+    expect(valid(layoutRef, layoutWith({ ...button, doubleActionId: "Bad Id" }))).toBe(false);
+    expect(valid(layoutRef, layoutWith({ ...button, holdActionId: 1 }))).toBe(false);
+  });
+
   const cases: [string, string, unknown][] = [
-    ["press without actionId", proto("ClientMsg"), { t: "press", id: 1 }],
+    ["press without actionId",proto("ClientMsg"), { t: "press", id: 1 }],
     ["press with actionId 'Bad Id'", proto("ClientMsg"), { t: "press", id: 1, actionId: "Bad Id" }],
     ["hello with a 10-char token", proto("ClientMsg"), { t: "hello", v: 1, token: "abcdefghij", client }],
     ["NotifyReq with a 121-char title", proto("NotifyReq"), { title: "x".repeat(121) }],

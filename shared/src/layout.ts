@@ -47,6 +47,8 @@ export interface ButtonItem extends ItemBase, ButtonLook {
   navigate?: Id | typeof BACK_PAGE; // id of a normal (not popup) page; M15: "$back" = the page visited before (DATA_MODEL.md 3.8)
   popup?: Id;             // M13: id of a popup page (`popup: true`)
   confirm?: boolean;      // true = press by holding 800 ms
+  doubleActionId?: Id;    // M44: double tap (280 ms window; only such a key waits that long for a single tap)
+  holdActionId?: Id;      // M44: hold 500 ms; not allowed with confirm: true
   bind?: { var: VarName; states: Record<string, ButtonLook> }; // key = String(variable value)
   catalogId?: string;     // T31.R: the catalog item it was made from; the caption follows the phone's language until renamed
   face?: KeyFace;         // M14: overrides display.keyFace for this key

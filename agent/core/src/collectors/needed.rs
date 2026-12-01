@@ -91,6 +91,8 @@ mod tests {
             navigate: None,
             popup: None,
             confirm: None,
+            double_action_id: None,
+            hold_action_id: None,
             bind: Some(Bind { var: var.into(), states: BTreeMap::new() }),
             catalog_id: None,
             face: None,
