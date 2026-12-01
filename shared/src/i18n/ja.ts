@@ -1616,4 +1616,9 @@ export const ja: Dictionary = {
   "m38.hide_link": "リンクを隠す",
   "m38.copy_link": "コピー",
   "m38.copied": "コピーしました",
+  "m44.battery_menu": "スマホのバッテリー",
+  "m44.battery_tip_title": "バッテリーを保護しましょう",
+  "m44.battery_tip_why": "デスクパネルとして使うスマホは何ヶ月も充電ケーブルに繋いだままになります。80〜85% の充電制限で劣化を防げます。",
+  "m44.battery_tip_brands": "• Samsung: 設定 → バッテリー → バッテリーの保護\n• Xiaomi: 設定 → バッテリー → バッテリー保護\n• Google Pixel: 設定 → バッテリー → アダプティブ充電",
+  "m44.battery_tip_ok": "了解",
 };

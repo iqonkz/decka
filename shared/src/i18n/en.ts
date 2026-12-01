@@ -1627,4 +1627,9 @@ export const en = {
   "m38.hide_link": "Hide link",
   "m38.copy_link": "Copy",
   "m38.copied": "Copied",
+  "m44.battery_menu": "Phone battery",
+  "m44.battery_tip_title": "Protect your phone battery",
+  "m44.battery_tip_why": "A phone used as a desk panel stays plugged in for months. Limiting charge to 80–85% prevents battery wear.",
+  "m44.battery_tip_brands": "• Samsung: Settings → Battery → Battery protection\n• Xiaomi: Settings → Battery → Battery protection\n• Google Pixel: Settings → Battery → Adaptive charging",
+  "m44.battery_tip_ok": "Got it",
 } as const;

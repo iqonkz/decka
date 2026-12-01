@@ -1616,4 +1616,9 @@ export const pt: Dictionary = {
   "m38.hide_link": "Ocultar link",
   "m38.copy_link": "Copiar",
   "m38.copied": "Copiado",
+  "m44.battery_menu": "Bateria do celular",
+  "m44.battery_tip_title": "Proteja a bateria do celular",
+  "m44.battery_tip_why": "Um celular usado como painel fica meses conectado no cabo. Limitar a carga a 80–85% evita desgaste da bateria.",
+  "m44.battery_tip_brands": "• Samsung: Configurações → Bateria → Proteção da bateria\n• Xiaomi: Configurações → Bateria → Proteção da bateria\n• Google Pixel: Configurações → Bateria → Carregamento adaptável",
+  "m44.battery_tip_ok": "Entendi",
 };

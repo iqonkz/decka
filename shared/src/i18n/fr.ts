@@ -1616,4 +1616,9 @@ export const fr: Dictionary = {
   "m38.hide_link": "Masquer le lien",
   "m38.copy_link": "Copier",
   "m38.copied": "Copié",
+  "m44.battery_menu": "Batterie du téléphone",
+  "m44.battery_tip_title": "Protégez la batterie du téléphone",
+  "m44.battery_tip_why": "Un téléphone utilisé comme panneau reste branché des mois. Limiter la charge à 80–85 % préserve la batterie.",
+  "m44.battery_tip_brands": "• Samsung : Paramètres → Batterie → Protection de la batterie\n• Xiaomi : Paramètres → Batterie → Protection de la batterie\n• Google Pixel : Paramètres → Batterie → Charge adaptative",
+  "m44.battery_tip_ok": "Compris",
 };

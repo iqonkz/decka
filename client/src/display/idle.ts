@@ -6,6 +6,8 @@ export type DisplayMode = "active" | "dim" | "sleep";
 
 /** Touches and attention events younger than this always keep the screen fully on. */
 const ACTIVE_GRACE_MS = 10_000;
+/** In night mode, a touch wakes the grid for 30 s before returning to the dim clock (T44.3b). */
+const NIGHT_ACTIVE_GRACE_MS = 30_000;
 /** A lost connection this old puts the screen to sleep, whatever the timers say. */
 const OFFLINE_SLEEP_MS = 30_000;
 const TICK_MS = 1000;
@@ -36,9 +38,11 @@ export function inNight(night: DisplaySettings["night"], nowMinutes: number): bo
 export function computeMode(input: ModeInput): DisplayMode {
   const { now, lastActivity, display, offlineSince, nowMinutes } = input;
   const idle = now - lastActivity;
-  if (idle < ACTIVE_GRACE_MS) return "active";
+  const nightNow = display.night.enabled && inNight(display.night, nowMinutes);
+  const graceMs = nightNow ? NIGHT_ACTIVE_GRACE_MS : ACTIVE_GRACE_MS;
+  if (idle < graceMs) return "active";
   if (offlineSince !== null && now - offlineSince >= OFFLINE_SLEEP_MS) return "sleep";
-  if (display.night.enabled && inNight(display.night, nowMinutes)) return "sleep";
+  if (nightNow) return "sleep";
   if (display.sleepAfterSec > 0 && idle >= display.sleepAfterSec * 1000) return "sleep";
   if (display.dimAfterSec > 0 && idle >= display.dimAfterSec * 1000) return "dim";
   return "active";

@@ -1616,4 +1616,9 @@ export const es: Dictionary = {
   "m38.hide_link": "Ocultar enlace",
   "m38.copy_link": "Copiar",
   "m38.copied": "Copiado",
+  "m44.battery_menu": "Batería del teléfono",
+  "m44.battery_tip_title": "Protege la batería del teléfono",
+  "m44.battery_tip_why": "Un teléfono usado como panel pasa meses conectado al cable. Limitar la carga al 80–85 % evita el desgaste.",
+  "m44.battery_tip_brands": "• Samsung: Ajustes → Batería → Protección de batería\n• Xiaomi: Ajustes → Batería → Protección de batería\n• Google Pixel: Ajustes → Batería → Carga adaptativa",
+  "m44.battery_tip_ok": "Entendido",
 };

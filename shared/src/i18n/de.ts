@@ -1616,4 +1616,9 @@ export const de: Dictionary = {
   "m38.hide_link": "Link ausblenden",
   "m38.copy_link": "Kopieren",
   "m38.copied": "Kopiert",
+  "m44.battery_menu": "Telefonakku",
+  "m44.battery_tip_title": "Schütze deinen Telefonakku",
+  "m44.battery_tip_why": "Ein Telefon als Tischpanel hängt monatelang am Kabel. Eine Ladebegrenzung auf 80–85 % schützt den Akku vor Verschleiß.",
+  "m44.battery_tip_brands": "• Samsung: Einstellungen → Akku → Akkuschutz\n• Xiaomi: Einstellungen → Akku → Akkuschutz\n• Google Pixel: Einstellungen → Akku → Adaptives Laden",
+  "m44.battery_tip_ok": "Verstanden",
 };

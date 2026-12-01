@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import arrowCircleUp from "@phosphor-icons/core/assets/regular/arrow-circle-up.svg?raw";
 import arrowsClockwise from "@phosphor-icons/core/assets/regular/arrows-clockwise.svg?raw";
+import batteryCharging from "@phosphor-icons/core/assets/regular/battery-charging.svg?raw";
 import check from "@phosphor-icons/core/assets/regular/check.svg?raw";
 import checkCircle from "@phosphor-icons/core/assets/regular/check-circle.svg?raw";
 import deviceMobile from "@phosphor-icons/core/assets/regular/device-mobile.svg?raw";
@@ -27,6 +28,7 @@ import xCircle from "@phosphor-icons/core/assets/regular/x-circle.svg?raw";
 const SVG_MAP = {
   "arrow-circle-up": arrowCircleUp,
   "arrows-clockwise": arrowsClockwise,
+  "battery-charging": batteryCharging,
   check,
   "check-circle": checkCircle,
   "device-mobile": deviceMobile,

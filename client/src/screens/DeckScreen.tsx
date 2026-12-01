@@ -3,6 +3,7 @@ import { t } from "@decka/shared";
 import { useVoiceRecording } from "../voice/api";
 import { connectAgain, setPage, switchPc, unpair } from "../app/controller";
 import ConnBadge from "../deck/ConnBadge";
+import BatteryTipCard, { loadBatteryTipSeen, markBatteryTipSeen } from "../display/BatteryTipCard";
 import DimOverlay from "../display/DimOverlay";
 import { useDisplayMode } from "../display/idle";
 import Screensaver from "../display/Screensaver";
@@ -50,6 +51,7 @@ export default function DeckScreen() {
   const pageIndex = useAppState((s) => s.pageIndex);
   const [confirmUnpair, setConfirmUnpair] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [batteryTipOpen, setBatteryTipOpen] = useState(() => isNative() && !loadBatteryTipSeen());
   // The other paired PCs are asked only while the menu is open.
   const online = useAppState((s) => s.conn === "online");
   const pcs = usePcs(menuOpen && isNative(), online);
@@ -165,7 +167,19 @@ export default function DeckScreen() {
             switchPc(id);
           }}
           onAddPc={connectAgain}
+          onBatteryTip={() => {
+            setMenuOpen(false);
+            setBatteryTipOpen(true);
+          }}
           onClose={() => setMenuOpen(false)}
+        />
+      )}
+      {batteryTipOpen && (
+        <BatteryTipCard
+          onClose={() => {
+            markBatteryTipSeen();
+            setBatteryTipOpen(false);
+          }}
         />
       )}
       <DimOverlay mode={mode} dimLevel={layout.display.dimLevel} />

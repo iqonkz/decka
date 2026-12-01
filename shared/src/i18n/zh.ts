@@ -1616,4 +1616,9 @@ export const zh: Dictionary = {
   "m38.hide_link": "隐藏链接",
   "m38.copy_link": "复制",
   "m38.copied": "已复制",
+  "m44.battery_menu": "手机电池",
+  "m44.battery_tip_title": "保护手机电池",
+  "m44.battery_tip_why": "作为桌面面板使用的手机会长期插着电源线。将充电上限设为 80–85% 可减少电池老化。",
+  "m44.battery_tip_brands": "• Samsung：设置 → 电池 → 电池保护\n• Xiaomi：设置 → 电池 → 电池保护\n• Google Pixel：设置 → 电池 → 自适应充电",
+  "m44.battery_tip_ok": "知道了",
 };
