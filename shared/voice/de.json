@@ -849,6 +849,7 @@
         "screnshot machen"
       ]
     },
+    {"tool":"save_button","patterns":["als taste speichern","speichere das als taste","speicher das als taste","mach eine taste daraus","mach daraus eine taste"]},
     {
       "tool": "add_button",
       "patterns": [

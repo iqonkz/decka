@@ -976,6 +976,7 @@
         "toma screenshot"
       ]
     },
+    {"tool":"save_button","patterns":["guarda como botón","guarda esto como botón","guárdalo como botón","haz un botón","haz un botón con esto"]},
     {
       "tool": "add_button",
       "patterns": [

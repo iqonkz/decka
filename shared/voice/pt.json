@@ -872,6 +872,7 @@
         "faz um screenshot"
       ]
     },
+    {"tool":"save_button","patterns":["salvar como botão","salva isso como botão","salve isso como um botão","faz um botão","faça um botão"]},
     {
       "tool": "add_button",
       "patterns": [

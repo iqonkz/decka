@@ -146,7 +146,7 @@ pub fn free_cell(page: &Page, cols: i32, rows: i32) -> Option<(i32, i32)> {
 }
 
 /// `^[a-z0-9_-]{1,64}$` from a name, not taken yet.
-fn new_id(name: &str, taken: &HashSet<String>) -> String {
+pub(super) fn new_id(name: &str, taken: &HashSet<String>) -> String {
     let mut slug = String::new();
     for c in name.to_lowercase().chars() {
         if c.is_ascii_alphanumeric() {
@@ -164,7 +164,7 @@ fn new_id(name: &str, taken: &HashSet<String>) -> String {
 }
 
 /// An action without its name, to find an equal one that exists already.
-fn body_of(action: &Action) -> Option<Value> {
+pub(super) fn body_of(action: &Action) -> Option<Value> {
     let mut v = serde_json::to_value(action).ok()?;
     v.as_object_mut()?.remove("name");
     Some(v)

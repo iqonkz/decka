@@ -533,6 +533,7 @@
         "capture an area"
       ]
     },
+    {"tool":"save_button","patterns":["save as a button","save as button","save this as a button","save that as a button","make a button","make this a button","make it a button"]},
     {
       "tool": "add_button",
       "patterns": [

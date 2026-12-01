@@ -529,6 +529,7 @@ mod tests {
         show_desktop: None,
         without: None,
         lists: Vec::new(),
+        last_done: None,
         }
     }
 

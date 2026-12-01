@@ -241,6 +241,22 @@ pub fn tool_action(call: &ToolCall) -> Result<(Action, String), String> {
     }
 }
 
+/// The new files of a button made by voice, through the checked saves: a file that is not right is refused as a whole.
+/// The actions go first, the button needs them.
+async fn save_button(agent: Agent, actions: crate::model::ActionsFile, layout: crate::model::LayoutFile, name: String) -> Result<String, String> {
+    tokio::task::spawn_blocking(move || {
+        let refused = |r: crate::agent::SaveResult| match r {
+            crate::agent::SaveResult::Saved => Ok(()),
+            crate::agent::SaveResult::Rejected(issues) => Err(format!("Not saved: {}", issues.first().map_or_else(String::new, |i| i.message.clone()))),
+        };
+        refused(agent.save_actions(actions))?;
+        refused(agent.save_layout(layout))?;
+        Ok(super::status::encode(&super::status::Answer { key: "voice.reply.button_added", args: [("name".to_string(), name.clone())].into(), text: format!("Added the button {name}") }))
+    })
+    .await
+    .map_err(|e| format!("The action did not finish: {e}"))?
+}
+
 /// T38.2: whether the microphone is switched to reach `op`: it is, unless it is that way already.
 pub fn mic_toggles(op: MicOp, muted: Option<bool>) -> bool {
     !matches!((op, muted), (MicOp::Mute, Some(true)) | (MicOp::Unmute, Some(false)))
@@ -726,6 +742,7 @@ pub fn build_context(lang: &str, actions: &ActionsFile, layout: &LayoutFile, ins
         show_desktop: show_desktop(actions),
         without: None,
         lists: Vec::new(),
+        last_done: None,
         lang: lang.to_string(),
         actions: actions.actions.iter().map(|(id, a)| ActionRef { id: id.clone(), name: a.name().to_string() }).collect(),
         buttons,
@@ -771,6 +788,8 @@ struct Inner {
     dictate_until: Arc<Mutex<Option<Instant>>>,
     /// T26.3: the answer that can be continued for 30 s (memory only).
     answers: Answers,
+    /// T44.2: the last request that was done, for "save this as a button" (memory only).
+    last_done: Mutex<Option<super::savebutton::Saved>>,
     /// T26.7: hint chips of the island that opened by voice (empty when the setting is off).
     chips: Arc<Mutex<Vec<Value>>>,
     /// The slow path: durations of the last calls, and when the running one started.
@@ -870,7 +889,8 @@ impl Host {
             handle: handle.clone(),
             dictate_until: Arc::new(Mutex::new(None)),
             answers: Arc::new(Mutex::new(Default::default())),
-            chips: Arc::new(Mutex::new(Vec::new())),
+            last_done: Mutex::new(None),
+            chips:Arc::new(Mutex::new(Vec::new())),
             slow: Arc::new(Mutex::new(super::slowpath::Tracker::load(&config_dir))),
             slow_since: Arc::new(Mutex::new(None)),
             timers: Arc::new(AtomicUsize::new(0)),
@@ -1774,6 +1794,7 @@ impl Ports for Inner {
         ctx.speech_interrupted = self.interrupted.load(Ordering::SeqCst);
         ctx.lyrics_open = self.agent.lyrics_open();
         ctx.lists = self.agent.assistant().lists().into_iter().map(|l| l.name).collect();
+        ctx.last_done = self.last_done.lock().unwrap().clone();
         (self.table(lang), ctx)
     }
 
@@ -1830,7 +1851,15 @@ impl Ports for Inner {
         self.service.supervisor().failure_of(Server::Llm).map(|f| super::pipeline::failure_msg(f.reason))
     }
 
+    fn remember(&self, saved: super::savebutton::Saved) {
+        *self.last_done.lock().unwrap() = Some(saved);
+    }
+
     fn execute(&self, call: ToolCall) -> BoxFut<Result<String, String>> {
+        // T44.2: another command begins: "save this as a button" never means the one before it.
+        if !matches!(call, ToolCall::SaveButton { .. }) {
+            *self.last_done.lock().unwrap() = None;
+        }
         let agent = self.agent.clone();
         let (dictate, timers, goto_seq) = (self.dictate_until.clone(), self.timers.clone(), self.goto_seq.clone());
         let answers = self.answers.clone();
@@ -2150,18 +2179,11 @@ impl Ports for Inner {
                 ToolCall::AddButton { catalog_id, page_id } => {
                     let (new_actions, new_layout) = super::addbutton::build(lang, catalog_id, page_id, &agent.actions(), &agent.layout())?;
                     let name = super::addbutton::catalog(lang).into_iter().find(|e| e.id == *catalog_id).map(|e| e.name).unwrap_or_default();
-                    // The checked saves: a file that is not right is refused as a whole. The action goes first, the button needs it.
-                    return tokio::task::spawn_blocking(move || {
-                        let refused = |r: crate::agent::SaveResult| match r {
-                            crate::agent::SaveResult::Saved => Ok(()),
-                            crate::agent::SaveResult::Rejected(issues) => Err(format!("Not saved: {}", issues.first().map_or_else(String::new, |i| i.message.clone()))),
-                        };
-                        refused(agent.save_actions(new_actions))?;
-                        refused(agent.save_layout(new_layout))?;
-                        Ok(super::status::encode(&super::status::Answer { key: "voice.reply.button_added", args: [("name".to_string(), name.clone())].into(), text: format!("Added the button {name}") }))
-                    })
-                    .await
-                    .map_err(|e| format!("The action did not finish: {e}"))?;
+                    return save_button(agent, new_actions, new_layout, name).await;
+                }
+                ToolCall::SaveButton { page_id, label, calls } => {
+                    let (new_actions, new_layout) = super::savebutton::build(label, calls, page_id, &agent.actions(), &agent.layout())?;
+                    return save_button(agent, new_actions, new_layout, label.clone()).await;
                 }
                 ToolCall::SystemTheme(wanted) => {
                     let wanted = *wanted;

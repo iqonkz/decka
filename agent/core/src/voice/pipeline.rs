@@ -106,7 +106,7 @@ pub fn understood(v: &Validated) -> ConfirmInfo {
     let (key, args) = match &v.call {
         // The question of a screen request is about the download; what was understood is still a look at the screen.
         ToolCall::ScreenAsk { .. } => plain("voice.did.screen"),
-        ToolCall::AddButton { .. } => plain("voice.did.button"),
+        ToolCall::AddButton { .. } | ToolCall::SaveButton { .. } => plain("voice.did.button"),
         _ if v.confirm && v.key.is_some() => (v.key, v.args.clone()),
         ToolCall::OpenApp { name, .. } => with("voice.did.open", "name", name.clone()),
         ToolCall::SwitchApp { name, .. } => with("voice.did.switch", "name", name.clone()),
@@ -145,6 +145,8 @@ pub(crate) fn executor_key(text: &str) -> Option<&'static str> {
     match text {
         msg::COPIED_PASTE => Some(key::COPIED_PASTE),
         crate::voice::addbutton::NO_ROOM => Some(key::NO_ROOM),
+        // T44.2: why a request could not be saved as a button.
+        crate::voice::savebutton::PAGE_FULL | crate::voice::savebutton::CANT_SAVE => crate::voice::savebutton::reason_key(text),
         // T29.A: the fixed answers of the screen help, the memory and the window tools in the language of the user.
         "Did not find it on the screen" | "Not found on the screen" => Some("voice.reply.not_found_screen"),
         "No other candidates" => Some("voice.reply.no_candidates"),
@@ -273,6 +275,10 @@ pub struct State {
     pub no_follow: bool,
     /// T43.4: the call that runs ends the request without an answer.
     pub silent: bool,
+    /// T44.2: the whole phrase of the request, the commands of it that were carried out, and the one that runs now.
+    pub said: Option<String>,
+    pub done: Vec<ToolCall>,
+    pub doing: Option<ToolCall>,
 }
 
 /// T43.2: the wait for a continuation: the answer that stays on show while it lasts.
@@ -288,7 +294,7 @@ pub struct Follow {
 
 impl State {
     pub fn idle() -> State {
-        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None, retried: false, rest: Vec::new(), running: None, follow: None, no_follow: false, silent: false }
+        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None, retried: false, rest: Vec::new(), running: None, follow: None, no_follow: false, silent: false, said: None, done: Vec::new(), doing: None }
     }
 
     /// Whether sound is being recorded now: the phrase, or the answer to a question.
@@ -491,6 +497,8 @@ pub enum Effect {
     StopCapture,
     /// T43.F: a continuation heard speech.
     SpeechHeard,
+    /// T44.2: a request was done; "save this as a button" now means it.
+    Remember(super::savebutton::Saved),
     Transcribe,
     AskLlm(String),
     /// T35.10: the model chose what the phrase has no word for: asked once more without that tool (or that action).
@@ -604,6 +612,7 @@ fn executing(mut s: State, v: &Validated) -> (State, Vec<Effect>) {
         *topic = super::status::on_the_day(*topic, heard);
     }
     s.understood = Some(understood(v));
+    s.doing = Some(call.clone());
     s.phase = Phase::Executing;
     s.model_wait = false;
     if matches!(call, ToolCall::ScreenAsk { .. }) {
@@ -677,6 +686,10 @@ fn proceed(s: State, resolved: Resolved, now_ms: u64, env: &Env, from_model: boo
             };
             finish_key(s, Phase::Done(question), reply)
         }
+        Resolved::Reject(why) if super::savebutton::reason_key(&why).is_some() => {
+            let key = super::savebutton::reason_key(&why).expect("checked above");
+            finish_key(s, Phase::Failed(why), ReplyKey::plain(key))
+        }
         Resolved::Reject(why) if from_model => match unknown_app(&s, env).filter(|_| why == super::tools::NOT_INSTALLED) {
             Some(name) => no_app(s, &name),
             None => finish_key(s, Phase::Failed(msg::DIDNT_GET.into()), ReplyKey::plain(key::DIDNT_GET)),
@@ -746,8 +759,8 @@ fn understand(mut s: State, text: String, now_ms: u64, env: &Env) -> (State, Vec
             }
             let raw = RawCall { tool: intent.tool, args: serde_json::Value::Object(intent.args) };
             // A template can swallow a phrase meant for another tool ("open main page" is no program): the
-            // model gets the phrase before it is given up on.
-            if let Resolved::Reject(_) = validate(&raw, env.ctx) {
+            // model gets the phrase before it is given up on. Not T44.2: why nothing can be saved is the answer.
+            if matches!(validate(&raw, env.ctx), Resolved::Reject(why) if super::savebutton::reason_key(&why).is_none()) {
                 // T35.10: "open <name>" may name an action of the user and no program.
                 if let Some(raw) = super::guard::named(&text, env.ctx, env.table) {
                     return resolve(s, &raw, now_ms, env, false);
@@ -793,6 +806,23 @@ fn understand(mut s: State, text: String, now_ms: u64, env: &Env) -> (State, Vec
 
 /// The state machine. Events that make no sense in the current phase change nothing.
 pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<Effect>) {
+    let succeeded = state.phase == Phase::Executing && matches!(event, Event::Executed(Ok(_)));
+    let (mut next, mut effects) = advance(state, event, now_ms, env);
+    // T44.2: what was carried out is what "save this as a button" saves, once the whole request is done. A result
+    // that asks a question first ("search the web?") is not done.
+    if let (true, Some(call), false) = (succeeded, &state.doing, matches!(next.phase, Phase::Confirming { .. } | Phase::Failed(_))) {
+        let mut done = state.done.clone();
+        done.push(call.clone());
+        if next.phase == Phase::Executing {
+            next.done = done;
+        } else if let Some(said) = state.said.clone().filter(|_| !done.iter().any(|c| matches!(c, ToolCall::SaveButton { .. }))) {
+            effects.push(Effect::Remember(super::savebutton::Saved { calls: done, said }));
+        }
+    }
+    (next, effects)
+}
+
+fn advance(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<Effect>) {
     let s = state.clone();
     match (&state.phase, event) {
         (Phase::Idle | Phase::Done(_) | Phase::Failed(_), Event::Start { id, source }) => {
@@ -888,6 +918,7 @@ pub fn step(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<
             }
             let mut s = s;
             s.heard = Some(text.clone());
+            s.said = Some(text.clone());
             if env.dictate {
                 // Long text goes through the clipboard (a call of the model could never name this: it is not in the white list).
                 if let super::dictation::Insert::Paste(text) = super::dictation::insert_plan(&text) {
@@ -1122,6 +1153,8 @@ pub trait Ports: Send + Sync + 'static {
     fn capture(&self, on: bool);
     /// T43.F: a continuation that was waited for has begun (default: nothing to do).
     fn speech_heard(&self) {}
+    /// T44.2: the request that was done last; it is forgotten when another command starts to run (default: not kept).
+    fn remember(&self, _saved: super::savebutton::Saved) {}
     /// The new `voice` section.
     fn publish(&self, info: VoiceInfo);
 }
@@ -1292,6 +1325,7 @@ impl Driver {
             Effect::StartCapture => self.ports.capture(true),
             Effect::StopCapture => self.ports.capture(false),
             Effect::SpeechHeard => self.ports.speech_heard(),
+            Effect::Remember(saved) => self.ports.remember(saved),
             Effect::Transcribe => {
                 self.handle.spawn(async move {
                     let began = std::time::Instant::now();
@@ -1406,6 +1440,99 @@ mod tests {
             (state, effects) = (next, more);
         }
         (calls, state)
+    }
+
+    /// T44.2: a request that was done is remembered, "save this as a button" asks, and only a "yes" runs it.
+    #[test]
+    fn a_chain_that_was_done_can_be_saved_as_a_button() {
+        let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        let mut ctx = pc("ru");
+        ctx.pages = vec![crate::voice::tools::PageRef { id: "main".into(), name: "Главная".into() }];
+        // The chain is done: what it did is remembered, in its order, with what was said.
+        let saved = {
+            let env = Env { table: &ru, ctx: &ctx, confirm_ms: 8000, dictate: false };
+            let listening = State { phase: Phase::Transcribing, id: Some("1".into()), source: Some(Source::Phone), ..State::idle() };
+            let (mut state, mut effects) = step(&listening, Event::Transcript(Ok("открой discord и сделай громче".into())), 0, &env);
+            let mut saved = Vec::new();
+            while let Some(effect) = effects.pop() {
+                let event = match effect {
+                    Effect::Execute(_) => Event::Executed(Ok(String::new())),
+                    Effect::Settle(_) => Event::Settled(Ok(())),
+                    Effect::Remember(s) => {
+                        saved.push(s);
+                        continue;
+                    }
+                    _ => continue,
+                };
+                let (next, more) = step(&state, event, 0, &env);
+                state = next;
+                effects.extend(more);
+            }
+            assert_eq!(saved.len(), 1, "once, when the whole request is done");
+            saved.remove(0)
+        };
+        assert_eq!(saved.calls.iter().map(crate::voice::intent_eval::label).collect::<Vec<_>>(), ["open_app:Discord", "volume:up"]);
+        assert_eq!(saved.said, "открой discord и сделай громче");
+
+        // Nothing was done yet: the answer says so, and no model is asked.
+        let ask = |ctx: &Context, say: &str| {
+            let env = Env { table: &ru, ctx, confirm_ms: 8000, dictate: false };
+            let listening = State { phase: Phase::Transcribing, id: Some("2".into()), source: Some(Source::Phone), ..State::idle() };
+            step(&listening, Event::Transcript(Ok(say.into())), 0, &env)
+        };
+        let key = |s: &State| s.reply_key.as_ref().map(|k| k.key);
+        let (state, effects) = ask(&ctx, "сделай кнопку");
+        assert_eq!((key(&state), effects), (Some("voice.reply.save_nothing"), Vec::new()));
+
+        // After the chain: a question in the island; a "yes" runs it, and saving is not remembered itself.
+        ctx.last_done = Some(saved.clone());
+        let (state, effects) = ask(&ctx, "Сохрани это как кнопку.");
+        let Phase::Confirming { call, .. } = &state.phase else { panic!("{:?} {effects:?}", state.phase) };
+        assert_eq!((call.key, call.args.get("name").map(String::as_str)), (Some("voice.confirm.save_button"), Some("Открой disc…")));
+        let env = Env { table: &ru, ctx: &ctx, confirm_ms: 8000, dictate: false };
+        let (running, effects) = step(&state, Event::Confirm { id: "2".into(), yes: true }, 1, &env);
+        assert!(matches!(effects.as_slice(), [Effect::Execute(ToolCall::SaveButton { page_id, calls, .. })] if page_id == "main" && *calls == saved.calls), "{effects:?}");
+        let (done, effects) = step(&running, Event::Executed(Ok(String::new())), 2, &env);
+        assert!(matches!(done.phase, Phase::Done(_)) && effects.is_empty(), "{effects:?}");
+        let (no, effects) = step(&state, Event::Confirm { id: "2".into(), yes: false }, 1, &env);
+        assert_eq!((key(&no), effects), (Some(key::CANCELLED), Vec::new()));
+
+        // The page is full; a command that no action can do.
+        ctx.full_pages = vec!["main".into()];
+        assert_eq!(key(&ask(&ctx, "сделай кнопку").0), Some("voice.reply.page_full"));
+        ctx.full_pages.clear();
+        ctx.last_done = Some(crate::voice::savebutton::Saved { calls: vec![ToolCall::MediaPlay], said: "включи музыку".into() });
+        assert_eq!(key(&ask(&ctx, "сделай кнопку").0), Some("voice.reply.cant_save"));
+    }
+
+    /// T44.2: the phrase of every language; a command that failed is not remembered.
+    #[test]
+    fn save_as_a_button_is_heard_in_all_11_languages() {
+        let rows = [
+            ("en", "save this as a button"),
+            ("ru", "сделай кнопку"),
+            ("es", "guarda esto como botón"),
+            ("de", "speichere das als Taste"),
+            ("fr", "enregistre ça comme bouton"),
+            ("pt", "salva isso como botão"),
+            ("zh", "把这个保存为按钮"),
+            ("ja", "これをボタンにして"),
+            ("kk", "батырма жаса"),
+            ("hi", "इसे बटन के रूप में सहेजो"),
+            ("ar", "احفظ هذا كزر"),
+        ];
+        for (lang, say) in rows {
+            let table = Table::parse(crate::voice::host::table_text(lang)).unwrap();
+            let (calls, state) = chain(&table, &pc(lang), say);
+            assert_eq!((calls.len(), state.reply_key.map(|k| k.key)), (0, Some("voice.reply.save_nothing")), "{lang} {say}");
+        }
+        let en = table();
+        let ctx = ctx();
+        let env = Env { table: &en, ctx: &ctx, confirm_ms: 8000, dictate: false };
+        let listening = State { phase: Phase::Transcribing, id: Some("1".into()), source: Some(Source::Phone), ..State::idle() };
+        let (running, _) = step(&listening, Event::Transcript(Ok("open calculator".into())), 0, &env);
+        let (failed, effects) = step(&running, Event::Executed(Err("no".into())), 0, &env);
+        assert!(matches!(failed.phase, Phase::Failed(_)) && effects.is_empty(), "{effects:?}");
     }
 
     /// T43.1: three phrases with two commands in each of the 11 languages, done in their order.

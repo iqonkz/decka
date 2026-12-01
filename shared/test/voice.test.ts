@@ -47,6 +47,8 @@ const VALID_TOOLS = new Set([
   // M43: only the tables make these (the model is not offered them).
   "app_play",
   "youtube_play",
+  // M44: also made by the tables only.
+  "save_button",
 ]);
 
 const LANGUAGES = ["en", "zh", "hi", "es", "ar", "fr", "pt", "ru", "de", "ja", "kk"];

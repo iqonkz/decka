@@ -29,7 +29,7 @@ pub const TOOLS: &[&str] = &[
 ];
 
 /// T43.1: commands that only the phrase tables make: the model is not offered them, `validate` takes them all the same.
-pub const TABLE_TOOLS: &[&str] = &["app_play", "youtube_play"];
+pub const TABLE_TOOLS: &[&str] = &["app_play", "youtube_play", "save_button"];
 
 pub const MAX_TEXT: usize = 2000;
 pub const MAX_QUERY: usize = 300;
@@ -110,6 +110,8 @@ pub struct Context {
     pub without: Option<String>,
     /// T38.1: the names of the lists of the user: "take the milk off the shopping" means one of them.
     pub lists: Vec<String>,
+    /// T44.2: the last request that was done: what "save this as a button" means.
+    pub last_done: Option<super::savebutton::Saved>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -218,6 +220,9 @@ pub enum ToolCall {
     AddButton { catalog_id: String, page_id: String },
     /// T29.6: a key that asks for something: the settings window opens on it.
     SetupButton { catalog_id: String },
+    /// T44.2: the commands of the last request as a button on a page (after a yes). Only `validate` makes it, from what
+    /// the pipeline remembers.
+    SaveButton { page_id: String, label: String, calls: Vec<ToolCall> },
     /// T29.7: a picture of the monitor, the window or a chosen area.
     Screenshot(crate::model::ShotArea),
     /// T29.11: the light or dark theme of Windows.
@@ -588,6 +593,21 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
             only(args, &["query"])?;
             let query = text(args, "query", MAX_QUERY)?.to_string();
             ready(ToolCall::YoutubePlay { query: query.clone() }, false, format!("Play on YouTube: {query}"))
+        }
+        "save_button" => {
+            use super::savebutton;
+            only(args, &[])?;
+            let saved = ctx.last_done.as_ref().ok_or_else(|| reject(savebutton::NOTHING))?;
+            if !savebutton::can_save(&saved.calls) {
+                return Err(reject(savebutton::CANT_SAVE));
+            }
+            let page = ctx.current_page.as_ref().and_then(|id| ctx.pages.iter().find(|p| p.id == *id)).or_else(|| ctx.pages.first()).ok_or_else(|| reject("no such page"))?;
+            if ctx.full_pages.contains(&page.id) {
+                return Err(reject(savebutton::PAGE_FULL));
+            }
+            let label = savebutton::label(&saved.said);
+            let call = ToolCall::SaveButton { page_id: page.id.clone(), label: label.clone(), calls: saved.calls.clone() };
+            ready_key(call, true, format!("Add the button \"{label}\"?"), "voice.confirm.save_button", &[("name", &label), ("label", &label), ("icon", "lucide:zap")])
         }
         "show_desktop" => {
             only(args, &[])?;
@@ -1174,6 +1194,7 @@ mod tests {
         show_desktop: None,
         without: None,
         lists: Vec::new(),
+        last_done: None,
         }
     }
 

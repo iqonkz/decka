@@ -223,6 +223,7 @@ pub fn label(call: &ToolCall) -> String {
         }
         ToolCall::TypeText { .. } | ToolCall::PasteText { .. } => "type_text".into(),
         ToolCall::AddButton { .. } | ToolCall::SetupButton { .. } => "add_button".into(),
+        ToolCall::SaveButton { .. } => "save_button".into(),
         ToolCall::Screenshot(area) => format!("screenshot:{}", match area { ShotArea::Screen => "screen", ShotArea::Window => "window", ShotArea::Region => "region" }),
         ToolCall::SystemTheme(wanted) => format!("system_theme:{}", format!("{wanted:?}").to_lowercase()),
         ToolCall::AppearanceSettings => "system_theme:decka".into(),
@@ -318,6 +319,7 @@ pub fn raw_of(call: &ToolCall) -> (&'static str, Value) {
         }
         ToolCall::TypeText { text } | ToolCall::PasteText { text } => ("type_text", json!({ "text": text })),
         ToolCall::AddButton { catalog_id, .. } | ToolCall::SetupButton { catalog_id } => ("add_button", json!({ "catalogId": catalog_id })),
+        ToolCall::SaveButton { .. } => ("save_button", json!({})),
         ToolCall::Screenshot(_) => ("screenshot", json!({ "area": tail })),
         ToolCall::SystemTheme(_) => ("system_theme", json!({ "mode": tail })),
         ToolCall::AppearanceSettings => ("system_theme", json!({ "target": "decka" })),

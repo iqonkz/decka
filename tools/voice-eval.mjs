@@ -79,6 +79,8 @@ export const VALID_TOOLS = new Set([
   // M43: only the tables make these (the model is not offered them).
   "app_play",
   "youtube_play",
+  // M44: also made by the tables only.
+  "save_button",
 ]);
 
 // An expected answer, not a tool: the phrase must end in no command (`agent/core/src/voice/intent_eval.rs`).

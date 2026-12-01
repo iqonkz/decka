@@ -53,6 +53,7 @@ fn context(lang: &str) -> Context {
         show_desktop: None,
         without: None,
         lists: Vec::new(),
+        last_done: None,
     }
 }
 

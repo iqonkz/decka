@@ -853,6 +853,7 @@
         "prends une capture"
       ]
     },
+    {"tool":"save_button","patterns":["enregistre comme bouton","enregistre ça comme bouton","fais un bouton","fais en un bouton"]},
     {
       "tool": "add_button",
       "patterns": [
