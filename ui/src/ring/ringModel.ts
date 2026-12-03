@@ -46,8 +46,8 @@ export interface RingStateSpec {
 
 /** Owner's tuned defaults for "Кольцо" + "Круг, от голоса — мягкий квадрат" (DESIGN.md §9). */
 export const RING_CONFIG = {
-  thick: 2,
-  glow: 0.3,
+  thick: 2.5,
+  glow: 1.2,
   eye: 1,
   spacing: 1,
   size: 0.96,

@@ -19,8 +19,8 @@ import {
 describe("T48.5 RingFace component and island/tray integration", () => {
   it("matches DESIGN §9 owner defaults and all 10 states", () => {
     expect(RING_CONFIG).toEqual({
-      thick: 2,
-      glow: 0.3,
+      thick: 2.5,
+      glow: 1.2,
       eye: 1,
       spacing: 1,
       size: 0.96,
