@@ -38,3 +38,12 @@ Every word is written the three ways the Russian model may hear it (the stressed
 into pieces by the model's own `bpe.model` (for "Decka" this gives exactly the spellings the product ships). Each word
 gets the same three levels (bonus and threshold): careful 2.0 / 0.20, medium 2.0 / 0.12, keen 3.0 / 0.08. `decka-product`
 is what the product ships at "medium". The "stop" words are in every keyword file, as in the product.
+
+## T45.2: traps and the owner's voice
+
+```powershell
+& $py -I tools\wake-words\measure.py .tmp\t45 traps <voices folder>   # then `run` measures them too
+powershell -ExecutionPolicy Bypass -File tools\wake-words\record.ps1 -Part 1   # 2, 3: 12 phrases each, under a minute
+& $py -I tools\wake-words\measure.py .tmp\t45 live .tmp\t45\live
+Remove-Item -Recurse -Force .tmp\t45\live, .tmp\t45\live-one        # the recordings go after the measurement
+```

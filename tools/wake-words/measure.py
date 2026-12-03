@@ -8,6 +8,8 @@ Needs Python 3.12 with numpy, sentencepiece, soundfile and miniaudio, and the re
     measure.py <work> say <piper folder>    every phrase by every Piper voice, clean and with noise
     measure.py <work> run [workers] [sec]   wake_eval over everything not measured yet; after `sec` no new run starts
     measure.py <work> table                 the table
+    measure.py <work> traps <piper folder>  T45.2: Russian phrases that sound like a candidate (run measures them)
+    measure.py <work> live <folder>         T45.2: the owner's recordings of record.ps1
 """
 import io
 import json
@@ -35,7 +37,34 @@ WORDS = {
     "zevona": ("Zevona", "Зевона", ["зевона", "зивона", "зэвона"]),
     "karixa": ("Karixa", "Карикса", ["карикса", "корикса", "кэрикса"]),
     "tekiva": ("Tekiva", "Текива", ["текива", "тикива", "тэкива"]),
+    # T45.2: the second round, measured at the equal setting only (`medium`).
+    "palira": ("Palira", "Палира", ["палира", "полира", "пэлира"]),
+    "salira": ("Salira", "Салира", ["салира", "солира", "сэлира"]),
+    "zelira": ("Zelira", "Зелира", ["зелира", "зилира", "зэлира"]),
+    "kelira": ("Kelira", "Келира", ["келира", "килира", "кэлира"]),
+    "tidoka": ("Tidoka", "Тидока", ["тидока", "тидака", "тедока"]),
+    "zarteka": ("Zarteka", "Зартека", ["зартека", "зартика", "зортека"]),
+    "kesdora": ("Kesdora", "Кесдора", ["кесдора", "кисдора", "кэсдора"]),
+    "resvika": ("Resvika", "Ресвика", ["ресвика", "рисвика", "рэсвика"]),
+    # The name of another product, for comparison.
+    "nixi": ("Nixi", "Никси", ["никси", "никсы", "нэкси"]),
+    "heynixi": ("Hey Nixi", "Хей Никси", ["хей никси", "хэй никси", "эй никси"]),
 }
+# T45.1 measured these at every level; later words only at `medium`.
+ALL_LEVELS = {"decka", "kevixa", "zevona", "karixa", "tekiva"}
+# T45.2: Russian phrases that sound like a part of a candidate (10 per group), said by the Russian voices.
+TRAPS = {
+    "pali": ["не пали контору", "он спалил ужин", "это полное палево", "палит солнце", "не пали меня", "палитра красок", "спалили на экзамене", "палить из пушки", "опали листья", "пали в цель"],
+    "salo": ["дай кусок сала", "сало с хлебом", "вечером будет салют", "салют всем", "салон красоты", "салат из огурцов", "салфетки на столе", "сало солёное", "салютую тебе", "посолил сало"],
+    "zele": ["это зелье опасное", "зелёный чай", "зелень на огороде", "позеленел от злости", "зелёная лампа", "сварю зелье", "зелёнка на коленке", "зелёный свет", "озеленение двора", "зелье готово"],
+    "kelya": ["келья монаха", "в старой келье", "глубокая колея", "колея на дороге", "выбился из колеи", "келья тихая", "колесо застряло в колее", "в келье темно", "вошёл в колею", "колея размыта"],
+    "idika": ["иди-ка сюда", "иди-ка ты спать", "поди-ка проверь", "иди-ка домой", "погоди-ка минутку", "гляди-ка", "иди-ка поешь", "иди-ка отдохни", "вот иди-ка разберись", "дай-ка посмотреть"],
+    "kartoshka": ["почисти картошку", "картошка с грибами", "зарядка для телефона", "утренняя зарядка", "где моя зарядка", "картошка фри", "зарядка села", "отварная картошка", "купи картошки", "поставь на зарядку"],
+    "rezko": ["резко затормозил", "резкий запах", "резвая лошадь", "резвые дети", "он резко ответил", "резко похолодало", "резвится котёнок", "резкость фото", "резвый мальчишка", "повернул резко"],
+    "kesar": ["кесарево сечение", "кесарю кесарево", "на десерт торт", "вкусный десерт", "десерт с ягодами", "кесарь римский", "закажи десерт", "десертная ложка", "кесарь и легион", "десерт без сахара"],
+}
+# The thresholds a live recording is tried at: the highest one that still catches it is its confidence.
+LADDER = [0.08, 0.12, 0.20, 0.30, 0.45, 0.60]
 # The same (bonus, threshold) for every spelling of every word: from careful to keen.
 LEVELS = {"careful": (2.0, 0.20), "medium": (2.0, 0.12), "keen": (3.0, 0.08)}
 # What the product ships at "medium" (`Sensitivity::Medium` and the stop words of `voice/wake.rs`).
@@ -128,7 +157,14 @@ def keywords(work):
         pieces = [" ".join(model.encode(s, out_type=str)) for s in spellings]
         print(word, pieces)
         for level, (score, threshold) in LEVELS.items():
-            save(f"{word}-{level}", [(p, score, threshold) for p in pieces])
+            if word in ALL_LEVELS or level == "medium":
+                save(f"{word}-{level}", [(p, score, threshold) for p in pieces])
+        # The ladder of a live recording (a folder of its own: `run` does not see it).
+        for threshold in LADDER:
+            text = "".join(f"{p} :2.00 #{threshold:.2f} @decka{i}\n" for i, p in enumerate(pieces))
+            ladder = work / "ladder" / f"{word}-{threshold:.2f}.txt"
+            ladder.parent.mkdir(exist_ok=True)
+            ladder.write_text(text + stops, encoding="utf-8", newline="\n")
 
 
 def say(work, piper):
@@ -138,6 +174,9 @@ def say(work, piper):
     random = np.random.default_rng(45)
     jobs = []
     for word, (latin, cyrillic, _) in WORDS.items():
+        # Measured already: the same files stay.
+        if (work / "pos" / word).exists():
+            continue
         for voice in voices:
             lang = voice[:2]
             written = cyrillic if lang in ("ru", "kk") else latin
@@ -176,6 +215,73 @@ def say(work, piper):
     print(f"{len(jobs)} phrases by {len(voices)} voices, {len(NOISE)} noise levels")
 
 
+def traps(work, piper):
+    """T45.2: every trap phrase by the Russian voices at two speeds, normalized as the phrases with the word."""
+    piper = Path(piper)
+    exe = REPO / "target" / "release" / "examples" / "piper_say.exe"
+    voices = sorted(p.name for p in (piper / "ai" / "tts" / "voices").iterdir() if p.name.startswith("ru_"))
+    jobs = [(f"{group}-{n:02d}-{voice}-{s}", voice, text, speed) for group, texts in TRAPS.items() for n, text in enumerate(texts) for voice in voices for s, speed in enumerate([0.9, 1.05])]
+
+    def one(job):
+        name, voice, text, speed = job
+        raw = work / "tts" / "traps" / f"{name}.wav"
+        if not raw.exists():
+            raw.parent.mkdir(parents=True, exist_ok=True)
+            done = subprocess.run([str(exe), str(piper), "wav", voice, str(raw), text, str(speed)], capture_output=True)
+            if done.returncode != 0:
+                raise RuntimeError(f"{voice}: {done.stderr.decode(errors='replace')[-400:]}")
+        samples, rate = soundfile.read(raw, dtype="float64", always_2d=True)
+        x = resample(samples.mean(axis=1), rate)
+        loud = x[np.abs(x) > 0.02]
+        x = x * (0.05 / max(np.sqrt(np.mean(loud**2)) if len(loud) else 1e-6, 1e-6))
+        write(work / "traps" / f"{name}.wav", x)
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        list(pool.map(one, jobs))
+    print(f"{len(jobs)} trap files by {len(voices)} voices")
+
+
+def live(work, owner):
+    """T45.2: the owner's recordings, `<owner>/<word>-<n>.wav`: caught at the equal setting (and the product's for
+    "Decka"), and the highest threshold of `LADDER` that still catches each one."""
+    exe = REPO / "target" / "release" / "examples" / "wake_eval.exe"
+    wake = work / "wake"
+    library = next(wake.glob("runtime-*/**/sherpa-onnx-c-api.dll"))
+    model = next(wake.glob("model-*"))
+    empty = work / "empty"
+    owner = Path(owner)
+
+    def missed(keywords, folder):
+        env = {**os.environ, "DECKA_WAKE_KEYWORDS": str(keywords)}
+        done = subprocess.run([str(exe), str(library), str(model), "medium", str(folder), str(empty)], capture_output=True, env=env)
+        if done.returncode != 0:
+            raise RuntimeError(done.stderr.decode(errors="replace")[-400:])
+        return {Path(l[len("missed: "):].strip()).name for l in done.stdout.decode("utf-8", "replace").splitlines() if l.startswith("missed: ")}
+
+    print("| word | caught of 3 | confidence (highest threshold that still catches) |")
+    print("|---|---|---|")
+    for word in WORDS:
+        files = sorted(owner.glob(f"{word}-*.wav"))
+        if not files:
+            continue
+        folder = work / "live-one" / word
+        folder.mkdir(parents=True, exist_ok=True)
+        for f in files:
+            (folder / f.name).write_bytes(f.read_bytes())
+        names = [f.name for f in files]
+        for config, keywords in ([("decka-product", work / "keywords" / "decka-product.txt")] if word == "decka" else []) + [(word, work / "ladder" / f"{word}-0.12.txt")]:
+            gone = missed(keywords, folder)
+            best = {n: 0.0 for n in names}
+            if config == word:
+                for threshold in LADDER:
+                    miss = missed(work / "ladder" / f"{word}-{threshold:.2f}.txt", folder)
+                    for n in names:
+                        if n not in miss:
+                            best[n] = threshold
+            shown = ", ".join(f"{best[n]:.2f}" for n in names) if config == word else "-"
+            print(f"| {config} | {sum(n not in gone for n in names)} of {len(names)} | {shown} |")
+
+
 def run(work, workers, seconds):
     until = time.monotonic() + seconds
     exe = REPO / "target" / "release" / "examples" / "wake_eval.exe"
@@ -193,6 +299,8 @@ def run(work, workers, seconds):
             jobs.append((file, f"{file.stem}__neg__{part.name}", empty, part))
         for noise in NOISE:
             jobs.append((file, f"{file.stem}__pos__{noise}", work / "pos" / word / noise, empty))
+        if (work / "traps").exists():
+            jobs.append((file, f"{file.stem}__trap__all", empty, work / "traps"))
 
     def one(job):
         file, name, positives, negatives = job
@@ -245,7 +353,15 @@ def table(work):
     for out in sorted((work / "results").glob("*.txt")):
         config, kind, rest = out.stem.split("__")
         text = out.read_text(encoding="utf-8", errors="replace")
-        row = rows.setdefault(config, {"neg": {}, "pos": {}})
+        row = rows.setdefault(config, {"neg": {}, "pos": {}, "trap": {}})
+        if kind == "trap":
+            # A trap file counts once, whatever times the word was heard in it.
+            for line in text.splitlines():
+                found = re.match(r"false alarm decka x(\d+) stop x\d+: (.+)$", line)
+                if found and int(found.group(1)) > 0:
+                    group = Path(found.group(2).strip()).name.split("-")[0]
+                    row["trap"][group] = row["trap"].get(group, 0) + 1
+            continue
         if kind == "neg":
             minutes, hits = re.search(r"negatives: ([\d.]+) min, false alarms: decka (\d+)", text).groups()
             kept = row["neg"].setdefault(rest.rsplit("-", 1)[0], [0.0, 0])
@@ -269,6 +385,11 @@ def table(work):
     hours = {s: round(next(iter(rows.values()))["neg"].get(s, [0])[0] / 60, 2) for s in sets}
     print(f"\nhours without the word: {hours}")
     by_voices(work, summary)
+    traps = len(list((work / "traps").glob("*.wav"))) if (work / "traps").exists() else 0
+    print(f"\ntraps heard (of {traps} files):")
+    for config, row in summary.items():
+        if row["trap"] or config.endswith(("-medium", "-product")):
+            print(f"  {config}: {sum(row['trap'].values())} {row['trap']}")
     (work / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
 
 
@@ -286,5 +407,9 @@ if __name__ == "__main__":
         run(work, int(rest[0]) if rest else 6, float(rest[1]) if len(rest) > 1 else float("inf"))
     elif command == "table":
         table(work)
+    elif command == "traps":
+        traps(work, rest[0])
+    elif command == "live":
+        live(work, rest[0])
     else:
         sys.exit(__doc__)
