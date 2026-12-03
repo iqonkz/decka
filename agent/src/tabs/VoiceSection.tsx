@@ -182,6 +182,7 @@ export default function VoiceSection({
     phoneButton?: boolean;
     mic?: string;
     lightStt?: boolean;
+    accurateStt?: boolean;
   }) {
     setError(null);
     try {
@@ -364,6 +365,10 @@ export default function VoiceSection({
             description={t(status.autoLightStt ? "voice.light_stt_cpu" : status.suggestLightStt ? "voice.light_stt_suggest" : "voice.light_stt_hint")}
           >
             <Switch checked={status.lightStt === true} onChange={(val) => void setConfig({ lightStt: val })} />
+          </Row>
+          {/* T47.3: the larger recognition model, off by default; offered only where the video card can carry it. */}
+          <Row id="section-voice-accurate-stt" title={t("voice.accurate_stt")} description={t(status.accurateSttOk ? "voice.accurate_stt_hint" : "voice.accurate_stt_unavailable")}>
+            <Switch checked={status.accurateStt === true} disabled={!status.accurateSttOk && status.accurateStt !== true} onChange={(val) => void setConfig({ accurateStt: val })} />
           </Row>
         </Group>
       )}

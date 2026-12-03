@@ -91,6 +91,10 @@ pub struct VoiceStatus {
     pub suggest_light_stt: bool,
     /// T29.P2: the small model is on because recognition runs on the processor here, not because the user chose it.
     pub auto_light_stt: bool,
+    /// T47.3: the larger recognition model is in use.
+    pub accurate_stt: bool,
+    /// T47.3: this PC can carry it (the recognition on a video card with enough memory).
+    pub accurate_stt_ok: bool,
 }
 
 /// Arguments of `voice_set`; every field is optional.
@@ -108,6 +112,7 @@ pub struct VoiceSetArgs {
     pub phone_button: Option<bool>,
     pub mic: Option<String>,
     pub light_stt: Option<bool>,
+    pub accurate_stt: Option<bool>,
 }
 
 /// Persisted in `<config dir>/voice.json`. `model: None` = the recommendation for this PC.
@@ -136,6 +141,31 @@ pub struct VoiceSettings {
     pub light_stt: bool,
     /// T29.P2: the user switched the lightweight recognition by hand; until then the PC decides.
     pub light_stt_chosen: bool,
+    /// M47 (T47.2): what the training of the voice set; `None` = the defaults.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub profile: Option<VoiceProfile>,
+    /// M47 (T47.3): the larger recognition model.
+    pub accurate_stt: bool,
+}
+
+/// DATA_MODEL "Профиль голоса": what "Teach Decka your voice" found.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VoiceProfile {
+    pub trained_at: String,
+    pub noise_floor: f32,
+    pub end_silence_ms: u32,
+    pub kws_threshold: f32,
+    pub corrections: Vec<Correction>,
+    pub keep_recordings: bool,
+}
+
+/// What the recognition hears steadily wrong for this voice, and what was meant.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Correction {
+    pub heard: String,
+    pub meant: String,
+    pub lang: String,
 }
 
 impl VoiceSettings {
@@ -180,6 +210,8 @@ impl Default for VoiceSettings {
             mic: None,
             light_stt: false,
             light_stt_chosen: false,
+            profile: None,
+            accurate_stt: false,
         }
     }
 }
@@ -211,12 +243,16 @@ pub fn recommend(hw: &HardwareInfo) -> ModelChoice {
 
 /// The manifest entries one install needs: both runtimes, the chosen model, the speech model.
 pub fn plan(manifest: &[ManifestEntry], model: ModelChoice, gpu: bool, light_stt: bool) -> Vec<&ManifestEntry> {
+    plan_with(manifest, model, gpu, if light_stt { "stt-light" } else { "stt" })
+}
+
+/// `plan` with the recognition model named by its id (T47.3: `stt-accurate` too).
+pub fn plan_with<'a>(manifest: &'a [ManifestEntry], model: ModelChoice, gpu: bool, stt: &str) -> Vec<&'a ManifestEntry> {
     let llm = match model {
         ModelChoice::Standard => "llm-standard",
         ModelChoice::Light => "llm-light",
         ModelChoice::Extended => "llm-extended",
     };
-    let stt = if light_stt { "stt-light" } else { "stt" };
     ["llama-runtime", if gpu { "whisper-runtime-cuda" } else { "whisper-runtime" }, llm, stt].iter().filter_map(|id| manifest.iter().find(|e| e.id == *id)).collect()
 }
 
@@ -503,7 +539,28 @@ impl VoiceService {
 
     /// The files the chosen settings need.
     fn files(&self) -> Vec<&ManifestEntry> {
-        plan(&self.inner.manifest, self.model(), self.whisper_gpu(), self.light_stt())
+        plan_with(&self.inner.manifest, self.model(), self.whisper_gpu(), self.stt_id())
+    }
+
+    /// T47.3: the larger recognition model needs the recognition on a video card with this much memory.
+    pub const ACCURATE_STT_VRAM_GB: f64 = 6.0;
+
+    /// T47.3: the larger recognition model can be offered on this PC.
+    fn accurate_ok(&self) -> bool {
+        self.inner.manifest.iter().any(|e| e.id == "stt-accurate") && self.whisper_gpu() && self.hardware().vram_gb.is_some_and(|v| v >= Self::ACCURATE_STT_VRAM_GB)
+    }
+
+    /// The recognition model in use: the small one, the larger one (T47.3) or the usual one.
+    fn stt_id(&self) -> &'static str {
+        if self.light_stt() {
+            return "stt-light";
+        }
+        let wanted = self.inner.state.lock().unwrap().settings.accurate_stt;
+        if wanted && self.accurate_ok() {
+            "stt-accurate"
+        } else {
+            "stt"
+        }
     }
 
     fn installed(&self) -> bool {
@@ -716,6 +773,7 @@ impl VoiceService {
         let total: u64 = self.files().iter().map(|e| e.size).sum();
         let remaining = if installed { total } else { self.files().iter().map(|e| left_of(&self.inner.root, e)).sum() };
         let light_stt = self.light_stt();
+        let (accurate_stt, accurate_stt_ok) = (self.stt_id() == "stt-accurate", self.accurate_ok());
         let st = self.inner.state.lock().unwrap();
         let mut failure = None;
         let (state, progress, error) = if let Some(d) = &st.download {
@@ -743,6 +801,8 @@ impl VoiceService {
             light_stt,
             suggest_light_stt: !light_stt && hw.ram_gb <= LIGHT_STT_UP_TO_RAM_GB && self.inner.manifest.iter().any(|e| e.id == "stt-light"),
             auto_light_stt: light_stt && !st.settings.light_stt_chosen && !st.settings.light_stt,
+            accurate_stt,
+            accurate_stt_ok,
             state,
             progress,
             hardware: hw,
@@ -933,6 +993,10 @@ impl VoiceService {
         }
         let mut switch_model = false;
         let light_before = self.light_stt();
+        let stt_before = self.stt_id();
+        if args.accurate_stt == Some(true) && !self.accurate_ok() {
+            return Err(format!("The accurate recognition needs the recognition on a video card with {} GB of memory", Self::ACCURATE_STT_VRAM_GB));
+        }
         {
             let mut st = self.inner.state.lock().unwrap();
             if let Some(h) = args.hotkey {
@@ -980,7 +1044,18 @@ impl VoiceService {
                     switch_model |= light != light_before;
                 }
             }
+            if let Some(accurate) = args.accurate_stt {
+                if st.download.is_none() {
+                    st.settings.accurate_stt = accurate;
+                    // The larger model replaces the small one.
+                    if accurate {
+                        st.settings.light_stt = false;
+                        st.settings.light_stt_chosen = true;
+                    }
+                }
+            }
         }
+        switch_model |= self.stt_id() != stt_before;
         self.save_settings();
         let unload_after_ms = self.inner.state.lock().unwrap().settings.unload_after_ms();
         self.inner.supervisor.set_unload_after(unload_after_ms);
@@ -1188,6 +1263,42 @@ mod tests {
         assert!(saved.light_stt && saved.light_stt_chosen);
         let (roomy, _) = service_of(&dir.path().join("b"), nvidia(16.0), Arc::new(Kept::default()), with_light);
         assert!(!roomy.status().suggest_light_stt, "16 GB: not offered, still selectable");
+    }
+
+    /// T47.3: the larger recognition model is off by default, only for a video card with 6 GB, and replaces the small one.
+    #[tokio::test]
+    async fn the_accurate_recognition_needs_a_video_card_and_changes_the_plan() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut files = manifest();
+        files.push(entry("whisper-runtime-cuda", "runtime", "http://127.0.0.1:1/whisper-cuda.zip", b"cu"));
+        files.push(entry("stt-light", "stt", "http://127.0.0.1:1/ggml-small-q5_1.bin", b"gg"));
+        files.push(entry("stt-accurate", "stt", "http://127.0.0.1:1/ggml-large-v3-q5_0.bin", b"ac"));
+        let ids = |s: &VoiceService| s.files().iter().map(|e| e.id.clone()).collect::<Vec<_>>();
+        std::fs::create_dir_all(dir.path().join("gpu")).unwrap();
+        let (gpu, _) = service_of(&dir.path().join("gpu"), nvidia(16.0), Arc::new(Kept::default()), files.clone());
+        let status = gpu.status();
+        assert!(!status.accurate_stt && status.accurate_stt_ok);
+        gpu.set(VoiceSetArgs { light_stt: Some(true), ..Default::default() }).unwrap();
+        let status = gpu.set(VoiceSetArgs { accurate_stt: Some(true), ..Default::default() }).unwrap();
+        assert!(status.accurate_stt && !status.light_stt, "the larger model replaces the small one");
+        assert_eq!(ids(&gpu).last().map(String::as_str), Some("stt-accurate"));
+        let status = gpu.set(VoiceSetArgs { accurate_stt: Some(false), ..Default::default() }).unwrap();
+        assert!(!status.accurate_stt);
+        assert_eq!(ids(&gpu).last().map(String::as_str), Some("stt"));
+        // 4 GB of video memory, or no video card: not offered, and asking for it is refused.
+        for (name, hardware) in [("small", HardwareInfo { vram_gb: Some(4.0), ..nvidia(16.0) }), ("cpu", hw(None, 32.0))] {
+            std::fs::create_dir_all(dir.path().join(name)).unwrap();
+            let (svc, _) = service_of(&dir.path().join(name), hardware, Arc::new(Kept::default()), files.clone());
+            assert!(!svc.status().accurate_stt_ok, "{name}");
+            assert!(svc.set(VoiceSetArgs { accurate_stt: Some(true), ..Default::default() }).is_err(), "{name}");
+        }
+    }
+
+    #[test]
+    fn the_accurate_model_is_the_large_whisper_of_the_same_publisher() {
+        let manifest = crate::ai::download::parse_manifest(&std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shared/ai/manifest.json")).unwrap()).unwrap();
+        let accurate = manifest.iter().find(|e| e.id == "stt-accurate").expect("the larger model");
+        assert!(accurate.kind == "stt" && accurate.url.starts_with("https://huggingface.co/ggerganov/whisper.cpp/") && accurate.url.ends_with("/ggml-large-v3-q5_0.bin") && accurate.sha256.len() == 64 && accurate.license == "MIT");
     }
 
     #[tokio::test]

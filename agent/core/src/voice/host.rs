@@ -803,6 +803,8 @@ struct Inner {
     pill: PillHook,
     driver: OnceLock<Driver>,
     tables: Mutex<HashMap<String, Arc<Table>>>,
+    /// T47.1: the prompt of the recognition, until what it is made of changes.
+    stt_prompt: Mutex<super::sttprompt::Cache>,
     installed: Mutex<Vec<InstalledApp>>,
     sink_on: AtomicBool,
     /// The voice package was being downloaded at the last change of status (T37.1).
@@ -900,6 +902,7 @@ impl Host {
             pill,
             driver: OnceLock::new(),
             tables: Mutex::new(HashMap::new()),
+            stt_prompt: Mutex::new(Default::default()),
             installed: Mutex::new(Vec::new()),
             sink_on: AtomicBool::new(false),
             downloading: AtomicBool::new(false),
@@ -1505,6 +1508,37 @@ impl Inner {
             .clone()
     }
 
+    /// T47.1: the prompt of the recognition for a command: the command words, then the programs of this PC (those with
+    /// a button first), the captions of the buttons and what the voice profile corrects.
+    fn command_prompt(&self, lang: &str) -> String {
+        let (actions, layout) = (self.agent.actions(), self.agent.layout());
+        let buttons: Vec<&crate::model::ButtonItem> = layout
+            .pages
+            .iter()
+            .flat_map(|p| &p.items)
+            .filter_map(|i| match i {
+                crate::model::LayoutItem::Button(b) => Some(b),
+                _ => None,
+            })
+            .collect();
+        let launched: Vec<String> = buttons
+            .iter()
+            .filter_map(|b| match b.action_id.as_ref().and_then(|id| actions.actions.get(id)) {
+                Some(Action::Launch { program, .. }) => Some(program.to_lowercase()),
+                _ => None,
+            })
+            .collect();
+        let mut apps: Vec<(bool, String)> = self.installed.lock().unwrap().iter().map(|a| (!launched.contains(&a.program.to_lowercase()), a.name.clone())).collect();
+        apps.sort();
+        let parts = super::sttprompt::Parts {
+            commands: self.table(lang).stt_prompt(),
+            apps: apps.into_iter().map(|(_, name)| name).collect(),
+            labels: buttons.iter().filter_map(|b| b.label.clone()).collect(),
+            meant: self.service.settings().profile.map(|p| p.corrections.into_iter().filter(|c| c.lang == lang).map(|c| c.meant).collect()).unwrap_or_default(),
+        };
+        self.stt_prompt.lock().unwrap().get(&parts)
+    }
+
     /// The double Ctrl starts a dictation; a single tap of Ctrl ends the one that is listening.
     #[cfg(windows)]
     fn ctrl_pressed(&self, c: super::winkeys::Ctrl) {
@@ -1758,7 +1792,7 @@ impl CheckPorts for HostCheck {
     fn transcribe(&self, pcm: Vec<u8>) -> BoxFut<Result<String, StepError>> {
         let (sup, lang) = (self.inner.service.supervisor().clone(), self.inner.language());
         // The check hears a phrase the way a command is heard.
-        let words = self.inner.table(lang).stt_prompt();
+        let words = self.inner.command_prompt(lang);
         Box::pin(async move { sup.transcribe_prompted(&pcm, lang, Some(&words)).await.map_err(|e| sup.failure_of(Server::Stt).map_or_else(|| StepError::text(e, None), |f| StepError::reason(f.reason))) })
     }
 
@@ -1808,7 +1842,7 @@ impl Ports for Inner {
         let dictating = self.dictating();
         let settings = self.dictation.lock().unwrap().clone();
         // T32.H.2: a command is recognised with the words of frequent commands to expect.
-        let words = self.table(self.language()).stt_prompt();
+        let words = self.command_prompt(self.language());
         Box::pin(async move {
             // Less than a tenth of a second is a key click, not speech.
             if pcm.len() < super::MAX_CHUNK_BYTES / 2 {
