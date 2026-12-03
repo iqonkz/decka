@@ -294,8 +294,8 @@
 }
 
 .island-player-orb {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -718,8 +718,7 @@
 }
 
 .island-orb-wrap.is-error {
-  filter: saturate(0.4);
-  animation: island-error-shake 200ms ease-in-out;
+  transform-origin: center center;
 }
 
 @keyframes island-error-shake {

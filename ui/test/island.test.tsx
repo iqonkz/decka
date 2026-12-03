@@ -165,7 +165,7 @@ describe("T26.5b ParticlesOrb & Island", () => {
     expect(expandedHtml).toContain("island-slow-track");
     expect(expandedHtml).toContain("Answer text");
     expect(expandedHtml).toContain("Translate");
-    expect(expandedHtml).toContain("particles-orb");
+    expect(expandedHtml).toContain("ring-face");
 
     // T26.F.9: order heard (no quotes) -> reply -> chips -> icon action bar + feedback states.
     const idxHeard = expandedHtml.indexOf("island-heard");

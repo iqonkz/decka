@@ -6,7 +6,8 @@ export default function VoiceConfirmSheet() {
   const confirm = voice?.confirm;
   const isConfirm = voice?.state === "confirm" || confirm !== undefined;
 
-  if (!isConfirm || !confirm) {
+  // Full-screen VoiceScreen shows `ask` Ring with Yes/No controls for phone requests.
+  if (!isConfirm || !confirm || voice?.source === "phone") {
     return null;
   }
 

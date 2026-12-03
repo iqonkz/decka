@@ -200,18 +200,45 @@ pub fn show_update(app: &AppHandle, version: Option<&str>) {
     }
 }
 
-/// T32.1: while the wake word is on, the icon in the tray carries a dot of a microphone.
+/// T48.5: static 24 px tray icon frames generated from `@decka/ui` `RingFace` ("Кольцо").
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
+pub enum TrayRingState {
+    Idle,
+    Listen,
+    Think,
+    Error,
+    Muted,
+}
+
+pub fn ring_icon(state: TrayRingState) -> tauri::image::Image<'static> {
+    let rgba: &'static [u8] = match state {
+        TrayRingState::Idle => include_bytes!("../icons/tray/idle.rgba"),
+        TrayRingState::Listen => include_bytes!("../icons/tray/listen.rgba"),
+        TrayRingState::Think => include_bytes!("../icons/tray/think.rgba"),
+        TrayRingState::Error => include_bytes!("../icons/tray/error.rgba"),
+        TrayRingState::Muted => include_bytes!("../icons/tray/muted.rgba"),
+    };
+    tauri::image::Image::new(rgba, 24, 24)
+}
+
+/// Switches the tray icon to one of the 5 static 24 px "Кольцо" frames (`Idle`, `Listen`, `Think`, `Error`, `Muted`).
+#[allow(dead_code)]
+pub fn show_ring(app: &AppHandle, state: TrayRingState) {
+    let Some(tray) = app.tray_by_id("main") else { return };
+    if let Err(e) = tray.set_icon(Some(ring_icon(state))) {
+        tracing::warn!("tray ring icon: {e}");
+    }
+}
+
+/// T32.1 / T48.5: while the wake word is on, the tray icon shows the active `Listen` ring frame.
 pub fn show_wake(app: &AppHandle, on: bool) {
-    let (Some(items), Some(tray), Some(icon)) = (app.try_state::<TrayItems>(), app.tray_by_id("main"), app.default_window_icon()) else { return };
+    let (Some(items), Some(tray)) = (app.try_state::<TrayItems>(), app.tray_by_id("main")) else { return };
     let mut shown = items.wake_dot.lock().unwrap();
     if *shown == on {
         return;
     }
-    let image = if on {
-        tauri::image::Image::new_owned(decka_core::voice::wake::dot_icon(icon.rgba(), icon.width(), icon.height()), icon.width(), icon.height())
-    } else {
-        icon.clone().to_owned()
-    };
+    let image = ring_icon(if on { TrayRingState::Listen } else { TrayRingState::Idle });
     let tooltip = if on { tray_text(current_language(app), TrayKey::WakeListening) } else { "Decka" };
     match tray.set_icon(Some(image)).and_then(|()| tray.set_tooltip(Some(tooltip))) {
         Ok(()) => *shown = on,
@@ -230,8 +257,9 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(app, &[&open, &pair, &separator, &quit_item])?;
     app.manage(TrayItems { menu: menu.clone(), open, pair, quit: quit_item, update, update_version: Mutex::new(None), wake_dot: Mutex::new(false) });
 
-    let mut builder = TrayIconBuilder::with_id("main")
+    let builder = TrayIconBuilder::with_id("main")
         .tooltip("Decka")
+        .icon(ring_icon(TrayRingState::Idle))
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -253,9 +281,6 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
                 crate::mini::toggle(tray.app_handle(), position);
             }
         });
-    if let Some(icon) = app.default_window_icon() {
-        builder = builder.icon(icon.clone());
-    }
     builder.build(app)?;
     // A check may have finished before the tray existed.
     if let Some(agent) = app.try_state::<Agent>() {
@@ -273,5 +298,22 @@ mod tests {
         assert!(may_recover(false, Duration::ZERO));
         assert!(!may_recover(true, Duration::from_secs(10)));
         assert!(may_recover(true, RECOVER_AGAIN));
+    }
+
+    #[test]
+    fn tray_ring_frames_are_24x24_rgba() {
+        for state in [
+            TrayRingState::Idle,
+            TrayRingState::Listen,
+            TrayRingState::Think,
+            TrayRingState::Error,
+            TrayRingState::Muted,
+        ] {
+            let icon = ring_icon(state);
+            assert_eq!(icon.width(), 24);
+            assert_eq!(icon.height(), 24);
+            assert_eq!(icon.rgba().len(), 24 * 24 * 4);
+            assert!(icon.rgba().iter().any(|&b| b > 0));
+        }
     }
 }

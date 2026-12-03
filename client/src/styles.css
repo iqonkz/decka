@@ -272,12 +272,7 @@ input { user-select: text; touch-action: manipulation; }
 .deck-inner { position: absolute; inset: 0; transition: transform 2s ease; }
 .deck.asleep { visibility: hidden; }
 .saver { position: fixed; inset: 0; z-index: 1000; background: #000; }
-.saver-box { position: absolute; text-align: center; transition: opacity 1s ease; }
-.saver-time { font-size: 12vmin; font-weight: 200; font-variant-numeric: tabular-nums; color: #6b7280; line-height: 1.05; }
-.saver-date { margin-top: 6px; font-size: 3vmin; color: #4b5563; text-transform: capitalize; }
-.saver-track { margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 78vw; font-size: 2.5vmin; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.saver-line { font-size: 3vmin; color: #4b5563; }
-.saver-errors { color: #7f1d1d; }
+.saver-errors-dot { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); font-size: 13px; color: #7f1d1d; pointer-events: none; }
 .dim-overlay { position: fixed; inset: 0; z-index: 1000; background: #000; opacity: 0; pointer-events: none; transition: opacity 600ms ease; }
 
 /* Pages */
@@ -718,6 +713,67 @@ input { user-select: text; touch-action: manipulation; }
 @keyframes voice-bubble-pop {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
+}
+.voice-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.voice-screen-close {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 20, 26, 0.72);
+  color: #e9edf5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 62;
+}
+.voice-screen-heard {
+  position: fixed;
+  top: max(28px, env(safe-area-inset-top, 0px));
+  left: 68px;
+  right: 68px;
+  text-align: center;
+  font-size: 14px;
+  color: #8b94a8;
+  pointer-events: none;
+  z-index: 61;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.voice-screen-actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  padding: 0 20px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  z-index: 62;
+}
+.voice-screen.has-actions .ring-face-caption {
+  bottom: max(76px, calc(76px + env(safe-area-inset-bottom, 0px)));
+  min-height: 1.5em;
+}
+.voice-screen-stop {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Reduced motion across client sheets, toasts, and strips (DESIGN.md 3, 4.16) */

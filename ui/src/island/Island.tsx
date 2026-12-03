@@ -24,9 +24,9 @@ import {
 } from "lucide-react";
 import { LANGUAGE_NAMES, LANGUAGES, locale, t, type Language } from "@decka/shared";
 import { formatTime } from "../widgets/mediaPos";
-import { compactVoiceText, orbStateFromIsland, songView, type IslandContextChip, type IslandEvent, type IslandMediaKind, type IslandVoicePhase } from "./islandTypes";
+import { compactVoiceText, ringStateFromIsland, songView, type IslandContextChip, type IslandEvent, type IslandMediaKind, type IslandVoicePhase } from "./islandTypes";
 import { compactWidth, currentWraps } from "./compactWidth";
-import ParticlesOrb from "./ParticlesOrb";
+import RingFace from "../ring/RingFace";
 import { meterScale, type LevelSource } from "./levels";
 import Icon from "../Icon";
 import "./island.css";
@@ -551,7 +551,9 @@ export default function Island({
   // The orb of a dictation is drawn by `DictationOrb`, not by the island.
   if (mode === "hidden" || mode === "orb") return null;
 
-  const { orbState, isError } = orbStateFromIsland(event);
+  const { ringState, progress: ringProgress, isError, isMusic } = ringStateFromIsland(event);
+  const ringLevel = isMusic ? (event.musicLevel ?? 0) : (voice?.level ?? 0);
+  const ringLevelSource = levels ? () => (isMusic ? levels.get().music : levels.get().voice) : undefined;
   const voiceActive = Boolean(voice?.active);
 
   if (mode === "tab") {
@@ -641,16 +643,14 @@ export default function Island({
                 <div className="island-player-media">
                   {voiceActive ? (
                     <div className={`island-player-orb${isError ? " is-error" : ""}`}>
-                      <ParticlesOrb
-                        state={orbState}
-                        size={40}
-                        colorFrom={colorFrom}
-                        colorTo={colorTo}
-                        level={voice?.level}
-                        levelSource={levels && (() => levels.get().voice)}
-                        particleCount={160}
+                      <RingFace
+                        state={ringState}
+                        variant="mini"
+                        size={44}
+                        progress={ringProgress}
+                        level={ringLevel}
+                        levelSource={ringLevelSource}
                         maxFps={COMPACT_ORB_FPS}
-                        amplitude={0.8}
                         staticFrame={false}
                       />
                     </div>
@@ -716,16 +716,15 @@ export default function Island({
           ) : (
             <div className="island-compact-left">
               <div className={`island-orb-wrap compact${isError ? " is-error" : ""}`}>
-                <ParticlesOrb
-                  state={orbState}
-                  size={32}
-                  colorFrom={colorFrom}
-                  colorTo={colorTo}
-                  level={voice?.level}
-                  levelSource={levels && (() => levels.get().voice)}
+                <RingFace
+                  state={ringState}
+                  variant="mini"
+                  size={44}
+                  progress={ringProgress}
+                  level={ringLevel}
+                  levelSource={ringLevelSource}
                   maxFps={COMPACT_ORB_FPS}
-                  amplitude={1}
-                  staticFrame={!voiceActive}
+                  staticFrame={!voiceActive && !isMusic}
                 />
               </div>
             </div>
@@ -883,13 +882,13 @@ export default function Island({
             className={`island-orb-wrap expanded${isError ? " is-error" : ""}`}
             style={previewOrbWrapStyle}
           >
-            <ParticlesOrb
-              state={orbState}
+            <RingFace
+              state={ringState}
+              variant="mini"
               size={orbCanvasSize}
-              colorFrom={colorFrom}
-              colorTo={colorTo}
-              level={voice?.level}
-              levelSource={levels && (() => levels.get().voice)}
+              progress={ringProgress}
+              level={ringLevel}
+              levelSource={ringLevelSource}
               maxFps={ORB_FPS}
             />
           </div>

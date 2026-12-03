@@ -1,7 +1,23 @@
 import { t } from "@decka/shared";
 import type { OrbState } from "./islandTypes";
-import ParticlesOrb from "./ParticlesOrb";
+import RingFace from "../ring/RingFace";
+import type { RingState } from "../ring/ringModel";
 import "./island.css";
+
+function toRingState(state: OrbState, hasError: boolean): RingState {
+  if (hasError) return "error";
+  switch (state) {
+    case "listening":
+      return "listen";
+    case "thinking":
+    case "connecting":
+      return "think";
+    case "speaking":
+      return "speak";
+    default:
+      return "idle";
+  }
+}
 
 export interface DictationOrbProps {
   state?: OrbState;
@@ -22,8 +38,8 @@ export interface DictationOrbProps {
 export default function DictationOrb({
   state = "listening",
   level = 0.5,
-  colorFrom = "#22d3ee",
-  colorTo = "#d946ef",
+  colorFrom: _colorFrom = "#22d3ee",
+  colorTo: _colorTo = "#d946ef",
   theme = "dark",
   x,
   y,
@@ -39,14 +55,12 @@ export default function DictationOrb({
         aria-label={t("orb.aria")}
       >
         <div className={`island-orb-wrap dictation${error ? " is-error" : ""}`}>
-          <ParticlesOrb
-            state={error ? "idle" : state}
+          <RingFace
+            state={toRingState(state, Boolean(error))}
+            variant="mini"
             size={24}
-            particleCount={80}
             maxFps={24}
             level={level}
-            colorFrom={colorFrom}
-            colorTo={colorTo}
             staticFrame={Boolean(error)}
           />
         </div>

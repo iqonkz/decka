@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic } from "lucide-react";
 import {
+  cancelVoice,
   followPcState,
   startVoice,
   stopVoice,
@@ -23,7 +24,7 @@ import {
   type Point,
   type Viewport,
 } from "./voiceFabMath";
-import VoiceBubble from "./VoiceBubble";
+import VoiceScreen from "./VoiceScreen";
 import { useAppState } from "../store/store";
 
 export default function VoiceFab() {
@@ -100,23 +101,35 @@ export default function VoiceFab() {
     return () => window.removeEventListener("decka:voice:toggle", onToggle);
   }, [tap]);
 
-  // "Didn't hear anything": the request was cancelled on the phone, so the PC has nothing to show; the bubble says it.
+  // "Didn't hear anything": the request was cancelled on the phone, so the PC has nothing to show; the screen says it.
   const [notice, setNotice] = useState<VoiceInfo | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+  useEffect(() => {
+    setDismissed(false);
+    if (voiceState?.state === "done" || voiceState?.state === "error") {
+      const timer = window.setTimeout(() => setDismissed(true), 4000);
+      return () => window.clearTimeout(timer);
+    }
+  }, [voiceState?.state, voiceState?.id, voiceState?.reply, recording]);
+
   useEffect(() => {
     let timer: number | undefined;
     const onNoSpeech = () => {
+      setDismissed(false);
       setNotice({ state: "error", replyKey: "voice.reply.no_speech" });
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setNotice(null), 4500);
     };
-    // The microphone was refused: the bubble says where to allow it (not a silent disappearance).
+    // The microphone was refused: the screen says where to allow it (not a silent disappearance).
     const onDenied = () => {
+      setDismissed(false);
       setNotice({ state: "error", replyKey: "voice.reply.mic_denied" });
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setNotice(null), 6000);
     };
     // T32.H.3: whatever else stops a request says why.
     const onFailed = (e: Event) => {
+      setDismissed(false);
       setNotice({ state: "error", replyKey: (e as CustomEvent<string>).detail });
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setNotice(null), 6000);
@@ -216,10 +229,20 @@ export default function VoiceFab() {
     e.stopPropagation();
   };
 
+  const activeVoice = notice ?? (recording || voiceState?.source === "phone" || voiceState?.state === "confirm" ? voiceState : null);
+  const showScreen = Boolean(recording || (!dismissed && activeVoice && activeVoice.state !== "idle"));
+  const closeScreen = () => {
+    if (recording) cancelVoice();
+    setNotice(null);
+    setDismissed(true);
+  };
+
   // Without the button (switched off, or the PC not ready) a key of the grid can still start a request: what becomes of
   // it must be seen.
   if (!isReady || !enabled) {
-    return <VoiceBubble state={notice ?? (recording || voiceState?.source === "phone" ? voiceState : null)} fabPos={pos} />;
+    return showScreen ? (
+      <VoiceScreen voice={activeVoice} recording={recording} level={level} onStop={stopVoice} onClose={closeScreen} />
+    ) : null;
   }
 
   const isGlass = theme === "glass";
@@ -227,7 +250,9 @@ export default function VoiceFab() {
 
   return (
     <>
-      <VoiceBubble state={notice ?? voiceState} fabPos={pos} />
+      {showScreen && (
+        <VoiceScreen voice={activeVoice} recording={recording} level={level} onStop={stopVoice} onClose={closeScreen} />
+      )}
       <div
         ref={setFabEl}
         data-tile=""

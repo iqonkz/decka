@@ -1,5 +1,6 @@
-// The event types are shared with the agent (`shared/src/island.ts`, T26.4); only the mapping to the sphere lives here.
+// The event types are shared with the agent (`shared/src/island.ts`, T26.4); only the mapping to the face lives here.
 import type { IslandEvent, OrbState } from "@decka/shared";
+import type { RingState } from "../ring/ringModel";
 
 export type {
   IslandMode,
@@ -90,4 +91,31 @@ export function orbStateFromIsland(event: IslandEvent): { orbState: OrbState; is
     return { orbState: "speaking", isError: false };
   }
   return { orbState: "idle", isError: false };
+}
+
+/** Maps an island state snapshot into the T48.5 `RingFace` state, optional `work` progress, and audio source flag. */
+export function ringStateFromIsland(event: IslandEvent): {
+  ringState: RingState;
+  progress?: number;
+  isError: boolean;
+  isMusic: boolean;
+} {
+  const voice = event.voice;
+  if (voice) {
+    if (voice.phase === "error") return { ringState: "error", isError: true, isMusic: false };
+    if (voice.phase === "confirm") return { ringState: "ask", isError: false, isMusic: false };
+    if (voice.download && typeof voice.download.pct === "number") {
+      return { ringState: "work", progress: Math.max(0, Math.min(1, voice.download.pct / 100)), isError: false, isMusic: false };
+    }
+    if (voice.phase === "loading" || voice.phase === "recognizing" || voice.phase === "thinking" || voice.slow) {
+      return { ringState: "think", isError: false, isMusic: false };
+    }
+    if (voice.phase === "listening" && voice.active) return { ringState: "listen", isError: false, isMusic: false };
+    if (voice.phase === "speaking") return { ringState: "speak", isError: false, isMusic: false };
+    if (voice.phase === "done") return { ringState: "happy", isError: false, isMusic: false };
+  }
+  if (!voice?.active && (event.playing ?? event.lyrics?.playing)) {
+    return { ringState: "speak", isError: false, isMusic: true };
+  }
+  return { ringState: "idle", isError: false, isMusic: false };
 }
