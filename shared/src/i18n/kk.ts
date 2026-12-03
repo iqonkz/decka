@@ -1045,6 +1045,7 @@ export const kk: Dictionary = {
   "voice.reply.didnt_get": "Түсінбедім — қайталап көріңіз",
   "voice.reply.no_mode": "«{name}» режимі жоқ",
   "voice.reply.cancelled": "Бас тартылды",
+  "voice.reply.wont": "Жақсы, істемеймін",
   "voice.confirm.guess": "{what}?",
   "voice.reply.say_otherwise": "Басқаша айтыңыз",
   "voice.reply.done": "Дайын",

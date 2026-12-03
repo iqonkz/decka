@@ -1038,6 +1038,7 @@ export const de: Dictionary = {
   "voice.reply.didnt_get": "Nicht verstanden – versuche es noch einmal",
   "voice.reply.no_mode": "Es gibt keinen Modus „{name}“",
   "voice.reply.cancelled": "Abgebrochen",
+  "voice.reply.wont": "Okay, mache ich nicht",
   "voice.confirm.guess": "{what}?",
   "voice.reply.say_otherwise": "Sag es anders",
   "voice.reply.done": "Erledigt",

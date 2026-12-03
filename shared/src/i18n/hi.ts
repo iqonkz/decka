@@ -1038,6 +1038,7 @@ export const hi: Dictionary = {
   "voice.reply.didnt_get": "समझ नहीं आया — फिर से कोशिश करें",
   "voice.reply.no_mode": "“{name}” नाम का कोई मोड नहीं है",
   "voice.reply.cancelled": "रद्द किया गया",
+  "voice.reply.wont": "ठीक है, नहीं करूँगा",
   "voice.confirm.guess": "{what}?",
   "voice.reply.say_otherwise": "दूसरे शब्दों में कहें",
   "voice.reply.done": "हो गया",

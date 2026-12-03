@@ -70,6 +70,9 @@ struct RawTable {
     /// T36.4: the name of the assistant and polite words, left out at the edges of a phrase.
     #[serde(default)]
     fillers: Vec<String>,
+    /// T47.5: words that negate an order ("не", "don't"): a command said with one of them is not done.
+    #[serde(default)]
+    negations: Vec<String>,
     /// T36.4: words that name the microphone, and words of winding a track.
     #[serde(default)]
     negated_orders: Vec<String>,
@@ -133,6 +136,7 @@ pub struct Table {
     desktop_phrases: Vec<Vec<String>>,
     hedges: Vec<Vec<String>>,
     fillers: Vec<Vec<String>>,
+    negations: Vec<Vec<String>>,
     negated_orders: Vec<Vec<String>>,
     microphone_words: Vec<Vec<String>>,
     seek_words: Vec<Vec<String>>,
@@ -555,6 +559,7 @@ impl Table {
             desktop_phrases: words(raw.desktop_phrases),
             hedges: words(raw.hedges),
             fillers: words(raw.fillers),
+            negations: words(raw.negations),
             negated_orders: words(raw.negated_orders),
             microphone_words: words(raw.microphone_words),
             seek_words: words(raw.seek_words),
@@ -705,6 +710,21 @@ impl Table {
             }
         }
         self.hedges.iter().any(|h| toks.windows(h.len()).any(|w| w == h.as_slice()))
+    }
+
+    /// T47.5: whether an order is negated ("не включай ничего на ютубе", "do not play anything"): a negation outside the
+    /// words the command takes as they are (`free`: a query, a text, a name), and not an order worded as a negation.
+    pub fn negated(&self, phrase: &str, free: &[&str]) -> bool {
+        let mut toks = tokens(phrase);
+        for order in self.negated_orders.iter().chain(free.iter().map(|f| tokens(f)).collect::<Vec<_>>().iter()) {
+            if order.is_empty() {
+                continue;
+            }
+            if let Some(at) = toks.windows(order.len()).position(|w| w == order.as_slice()) {
+                toks.drain(at..at + order.len());
+            }
+        }
+        self.negations.iter().any(|n| toks.windows(n.len()).any(|w| w == n.as_slice()))
     }
 
     /// The phrase without the name of the assistant and the polite words at its edges; `None` when it has none or

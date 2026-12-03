@@ -1038,6 +1038,7 @@ export const ja: Dictionary = {
   "voice.reply.didnt_get": "理解できませんでした。もう一度お試しください",
   "voice.reply.no_mode": "「{name}」というモードはありません",
   "voice.reply.cancelled": "キャンセルしました",
+  "voice.reply.wont": "わかりました、やめておきます",
   "voice.confirm.guess": "{what}？",
   "voice.reply.say_otherwise": "別の言い方でどうぞ",
   "voice.reply.done": "完了",

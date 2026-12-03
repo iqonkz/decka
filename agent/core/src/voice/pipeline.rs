@@ -49,6 +49,8 @@ pub mod msg {
     pub const COPIED_PASTE: &str = "Copied: paste with Ctrl+V";
     /// T47.4: a guess was answered "no".
     pub const SAY_OTHERWISE: &str = "Say it another way";
+    /// T47.5: a command was said with a negation.
+    pub const WONT: &str = "Okay, I won't";
     pub use crate::voice::calc::{DIV_ZERO, NOT_NUMBER};
     pub use crate::voice::textops::{NO_ANSWER, NO_CONTEXT, SELECT_FIRST, TOO_LONG};
 }
@@ -59,6 +61,7 @@ pub mod key {
     pub const DIDNT_GET: &str = "voice.reply.didnt_get";
     pub const CANCELLED: &str = "voice.reply.cancelled";
     pub const SAY_OTHERWISE: &str = "voice.reply.say_otherwise";
+    pub const WONT: &str = "voice.reply.wont";
     pub const GUESS: &str = "voice.confirm.guess";
     pub const DONE: &str = "voice.reply.done";
     pub const WHICH: &str = "voice.reply.which";
@@ -740,7 +743,25 @@ fn finish_key(mut s: State, phase: Phase, key: ReplyKey) -> (State, Vec<Effect>)
 
 /// Runs a tool call through `validate` and moves to confirm, execute, a question or a failure.
 fn resolve(s: State, raw: &RawCall, now_ms: u64, env: &Env, from_model: bool) -> (State, Vec<Effect>) {
+    if negated(&s, raw, env) {
+        return finish_key(s, Phase::Done(msg::WONT.into()), ReplyKey::plain(key::WONT));
+    }
     proceed(s, validate(raw, env.ctx), now_ms, env, from_model)
+}
+
+/// T47.5: commands whose own words are a negation ("не то", "stop reading", "don't remember").
+const SAID_AS_NEGATION: &[&str] = &["find_on_screen", "read_aloud", "memory_remove", "text_transform", "guide_control", "reply_action", "type_text"];
+
+/// T47.5: the phrase negates the command it reads as ("не включай ничего на ютубе"): nothing is done, by the tables
+/// and by the model alike. The words the command takes as they are (a query, a text) may hold a negation of their own.
+fn negated(s: &State, raw: &RawCall, env: &Env) -> bool {
+    let Some(heard) = s.heard.as_deref() else { return false };
+    if SAID_AS_NEGATION.contains(&raw.tool.as_str()) {
+        return false;
+    }
+    // A name of a program is not free: a slot swallows "discord मत" as well as "discord".
+    let free: Vec<&str> = raw.args.as_object().map(|a| a.iter().filter(|(k, _)| k.as_str() != "name").filter_map(|(_, v)| v.as_str()).collect()).unwrap_or_default();
+    env.table.negated(heard, &free)
 }
 
 fn proceed(s: State, resolved: Resolved, now_ms: u64, env: &Env, from_model: bool) -> (State, Vec<Effect>) {
@@ -1045,6 +1066,10 @@ fn advance(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<E
                     Some(heard) => super::llm::adjust(raw, heard, env.table, env.ctx, &env.ctx.lang),
                     None => raw,
                 };
+                // T47.5: the model reads "do not play anything" as playing: a negation is the same for it.
+                if negated(&s, &raw, env) {
+                    return finish_key(s, Phase::Done(msg::WONT.into()), ReplyKey::plain(key::WONT));
+                }
                 let resolved = validate(&raw, env.ctx);
                 // T36.4: a thing no tool does is not done by a tool that sounds like it, and a second try would only
                 // find the next one.
@@ -1548,6 +1573,49 @@ mod tests {
         // A guess of closing is not asked.
         let close = State { heard: Some("закрутка telegram".into()), ..start };
         assert!(!matches!(step(&close, Event::LlmAnswer(None), 100, &env).0.phase, Phase::Confirming { .. }));
+    }
+
+    /// T47.5: a command said with a negation does nothing, in every language; the same command without it is done.
+    /// The words of a reminder may hold a negation of their own, and "not that one" is a command.
+    #[test]
+    fn a_negated_command_is_not_done_in_all_11_languages() {
+        let rows = [
+            ("en", "do not play anything on youtube", "play lofi on youtube"),
+            ("ru", "не включай ничего на ютубе", "включи на ютубе lofi"),
+            ("es", "no subas el volumen", "sube el volumen"),
+            ("de", "nicht lauter", "lauter"),
+            ("fr", "ne monte pas le son", "monte le son"),
+            ("pt", "não aumente o volume", "aumentar volume"),
+            ("zh", "别打开discord", "打开discord"),
+            ("ja", "discordを開かないで", "discordを開いて"),
+            ("kk", "discord ашпа", "discord аш"),
+            ("hi", "discord मत खोलो", "discord खोलो"),
+            ("ar", "لا تفتح discord", "افتح discord"),
+        ];
+        let mut wrong = Vec::new();
+        for (lang, negated, plain) in rows {
+            let table = Table::parse(crate::voice::host::table_text(lang)).unwrap();
+            let ctx = pc(lang);
+            let (calls, state) = chain(&table, &ctx, negated);
+            // Not understood by the tables, the phrase goes to the model, whose answer is held the same way (below).
+            if !calls.is_empty() || (state.reply_key.as_ref().map(|k| k.key) != Some(key::WONT) && state.phase != Phase::Thinking) {
+                wrong.push(format!("{lang} {negated}: {calls:?} {:?}", state.reply_key.map(|k| k.key)));
+            }
+            if chain(&table, &ctx, plain).0.is_empty() {
+                wrong.push(format!("{lang} {plain}: nothing"));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+        let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        // The model reads it as an order: the same answer.
+        let env = Env { table: &ru, ctx: &pc("ru"), confirm_ms: 8000, dictate: false };
+        let thinking = State { phase: Phase::Thinking, id: Some("1".into()), source: Some(Source::Phone), heard: Some("не включай ничего на ютубе".into()), ..State::idle() };
+        let (s, effects) = step(&thinking, Event::LlmAnswer(Some((RawCall { tool: "media".into(), args: json!({ "op": "play_pause" }) }, None))), 0, &env);
+        assert_eq!((s.reply_key.map(|k| k.key), effects), (Some(key::WONT), Vec::new()));
+        // "Запусти на ютубе клип queen" is a YouTube search and its first video (T43.F).
+        assert_eq!(chain(&ru, &pc("ru"), "запусти на ютубе клип queen").0, ["youtube_play"]);
+        let en = Table::parse(crate::voice::host::table_text("en")).unwrap();
+        assert_eq!(chain(&en, &pc("en"), "could you start a queen video on youtube").0, ["youtube_play"]);
     }
 
     /// T47.4: "yes" and "no" to a guess in every language.

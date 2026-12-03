@@ -1038,6 +1038,7 @@ export const zh: Dictionary = {
   "voice.reply.didnt_get": "没听懂，请再试一次",
   "voice.reply.no_mode": "没有名为“{name}”的模式",
   "voice.reply.cancelled": "已取消",
+  "voice.reply.wont": "好的，不做",
   "voice.confirm.guess": "{what}？",
   "voice.reply.say_otherwise": "请换个说法",
   "voice.reply.done": "完成",
