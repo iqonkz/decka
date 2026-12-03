@@ -136,6 +136,31 @@ pub struct VoiceSettings {
     pub light_stt: bool,
     /// T29.P2: the user switched the lightweight recognition by hand; until then the PC decides.
     pub light_stt_chosen: bool,
+    /// M47 (T47.2): what the training of the voice set; `None` = the defaults.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub profile: Option<VoiceProfile>,
+    /// M47 (T47.3): the larger recognition model.
+    pub accurate_stt: bool,
+}
+
+/// DATA_MODEL "Профиль голоса": what "Teach Decka your voice" found.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VoiceProfile {
+    pub trained_at: String,
+    pub noise_floor: f32,
+    pub end_silence_ms: u32,
+    pub kws_threshold: f32,
+    pub corrections: Vec<Correction>,
+    pub keep_recordings: bool,
+}
+
+/// What the recognition hears steadily wrong for this voice, and what was meant.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Correction {
+    pub heard: String,
+    pub meant: String,
+    pub lang: String,
 }
 
 impl VoiceSettings {
@@ -180,6 +205,8 @@ impl Default for VoiceSettings {
             mic: None,
             light_stt: false,
             light_stt_chosen: false,
+            profile: None,
+            accurate_stt: false,
         }
     }
 }
