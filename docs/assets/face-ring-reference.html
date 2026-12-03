@@ -1,0 +1,821 @@
+<title>Лица Палиры</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+/* Layout: the phone stage stays on the left with size checks under it; states, scenarios and tuning on the right. Single AMOLED-black look on purpose. */
+:root {
+  --bg: #000000;
+  --panel: #0a0c11;
+  --panel2: #0e1118;
+  --line: #1a1f2b;
+  --fg: #e9edf5;
+  --muted: #8b94a8;
+  --accent: #66d6ff;
+  --display: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { background: var(--bg); color: var(--fg); }
+body { font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap {
+  max-width: 1160px; margin: 0 auto;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header h1 { font-family: var(--display); font-weight: 600; font-size: clamp(22px, 3.2vw, 32px); line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+header p { color: var(--muted); margin: 0; max-width: 66ch; }
+.grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 40px; margin-top: 28px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.stage { display: flex; flex-direction: column; gap: 16px; align-items: center; min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (max-width: 860px) { .stage { position: static; } }
+.phone {
+  position: relative; width: 100%; max-width: 340px; aspect-ratio: 9 / 17;
+  border-radius: 40px; background: #000; overflow: hidden; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 0 0 1px var(--line), 0 0 0 9px #06070a, 0 0 0 10px var(--line), 0 30px 80px rgba(0, 0, 0, .7);
+}
+.phone canvas { width: 100%; height: 100%; display: block; }
+.badge { position: absolute; top: 22px; left: 0; right: 0; text-align: center; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+.caption { position: absolute; left: 0; right: 0; bottom: 12%; padding: 0 26px; text-align: center; font-size: 17px; font-weight: 500; min-height: 2.8em; color: var(--fg); pointer-events: none; text-wrap: balance; font-variant-numeric: tabular-nums; }
+.hint { position: absolute; bottom: 4.5%; left: 0; right: 0; text-align: center; font-size: 11px; color: #4d5466; pointer-events: none; }
+
+.sizes { width: 100%; max-width: 340px; display: grid; gap: 10px; }
+.label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.pill { display: flex; align-items: center; gap: 12px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #0d1016; box-shadow: 0 0 0 1px var(--line); min-width: 0; }
+.pill canvas { width: 44px; height: 44px; flex: none; border-radius: 50%; background: #000; }
+.pill span { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-variant-numeric: tabular-nums; }
+.tray { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #0d1016; box-shadow: 0 0 0 1px var(--line); font-size: 13px; color: var(--muted); }
+.tray canvas { width: 24px; height: 24px; flex: none; }
+.tray .clock { margin-left: auto; color: var(--fg); font-variant-numeric: tabular-nums; }
+
+.side { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.side h2 { font-family: var(--display); font-weight: 500; font-size: 15px; letter-spacing: .02em; margin: 0 0 12px; }
+.scen { display: flex; flex-wrap: wrap; gap: 10px; }
+.scen button {
+  font: inherit; font-weight: 700; font-size: 14px; color: #00131c; background: var(--accent);
+  border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer;
+}
+.scen button.ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .states { grid-template-columns: minmax(0, 1fr); } }
+.states button {
+  font: inherit; text-align: left; color: var(--fg); background: var(--panel);
+  border: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: 14px;
+  padding: 12px 14px; cursor: pointer; display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 4px 12px; align-items: baseline;
+}
+.states button[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--dot); background: var(--panel2); }
+.states .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); align-self: center; box-shadow: 0 0 10px var(--dot); }
+.states b { font-weight: 700; font-size: 15px; }
+.states small { grid-column: 2; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+.tune { display: grid; gap: 14px; padding: 16px; border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.tune label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 14px; }
+.tune input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.tune output { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tune-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tune-actions span { color: var(--muted); font-size: 13px; }
+#cfgout { width: 100%; min-height: 64px; font: 12px/1.4 ui-monospace, Consolas, monospace; background: #05070a; color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 8px; resize: vertical; }
+
+.looks { display: flex; flex-wrap: wrap; gap: 10px; }
+.looks button { font: inherit; font-size: 14px; font-weight: 500; color: var(--fg); background: transparent; border: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+.looks button[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-weight: 700; }
+.looks button small { color: var(--muted); font-weight: 500; margin-left: 6px; }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: transparent; color: var(--fg); font: inherit; cursor: pointer; text-align: center; min-width: 0; }
+.card canvas { width: 100%; aspect-ratio: 1 / 1; max-width: 100%; display: block; border-radius: 18px; background: #000; box-shadow: 0 0 0 1px var(--line); }
+.card[aria-pressed="true"] canvas { box-shadow: 0 0 0 1.5px var(--accent); }
+.card span { font-size: 13px; color: var(--muted); }
+.card[aria-pressed="true"] span { color: var(--accent); }
+.notes { color: var(--muted); font-size: 14px; margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 66ch; }
+.notes b { color: var(--fg); font-weight: 600; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Лица Палиры</h1>
+    <p>Четыре лучших вида на одном экране: кольцо с твоими настройками, облачко, мармелад и жидкость. Состояния и сценарии общие, видно, как каждый вид их показывает. Нажми на экран телефона: посмотрит на палец; два быстрых нажатия — обрадуется. Имя «Палира» рабочее, до замера.</p>
+  </header>
+
+  <div class="grid">
+    <div class="stage">
+      <div class="phone" id="phone">
+        <canvas id="big" aria-label="Лицо помощника на экране телефона"></canvas>
+        <div class="badge" id="badge">Ждёт</div>
+        <div class="caption" id="caption"></div>
+        <div class="hint">нажми или проведи пальцем</div>
+      </div>
+      <div class="sizes">
+        <div class="label">На ПК: окошко 44 px</div>
+        <div class="pill"><canvas id="mini" aria-hidden="true"></canvas><span id="pilltext">Скажи «Палира»</span></div>
+        <div class="label">В трее: 24 px</div>
+        <div class="tray"><canvas id="tiny" aria-hidden="true"></canvas><span>Палира</span><span class="clock">14:32</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <section>
+        <h2>Вид</h2>
+        <div class="looks" id="looks">
+          <button type="button" data-look="ring" aria-pressed="true">Кольцо<small>фаворит</small></button>
+          <button type="button" data-look="cloud" aria-pressed="false">Облачко</button>
+          <button type="button" data-look="jelly" aria-pressed="false">Мармелад</button>
+          <button type="button" data-look="liquid" aria-pressed="false">Жидкость</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Все рядом</h2>
+        <div class="cards" id="cards">
+          <button type="button" class="card" data-look="ring" aria-pressed="true"><canvas id="card-ring" aria-hidden="true"></canvas><span>Кольцо</span></button>
+          <button type="button" class="card" data-look="cloud" aria-pressed="false"><canvas id="card-cloud" aria-hidden="true"></canvas><span>Облачко</span></button>
+          <button type="button" class="card" data-look="jelly" aria-pressed="false"><canvas id="card-jelly" aria-hidden="true"></canvas><span>Мармелад</span></button>
+          <button type="button" class="card" data-look="liquid" aria-pressed="false"><canvas id="card-liquid" aria-hidden="true"></canvas><span>Жидкость</span></button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Сценарии</h2>
+        <div class="scen">
+          <button type="button" id="sc-ok">«Палира, включи музыку»</button>
+          <button type="button" id="sc-ask" class="ghost">Переспрашивает</button>
+          <button type="button" id="sc-err" class="ghost">Ошибка</button>
+          <button type="button" id="sc-long" class="ghost">Долгая задача</button>
+          <button type="button" id="sc-mute" class="ghost">Микрофон выключен</button>
+          <button type="button" id="sc-night" class="ghost">Ночь</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Состояния</h2>
+        <div class="states" id="states"></div>
+      </section>
+
+      <section>
+        <h2>Подстроить кольцо</h2>
+        <div class="tune" id="tune">
+          <label for="t-thick">Толщина кольца <output id="o-thick"></output><input type="range" id="t-thick" min="1" max="5" step="0.1"></label>
+          <label for="t-glow">Свечение <output id="o-glow"></output><input type="range" id="t-glow" min="0.3" max="1.6" step="0.05"></label>
+          <label for="t-eye">Размер глаз <output id="o-eye"></output><input type="range" id="t-eye" min="0.7" max="1.4" step="0.05"></label>
+          <label for="t-spacing">Расстояние между глазами <output id="o-spacing"></output><input type="range" id="t-spacing" min="0.75" max="1.3" step="0.05"></label>
+          <label for="t-size">Размер кольца <output id="o-size"></output><input type="range" id="t-size" min="0.8" max="1.15" step="0.01"></label>
+          <label for="t-speed">Скорость движений <output id="o-speed"></output><input type="range" id="t-speed" min="0.5" max="1.6" step="0.05"></label>
+          <label for="t-shape">Форма, когда говорит
+            <select id="t-shape" style="grid-column:1/-1;font:inherit;color:var(--fg);background:#05070a;border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+              <option value="soft" selected>Круг, от голоса — мягкий квадрат (как у Gemini)</option>
+              <option value="shapes">Перетекает: квадрат, треугольник, пятиугольник…</option>
+              <option value="square">Становится квадратом</option>
+              <option value="circle">Остаётся кругом</option>
+            </select>
+          </label>
+          <div class="tune-actions">
+            <button type="button" class="scen-btn" id="copy" style="font:inherit;font-weight:700;font-size:14px;color:#00131c;background:var(--accent);border:0;border-radius:999px;padding:9px 16px;cursor:pointer">Скопировать настройки</button>
+            <button type="button" id="reset" style="font:inherit;font-size:14px;color:var(--fg);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:9px 16px;cursor:pointer">Сбросить</button>
+            <span id="copymsg"></span>
+          </div>
+          <textarea id="cfgout" hidden readonly aria-label="Настройки для отправки"></textarea>
+        </div>
+      </section>
+
+      <section>
+        <h2>Что доработано в кольце</h2>
+        <ul class="notes">
+          <li><b>Кольцо живое.</b> По нему бежит блик, свечение в три слоя, внутри мягкий свет. В покое оно чуть дышит и медленно плавает, чтобы экран не выгорал.</li>
+          <li><b>У каждого состояния своё поведение кольца.</b> Вспышка при имени, волна голоса, кометы мысли, пульс речи, волны радости, разрыв со знаком вопроса, сбой при ошибке, пунктир при выключенном микрофоне, полоса прогресса.</li>
+          <li><b>Глаза как у живого.</b> Быстрые взгляды, иногда двойное моргание, при раздумье смотрят вверх и водят, при долгой задаче следят за концом полосы, при вопросе голова наклоняется.</li>
+          <li><b>Отвечает на касание.</b> Смотрит на палец, кольцо вздрагивает в месте касания; два быстрых нажатия — радость.</li>
+          <li><b>Понятно в любом размере.</b> Телефон, окошко 44 px и значок в трее 24 px — одно и то же лицо.</li>
+          <li><b>Два новых состояния.</b> «Микрофон выключен» — чтобы было видно, что точно не слушает. «Выполняет» — для долгих задач вроде скачивания.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const S = {
+    idle:   { name: "Ждёт",           hue: 192, sat: 85, lig: 62, alpha: .85, ringW: 1,    full: 1,   wave: 0,   pulse: 0, comets: 0, gap: 0, glitch: 0, dash: 0, prog: 0, disc: .07, react: 0, hiSpeed: .3,  breathe: .012, hz: .2,  eye: "oval",  ew: .13,  eh: .25, gx: 0,    gy: 0,    tilt: 0,    desc: "По кольцу бежит блик. Моргает и оглядывается.", pill: "Скажи «Палира»" },
+    listen: { name: "Слушает",        hue: 200, sat: 95, lig: 65, alpha: 1,   ringW: 1.3,  full: 1,   wave: 1,   pulse: 0, comets: 0, gap: 0, glitch: 0, dash: 0, prog: 0, disc: .13, react: 1, hiSpeed: .9,  breathe: 0,    hz: .2,  eye: "oval",  ew: .145, eh: .29, gx: 0,    gy: -.05, tilt: 0,    desc: "Вспышка при имени, потом кольцо дрожит волной голоса.", pill: "Слушаю…" },
+    think:  { name: "Думает",         hue: 266, sat: 80, lig: 68, alpha: .95, ringW: 1,    full: .18, wave: 0,   pulse: 0, comets: 1, gap: 0, glitch: 0, dash: 0, prog: 0, disc: .09, react: 0, hiSpeed: .3,  breathe: 0,    hz: .2,  eye: "oval",  ew: .12,  eh: .17, gx: .12,  gy: -.17, tilt: 0,    desc: "Кольцо распадается на кометы, глаза смотрят вверх и водят.", pill: "Думаю…" },
+    speak:  { name: "Говорит",        hue: 184, sat: 85, lig: 64, alpha: 1,   ringW: 1.15, full: 1,   wave: .35, pulse: 1, comets: 0, gap: 0, glitch: 0, dash: 0, prog: 0, disc: .11, react: 1, hiSpeed: .5,  breathe: 0,    hz: .2,  eye: "oval",  ew: .13,  eh: .22, gx: 0,    gy: 0,    tilt: 0,    desc: "Кольцо пульсирует в ритме слов, глаза кивают.", pill: "" },
+    happy:  { name: "Получилось",     hue: 40,  sat: 95, lig: 63, alpha: 1,   ringW: 1.2,  full: 1,   wave: 0,   pulse: 0, comets: 0, gap: 0, glitch: 0, dash: 0, prog: 0, disc: .13, react: 0, hiSpeed: .8,  breathe: .02,  hz: .8,  eye: "happy", ew: .15,  eh: .1,  gx: 0,    gy: -.04, tilt: 0,    desc: "От кольца расходятся волны, глаза-улыбки, подпрыгивает.", pill: "Готово" },
+    ask:    { name: "Переспрашивает", hue: 300, sat: 72, lig: 70, alpha: .95, ringW: 1,    full: 1,   wave: 0,   pulse: 0, comets: 0, gap: 1, glitch: 0, dash: 0, prog: 0, disc: .08, react: 0, hiSpeed: .15, breathe: .01,  hz: .3,  eye: "ask",   ew: .13,  eh: .25, gx: -.05, gy: -.04, tilt: -.14, desc: "В кольце разрыв со знаком вопроса, голова наклонена.", pill: "" },
+    error:  { name: "Ошибка",         hue: 356, sat: 85, lig: 60, alpha: .95, ringW: 1.1,  full: 1,   wave: 0,   pulse: 0, comets: 0, gap: 0, glitch: 1, dash: 0, prog: 0, disc: .07, react: 0, hiSpeed: .1,  breathe: 0,    hz: .2,  eye: "sad",   ew: .14,  eh: .06, gx: 0,    gy: .08,  tilt: 0,    desc: "Кольцо сбоит кусками, вздрагивает, глаза грустные.", pill: "Не получилось" },
+    work:   { name: "Выполняет",      hue: 168, sat: 80, lig: 60, alpha: .95, ringW: 1.15, full: 1,   wave: 0,   pulse: 0, comets: 0, gap: 0, glitch: 0, dash: 0, prog: 1, disc: .08, react: 0, hiSpeed: 0,   breathe: 0,    hz: .2,  eye: "oval",  ew: .12,  eh: .2,  gx: 0,    gy: 0,    tilt: 0,    desc: "Кольцо — полоса прогресса, глаза следят за её концом.", pill: "" },
+    muted:  { name: "Микрофон выкл.", hue: 220, sat: 8,  lig: 72, alpha: .55, ringW: .8,   full: 1,   wave: 0,   pulse: 0, comets: 0, gap: 0, glitch: 0, dash: 1, prog: 0, disc: .03, react: 0, hiSpeed: 0,   breathe: .01,  hz: .15, eye: "half",  ew: .13,  eh: .12, gx: 0,    gy: .1,   tilt: 0,    desc: "Серый пунктир, глаза опущены: точно не слушает.", pill: "Микрофон выключен" },
+    sleep:  { name: "Спит",           hue: 222, sat: 50, lig: 56, alpha: .4,  ringW: .7,   full: 1,   wave: 0,   pulse: 0, comets: 0, gap: 0, glitch: 0, dash: 0, prog: 0, disc: .03, react: 0, hiSpeed: .05, breathe: .035, hz: .1,  eye: "sleep", ew: .15,  eh: .05, gx: 0,    gy: .08,  tilt: 0,    desc: "Ночь или долго тихо. Тусклое дыхание, глаза закрыты.", pill: "Спит" },
+  };
+  // Body size, wobble and swirl for the soft looks (cloud, jelly, liquid).
+  const SOFT = { idle: [.86, .03, .18], listen: [.92, .05, .3], think: [.84, .07, 1.4], speak: [.88, .04, .35], happy: [.9, .04, .5], ask: [.86, .045, .2], error: [.82, .06, .12], work: [.86, .03, .6], muted: [.82, .015, .05], sleep: [.8, .015, .05] };
+  for (const [id, v] of Object.entries(SOFT)) Object.assign(S[id], { r: v[0], turb: v[1], swirl: v[2], sq: 0 });
+  S.speak.sq = 1; S.listen.sq = 1; // with voice the ring can change shape
+  let shapeMode = "soft";
+  const SHAPES = [4, 3, 5, 6, 4, 5, 3];
+  const KEYS = ["hue", "sat", "lig", "alpha", "ringW", "full", "wave", "pulse", "comets", "gap", "glitch", "dash", "prog", "disc", "react", "hiSpeed", "breathe", "hz", "ew", "eh", "gx", "gy", "tilt", "r", "turb", "swirl", "sq"];
+  const DEF = { thick: 2, glow: .3, eye: 1, spacing: 1, size: .96, speed: 1 };
+  let look_ = "ring", spin = 0;
+  const cfg = { ...DEF };
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const TAU = Math.PI * 2, GAP = -Math.PI / 4;
+
+  let target = "idle";
+  const cur = {}; KEYS.forEach(k => cur[k] = S.idle[k]);
+  let eyeStyle = "oval", pending = null, swapT = 0;
+  let blinkT = -1, blinkAt = 2, pendingDouble = false;
+  const look = { x: 0, y: 0 }, lookT = { x: 0, y: 0 }; let lookAt = 1;
+  let pointer = null;
+  let shakeT = 0, hopT = 0, hiA = -Math.PI / 2, clock = 0;
+  let P = 0, workDur = 5, workLoop = true, workStart = 0, workLabel = "";
+  let events = [];
+
+  const views = [
+    { cv: document.getElementById("big"), size: "big" },
+    { cv: document.getElementById("mini"), size: "small" },
+    { cv: document.getElementById("tiny"), size: "tiny" },
+    { cv: document.getElementById("card-ring"), size: "small", look: "ring" },
+    { cv: document.getElementById("card-cloud"), size: "small", look: "cloud" },
+    { cv: document.getElementById("card-jelly"), size: "small", look: "jelly" },
+    { cv: document.getElementById("card-liquid"), size: "small", look: "liquid" },
+  ];
+  function fit(v) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), r = v.cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    v.cv.width = Math.round(r.width * dpr); v.cv.height = Math.round(r.height * dpr);
+    v.ctx = v.cv.getContext("2d"); v.dpr = dpr;
+  }
+  const ro = new ResizeObserver(() => views.forEach(fit));
+  views.forEach(v => { ro.observe(v.cv); fit(v); });
+
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+  function angDist(a, b) { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return Math.abs(d); }
+  function gnoise(i, t) { const v = Math.sin(Math.floor(i / 6) * 12.9898 + Math.floor(t * 12) * 78.233) * 43758.5453; return v - Math.floor(v); }
+
+  function level(t) {
+    if (target === "listen") return Math.min(1, Math.abs(Math.sin(t * 6.3) * Math.sin(t * 2.1 + 1)) * 1.1 + .1 * Math.sin(t * 17));
+    if (target === "speak") return Math.max(0, Math.sin(t * 10.5)) * (.55 + .45 * Math.sin(t * 1.9));
+    return 0;
+  }
+  function eyeOpen() {
+    let o = 1;
+    if (blinkT >= 0) { const p = blinkT / .15; o = Math.abs(1 - 2 * Math.min(1, p)); }
+    if (pending) { const p = swapT / .26; o = Math.min(o, Math.abs(1 - 2 * Math.min(1, p))); }
+    return Math.max(.05, o);
+  }
+
+  function drawEye(ctx, x, y, w, h, style, side, open, col) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineCap = "round";
+    if (style === "oval" || style === "ask") {
+      let hh = h * open;
+      if (style === "ask" && side < 0) { hh *= .45; ctx.rotate(-.12); }
+      hh = Math.max(hh, w * .24);
+      ctx.beginPath(); ctx.roundRect(-w / 2, -hh / 2, w, hh, Math.min(w, hh) / 2); ctx.fill();
+    } else if (style === "half") {
+      ctx.beginPath(); ctx.ellipse(0, -h * .2, w / 2, Math.max(1, h * open), 0, 0, Math.PI); ctx.fill();
+    } else {
+      ctx.lineWidth = Math.max(1, w * .3);
+      ctx.beginPath();
+      if (style === "sleep") ctx.arc(0, -w * .25, w * .5, .15 * Math.PI, .85 * Math.PI);
+      else if (style === "happy") ctx.arc(0, w * .35, w * .55, 1.15 * Math.PI, 1.85 * Math.PI);
+      else if (style === "sad") { ctx.rotate(side * .32); ctx.moveTo(-w * .5, 0); ctx.lineTo(w * .5, 0); }
+      ctx.globalAlpha *= Math.min(1, open * 1.6);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function render(v, t, lv) {
+    const ctx = v.ctx; if (!ctx) return;
+    const W = v.cv.width, H = v.cv.height, d = v.dpr, big = v.size === "big", tiny = v.size === "tiny";
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    if (tiny) ctx.clearRect(0, 0, W, H); else { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); }
+    const R0 = big ? Math.min(W, H * .6) * .34 * cfg.size : Math.min(W, H) * (tiny ? .4 : .37);
+    let cx = W / 2, cy = big ? H * .44 : H / 2;
+    if (big && !reduce) { cx += Math.sin(t * .05) * R0 * .08; cy += Math.cos(t * .037) * R0 * .06; }
+    if (shakeT > 0 && !reduce) cx += Math.sin(t * 70) * R0 * .05 * (shakeT / .6);
+    if (hopT > 0 && !reduce) cy -= Math.sin((1 - hopT / .6) * Math.PI) * R0 * .08;
+    const R = R0 * (1 + cur.breathe * Math.sin(t * TAU * cur.hz)) * (1 + .012 * Math.sin(t * .13));
+    const h = cur.hue, s = cur.sat, l = cur.lig, A = cur.alpha;
+    const glowCol = `hsl(${h},${s}%,${l}%)`, coreCol = `hsl(${h},${Math.min(60, s)}%,${Math.min(94, l + 26)}%)`;
+
+    if (!tiny) {
+      const dg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.05);
+      dg.addColorStop(0, `hsla(${h},${s}%,${l}%,${(cur.disc * A + lv * cur.react * .05) * cfg.glow})`);
+      dg.addColorStop(.8, `hsla(${h},${s}%,${l}%,${cur.disc * A * .5 * cfg.glow})`);
+      dg.addColorStop(1, `hsla(${h},${s}%,${l}%,0)`);
+      ctx.fillStyle = dg; ctx.fillRect(0, 0, W, H);
+      const og = ctx.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.6);
+      og.addColorStop(0, `hsla(${h},${s}%,${l}%,${.1 * A * cfg.glow})`);
+      og.addColorStop(1, `hsla(${h},${s}%,${l}%,0)`);
+      ctx.fillStyle = og; ctx.fillRect(0, 0, W, H);
+    }
+
+    const lw = Math.max(1, cfg.thick * d * cur.ringW * (1 + cur.pulse * lv * .6 + (shapeMode === "soft" ? cur.sq * lv * .35 : 0)) * (big ? 1 : tiny ? .55 : .7));
+    const passes = tiny ? [[2.2, .25, glowCol], [1, 1, coreCol]] : [[6, .06 * cfg.glow, glowCol], [2.6, .22 * cfg.glow, glowCol], [1, 1, coreCol]];
+    ctx.lineCap = "butt";
+
+    // Faint full track so the body never disappears.
+    ctx.strokeStyle = glowCol; ctx.globalAlpha = .08 * A; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+
+    // Main ring: one segmented line whose radius and brightness every state shapes.
+    const N = big ? 200 : tiny ? 48 : 90;
+    const px = new Float32Array(N + 1), py = new Float32Array(N + 1), al = new Float32Array(N + 1);
+    for (let i = 0; i <= N; i++) {
+      const th = i / N * TAU - Math.PI / 2;
+      let r = R * (1 + cur.pulse * lv * .05);
+      if (cur.sq > .01) {
+        if (shapeMode === "soft") {
+          // As in Gemini's ring: a round circle in silence; the voice grows it and runs a 4-lobe wave,
+          // so it breathes into a soft rotating rounded square.
+          r *= 1 + cur.sq * lv * .12;
+          r += cur.sq * R * .07 * lv * Math.sin(4 * th - t * 10);
+        } else if (shapeMode === "square") { const n = 2 + cur.sq * 2.6, c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th)); r *= Math.pow(Math.pow(c, n) + Math.pow(sn, n), -1 / n) * (1 - .1 * cur.sq); }
+        else {
+          // Flows between rounded polygons while speaking: 4, 3, 5, 6 sides…
+          const ph = t * 1.6, i0 = Math.floor(ph), f = smooth(0, 1, ph - i0);
+          const poly = n => { const seg = TAU / n, a = (((th + Math.PI / 2 - t * .3) % seg) + seg) % seg - seg / 2; return Math.cos(Math.PI / n) / Math.cos(a) / ((1 + Math.cos(Math.PI / n)) / 2); };
+          const pr = poly(SHAPES[i0 % SHAPES.length]) * (1 - f) + poly(SHAPES[(i0 + 1) % SHAPES.length]) * f;
+          r *= 1 + (pr - 1) * .7 * cur.sq;
+        }
+      }
+      r += cur.wave * (shapeMode === "soft" ? 0 : 1) * R * .06 * lv * (Math.sin(5 * th + t * 9) * .6 + Math.sin(9 * th - t * 13) * .4);
+      if (cur.glitch > .01) r += cur.glitch * R * .05 * (gnoise(i, t) - .5);
+      let a = .5 + .5 * Math.exp(-Math.pow(angDist(th, hiA), 2) / .35);
+      a *= cur.full;
+      if (cur.gap > .01) a *= 1 - cur.gap * (1 - smooth(.18, .5, angDist(th, GAP)));
+      if (cur.dash > .01) { const seg = Math.floor((th + Math.PI / 2) / TAU * 28); a *= 1 - cur.dash * (seg % 2); }
+      if (cur.glitch > .01) a *= 1 - cur.glitch * (gnoise(i + 3, t) > .62 ? 1 : 0);
+      if (cur.prog > .01) {
+        const rel = (th + Math.PI / 2) / TAU;
+        if (rel <= P) a = Math.max(a, cur.prog * (.6 + .4 * smooth(P - .08, P, rel)));
+        else a *= 1 - cur.prog * .88;
+      }
+      px[i] = cx + Math.cos(th) * r; py[i] = cy + Math.sin(th) * r; al[i] = clamp(a, 0, 1);
+    }
+    for (const [mul, pa, col] of passes) {
+      ctx.strokeStyle = col; ctx.lineWidth = lw * mul;
+      for (let i = 0; i < N; i++) {
+        const a = (al[i] + al[i + 1]) / 2; if (a < .01) continue;
+        ctx.globalAlpha = a * pa * A;
+        ctx.beginPath(); ctx.moveTo(px[i], py[i]); ctx.lineTo(px[i + 1], py[i + 1]); ctx.stroke();
+      }
+    }
+
+    // Thinking: comets chase each other around the ring.
+    if (cur.comets > .01) {
+      const M = big ? 36 : 14;
+      for (let k = 0; k < 3; k++) {
+        const dir = k % 2 ? -1 : 1, head = t * (1.7 + k * .55) * dir + k * 2.1, L = .8 + .35 * k;
+        for (const [mul, pa, col] of passes) {
+          ctx.strokeStyle = col; ctx.lineWidth = lw * mul * (k === 0 ? 1 : .8);
+          for (let j = 0; j < M; j++) {
+            const a1 = head - dir * L * j / M, a2 = head - dir * L * (j + 1) / M;
+            ctx.globalAlpha = Math.pow(1 - j / M, 1.6) * pa * A * cur.comets;
+            ctx.beginPath(); ctx.arc(cx, cy, R, Math.min(a1, a2), Math.max(a1, a2)); ctx.stroke();
+          }
+        }
+      }
+    }
+
+    // Progress head.
+    if (cur.prog > .01) {
+      const th = -Math.PI / 2 + P * TAU;
+      ctx.globalAlpha = cur.prog * A; ctx.fillStyle = coreCol;
+      ctx.shadowColor = glowCol; ctx.shadowBlur = (big ? 14 : 4) * d * cfg.glow;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(th) * R, cy + Math.sin(th) * R, lw * 1.5, 0, TAU); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // One-off waves: wake ping, joy burst, finger poke.
+    const ring = (rr, alpha, w, a0 = 0, a1 = TAU) => {
+      if (alpha <= .005) return;
+      for (const [mul, pa, col] of passes) {
+        ctx.strokeStyle = col; ctx.lineWidth = w * mul; ctx.globalAlpha = alpha * pa;
+        ctx.beginPath(); ctx.arc(cx, cy, rr, a0, a1); ctx.stroke();
+      }
+    };
+    for (const e of events) {
+      const age = t - e.t0;
+      if (e.kind === "ping") { const p = age / .7; if (p >= 0 && p < 1) ring(R * (1 + .35 * (1 - Math.pow(1 - p, 3))), (1 - p) * .8 * A, lw * (1.4 - p)); }
+      else if (e.kind === "burst") { for (let k = 0; k < 3; k++) { const p = (age - k * .16) / .9; if (p >= 0 && p < 1) ring(R * (1 + .5 * p), (1 - p) * .6 * A, lw * (1.2 - p * .8)); } }
+      else if (e.kind === "poke") { const p = age / .6; if (p >= 0 && p < 1) ring(R * (1 + .1 * Math.sin(p * Math.PI)), (1 - p) * A, lw * 1.3, e.ang - .45, e.ang + .45); }
+    }
+
+    // Signs: "?" sits in the gap, "z" floats up when asleep.
+    if (!tiny) {
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = coreCol;
+      if (cur.gap > .05) {
+        ctx.globalAlpha = cur.gap * A;
+        ctx.font = `600 ${R * (big ? .3 : .42)}px Unbounded, sans-serif`;
+        ctx.fillText("?", cx + Math.cos(GAP) * R, cy + Math.sin(GAP) * R + Math.sin(t * 3) * R * .03);
+      }
+      if (eyeStyle === "sleep" && big) {
+        for (let i = 0; i < 3; i++) {
+          const ph = (t * .25 + i / 3) % 1;
+          ctx.globalAlpha = Math.sin(ph * Math.PI) * .6 * A / .4;
+          ctx.font = `600 ${(11 + ph * 9) * d}px Unbounded, sans-serif`;
+          ctx.fillText("z", cx + R * (.85 + ph * .3), cy - R * (.85 + ph * .6));
+        }
+      }
+    }
+
+    // Eyes.
+    const open = eyeOpen(), k = cfg.eye * (tiny ? 1.3 : big ? 1 : 1.15);
+    let gx = cur.gx + look.x, gy = cur.gy + look.y;
+    if (target === "think") gx += Math.sin(t * 1.3) * .07;
+    if (cur.prog > .01) { const th = -Math.PI / 2 + P * TAU; gx += Math.cos(th) * .14 * cur.prog; gy += Math.sin(th) * .11 * cur.prog; }
+    if (target === "speak") gy -= lv * .05;
+    const grow = target === "listen" ? 1 + lv * .06 : 1;
+    const sp = R * .27 * cfg.spacing * (tiny ? 1.05 : 1), ew = cur.ew * R * k * grow, eh = cur.eh * R * k * grow;
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(cur.tilt);
+    const ox = gx * R * .42, oy = gy * R * .42 - R * .02;
+    ctx.globalAlpha = eyeStyle === "sleep" ? .6 : eyeStyle === "half" ? .8 : 1;
+    ctx.shadowColor = `hsla(${h},${s}%,${l}%,.95)`; ctx.shadowBlur = (tiny ? 2 : big ? 16 : 5) * d * cfg.glow;
+    const ecol = `hsl(${h},${Math.min(30, s)}%,${eyeStyle === "sleep" ? 74 : 96}%)`;
+    drawEye(ctx, -sp + ox, oy, ew, eh, eyeStyle, -1, open, ecol);
+    drawEye(ctx, sp + ox, oy, ew, eh, eyeStyle, 1, open, ecol);
+    ctx.restore();
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  }
+
+  // ---- Soft looks: cloud, jelly, liquid (same states, eyes are dark cut-outs in the light). ----
+  function base(v, t) {
+    const ctx = v.ctx; if (!ctx) return null;
+    const W = v.cv.width, H = v.cv.height, d = v.dpr, small = v.size !== "big";
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    const R0 = small ? Math.min(W, H) * .33 : Math.min(W, H * .62) * .29 * cfg.size;
+    let cx = W / 2, cy = small ? H / 2 : H * .45;
+    if (!small && !reduce) { cx += Math.sin(t * .05) * R0 * .1; cy += Math.cos(t * .037) * R0 * .07; }
+    if (shakeT > 0 && !reduce) cx += Math.sin(t * 70) * R0 * .05 * (shakeT / .6);
+    if (hopT > 0 && !reduce) cy -= Math.sin((1 - hopT / .6) * Math.PI) * R0 * .08;
+    const R = R0 * cur.r * (1 + cur.breathe * Math.sin(t * TAU * cur.hz));
+    return { ctx, W, H, d, small, cx, cy, R };
+  }
+  function halo(b, lv, a, spread) {
+    const { ctx, W, H, cx, cy, R } = b;
+    const g = ctx.createRadialGradient(cx, cy, R * .5, cx, cy, R * spread);
+    g.addColorStop(0, `hsla(${cur.hue},${cur.sat}%,${cur.lig}%,${a * cur.alpha + lv * .1})`);
+    g.addColorStop(1, `hsla(${cur.hue},${cur.sat}%,${cur.lig}%,0)`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  function softExtras(b, t, topY) {
+    const { ctx, cx, cy, R, d, small } = b;
+    // Progress for long tasks: a thin arc around the body.
+    if (cur.prog > .01) {
+      const rr = R * 1.22, th = -Math.PI / 2 + P * TAU;
+      ctx.lineCap = "round"; ctx.lineWidth = Math.max(1.5, 2.2 * d);
+      ctx.strokeStyle = `hsla(${cur.hue},${cur.sat}%,${cur.lig}%,${.15 * cur.prog})`;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = `hsla(${cur.hue},${cur.sat}%,${Math.min(90, cur.lig + 20)}%,${cur.prog})`;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, -Math.PI / 2, th); ctx.stroke();
+    }
+    if (small) return;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = `hsla(${cur.hue},${cur.sat}%,80%,1)`;
+    if (eyeStyle === "sleep") {
+      for (let i = 0; i < 3; i++) {
+        const ph = (t * .25 + i / 3) % 1;
+        ctx.globalAlpha = Math.sin(ph * Math.PI) * .7;
+        ctx.font = `600 ${(12 + ph * 10) * d}px Unbounded, sans-serif`;
+        ctx.fillText("z", cx + R * (.85 + ph * .35), topY + R * .2 - R * ph * .7);
+      }
+    } else if (eyeStyle === "ask") {
+      ctx.globalAlpha = .9;
+      ctx.font = `600 ${R * .42}px Unbounded, sans-serif`;
+      ctx.fillText("?", cx + R * 1.05, topY + Math.sin(t * 3) * R * .04);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function face(b, t, lv, o) {
+    const { ctx, cx, R } = b, sx = o.sx || 1, sy = o.sy || 1, k = (o.k || .76) * (b.small ? 1.1 : 1);
+    const open = eyeOpen();
+    let gx = cur.gx + look.x, gy = cur.gy + look.y;
+    if (target === "think") gx += Math.sin(t * 1.3) * .07;
+    if (cur.prog > .01) { const th = -Math.PI / 2 + P * TAU; gx += Math.cos(th) * .14 * cur.prog; gy += Math.sin(th) * .11 * cur.prog; }
+    if (target === "speak") gy -= lv * .05;
+    const ex = R * .27 * sx, ey = o.ey + gy * R * .5 * sy, gxo = gx * R * .5 * sx;
+    const col = `hsla(${cur.hue},70%,${eyeStyle === "sleep" ? 16 : 8}%,${eyeStyle === "sleep" ? .7 : .92})`;
+    ctx.save(); ctx.translate(cx, ey); ctx.rotate(cur.tilt);
+    drawEye(ctx, -ex + gxo, 0, cur.ew * R * k * sx, cur.eh * R * k * sy, eyeStyle, -1, open, col);
+    drawEye(ctx, ex + gxo, 0, cur.ew * R * k * sx, cur.eh * R * k * sy, eyeStyle, 1, open, col);
+    ctx.restore();
+    softExtras(b, t, o.top ?? (b.cy - R));
+  }
+  const PUFFS = [[-.75, -.18, .42], [.78, -.14, .4], [-.32, -.42, .6], [.34, -.4, .58], [-.55, .12, .62], [.56, .14, .6], [0, .36, .6], [0, -.05, .72]];
+  function renderCloud(v, t, lv) {
+    const b = base(v, t); if (!b) return;
+    const { ctx, cx, cy, R } = b, h = cur.hue, s = cur.sat, l = cur.lig;
+    halo(b, lv, .18, 2.2);
+    const rot = spin * .5, cr = Math.cos(rot), sr = Math.sin(rot);
+    ctx.globalAlpha = cur.alpha;
+    PUFFS.forEach((p, i) => {
+      let px = p[0], py = p[1];
+      if (i < 7) { const x2 = px * cr - py * sr; py = px * sr + py * cr; px = x2; }
+      const wob = 1 + cur.turb * 8;
+      const x = cx + px * R * .95 + Math.sin(t * .6 + i * 1.3) * R * .03 * wob;
+      const y = cy + py * R * .95 + Math.cos(t * .5 + i * .9) * R * .03 * wob;
+      const r = p[2] * R * (1 + .05 * Math.sin(t * .9 + i * 2) + cur.react * lv * .14 * Math.sin(t * 10 + i * 1.7));
+      const g = ctx.createRadialGradient(x - r * .3, y - r * .35, r * .05, x, y, r);
+      g.addColorStop(0, `hsl(${h},${Math.max(25, s - 35)}%,${Math.min(92, l + 28)}%)`);
+      g.addColorStop(.6, `hsl(${h},${Math.max(0, s - 10)}%,${l + 6}%)`);
+      g.addColorStop(.86, `hsla(${h},${s}%,${l - 4}%,.9)`);
+      g.addColorStop(1, `hsla(${h},${s}%,${l - 8}%,0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    face(b, t, lv, { ey: cy - R * .02, k: .72 });
+  }
+  function renderLiquid(v, t, lv) {
+    const b = base(v, t); if (!b) return;
+    const { ctx, cx, cy, R, d, small } = b, h = cur.hue, s = cur.sat, l = cur.lig;
+    halo(b, lv, .2, 2);
+    const fillFor = (x, y, r) => {
+      const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r * 1.05);
+      g.addColorStop(0, `hsl(${h},${s}%,${Math.min(88, l + 22)}%)`);
+      g.addColorStop(.55, `hsl(${h},${s}%,${l - 4}%)`);
+      g.addColorStop(1, `hsl(${(h + 25) % 360},${s}%,${Math.max(10, l - 34)}%)`);
+      return g;
+    };
+    ctx.globalAlpha = cur.alpha;
+    for (let i = 0; i < 3; i++) {
+      const a = t * (.35 + i * .12) + i * 2.1 + spin * .8;
+      const dist = R * (1.0 + .3 * (.5 + .5 * Math.sin(t * .7 + i * 1.9)));
+      const r = R * (.13 + .04 * Math.sin(t * 1.3 + i));
+      const x = cx + Math.cos(a) * dist, y = cy + Math.sin(a) * dist * .9;
+      ctx.fillStyle = fillFor(x, y, r); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.beginPath(); ctx.ellipse(x - r * .35, y - r * .4, r * .28, r * .16, -.6, 0, TAU); ctx.fill();
+    }
+    ctx.beginPath();
+    const N = small ? 48 : 140, amp = cur.turb * 2.2 + .025;
+    for (let i = 0; i <= N; i++) {
+      const a = i / N * TAU;
+      let wob = amp * (Math.sin(2 * a + t * .9) * .5 + Math.sin(3 * a - t * 1.3) * .35 + Math.sin(5 * a + t * 2.2) * .15) + cur.react * lv * .08 * Math.sin(6 * a + t * 11);
+      wob += .05 * Math.max(0, Math.sin(a));
+      const x = cx + Math.cos(a) * R * (1 + wob), y = cy + Math.sin(a) * R * (1 + wob);
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+    ctx.shadowColor = `hsla(${h},${s}%,${l}%,.8)`; ctx.shadowBlur = (small ? 6 : 30) * d;
+    ctx.fillStyle = fillFor(cx, cy, R); ctx.fill(); ctx.shadowBlur = 0;
+    const rim = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rim.addColorStop(0, `hsla(${h},${s}%,${l}%,0)`); rim.addColorStop(1, `hsla(${h},60%,85%,.55)`);
+    ctx.strokeStyle = rim; ctx.lineWidth = R * .04; ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.ellipse(cx - R * .42, cy - R * .5, R * .22, R * .1, -.7, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.arc(cx - R * .16, cy - R * .68, R * .035, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+    face(b, t, lv, { ey: cy - R * .02, k: .76 });
+  }
+  const jel = { sq: 0, v: 0 };
+  function stepJelly(dt, lv, t) {
+    let push = 0;
+    if (target === "listen" || target === "speak") push = lv * 5;
+    if (target === "happy") push = -Math.max(0, Math.sin(t * 6)) * 6;
+    const acc = -70 * jel.sq - 5 * jel.v + push;
+    jel.v += acc * dt; jel.sq = clamp(jel.sq + jel.v * dt, -.6, .6);
+  }
+  function renderJelly(v, t, lv) {
+    const b = base(v, t); if (!b) return;
+    const { ctx, cx, cy, R, d, small } = b, h = cur.hue, s = cur.sat, l = cur.lig;
+    halo(b, lv, .18, 2);
+    const sx = 1 + jel.sq * .3, sy = 1 - jel.sq * .3, floor = cy + R * .82;
+    const top = floor - R * 1.74 * sy, mid = (top + floor) / 2;
+    ctx.globalAlpha = cur.alpha * .22; ctx.fillStyle = `hsl(${h},${s}%,${l}%)`;
+    ctx.beginPath(); ctx.ellipse(cx, floor + R * .05, R * sx, R * .07, 0, 0, TAU); ctx.fill();
+    ctx.beginPath();
+    const N = small ? 48 : 120;
+    for (let i = 0; i <= N; i++) {
+      const a = i / N * TAU;
+      const wob = cur.turb * .9 * (Math.sin(3 * a + t * 1.4) * .6 + Math.sin(4 * a - t * 1.1) * .4) + cur.react * lv * .04 * Math.sin(5 * a + t * 9);
+      const dx = Math.cos(a) * R * (1 + wob) * 1.05, dy = Math.sin(a) * R * (1 + wob) * .92;
+      const x = cx + dx * sx, y = Math.min(floor, floor + (dy - R * .82) * sy);
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+    ctx.globalAlpha = cur.alpha * .88;
+    const g = ctx.createRadialGradient(cx - R * .25 * sx, mid - R * .35 * sy, R * .05, cx, mid, R * 1.15);
+    g.addColorStop(0, `hsl(${h},${s}%,${Math.min(85, l + 18)}%)`);
+    g.addColorStop(.6, `hsl(${h},${s}%,${l - 2}%)`);
+    g.addColorStop(1, `hsl(${(h + 15) % 360},${s}%,${Math.max(12, l - 22)}%)`);
+    ctx.shadowColor = `hsla(${h},${s}%,${l}%,.7)`; ctx.shadowBlur = (small ? 6 : 26) * d;
+    ctx.fillStyle = g; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.save(); ctx.clip();
+    const core = ctx.createRadialGradient(cx, mid + R * .25 * sy, R * .1, cx, mid + R * .25 * sy, R * .9);
+    core.addColorStop(0, `hsla(${h},90%,${Math.min(90, l + 25)}%,.45)`); core.addColorStop(1, `hsla(${h},90%,${l}%,0)`);
+    ctx.fillStyle = core; ctx.fillRect(cx - 2 * R, top - R, 4 * R, 4 * R);
+    ctx.lineWidth = R * .08; ctx.strokeStyle = `hsla(${(h + 15) % 360},${s}%,${Math.max(8, l - 30)}%,.5)`; ctx.stroke();
+    ctx.restore();
+    ctx.globalAlpha = cur.alpha;
+    ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.beginPath(); ctx.ellipse(cx - R * .45 * sx, top + R * .42 * sy, R * .2 * sx, R * .08 * sy, -.6, 0, TAU); ctx.fill();
+    [[-.2, .3], [.35, .55], [.15, .95], [-.55, 1.0], [.6, 1.15]].forEach((p, i) => {
+      ctx.fillStyle = `rgba(255,255,255,${.2 + .35 * (.5 + .5 * Math.sin(t * 2 + i * 1.7))})`;
+      ctx.beginPath(); ctx.arc(cx + p[0] * R * sx, top + p[1] * R * sy, R * .018, 0, TAU); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    face(b, t, lv, { ey: mid - R * .05 * sy, sx, sy, k: .74, top });
+  }
+  const RENDER = { ring: render, cloud: renderCloud, jelly: renderJelly, liquid: renderLiquid };
+
+  const caption = document.getElementById("caption"), pill = document.getElementById("pilltext"), badge = document.getElementById("badge");
+  let last = performance.now() / 1000;
+  function frame(ms) {
+    const now = ms / 1000, dt = Math.min(.05, Math.max(0, now - last)) * cfg.speed; last = now;
+    clock += dt; const t = clock;
+    const tg = S[target], k = 1 - Math.exp(-dt * 5);
+    for (const key of KEYS) {
+      if (key === "hue") { const dh = ((tg.hue - cur.hue + 540) % 360) - 180; cur.hue = (cur.hue + dh * k + 360) % 360; }
+      else cur[key] += (tg[key] - cur[key]) * k;
+    }
+    hiA += dt * cur.hiSpeed * 2 * (reduce ? .3 : 1);
+    if (tg.eye !== eyeStyle && !pending) { pending = tg.eye; swapT = 0; }
+    if (pending) { swapT += dt; if (swapT >= .13 && eyeStyle !== pending) eyeStyle = pending; if (swapT >= .26) pending = null; }
+
+    if (blinkT >= 0) {
+      blinkT += dt;
+      if (blinkT > .15) {
+        blinkT = -1;
+        if (pendingDouble) { pendingDouble = false; blinkAt = t + 2.2 + Math.random() * 3.5; }
+        else if (Math.random() < .22) { pendingDouble = true; blinkAt = t + .1; }
+        else blinkAt = t + 2.2 + Math.random() * 3.5;
+      }
+    } else if ((target === "idle" || target === "listen" || target === "speak" || target === "work") && t > blinkAt) blinkT = 0;
+
+    const pActive = pointer && now - pointer.at < 2.5;
+    if (pActive) { lookT.x = clamp(pointer.x, -1.2, 1.2) * .2; lookT.y = clamp(pointer.y, -1.2, 1.2) * .15; }
+    else if (target === "idle") {
+      if (t > lookAt) {
+        if (Math.random() < .35) { lookT.x = 0; lookT.y = 0; }
+        else { lookT.x = (Math.random() - .5) * .34; lookT.y = (Math.random() - .5) * .14; }
+        lookAt = t + 1.2 + Math.random() * 2.3;
+      }
+    } else { lookT.x = 0; lookT.y = 0; }
+    const lk = 1 - Math.exp(-dt * 16);
+    look.x += (lookT.x - look.x) * lk; look.y += (lookT.y - look.y) * lk;
+
+    if (shakeT > 0) shakeT -= dt;
+    if (hopT > 0) hopT -= dt;
+    events = events.filter(e => t - e.t0 < 1.5);
+
+    if (target === "work") {
+      P = (t - workStart) / workDur;
+      if (P >= 1) { if (workLoop) { workStart = t; P = 0; } else P = 1; }
+      if (workLabel) { const txt = `${workLabel} ${Math.round(P * 100)}%`; caption.textContent = txt; pill.textContent = txt; }
+    }
+
+    spin += dt * cur.swirl * (reduce ? .3 : 1);
+    const lv = level(t);
+    stepJelly(dt, lv, t);
+    for (const v of views) (RENDER[v.look || look_] || render)(v, t, lv);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // Touch: look at the finger, the ring flinches there; double tap = joy.
+  const phone = document.getElementById("phone"), bigCv = views[0].cv;
+  let lastTap = 0;
+  function toLocal(e) {
+    const r = bigCv.getBoundingClientRect();
+    const Rpx = Math.min(r.width, r.height * .6) * .34;
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .44);
+    return { x: dx / Rpx, y: dy / Rpx, dx, dy };
+  }
+  phone.addEventListener("pointermove", e => { const p = toLocal(e); pointer = { x: p.x, y: p.y, at: performance.now() / 1000 }; });
+  phone.addEventListener("pointerdown", e => {
+    const p = toLocal(e), nowS = performance.now() / 1000;
+    pointer = { x: p.x, y: p.y, at: nowS };
+    events.push({ kind: "poke", ang: Math.atan2(p.dy, p.dx), t0: clock });
+    if (blinkT < 0) blinkT = 0;
+    if (nowS - lastTap < .35 && (target === "idle" || target === "happy")) {
+      stopScenario(); setState("happy", "", "Готово");
+      timers.push(setTimeout(() => setState("idle", "", S.idle.pill), 1500));
+    }
+    lastTap = nowS;
+  });
+
+  // States and scenarios.
+  const list = document.getElementById("states"), buttons = {};
+  const DEF_CAP = { speak: "Включаю музыку", ask: "Открыть Spotify?", error: "Не нашла Spotify на этом ПК", muted: "Микрофон выключен" };
+  for (const [id, s] of Object.entries(S)) {
+    const b = document.createElement("button");
+    b.type = "button"; b.style.setProperty("--dot", `hsl(${s.hue},${Math.max(s.sat, 20)}%,${s.lig}%)`);
+    b.innerHTML = `<span class="dot"></span><b>${s.name}</b><small>${s.desc}</small>`;
+    b.addEventListener("click", () => {
+      stopScenario();
+      if (id === "work") { workLoop = true; workDur = 5; workLabel = "Скачиваю голос…"; }
+      setState(id, DEF_CAP[id] || "", DEF_CAP[id] || s.pill);
+    });
+    list.appendChild(b); buttons[id] = b;
+  }
+
+  function setState(id, cap, pillText) {
+    const prev = target;
+    if (id === "error" && prev !== "error") shakeT = .6;
+    if (id === "listen" && (prev === "idle" || prev === "sleep" || prev === "muted")) events.push({ kind: "ping", t0: clock });
+    if (id === "happy" && prev !== "happy") { events.push({ kind: "burst", t0: clock }); hopT = .6; }
+    if (id === "work") { workStart = clock; P = 0; }
+    if (id !== "work") workLabel = "";
+    if (id !== prev) jel.v -= 1.6;
+    target = id;
+    badge.textContent = S[id].name;
+    caption.textContent = cap || "";
+    pill.textContent = pillText || S[id].pill || "";
+    for (const [k, b] of Object.entries(buttons)) b.setAttribute("aria-pressed", String(k === id));
+  }
+
+  let timers = [];
+  function stopScenario() { timers.forEach(clearTimeout); timers = []; }
+  function run(steps) {
+    stopScenario();
+    let at = 0;
+    for (const st of steps) {
+      timers.push(setTimeout(() => {
+        if (st[0] === "work") { workLoop = false; workDur = (st[3] / 1000) * cfg.speed * .95; workLabel = st[4] || "Работаю…"; }
+        setState(st[0], st[1], st[2]);
+      }, at));
+      at += st[3];
+    }
+  }
+  const IDLE = ["idle", "", "Скажи «Палира»", 0];
+  document.getElementById("sc-ok").addEventListener("click", () => run([
+    ["idle", "", "Скажи «Палира»", 700],
+    ["listen", "«Палира, включи музыку»", "Слушаю…", 2300],
+    ["think", "", "Думаю…", 1200],
+    ["speak", "Включаю музыку", "Включаю музыку", 1500],
+    ["happy", "", "Готово", 1700], IDLE,
+  ]));
+  document.getElementById("sc-ask").addEventListener("click", () => run([
+    ["listen", "«Палира, открой спотик»", "Слушаю…", 2200],
+    ["think", "", "Думаю…", 1100],
+    ["ask", "Открыть Spotify?", "Открыть Spotify?", 2400],
+    ["listen", "«Да»", "Слушаю…", 1100],
+    ["happy", "", "Готово", 1600], IDLE,
+  ]));
+  document.getElementById("sc-err").addEventListener("click", () => run([
+    ["listen", "«Палира, открой Фотошоп»", "Слушаю…", 2100],
+    ["think", "", "Думаю…", 1100],
+    ["error", "Фотошопа нет на этом ПК", "Не получилось", 2600], IDLE,
+  ]));
+  document.getElementById("sc-long").addEventListener("click", () => run([
+    ["listen", "«Палира, скачай голос получше»", "Слушаю…", 2200],
+    ["think", "", "Думаю…", 1000],
+    ["work", "", "", 4500, "Скачиваю голос…"],
+    ["happy", "Готово, голос новый", "Готово", 1800], IDLE,
+  ]));
+  document.getElementById("sc-mute").addEventListener("click", () => run([
+    ["idle", "", "Скажи «Палира»", 700],
+    ["muted", "Микрофон выключен", "Микрофон выключен", 3200],
+    ["idle", "Снова слушаю", "Скажи «Палира»", 0],
+  ]));
+  document.getElementById("sc-night").addEventListener("click", () => run([
+    ["idle", "", "Скажи «Палира»", 900],
+    ["sleep", "", "Спит", 3400],
+    ["listen", "«Палира, сколько времени?»", "Слушаю…", 2000],
+    ["speak", "Час ночи", "Час ночи", 1600],
+    ["sleep", "", "Спит", 0],
+  ]));
+
+  // Tuning.
+  const out = document.getElementById("cfgout"), msg = document.getElementById("copymsg");
+  const fmt = v => (Math.round(v * 100) / 100).toString();
+  function bind(key) {
+    const inp = document.getElementById("t-" + key), o = document.getElementById("o-" + key);
+    inp.value = cfg[key]; o.textContent = fmt(cfg[key]);
+    inp.addEventListener("input", () => { cfg[key] = parseFloat(inp.value); o.textContent = fmt(cfg[key]); });
+    return () => { inp.value = cfg[key]; o.textContent = fmt(cfg[key]); };
+  }
+  const syncs = Object.keys(DEF).map(bind);
+  document.getElementById("reset").addEventListener("click", () => { Object.assign(cfg, DEF); syncs.forEach(f => f()); msg.textContent = ""; out.hidden = true; });
+  document.getElementById("copy").addEventListener("click", () => {
+    const text = "Кольцо, настройки: " + JSON.stringify(cfg);
+    out.value = text; out.hidden = false;
+    const done = () => { msg.textContent = "Скопировано. Пришли мне в чат."; };
+    const fallback = () => { out.focus(); out.select(); msg.textContent = "Выдели текст ниже и скопируй."; };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+
+  document.getElementById("t-shape").addEventListener("change", e => {
+    shapeMode = e.target.value;
+    S.speak.sq = shapeMode === "circle" ? 0 : 1;
+    S.listen.sq = shapeMode === "soft" ? 1 : 0;
+  });
+
+  // Look switcher: buttons and cards pick the look shown on the phone and in the PC sizes.
+  const pickers = document.querySelectorAll("[data-look]");
+  pickers.forEach(el => el.addEventListener("click", () => {
+    look_ = el.dataset.look;
+    pickers.forEach(x => x.setAttribute("aria-pressed", String(x.dataset.look === look_)));
+  }));
+
+  setState("idle", "", "Скажи «Палира»");
+})();
+</script>
