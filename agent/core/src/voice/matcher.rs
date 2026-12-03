@@ -856,22 +856,34 @@ impl Table {
     /// short commands of sound and music (the whole phrase). The caller acts only when exactly one of the nearest
     /// readings can be done on this PC.
     pub fn near_commands(&self, phrase: &str) -> Vec<(usize, Intent)> {
+        self.near_within(phrase, 0).into_iter().map(|(d, intent, _)| (d, intent)).collect()
+    }
+
+    /// T47.4: readings of a phrase a little further away than [`Table::near_commands`] allows (`slack` more sounds),
+    /// each with the words of the command as this table says it (of a program: its verb, "открой"): what Decka asks
+    /// back instead of "didn't get".
+    pub fn guesses(&self, phrase: &str, slack: usize) -> Vec<(usize, Intent, String)> {
+        self.near_within(phrase, slack)
+    }
+
+    fn near_within(&self, phrase: &str, slack: usize) -> Vec<(usize, Intent, String)> {
         let toks = tokens(phrase);
         if toks.is_empty() || toks.len() > MAX_NEAR_WORDS {
             return Vec::new();
         }
-        let mut out: Vec<(usize, Intent)> = Vec::new();
+        let mut out: Vec<(usize, Intent, String)> = Vec::new();
         for c in &self.patterns {
             let tool = self.intents[c.intent].0.as_str();
             match c.pieces.as_slice() {
-                [Piece::Lit(verb), Piece::Slot(slot)] if APP_TOOLS.contains(&tool) => {
-                    let verb = sound(verb);
+                [Piece::Lit(said_verb), Piece::Slot(slot)] if APP_TOOLS.contains(&tool) => {
+                    let verb = sound(said_verb);
                     // The verb may have come apart into up to three words; the name of the program stays behind it.
                     for k in 1..toks.len().min(4) {
                         let d = distance(&sound(&toks[..k]), &verb);
-                        if d <= allowed(verb.len()) {
+                        if d <= allowed(verb.len()) + slack {
                             if let Some(intent) = self.intent(c.intent, &[(slot.clone(), toks[k..].to_vec())]) {
-                                out.push((d, intent));
+                                // The verb only: the caller names the program as this PC calls it.
+                                out.push((d, intent, join(said_verb)));
                             }
                         }
                     }
@@ -879,9 +891,9 @@ impl Table {
                 [Piece::Lit(words)] if SOFT_TOOLS.contains(&tool) && !is_exact_only(tool, &self.intents[c.intent].1) && toks.len().abs_diff(words.len()) <= 1 => {
                     let said = sound(words);
                     let d = distance(&sound(&toks), &said);
-                    if d <= allowed(said.len()) {
+                    if d <= allowed(said.len()) + slack {
                         if let Some(intent) = self.intent(c.intent, &[]) {
-                            out.push((d, intent));
+                            out.push((d, intent, join(words)));
                         }
                     }
                 }

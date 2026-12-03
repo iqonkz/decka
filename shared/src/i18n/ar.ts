@@ -1082,6 +1082,8 @@ export const ar: Dictionary = {
   "voice.reply.didnt_get": "لم أفهم، حاول مرة أخرى",
   "voice.reply.no_mode": "لا يوجد وضع باسم «{name}»",
   "voice.reply.cancelled": "تم الإلغاء",
+  "voice.confirm.guess": "{what}؟",
+  "voice.reply.say_otherwise": "قلها بطريقة أخرى",
   "voice.reply.done": "تم",
   "voice.reply.which": "أيهما: {options}؟",
   "voice.reply.cant": "لا يمكن تنفيذ ذلك: {why}",

@@ -1071,6 +1071,8 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.reply.didnt_get": "Не понял — повторите",
   "voice.reply.no_mode": "Нет режима «{name}»",
   "voice.reply.cancelled": "Отменено",
+  "voice.confirm.guess": "{what}?",
+  "voice.reply.say_otherwise": "Скажите иначе",
   "voice.reply.done": "Готово",
   "voice.reply.which": "Что именно: {options}?",
   "voice.reply.cant": "Не могу: {why}",

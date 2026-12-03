@@ -1047,6 +1047,8 @@ export const en = {
   "voice.reply.didnt_get": "Didn't get that — try again",
   "voice.reply.no_mode": "There is no mode \"{name}\"",
   "voice.reply.cancelled": "Cancelled",
+  "voice.confirm.guess": "{what}?",
+  "voice.reply.say_otherwise": "Say it another way",
   "voice.reply.done": "Done",
   "voice.reply.which": "Which one: {options}?",
   "voice.reply.cant": "Can't do that: {why}",
