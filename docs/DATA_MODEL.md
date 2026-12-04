@@ -143,6 +143,7 @@ export interface DisplaySettings {
   language?: "auto" | Language;    // M14: язык интерфейса, DESIGN.md §6; отсутствует = "auto". M19: Language = "en"|"zh"|"hi"|"es"|"ar"|"fr"|"pt"|"ru"|"de"|"ja"|"kk"; неизвестный код при чтении → "auto"
   orientation?: "landscape" | "portrait"; // M14: ориентация телефона, §3.7; отсутствует = "landscape"
   assistant?: boolean;             // M48 (DESIGN §9.2): голосовой помощник на телефоне; отсутствует = true; false — без кнопки голоса, виджета assistant и секций voice/face
+  faceGlow?: "bright" | "soft" | "off"; // M48 (DESIGN §9.3): свечение лица на телефоне 1.2 / 0.5 / 0; отсутствует или неизвестно = "bright"
 }
 
 interface ItemBase { id: Id; x: number; y: number; w: number; h: number; }
