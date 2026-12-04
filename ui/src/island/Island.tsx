@@ -664,6 +664,7 @@ export default function Island({
                       <RingFace
                         state={ringState}
                         variant="mini"
+                        theme={theme}
                         size={44}
                         progress={ringProgress}
                         level={ringLevel}
@@ -737,6 +738,7 @@ export default function Island({
                 <RingFace
                   state={ringState}
                   variant="mini"
+                  theme={theme}
                   size={44}
                   progress={ringProgress}
                   level={ringLevel}
@@ -903,6 +905,7 @@ export default function Island({
             <RingFace
               state={ringState}
               variant="mini"
+              theme={theme}
               size={orbCanvasSize}
               progress={ringProgress}
               level={ringLevel}

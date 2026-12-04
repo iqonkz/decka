@@ -12,6 +12,8 @@ export type RingState =
 
 export type RingVariant = "phone" | "mini" | "tray";
 
+export type RingTheme = "dark" | "light";
+
 export type RingTrayState = "idle" | "listen" | "think" | "error" | "muted";
 
 export type RingEyeStyle = "oval" | "happy" | "ask" | "sad" | "half" | "sleep";
@@ -500,6 +502,10 @@ export interface RenderRingOptions {
   dpr: number;
   level: number;
   reducedMotion?: boolean;
+  /** Element background theme (`DESIGN.md §9 «Светлый фон»`); defaults to `"dark"`. */
+  theme?: RingTheme;
+  /** Glow multiplier (`DESIGN.md §9 / §9.3`); defaults to `RING_CONFIG.glow` (1.2). */
+  glow?: number;
   /** Optional center Y factor override for phone stage; defaults to 0.44 in `phone`, 0.5 in `mini`/`tray`. */
   fontFamily?: string;
 }
@@ -517,6 +523,8 @@ export function renderRingFrame(
   if (W <= 0 || H <= 0) return;
   const big = variant === "phone";
   const tiny = variant === "tray";
+  const light = opts.theme === "light";
+  const glow = clamp(opts.glow ?? RING_CONFIG.glow, 0, 2);
   const t = rt.clock;
   const lv = clamp(opts.level, 0, 1);
   const P = clamp(rt.progress, 0, 1);
@@ -525,7 +533,7 @@ export function renderRingFrame(
 
   ctx.globalAlpha = 1;
   ctx.shadowBlur = 0;
-  if (tiny) {
+  if (tiny || light) {
     ctx.clearRect(0, 0, W, H);
   } else {
     ctx.fillStyle = "#000";
@@ -556,22 +564,25 @@ export function renderRingFrame(
     (1 + 0.012 * Math.sin(t * 0.13 * driftRate));
 
   const h = cur.hue;
-  const s = cur.sat;
-  const l = cur.lig;
-  const A = cur.alpha;
+  // DESIGN §9 "Светлый фон": same hue; sat >= 70% except muted & sleep (from table); lightness -24 (no +26); sleep alpha 0.6.
+  const keepTableSat = rt.target === "muted" || rt.target === "sleep" || cur.dash > 0.2 || rt.eyeStyle === "sleep";
+  const s = light ? (keepTableSat ? cur.sat : Math.max(70, cur.sat)) : cur.sat;
+  const l = light ? Math.max(16, cur.lig - 24) : cur.lig;
+  const A = light && rt.eyeStyle === "sleep" ? Math.max(cur.alpha, 0.6) : cur.alpha;
   const glowCol = `hsl(${h},${s}%,${l}%)`;
-  const coreCol = `hsl(${h},${Math.min(60, s)}%,${Math.min(94, l + 26)}%)`;
+  const coreCol = light ? glowCol : `hsl(${h},${Math.min(60, s)}%,${Math.min(94, l + 26)}%)`;
+  const hiCol = light ? `hsl(${h},${s}%,${Math.max(8, l - 10)}%)` : coreCol;
 
-  if (!tiny) {
+  if (!tiny && !light && glow > 0) {
     const dg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.05);
-    dg.addColorStop(0, `hsla(${h},${s}%,${l}%,${(cur.disc * A + lv * cur.react * 0.05) * RING_CONFIG.glow})`);
-    dg.addColorStop(0.8, `hsla(${h},${s}%,${l}%,${cur.disc * A * 0.5 * RING_CONFIG.glow})`);
+    dg.addColorStop(0, `hsla(${h},${s}%,${l}%,${(cur.disc * A + lv * cur.react * 0.05) * glow})`);
+    dg.addColorStop(0.8, `hsla(${h},${s}%,${l}%,${cur.disc * A * 0.5 * glow})`);
     dg.addColorStop(1, `hsla(${h},${s}%,${l}%,0)`);
     ctx.fillStyle = dg;
     ctx.fillRect(0, 0, W, H);
 
     const og = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.6);
-    og.addColorStop(0, `hsla(${h},${s}%,${l}%,${0.1 * A * RING_CONFIG.glow})`);
+    og.addColorStop(0, `hsla(${h},${s}%,${l}%,${0.1 * A * glow})`);
     og.addColorStop(1, `hsla(${h},${s}%,${l}%,0)`);
     ctx.fillStyle = og;
     ctx.fillRect(0, 0, W, H);
@@ -583,25 +594,42 @@ export function renderRingFrame(
       dpr *
       cur.ringW *
       (1 + cur.pulse * lv * 0.6 + cur.sq * lv * 0.35) *
-      (big ? 1 : tiny ? 0.55 : 0.7),
+      (big ? 1 : tiny ? 0.55 : 0.7) *
+      (light ? 1.2 : 1),
   );
 
-  const passes: readonly [number, number, string][] = tiny
+  const passes: readonly (readonly [number, number, string])[] = light
     ? [
-        [2.2, 0.25, glowCol],
+        ...(glow > 0
+          ? big
+            ? ([
+                [3, 0.05 * glow, glowCol],
+                [1.8, 0.16 * glow, glowCol],
+              ] as const)
+            : ([[1.8, 0.16 * glow, glowCol]] as const)
+          : []),
         [1, 1, coreCol],
       ]
-    : [
-        [6, 0.06 * RING_CONFIG.glow, glowCol],
-        [2.6, 0.22 * RING_CONFIG.glow, glowCol],
-        [1, 1, coreCol],
-      ];
+    : tiny
+      ? [
+          ...(glow > 0 ? ([[2.2, 0.25, glowCol]] as const) : []),
+          [1, 1, coreCol],
+        ]
+      : [
+          ...(glow > 0
+            ? ([
+                [6, 0.06 * glow, glowCol],
+                [2.6, 0.22 * glow, glowCol],
+              ] as const)
+            : []),
+          [1, 1, coreCol],
+        ];
 
   ctx.lineCap = "butt";
 
-  // Faint full track so the ring never disappears completely.
+  // Faint full track so the ring never disappears completely (0.08 dark / 0.12 light).
   ctx.strokeStyle = glowCol;
-  ctx.globalAlpha = 0.08 * A;
+  ctx.globalAlpha = (light ? 0.12 : 0.08) * A;
   ctx.lineWidth = lw;
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, TAU);
@@ -612,6 +640,7 @@ export function renderRingFrame(
   const px = new Float32Array(N + 1);
   const py = new Float32Array(N + 1);
   const al = new Float32Array(N + 1);
+  const dists = new Float32Array(N + 1);
   for (let i = 0; i <= N; i++) {
     const th = (i / N) * TAU - Math.PI / 2;
     let r = R * (1 + cur.pulse * lv * 0.05);
@@ -623,7 +652,11 @@ export function renderRingFrame(
     if (cur.glitch > 0.01) {
       r += cur.glitch * R * 0.05 * (glitchNoise(i, t) - 0.5);
     }
-    let a = 0.5 + 0.5 * Math.exp(-Math.pow(angleDist(th, rt.hiA), 2) / 0.35);
+    const dist = angleDist(th, rt.hiA);
+    dists[i] = dist;
+    let a = light
+      ? 0.72 + 0.28 * Math.exp(-Math.pow(dist, 2) / 0.35)
+      : 0.5 + 0.5 * Math.exp(-Math.pow(dist, 2) / 0.35);
     a *= cur.full;
     if (cur.gap > 0.01) {
       a *= 1 - cur.gap * (1 - smoothstep(0.18, 0.5, angleDist(th, RING_ASK_GAP_ANGLE)));
@@ -659,6 +692,22 @@ export function renderRingFrame(
     }
   }
 
+  // Light theme highlight: darker (-10 lightness) & thicker (* 1.3), not a white spot.
+  if (light && cur.hiSpeed > 0.01 && cur.full > 0.5 && cur.dash < 0.1) {
+    ctx.strokeStyle = hiCol;
+    ctx.lineWidth = lw * 1.3;
+    for (let i = 0; i < N; i++) {
+      const dMid = ((dists[i] ?? 0) + (dists[i + 1] ?? 0)) / 2;
+      const ha = Math.exp(-(dMid * dMid) / 0.22);
+      if (ha < 0.08) continue;
+      ctx.globalAlpha = ha * 0.9 * A;
+      ctx.beginPath();
+      ctx.moveTo(px[i] ?? cx, py[i] ?? cy);
+      ctx.lineTo(px[i + 1] ?? cx, py[i + 1] ?? cy);
+      ctx.stroke();
+    }
+  }
+
   // Thinking: three chasing comets.
   if (cur.comets > 0.01) {
     const M = big ? 36 : 14;
@@ -681,13 +730,13 @@ export function renderRingFrame(
     }
   }
 
-  // Work progress glowing tip.
+  // Work progress tip.
   if (cur.prog > 0.01) {
     const th = -Math.PI / 2 + P * TAU;
     ctx.globalAlpha = cur.prog * A;
     ctx.fillStyle = coreCol;
-    ctx.shadowColor = glowCol;
-    ctx.shadowBlur = (big ? 14 : 4) * dpr * RING_CONFIG.glow;
+    ctx.shadowColor = light || glow <= 0 ? "transparent" : glowCol;
+    ctx.shadowBlur = light || glow <= 0 ? 0 : (big ? 14 : 4) * dpr * glow;
     ctx.beginPath();
     ctx.arc(cx + Math.cos(th) * R, cy + Math.sin(th) * R, lw * 1.5, 0, TAU);
     ctx.fill();
@@ -738,7 +787,7 @@ export function renderRingFrame(
   if (!tiny) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = coreCol;
+    ctx.fillStyle = light ? `hsl(${h},45%,20%)` : coreCol;
     if (cur.gap > 0.05) {
       ctx.globalAlpha = cur.gap * A;
       ctx.font = `600 ${R * (big ? 0.3 : 0.42)}px ${font}`;
@@ -751,7 +800,9 @@ export function renderRingFrame(
     if (rt.eyeStyle === "sleep" && big) {
       for (let i = 0; i < 3; i++) {
         const ph = (t * 0.25 + i / 3) % 1;
-        ctx.globalAlpha = (Math.sin(ph * Math.PI) * 0.6 * A) / 0.4;
+        ctx.globalAlpha = light
+          ? Math.sin(ph * Math.PI) * 0.65
+          : (Math.sin(ph * Math.PI) * 0.6 * A) / 0.4;
         ctx.font = `600 ${(11 + ph * 9) * dpr}px ${font}`;
         ctx.fillText("z", cx + R * (0.85 + ph * 0.3), cy - R * (0.85 + ph * 0.6));
       }
@@ -780,12 +831,29 @@ export function renderRingFrame(
   ctx.rotate(cur.tilt);
   const ox = gx * R * 0.42;
   const oy = gy * R * 0.42 - R * 0.02;
-  ctx.globalAlpha = rt.eyeStyle === "sleep" ? 0.6 : rt.eyeStyle === "half" ? 0.8 : 1;
-  ctx.shadowColor = `hsla(${h},${s}%,${l}%,0.95)`;
-  ctx.shadowBlur = (tiny ? 2 : big ? 16 : 5) * dpr * RING_CONFIG.glow;
-  const ecol = `hsl(${h},${Math.min(30, s)}%,${rt.eyeStyle === "sleep" ? 74 : 96}%)`;
-  drawEye(ctx, -sp + ox, oy, ew, eh, rt.eyeStyle, -1, open, ecol);
-  drawEye(ctx, sp + ox, oy, ew, eh, rt.eyeStyle, 1, open, ecol);
+  ctx.globalAlpha =
+    rt.eyeStyle === "sleep"
+      ? light
+        ? 0.75
+        : 0.6
+      : rt.eyeStyle === "half"
+        ? light
+          ? 0.85
+          : 0.8
+        : 1;
+  if (light) {
+    ctx.shadowBlur = 0;
+    const mutedTone = rt.target === "muted" || cur.dash > 0.5;
+    const ecol = `hsl(${h},${mutedTone ? 12 : 45}%,20%)`;
+    drawEye(ctx, -sp + ox, oy, ew, eh, rt.eyeStyle, -1, open, ecol);
+    drawEye(ctx, sp + ox, oy, ew, eh, rt.eyeStyle, 1, open, ecol);
+  } else {
+    ctx.shadowColor = glow > 0 ? `hsla(${h},${s}%,${l}%,0.95)` : "transparent";
+    ctx.shadowBlur = glow > 0 ? (tiny ? 2 : big ? 16 : 5) * dpr * glow : 0;
+    const ecol = `hsl(${h},${Math.min(30, s)}%,${rt.eyeStyle === "sleep" ? 74 : 96}%)`;
+    drawEye(ctx, -sp + ox, oy, ew, eh, rt.eyeStyle, -1, open, ecol);
+    drawEye(ctx, sp + ox, oy, ew, eh, rt.eyeStyle, 1, open, ecol);
+  }
   ctx.restore();
   ctx.shadowBlur = 0;
   ctx.globalAlpha = 1;

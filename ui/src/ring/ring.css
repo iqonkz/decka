@@ -29,6 +29,10 @@
   touch-action: manipulation;
 }
 
+.ring-face[data-ring-theme="light"] {
+  background: transparent;
+}
+
 .ring-face-canvas {
   display: block;
   width: 100%;
@@ -54,4 +58,12 @@
 
 .ring-face-caption.is-sleep {
   color: rgba(233, 237, 245, 0.72);
+}
+
+.ring-face[data-ring-theme="light"] .ring-face-caption {
+  color: #16181f;
+}
+
+.ring-face[data-ring-theme="light"] .ring-face-caption.is-sleep {
+  color: rgba(22, 24, 31, 0.72);
 }

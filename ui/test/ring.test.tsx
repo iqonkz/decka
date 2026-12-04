@@ -14,7 +14,9 @@ import {
   formatWorkCaption,
   onRingPointerDown,
   onRingPointerMove,
+  renderRingFrame,
   ringStateFromIsland,
+  snapRingRuntime,
   stepRingRuntime,
 } from "../src";
 
@@ -130,6 +132,73 @@ describe("T48.5 RingFace component and island/tray integration", () => {
       <DictationOrb face={{ state: "speak", level: 0.7 }} />,
     );
     expect(orbFaceHtml).toContain('data-ring-state="speak"');
+
+    const lightTrayHtml = renderToString(
+      <TrayMiniPanel theme="light" micMuted={false} faceState="idle" favorites={[]} nextEvent={null} />,
+    );
+    expect(lightTrayHtml).toContain('data-ring-theme="light"');
+
+    const lightIslandHtml = renderToString(
+      <Island theme="light" event={{ mode: "compact" }} face={{ state: "think" }} />,
+    );
+    expect(lightIslandHtml).toContain('data-ring-theme="light"');
+
+    const lightOrbHtml = renderToString(
+      <DictationOrb theme="light" face={{ state: "error" }} />,
+    );
+    expect(lightOrbHtml).toContain('data-ring-theme="light"');
     setLanguage("en");
+  });
+
+  it("T48.8 light theme draws -24 lightness core, no inner disc, preserves muted/sleep saturation, and dark eyes", () => {
+    const strokes: string[] = [];
+    const fills: string[] = [];
+    let radialCount = 0;
+    let cleared = 0;
+    const fakeCtx = {
+      globalAlpha: 1,
+      shadowBlur: 0,
+      shadowColor: "",
+      lineCap: "butt",
+      lineWidth: 1,
+      font: "",
+      textAlign: "center",
+      textBaseline: "middle",
+      set strokeStyle(v: string) { strokes.push(v); },
+      get strokeStyle() { return strokes[strokes.length - 1] ?? ""; },
+      set fillStyle(v: string) { fills.push(v); },
+      get fillStyle() { return fills[fills.length - 1] ?? ""; },
+      clearRect: () => { cleared++; },
+      fillRect: () => {},
+      beginPath: () => {},
+      arc: () => {},
+      moveTo: () => {},
+      lineTo: () => {},
+      stroke: () => {},
+      fill: () => {},
+      roundRect: () => {},
+      ellipse: () => {},
+      save: () => {},
+      restore: () => {},
+      translate: () => {},
+      rotate: () => {},
+      fillText: () => {},
+      createRadialGradient: () => { radialCount++; return { addColorStop: () => {} }; },
+    } as unknown as CanvasRenderingContext2D;
+
+    const rtIdle = createRingRuntime("idle");
+    snapRingRuntime(rtIdle, "idle", 1.2, 0);
+    renderRingFrame(fakeCtx, rtIdle, { variant: "mini", width: 88, height: 88, dpr: 2, level: 0, theme: "light" });
+    expect(cleared).toBe(1);
+    expect(radialCount).toBe(0);
+    expect(strokes).toContain("hsl(192,85%,38%)");
+    expect(fills).toContain("hsl(192,45%,20%)");
+    expect(strokes).not.toContain("hsl(192,60%,88%)");
+
+    strokes.length = 0;
+    const rtMuted = createRingRuntime("muted");
+    snapRingRuntime(rtMuted, "muted", 1.2, 0);
+    renderRingFrame(fakeCtx, rtMuted, { variant: "phone", width: 680, height: 1280, dpr: 2, level: 0, theme: "light" });
+    expect(strokes).toContain("hsl(220,8%,48%)");
   });
 });

@@ -90,6 +90,7 @@ export default function TrayMiniPanel({
         <RingFace
           state={effectiveFaceState}
           variant="mini"
+          theme={theme}
           size={44}
           progress={faceProgress}
           level={faceLevel}
