@@ -1,7 +1,7 @@
 //! T33.1: the neural voices outside the agent, in a folder of their own (nothing of an installed Decka is touched).
 //!
 //!   piper_say <folder> install <voice id>...                the real download (voice, runtime, espeak-ng)
-//!   piper_say <folder> wav <voice id> <out.wav> <text>      synthesis to a file; prints its speed
+//!   piper_say <folder> wav <voice id> <out.wav> <text> [speed]  synthesis to a file; prints its speed
 //!   piper_say <folder> read <voice id> <text>               a reading through the worker; prints first sound and memory
 //!   piper_say <folder> fixture <espeak voice> <phrases.txt> <reference.jsonl> <out.json>
 //!                                                           phonemes of espeak-ng against those of piper-phonemize
@@ -62,6 +62,8 @@ fn main() {
         }
         Some("wav") => {
             let (id, out, text) = (&args[2], PathBuf::from(&args[3]), &args[4]);
+            // The speed of the speech (T45.1: the same phrase said slower and faster).
+            let speed: f32 = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(1.05);
             let (voice, espeak_voice) = files(&piper, &dirs, id);
             let espeak = piper.espeak_exe().expect("espeak-ng");
             let began = Instant::now();
@@ -81,7 +83,7 @@ fn main() {
                 let codes = config.encode(&phonemes);
                 phonemes_ms += t.elapsed().as_secs_f64() * 1000.0;
                 let t = Instant::now();
-                let (samples, r) = tts.say(&codes, 1.05).expect("sound");
+                let (samples, r) = tts.say(&codes, speed).expect("sound");
                 synth_ms += t.elapsed().as_secs_f64() * 1000.0;
                 rate = r;
                 all.extend(samples);

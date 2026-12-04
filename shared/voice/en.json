@@ -54,6 +54,7 @@
     "hide all windows"
   ],
   "hedges": ["monitor", "guide", "dont", "do not", "never", "how", "what", "why", "can i", "should i", "is it", "does", "where", "when", "which", "without"],
+  "negations": ["dont","do not","never","doesnt"],
   "fillers": ["decka", "deca", "hey decka", "please", "could you", "can you", "would you"],
   "microphone_words": ["microphone", "mic"],
   "seek_words": ["rewind", "skip ahead", "seek", "forward a", "back a", "seconds", "minute", "minutes"],
@@ -81,7 +82,7 @@
     {"tool":"app_play","patterns":["play music in {app}","play music on {app}","start music in {app}","put on music in {app}","play {app} and music","open {app} and music","start {app} and music"]},
     {"tool":"app_play","args":{"name":"Spotify"},"patterns":["play music in spotify","play music on spotify"]},
     {"tool":"app_play","args":{"name":"Spotify"},"patterns":["play {query} on spotify","play {query} in spotify","put on {query} on spotify"]},
-    {"tool":"youtube_play","patterns":["play on youtube {query}","play {query} on youtube","find {query} on youtube and play it","find {query} on youtube and play","search youtube for {query} and play it","put on {query} on youtube"]},
+    {"tool":"youtube_play","patterns":["play on youtube {query}","play {query} on youtube","find {query} on youtube and play it","find {query} on youtube and play","search youtube for {query} and play it","put on {query} on youtube","start {query} on youtube","start a {query} video on youtube","play a {query} video on youtube"]},
     {
       "tool": "open_site",
       "args": {"domain": "youtube.com"},
@@ -533,6 +534,7 @@
         "capture an area"
       ]
     },
+    {"tool":"save_button","patterns":["save as a button","save as button","save this as a button","save that as a button","make a button","make this a button","make it a button"]},
     {
       "tool": "add_button",
       "patterns": [

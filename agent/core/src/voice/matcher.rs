@@ -70,6 +70,9 @@ struct RawTable {
     /// T36.4: the name of the assistant and polite words, left out at the edges of a phrase.
     #[serde(default)]
     fillers: Vec<String>,
+    /// T47.5: words that negate an order ("не", "don't"): a command said with one of them is not done.
+    #[serde(default)]
+    negations: Vec<String>,
     /// T36.4: words that name the microphone, and words of winding a track.
     #[serde(default)]
     negated_orders: Vec<String>,
@@ -133,6 +136,7 @@ pub struct Table {
     desktop_phrases: Vec<Vec<String>>,
     hedges: Vec<Vec<String>>,
     fillers: Vec<Vec<String>>,
+    negations: Vec<Vec<String>>,
     negated_orders: Vec<Vec<String>>,
     microphone_words: Vec<Vec<String>>,
     seek_words: Vec<Vec<String>>,
@@ -555,6 +559,7 @@ impl Table {
             desktop_phrases: words(raw.desktop_phrases),
             hedges: words(raw.hedges),
             fillers: words(raw.fillers),
+            negations: words(raw.negations),
             negated_orders: words(raw.negated_orders),
             microphone_words: words(raw.microphone_words),
             seek_words: words(raw.seek_words),
@@ -707,6 +712,21 @@ impl Table {
         self.hedges.iter().any(|h| toks.windows(h.len()).any(|w| w == h.as_slice()))
     }
 
+    /// T47.5: whether an order is negated ("не включай ничего на ютубе", "do not play anything"): a negation outside the
+    /// words the command takes as they are (`free`: a query, a text, a name), and not an order worded as a negation.
+    pub fn negated(&self, phrase: &str, free: &[&str]) -> bool {
+        let mut toks = tokens(phrase);
+        for order in self.negated_orders.iter().chain(free.iter().map(|f| tokens(f)).collect::<Vec<_>>().iter()) {
+            if order.is_empty() {
+                continue;
+            }
+            if let Some(at) = toks.windows(order.len()).position(|w| w == order.as_slice()) {
+                toks.drain(at..at + order.len());
+            }
+        }
+        self.negations.iter().any(|n| toks.windows(n.len()).any(|w| w == n.as_slice()))
+    }
+
     /// The phrase without the name of the assistant and the polite words at its edges; `None` when it has none or
     /// nothing else (T36.4).
     pub fn without_fillers(&self, phrase: &str) -> Option<String> {
@@ -856,22 +876,34 @@ impl Table {
     /// short commands of sound and music (the whole phrase). The caller acts only when exactly one of the nearest
     /// readings can be done on this PC.
     pub fn near_commands(&self, phrase: &str) -> Vec<(usize, Intent)> {
+        self.near_within(phrase, 0).into_iter().map(|(d, intent, _)| (d, intent)).collect()
+    }
+
+    /// T47.4: readings of a phrase a little further away than [`Table::near_commands`] allows (`slack` more sounds),
+    /// each with the words of the command as this table says it (of a program: its verb, "открой"): what Decka asks
+    /// back instead of "didn't get".
+    pub fn guesses(&self, phrase: &str, slack: usize) -> Vec<(usize, Intent, String)> {
+        self.near_within(phrase, slack)
+    }
+
+    fn near_within(&self, phrase: &str, slack: usize) -> Vec<(usize, Intent, String)> {
         let toks = tokens(phrase);
         if toks.is_empty() || toks.len() > MAX_NEAR_WORDS {
             return Vec::new();
         }
-        let mut out: Vec<(usize, Intent)> = Vec::new();
+        let mut out: Vec<(usize, Intent, String)> = Vec::new();
         for c in &self.patterns {
             let tool = self.intents[c.intent].0.as_str();
             match c.pieces.as_slice() {
-                [Piece::Lit(verb), Piece::Slot(slot)] if APP_TOOLS.contains(&tool) => {
-                    let verb = sound(verb);
+                [Piece::Lit(said_verb), Piece::Slot(slot)] if APP_TOOLS.contains(&tool) => {
+                    let verb = sound(said_verb);
                     // The verb may have come apart into up to three words; the name of the program stays behind it.
                     for k in 1..toks.len().min(4) {
                         let d = distance(&sound(&toks[..k]), &verb);
-                        if d <= allowed(verb.len()) {
+                        if d <= allowed(verb.len()) + slack {
                             if let Some(intent) = self.intent(c.intent, &[(slot.clone(), toks[k..].to_vec())]) {
-                                out.push((d, intent));
+                                // The verb only: the caller names the program as this PC calls it.
+                                out.push((d, intent, join(said_verb)));
                             }
                         }
                     }
@@ -879,9 +911,9 @@ impl Table {
                 [Piece::Lit(words)] if SOFT_TOOLS.contains(&tool) && !is_exact_only(tool, &self.intents[c.intent].1) && toks.len().abs_diff(words.len()) <= 1 => {
                     let said = sound(words);
                     let d = distance(&sound(&toks), &said);
-                    if d <= allowed(said.len()) {
+                    if d <= allowed(said.len()) + slack {
                         if let Some(intent) = self.intent(c.intent, &[]) {
-                            out.push((d, intent));
+                            out.push((d, intent, join(words)));
                         }
                     }
                 }

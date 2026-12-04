@@ -734,3 +734,40 @@ export interface TrayState {
 // tray_favorites_set(args: { favorites: Id[] }): void
 ```
 Всё это — только IPC окна на этом ПК; по сети мини-панели нет.
+
+### IPC M47: тренировка голоса (T47.2, вид T47.2b; решение архитектора 2026-12-04)
+
+```ts
+export interface TrainPhrase { id: number; text: string; kind: "command" | "wake" | "casual" }
+export interface TrainEvent {
+  session: string; id?: number;
+  state: "listening" | "done" | "empty" | "working";
+  level?: number;                                   // 0..1, ≤ 20 раз/с, только при "listening"
+}
+// voice_train_status(): { trained: boolean; at: number | null; keptRecordings: number }   — at: unix ms последней настройки
+// voice_train_start(): { session: string; phrases: TrainPhrase[] }
+//   25 фраз на языке интерфейса, собраны на ПК (программы этого ПК); ошибка-строка, если голос не установлен
+// voice_train_record(args: { session: string; id: number }): void
+//   записывает одну фразу до конца речи (тот же конец речи, что у команды, не дольше 8 с); повтор — тот же id
+// voice_train_finish(args: { session: string; keepRecordings: boolean }): { before: number; after: number; of: number }
+//   of — сколько фраз записано (пропущенные не считаются); профиль сохраняется в настройки голоса (DATA_MODEL «Профиль голоса»)
+// voice_train_cancel(args: { session: string }): void   — записи удаляются сразу
+```
+Событие Rust → окно: `voice-train` (payload `TrainEvent`); при `finish` сначала `state: "working"`, затем ответ команды.
+Правила: одна сессия за раз (новый `start` отменяет старую); пока идёт сессия, слово вызова и голосовые команды на паузе; закрытие окна = `cancel`; неизвестный `session` — ошибка-строка. «Пропустить» — окно просто не вызывает `record` для этой фразы. Лицо в окне тренировки — «Кольцо» (DESIGN §9): `listen` при записи, `think` при обработке, `happy` на итоге. Телефону ничего из этого не передаётся.
+
+### M48: лицо «Кольцо» (T48.4, вид T48.5; решение архитектора 2026-12-04)
+
+Одно состояние лица на всю систему — для острова ПК, мини-панели и телефона. Значения — DESIGN §9.
+
+```ts
+export type FaceState = "idle" | "listen" | "think" | "speak" | "happy" | "ask" | "error" | "work" | "muted" | "sleep";
+export interface FaceInfo {
+  state: FaceState;
+  level?: number;      // 0..1, только при listen и speak
+  progress?: number;   // 0..1, только при work
+}
+```
+- Телефон: секция `face` в `welcome.state` и `patch` (`FullState.face?: FaceInfo | null`; старый клиент незнакомую секцию пропускает). Смена состояния — сразу; `level` — не чаще 10 раз/с и только пока `listen`/`speak`; `progress` — не чаще 2 раз/с.
+- Окно ПК (остров, мини-панель): событие Rust → окно `face` (payload `FaceInfo`), `level` до 20 раз/с; `face_get(): FaceInfo` для первого кадра.
+- `happy` и `ask` держатся не меньше времени своей анимации (DESIGN §9), даже если следующее состояние пришло раньше; `sleep` — ночной интервал или простой, как у заставки телефона. Телефон ничего не шлёт в ответ: касание лица на телефоне — то же, что кнопка голоса (`voice_start`).

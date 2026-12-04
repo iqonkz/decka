@@ -61,6 +61,8 @@ const env = {
   LOCALAPPDATA: join(root, "AppData", "Local"),
   APPDATA: join(root, "AppData", "Roaming"),
   DECKA_CONFIG_DIR: config,
+  // T43.F: the copy listens on the loopback only.
+  DECKA_BIND: "127.0.0.1",
   WEBVIEW2_USER_DATA_FOLDER: join(root, "webview2"),
   DECKA_FAKE_MUSIC: "compact",
   DECKA_VOICE_WAV: resolve(wav),

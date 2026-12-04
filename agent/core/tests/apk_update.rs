@@ -38,6 +38,12 @@ async fn fake_release(files: Vec<(&'static str, Vec<u8>)>) -> String {
                 let n = socket.read(&mut buf).await.unwrap_or(0);
                 let request = String::from_utf8_lossy(&buf[..n]).to_string();
                 let path = request.split_whitespace().nth(1).unwrap_or("/").to_string();
+                // T48.1: `/moved/...` is the old address of a repository that moved: a redirect to the file.
+                if let Some(rest) = path.strip_prefix("/moved") {
+                    let head = format!("HTTP/1.1 301 Moved\r\nLocation: {rest}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                    let _ = socket.write_all(head.as_bytes()).await;
+                    return;
+                }
                 let (status, body) = match files.get(&path) {
                     Some(b) => (200, b.clone()),
                     None => (404, Vec::new()),
@@ -53,6 +59,15 @@ async fn fake_release(files: Vec<(&'static str, Vec<u8>)>) -> String {
 
 fn release_files(sums: &str, sig: &str, apk: &[u8]) -> Vec<(&'static str, Vec<u8>)> {
     vec![("/SHA256SUMS.txt", sums.as_bytes().to_vec()), ("/SHA256SUMS.txt.sig", sig.as_bytes().to_vec()), ("/Decka-9.9.0.apk", apk.to_vec())]
+}
+
+/// T48.1: the files of a release are fetched through the redirect of a repository that moved.
+#[tokio::test]
+async fn the_phone_app_is_fetched_through_a_redirect() {
+    let dir = tempfile::tempdir().unwrap();
+    let base = fake_release(release_files(SUMS, SIG, APK)).await;
+    let update = apk_update::prepare(&format!("{base}/moved"), "9.9.0", dir.path(), UPDATE_PUBKEY).await.expect("followed and checked");
+    assert_eq!(std::fs::read(&update.path).unwrap(), APK);
 }
 
 #[test]

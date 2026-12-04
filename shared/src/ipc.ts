@@ -128,6 +128,8 @@ export interface VoiceStatus {
   lightStt?: boolean;              // T29.P: the small recognition model (about 0.5 GB of RAM)
   suggestLightStt?: boolean;       // T29.P: offered on a PC with 8 GB of RAM or less
   autoLightStt?: boolean;          // T29.P2: on by itself: recognition runs on the processor on this PC
+  accurateStt?: boolean;           // T47.3: the larger recognition model is in use
+  accurateSttOk?: boolean;         // T47.3: the recognition runs on a video card with enough memory for it
 }
 /** T28.2: the reason of a failure of voice control. */
 export type VoiceErrorReason = "vram" | "ram" | "model_file" | "port" | "crash" | "mic" | "stt";
@@ -209,6 +211,7 @@ export interface VoiceSetArgs {
   phoneButton?: boolean;
   mic?: string;
   lightStt?: boolean;
+  accurateStt?: boolean;
 }
 
 /** M32 (T32.1): the wake word "Decka". */

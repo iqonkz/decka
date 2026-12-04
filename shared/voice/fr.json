@@ -48,6 +48,7 @@
     "montre le bureau"
   ],
   "hedges": ["ne", "pas", "jamais", "comment", "pourquoi", "quoi", "qu est", "où", "quand", "quel", "quelle", "est ce que"],
+  "negations": ["ne","pas","jamais"],
   "fillers": ["decka", "hé decka", "s il te plaît", "sil te plaît", "sil vous plaît", "s il vous plaît", "peux tu", "pourrais tu", "stp"],
   "microphone_words": ["micro", "microphone"],
   "seek_words": ["avance rapide", "rembobine", "secondes", "minute", "minutes"],
@@ -853,6 +854,7 @@
         "prends une capture"
       ]
     },
+    {"tool":"save_button","patterns":["enregistre comme bouton","enregistre ça comme bouton","fais un bouton","fais en un bouton"]},
     {
       "tool": "add_button",
       "patterns": [

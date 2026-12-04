@@ -63,6 +63,21 @@ pub fn is_newer(latest: &str, current: &str) -> bool {
     }
 }
 
+/// T48.1: the owner of the repository after its move (M48); its new name is not chosen yet.
+const NEW_OWNER: &str = "https://github.com/madiseit/";
+
+/// T48.1: a page under the releases of the project, before or after the move of the repository to madiseit:
+/// `https://github.com/iqonkz/decka/releases/...` or `https://github.com/madiseit/<repo>/releases/...`, where `<repo>`
+/// is 1 to 40 of `a-z 0-9 -`.
+pub fn is_release_page(url: &str) -> bool {
+    if url.starts_with(RELEASES_PREFIX) {
+        return true;
+    }
+    let Some(rest) = url.strip_prefix(NEW_OWNER) else { return false };
+    let Some((repo, _)) = rest.split_once("/releases/") else { return false };
+    (1..=40).contains(&repo.len()) && repo.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
 /// Reads the answer of `releases/latest`: only `tag_name`, `html_url`, `published_at`; a pre-release or a draft, a foreign
 /// `html_url` or a missing field gives `None`.
 pub fn parse_release(body: &str) -> Option<Release> {
@@ -74,7 +89,7 @@ pub fn parse_release(body: &str) -> Option<Release> {
     let url = v.get("html_url")?.as_str()?;
     let published = v.get("published_at").and_then(|p| p.as_str()).unwrap_or("");
     parse_stable(tag)?;
-    if !url.starts_with(RELEASES_PREFIX) || url.len() > 300 {
+    if !is_release_page(url) || url.len() > 300 {
         return None;
     }
     Some(Release { version: tag.strip_prefix('v').unwrap_or(tag).to_string(), url: url.to_string(), published_at: published.chars().take(40).collect() })
@@ -101,6 +116,30 @@ mod tests {
     use super::*;
 
     const ANSWER: &str = include_str!("../../../shared/fixtures/github-release-latest.json");
+
+    /// T48.1: the releases before and after the move of the repository; nothing that only looks like them.
+    #[test]
+    fn both_addresses_of_the_repository_are_accepted_and_nothing_else() {
+        for ok in ["https://github.com/iqonkz/decka/releases/tag/v0.77.0", "https://github.com/madiseit/decka/releases/tag/v0.77.0", "https://github.com/madiseit/palira-app/releases/tag/v0.80.0"] {
+            assert!(is_release_page(ok), "{ok}");
+        }
+        for bad in [
+            "https://github.com/madiseit-evil/decka/releases/tag/v1.0.0",
+            "https://github.com/madiseitx/decka/releases/tag/v1.0.0",
+            "https://github.com/madiseit/../releases/tag/v1.0.0",
+            "https://github.com/madiseit//releases/tag/v1.0.0",
+            "https://github.com/madiseit/Decka/releases/tag/v1.0.0",
+            "https://github.com/madiseit/a-repository-name-that-is-much-too-long-x/releases/tag/v1",
+            "https://github.com/madiseit/decka/issues/1",
+            "https://madiseit.evil.com/decka/releases/tag/v1.0.0",
+            "https://github.com/iqonkz/other/releases/tag/v1.0.0",
+            "http://github.com/madiseit/decka/releases/tag/v1.0.0",
+        ] {
+            assert!(!is_release_page(bad), "{bad}");
+        }
+        let moved = ANSWER.replace("https://github.com/iqonkz/decka/releases/", "https://github.com/madiseit/decka/releases/");
+        assert_eq!(parse_release(&moved).map(|r| r.url), Some("https://github.com/madiseit/decka/releases/tag/v0.2.0".to_string()));
+    }
 
     #[test]
     fn newer_follows_semver_not_text() {

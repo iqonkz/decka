@@ -7,6 +7,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -241,6 +242,8 @@ pub enum Who {
 pub struct Ducker {
     orders: Sender<Order>,
     holders: AtomicU8,
+    /// Whether the microphone is open: speech that is reported after it closed must not turn anything down.
+    open: Mutex<bool>,
 }
 
 impl Ducker {
@@ -256,7 +259,29 @@ impl Ducker {
         if let Err(e) = spawned {
             tracing::warn!("ducking thread: {e}");
         }
-        Ducker { orders, holders: AtomicU8::new(0) }
+        Ducker::over(orders)
+    }
+
+    fn over(orders: Sender<Order>) -> Ducker {
+        Ducker { orders, holders: AtomicU8::new(0), open: Mutex::new(false) }
+    }
+
+    /// The microphone opens or closes. T43.F: a continuation that only waits for speech leaves the other sounds
+    /// alone; they are turned down by `heard_speech`.
+    pub fn microphone(&self, on: bool, waiting_for_speech: bool, enabled: bool) {
+        let mut open = self.open.lock().unwrap();
+        *open = on;
+        if !(on && waiting_for_speech) {
+            self.hold(Who::Microphone, on && enabled);
+        }
+    }
+
+    /// T43.F: the speech a continuation waited for has begun.
+    pub fn heard_speech(&self, enabled: bool) {
+        let open = self.open.lock().unwrap();
+        if *open {
+            self.hold(Who::Microphone, enabled);
+        }
     }
 
     /// `who` starts or ends needing silence.
@@ -505,6 +530,33 @@ mod tests {
         assert!(decide(&holders, Who::Speech, false).is_none(), "the microphone still records");
         assert!(matches!(decide(&holders, Who::Microphone, false), Some(Order::Release)));
         assert!(decide(&holders, Who::Microphone, false).is_none(), "released already");
+    }
+
+    /// T43.F: a continuation that hears nothing never touches the music.
+    #[test]
+    fn a_continuation_turns_the_sounds_down_only_when_speech_begins() {
+        let (tx, rx) = mpsc::channel();
+        let ducker = Ducker::over(tx);
+        let orders = || rx.try_iter().map(|o| matches!(o, Order::Duck)).collect::<Vec<_>>();
+        // Four seconds of silence.
+        ducker.microphone(true, true, true);
+        ducker.microphone(false, false, true);
+        assert!(orders().is_empty(), "silence leaves the music alone");
+        // Speech that is reported after the microphone closed.
+        ducker.heard_speech(true);
+        assert!(orders().is_empty(), "too late");
+        // Speech, then the end of the recording.
+        ducker.microphone(true, true, true);
+        ducker.heard_speech(true);
+        ducker.microphone(false, false, true);
+        assert_eq!(orders(), [true, false]);
+        // A request that was asked for turns them down at once; switched off in the settings, never.
+        ducker.microphone(true, false, true);
+        assert_eq!(orders(), [true]);
+        ducker.microphone(false, false, true);
+        ducker.microphone(true, true, false);
+        ducker.heard_speech(false);
+        assert_eq!(orders(), [false]);
     }
 
     #[test]

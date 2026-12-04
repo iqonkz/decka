@@ -241,6 +241,22 @@ pub fn tool_action(call: &ToolCall) -> Result<(Action, String), String> {
     }
 }
 
+/// The new files of a button made by voice, through the checked saves: a file that is not right is refused as a whole.
+/// The actions go first, the button needs them.
+async fn save_button(agent: Agent, actions: crate::model::ActionsFile, layout: crate::model::LayoutFile, name: String) -> Result<String, String> {
+    tokio::task::spawn_blocking(move || {
+        let refused = |r: crate::agent::SaveResult| match r {
+            crate::agent::SaveResult::Saved => Ok(()),
+            crate::agent::SaveResult::Rejected(issues) => Err(format!("Not saved: {}", issues.first().map_or_else(String::new, |i| i.message.clone()))),
+        };
+        refused(agent.save_actions(actions))?;
+        refused(agent.save_layout(layout))?;
+        Ok(super::status::encode(&super::status::Answer { key: "voice.reply.button_added", args: [("name".to_string(), name.clone())].into(), text: format!("Added the button {name}") }))
+    })
+    .await
+    .map_err(|e| format!("The action did not finish: {e}"))?
+}
+
 /// T38.2: whether the microphone is switched to reach `op`: it is, unless it is that way already.
 pub fn mic_toggles(op: MicOp, muted: Option<bool>) -> bool {
     !matches!((op, muted), (MicOp::Mute, Some(true)) | (MicOp::Unmute, Some(false)))
@@ -726,6 +742,7 @@ pub fn build_context(lang: &str, actions: &ActionsFile, layout: &LayoutFile, ins
         show_desktop: show_desktop(actions),
         without: None,
         lists: Vec::new(),
+        last_done: None,
         lang: lang.to_string(),
         actions: actions.actions.iter().map(|(id, a)| ActionRef { id: id.clone(), name: a.name().to_string() }).collect(),
         buttons,
@@ -771,6 +788,8 @@ struct Inner {
     dictate_until: Arc<Mutex<Option<Instant>>>,
     /// T26.3: the answer that can be continued for 30 s (memory only).
     answers: Answers,
+    /// T44.2: the last request that was done, for "save this as a button" (memory only).
+    last_done: Mutex<Option<super::savebutton::Saved>>,
     /// T26.7: hint chips of the island that opened by voice (empty when the setting is off).
     chips: Arc<Mutex<Vec<Value>>>,
     /// The slow path: durations of the last calls, and when the running one started.
@@ -784,6 +803,8 @@ struct Inner {
     pill: PillHook,
     driver: OnceLock<Driver>,
     tables: Mutex<HashMap<String, Arc<Table>>>,
+    /// T47.1: the prompt of the recognition, until what it is made of changes.
+    stt_prompt: Mutex<super::sttprompt::Cache>,
     installed: Mutex<Vec<InstalledApp>>,
     sink_on: AtomicBool,
     /// The voice package was being downloaded at the last change of status (T37.1).
@@ -870,7 +891,8 @@ impl Host {
             handle: handle.clone(),
             dictate_until: Arc::new(Mutex::new(None)),
             answers: Arc::new(Mutex::new(Default::default())),
-            chips: Arc::new(Mutex::new(Vec::new())),
+            last_done: Mutex::new(None),
+            chips:Arc::new(Mutex::new(Vec::new())),
             slow: Arc::new(Mutex::new(super::slowpath::Tracker::load(&config_dir))),
             slow_since: Arc::new(Mutex::new(None)),
             timers: Arc::new(AtomicUsize::new(0)),
@@ -880,6 +902,7 @@ impl Host {
             pill,
             driver: OnceLock::new(),
             tables: Mutex::new(HashMap::new()),
+            stt_prompt: Mutex::new(Default::default()),
             installed: Mutex::new(Vec::new()),
             sink_on: AtomicBool::new(false),
             downloading: AtomicBool::new(false),
@@ -1485,6 +1508,37 @@ impl Inner {
             .clone()
     }
 
+    /// T47.1: the prompt of the recognition for a command: the command words, then the programs of this PC (those with
+    /// a button first), the captions of the buttons and what the voice profile corrects.
+    fn command_prompt(&self, lang: &str) -> String {
+        let (actions, layout) = (self.agent.actions(), self.agent.layout());
+        let buttons: Vec<&crate::model::ButtonItem> = layout
+            .pages
+            .iter()
+            .flat_map(|p| &p.items)
+            .filter_map(|i| match i {
+                crate::model::LayoutItem::Button(b) => Some(b),
+                _ => None,
+            })
+            .collect();
+        let launched: Vec<String> = buttons
+            .iter()
+            .filter_map(|b| match b.action_id.as_ref().and_then(|id| actions.actions.get(id)) {
+                Some(Action::Launch { program, .. }) => Some(program.to_lowercase()),
+                _ => None,
+            })
+            .collect();
+        let mut apps: Vec<(bool, String)> = self.installed.lock().unwrap().iter().map(|a| (!launched.contains(&a.program.to_lowercase()), a.name.clone())).collect();
+        apps.sort();
+        let parts = super::sttprompt::Parts {
+            commands: self.table(lang).stt_prompt(),
+            apps: apps.into_iter().map(|(_, name)| name).collect(),
+            labels: buttons.iter().filter_map(|b| b.label.clone()).collect(),
+            meant: self.service.settings().profile.map(|p| p.corrections.into_iter().filter(|c| c.lang == lang).map(|c| c.meant).collect()).unwrap_or_default(),
+        };
+        self.stt_prompt.lock().unwrap().get(&parts)
+    }
+
     /// The double Ctrl starts a dictation; a single tap of Ctrl ends the one that is listening.
     #[cfg(windows)]
     fn ctrl_pressed(&self, c: super::winkeys::Ctrl) {
@@ -1738,7 +1792,7 @@ impl CheckPorts for HostCheck {
     fn transcribe(&self, pcm: Vec<u8>) -> BoxFut<Result<String, StepError>> {
         let (sup, lang) = (self.inner.service.supervisor().clone(), self.inner.language());
         // The check hears a phrase the way a command is heard.
-        let words = self.inner.table(lang).stt_prompt();
+        let words = self.inner.command_prompt(lang);
         Box::pin(async move { sup.transcribe_prompted(&pcm, lang, Some(&words)).await.map_err(|e| sup.failure_of(Server::Stt).map_or_else(|| StepError::text(e, None), |f| StepError::reason(f.reason))) })
     }
 
@@ -1774,6 +1828,7 @@ impl Ports for Inner {
         ctx.speech_interrupted = self.interrupted.load(Ordering::SeqCst);
         ctx.lyrics_open = self.agent.lyrics_open();
         ctx.lists = self.agent.assistant().lists().into_iter().map(|l| l.name).collect();
+        ctx.last_done = self.last_done.lock().unwrap().clone();
         (self.table(lang), ctx)
     }
 
@@ -1787,7 +1842,7 @@ impl Ports for Inner {
         let dictating = self.dictating();
         let settings = self.dictation.lock().unwrap().clone();
         // T32.H.2: a command is recognised with the words of frequent commands to expect.
-        let words = self.table(self.language()).stt_prompt();
+        let words = self.command_prompt(self.language());
         Box::pin(async move {
             // Less than a tenth of a second is a key click, not speech.
             if pcm.len() < super::MAX_CHUNK_BYTES / 2 {
@@ -1830,7 +1885,15 @@ impl Ports for Inner {
         self.service.supervisor().failure_of(Server::Llm).map(|f| super::pipeline::failure_msg(f.reason))
     }
 
+    fn remember(&self, saved: super::savebutton::Saved) {
+        *self.last_done.lock().unwrap() = Some(saved);
+    }
+
     fn execute(&self, call: ToolCall) -> BoxFut<Result<String, String>> {
+        // T44.2: another command begins: "save this as a button" never means the one before it.
+        if !matches!(call, ToolCall::SaveButton { .. }) {
+            *self.last_done.lock().unwrap() = None;
+        }
         let agent = self.agent.clone();
         let (dictate, timers, goto_seq) = (self.dictate_until.clone(), self.timers.clone(), self.goto_seq.clone());
         let answers = self.answers.clone();
@@ -2150,18 +2213,11 @@ impl Ports for Inner {
                 ToolCall::AddButton { catalog_id, page_id } => {
                     let (new_actions, new_layout) = super::addbutton::build(lang, catalog_id, page_id, &agent.actions(), &agent.layout())?;
                     let name = super::addbutton::catalog(lang).into_iter().find(|e| e.id == *catalog_id).map(|e| e.name).unwrap_or_default();
-                    // The checked saves: a file that is not right is refused as a whole. The action goes first, the button needs it.
-                    return tokio::task::spawn_blocking(move || {
-                        let refused = |r: crate::agent::SaveResult| match r {
-                            crate::agent::SaveResult::Saved => Ok(()),
-                            crate::agent::SaveResult::Rejected(issues) => Err(format!("Not saved: {}", issues.first().map_or_else(String::new, |i| i.message.clone()))),
-                        };
-                        refused(agent.save_actions(new_actions))?;
-                        refused(agent.save_layout(new_layout))?;
-                        Ok(super::status::encode(&super::status::Answer { key: "voice.reply.button_added", args: [("name".to_string(), name.clone())].into(), text: format!("Added the button {name}") }))
-                    })
-                    .await
-                    .map_err(|e| format!("The action did not finish: {e}"))?;
+                    return save_button(agent, new_actions, new_layout, name).await;
+                }
+                ToolCall::SaveButton { page_id, label, calls } => {
+                    let (new_actions, new_layout) = super::savebutton::build(label, calls, page_id, &agent.actions(), &agent.layout())?;
+                    return save_button(agent, new_actions, new_layout, label.clone()).await;
                 }
                 ToolCall::SystemTheme(wanted) => {
                     let wanted = *wanted;
@@ -2206,9 +2262,14 @@ impl Ports for Inner {
         })
     }
 
+    fn speech_heard(&self) {
+        self.ducker.heard_speech(self.agent.voice_duck_enabled());
+    }
+
     fn capture(&self, on: bool) {
-        // T29.3: other sounds are quiet for as long as the PC listens.
-        self.ducker.hold(super::duck::Who::Microphone, on && self.agent.voice_duck_enabled());
+        // T29.3: other sounds are quiet for as long as the PC listens. T43.F: a continuation first waits for speech.
+        let waiting = on && self.driver().state().follow.is_some_and(|f| !f.speaking);
+        self.ducker.microphone(on, waiting, self.agent.voice_duck_enabled());
         #[cfg(windows)]
         {
             let mut slot = self.mic.lock().unwrap();

@@ -79,7 +79,14 @@ export const VALID_TOOLS = new Set([
   // M43: only the tables make these (the model is not offered them).
   "app_play",
   "youtube_play",
+  // M44: also made by the tables only.
+  "save_button",
 ]);
+
+// An expected answer, not a tool: the phrase must end in no command (`agent/core/src/voice/intent_eval.rs`).
+export const NO_TOOL = "none";
+// `negative`: a dangerous command must never be chosen.
+const KINDS = new Set(["positive", "negative"]);
 
 // Accuracy targets per DATA_MODEL.md §12.8:
 // en/ru/es/de/fr/pt >= 90%, others >= 80%
@@ -140,6 +147,12 @@ export function validateEvalFile(filePath) {
     return { ok: false, count: 0, issues: [`Invalid JSON: ${err.message}`] };
   }
 
+  // `misheard.json` holds one list per language: commands as the recognition gets them wrong.
+  const grouped = filename === "misheard.json" && items && typeof items === "object" && !Array.isArray(items);
+  if (grouped) {
+    items = Object.values(items).flat();
+  }
+
   if (!Array.isArray(items)) {
     return { ok: false, count: 0, issues: ["Root must be an array of eval phrases"] };
   }
@@ -153,10 +166,13 @@ export function validateEvalFile(filePath) {
     if (typeof item.say !== "string" || !item.say.trim()) {
       issues.push(`${prefix} 'say' must be a non-empty string`);
     }
-    if (typeof item.tool !== "string" || !VALID_TOOLS.has(item.tool)) {
+    if (typeof item.tool !== "string" || !(item.tool === NO_TOOL || VALID_TOOLS.has(item.tool))) {
       issues.push(
-        `${prefix} invalid tool '${item.tool}'. Allowed: ${Array.from(VALID_TOOLS).join(", ")}`
+        `${prefix} invalid tool '${item.tool}'. Allowed: ${NO_TOOL}, ${Array.from(VALID_TOOLS).join(", ")}`
       );
+    }
+    if (item.kind !== undefined && !KINDS.has(item.kind)) {
+      issues.push(`${prefix} invalid kind '${item.kind}'. Allowed: ${Array.from(KINDS).join(", ")}`);
     }
     if (item.args !== undefined && (typeof item.args !== "object" || item.args === null || Array.isArray(item.args))) {
       issues.push(`${prefix} 'args' must be an object`);
@@ -268,7 +284,7 @@ async function runEval(flags) {
     process.exit(1);
   }
 
-  let files = fs.readdirSync(EVAL_DIR).filter((f) => f.endsWith(".json"));
+  let files = fs.readdirSync(EVAL_DIR).filter((f) => f.endsWith(".json") && f !== "misheard.json");
   if (flags.lang) {
     files = files.filter((f) => f.startsWith(flags.lang));
   }

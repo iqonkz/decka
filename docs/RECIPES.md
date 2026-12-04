@@ -103,3 +103,13 @@ Since 0.51.1 the agent answers only requests whose address is an IP address, `lo
 ```
 
 Names only, without `http://` and without a port; up to 20.
+
+## h) A second, test copy (developers)
+
+A copy with a settings folder of its own, listening on this PC only, so Windows asks nothing of the firewall:
+
+```powershell
+$env:DECKA_CONFIG_DIR = "$env:TEMP\decka-copy"; $env:DECKA_BIND = "127.0.0.1"
+```
+
+`DECKA_BIND` accepts `127.0.0.1` only and does nothing without `DECKA_CONFIG_DIR`, so the installed Decka never reads it. Stop a copy by its process id, never by name.

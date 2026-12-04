@@ -47,6 +47,7 @@
     "esconde las ventanas"
   ],
   "hedges": ["no", "nunca", "cómo", "como", "qué", "que es", "por qué", "dónde", "cuándo", "cuál"],
+  "negations": ["no","nunca"],
   "fillers": ["decka", "oye decka", "por favor", "puedes", "podrías"],
   "microphone_words": ["micrófono", "microfono", "micro"],
   "seek_words": ["adelanta", "rebobina", "segundos", "minuto", "minutos"],
@@ -976,6 +977,7 @@
         "toma screenshot"
       ]
     },
+    {"tool":"save_button","patterns":["guarda como botón","guarda esto como botón","guárdalo como botón","haz un botón","haz un botón con esto"]},
     {
       "tool": "add_button",
       "patterns": [

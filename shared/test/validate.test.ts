@@ -56,6 +56,19 @@ describe("validateLayout: popup groups (rule 12)", () => {
     expect(problems((l) => Object.assign(button(l, "b-more"), { actionId: "media-play" }))).toEqual([]);
   });
 
+  test("M44 gestures name actions that exist; a confirmed key has no hold action", () => {
+    const gestures = { actionId: "media-play", doubleActionId: "media-next", holdActionId: "media-prev" };
+    expect(problems((l) => Object.assign(button(l, "b-more"), gestures))).toEqual([]);
+    expect(problems((l) => Object.assign(button(l, "b-more"), { doubleActionId: "gone", holdActionId: "lost" }))).toEqual([
+      ["/pages/0/items/14/doubleActionId", 'action "gone" no longer exists — choose another'],
+      ["/pages/0/items/14/holdActionId", 'action "lost" no longer exists — choose another'],
+    ]);
+    expect(problems((l) => Object.assign(button(l, "b-more"), { ...gestures, confirm: true }))).toEqual([
+      ["/pages/0/items/14/holdActionId", "a key that is confirmed by holding cannot have a hold action"],
+    ]);
+    expect(problems((l) => Object.assign(button(l, "b-more"), { ...gestures, confirm: false }))).toEqual([]);
+  });
+
   test("a button with nothing to do is an error", () => {
     expect(problems((l) => delete button(l, "b-more").popup)).toEqual([["/pages/0/items/14", "choose an action or a page for this button"]]);
   });

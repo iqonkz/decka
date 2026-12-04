@@ -47,6 +47,7 @@
     "alles minimieren"
   ],
   "hedges": ["nicht", "kein", "keine", "wie", "was", "warum", "wieso", "wo", "wann", "welche"],
+  "negations": ["nicht","nichts","kein","keine","keinen","nie"],
   "fillers": ["decka", "hey decka", "bitte", "kannst du", "könntest du"],
   "microphone_words": ["mikrofon", "mikro"],
   "seek_words": ["im track springen", "spule", "vorspulen", "zurückspulen", "sekunden", "minute", "minuten"],
@@ -849,6 +850,7 @@
         "screnshot machen"
       ]
     },
+    {"tool":"save_button","patterns":["als taste speichern","speichere das als taste","speicher das als taste","mach eine taste daraus","mach daraus eine taste"]},
     {
       "tool": "add_button",
       "patterns": [

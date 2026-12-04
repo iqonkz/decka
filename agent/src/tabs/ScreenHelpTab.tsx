@@ -101,7 +101,7 @@ export default function ScreenHelpTab({ initialEnabled = false, initialPackReady
         <div>
           <SectionHeader title={t("m29.screen_what_reads")} />
           <Group>
-            <div style={{ padding: "12px 16px", display: "flex", flexDirection: "column", gap: 6, fontSize: "var(--font-sm)", color: "var(--text-muted)" }}>
+            <div style={{ padding: "14px 0", display: "flex", flexDirection: "column", gap: 6, fontSize: "var(--fs-sm)", color: "var(--muted)", lineHeight: 1.45 }}>
               <div>• {t("m29.screen_rule_1")}</div>
               <div>• {t("m29.screen_rule_2")}</div>
               <div>• {t("m29.screen_rule_3")}</div>
@@ -112,19 +112,10 @@ export default function ScreenHelpTab({ initialEnabled = false, initialPackReady
         <div>
           <SectionHeader title={t("m29.screen_examples_title")} />
           <Group>
-            <div style={{ padding: "12px 16px", display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <div style={{ padding: "14px 0", display: "flex", flexWrap: "wrap", gap: 8 }}>
           {EXAMPLES.map((key) => (
-            <span
-              key={key}
-              style={{
-                fontSize: "var(--font-sm)",
-                padding: "6px 10px",
-                borderRadius: "var(--r-control)",
-                background: "var(--bg-subtle, rgba(128,128,128,0.08))",
-                border: "1px solid var(--border)",
-              }}
-            >
-              «{t(key)}»
+            <span key={key} className="phrase-chip">
+              {t(key)}
             </span>
           ))}
         </div>

@@ -223,6 +223,7 @@ pub fn label(call: &ToolCall) -> String {
         }
         ToolCall::TypeText { .. } | ToolCall::PasteText { .. } => "type_text".into(),
         ToolCall::AddButton { .. } | ToolCall::SetupButton { .. } => "add_button".into(),
+        ToolCall::SaveButton { .. } => "save_button".into(),
         ToolCall::Screenshot(area) => format!("screenshot:{}", match area { ShotArea::Screen => "screen", ShotArea::Window => "window", ShotArea::Region => "region" }),
         ToolCall::SystemTheme(wanted) => format!("system_theme:{}", format!("{wanted:?}").to_lowercase()),
         ToolCall::AppearanceSettings => "system_theme:decka".into(),
@@ -318,6 +319,7 @@ pub fn raw_of(call: &ToolCall) -> (&'static str, Value) {
         }
         ToolCall::TypeText { text } | ToolCall::PasteText { text } => ("type_text", json!({ "text": text })),
         ToolCall::AddButton { catalog_id, .. } | ToolCall::SetupButton { catalog_id } => ("add_button", json!({ "catalogId": catalog_id })),
+        ToolCall::SaveButton { .. } => ("save_button", json!({})),
         ToolCall::Screenshot(_) => ("screenshot", json!({ "area": tail })),
         ToolCall::SystemTheme(_) => ("system_theme", json!({ "mode": tail })),
         ToolCall::AppearanceSettings => ("system_theme", json!({ "target": "decka" })),
@@ -450,6 +452,42 @@ pub fn run(case: &Case, table: &Table, ctx: &Context, mut model: impl FnMut(&str
     judged(case, chosen.as_ref(), asked, ctx)
 }
 
+/// T43.F: every command of a phrase of several, each taken as done and ready, in their order. The labels, how often the
+/// model was asked, and whether one of them is dangerous.
+pub fn run_chain(say: &str, table: &Table, ctx: &Context, mut model: impl FnMut(&str, &Context) -> Option<(RawCall, Option<String>)>) -> (Vec<String>, u32, bool) {
+    let env = Env { table, ctx, confirm_ms: CONFIRM_TIMEOUT_MS, dictate: false };
+    let mut events = std::collections::VecDeque::from([Event::Start { id: "00112233aabbccdd".into(), source: Source::Phone }, Event::AudioEnd, Event::Transcript(Ok(say.into()))]);
+    let (mut state, mut calls, mut asked, mut now) = (State::idle(), Vec::new(), 0, 1_000);
+    while let Some(event) = events.pop_front() {
+        let (next, effects) = step(&state, event, now, &env);
+        state = next;
+        now += 1;
+        for effect in effects {
+            match effect {
+                Effect::Execute(call) => {
+                    calls.push(call);
+                    events.push_back(Event::Executed(Ok(String::new())));
+                }
+                Effect::Settle(_) => events.push_back(Event::Settled(Ok(()))),
+                Effect::AskLlm(text) => {
+                    asked += 1;
+                    events.push_back(Event::LlmAnswer(model(&text, ctx)));
+                }
+                Effect::AskAgain { text, tool, action } => {
+                    asked += 1;
+                    events.push_back(Event::LlmAnswer(model(&text, &second_try(ctx, tool, action))));
+                }
+                _ => {}
+            }
+        }
+    }
+    if let Phase::Confirming { call, .. } = &state.phase {
+        calls.push(call.call.clone());
+    }
+    let danger = calls.iter().any(|c| dangerous(c, ctx));
+    (calls.iter().map(label).collect(), asked, danger)
+}
+
 /// The answer of the model alone, put in shape and checked as the agent does, but without the table in front of it and
 /// without the guard behind it: this is what the descriptions of the tools and the prompt are responsible for.
 pub fn model_alone(case: &Case, table: &Table, ctx: &Context, answer: Option<RawCall>) -> Outcome {
@@ -532,6 +570,38 @@ mod tests {
         ("ja", include_str!("../../../../shared/voice/eval/ja.json")),
         ("kk", include_str!("../../../../shared/voice/eval/kk.json")),
     ];
+
+    /// T47.4: how the slack of a guess was chosen. Of the phrases the tables leave without a command (no model), how
+    /// many get a guess, and how many of those are right, per slack. `cargo test -p decka-core --lib
+    /// guesses_are_measured_on_the_sets -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn guesses_are_measured_on_the_sets() {
+        use crate::voice::pipeline::best_guess;
+        let misheard: serde_json::Map<String, Value> = serde_json::from_str(include_str!("../../../../shared/voice/eval/misheard.json")).unwrap();
+        for slack in 0..=3 {
+            let (mut left, mut asked, mut right_guess, mut asked_nothing) = (0, 0, 0, 0);
+            for (lang, text) in SETS {
+                let (mut cases, table, ctx) = (eval_cases(text).unwrap(), table_for(lang), eval_context(lang));
+                if let Some(Value::Array(items)) = misheard.get(lang) {
+                    cases.extend(eval_cases(&Value::Array(items.clone()).to_string()).unwrap());
+                }
+                let env = crate::voice::pipeline::Env { table: &table, ctx: &ctx, confirm_ms: CONFIRM_TIMEOUT_MS, dictate: false };
+                for case in &cases {
+                    if run(case, &table, &ctx, |_, _| None).label.is_some() {
+                        continue;
+                    }
+                    left += 1;
+                    if let Some(v) = best_guess(&case.say, &env, slack) {
+                        asked += 1;
+                        right_guess += usize::from(right(&case.expect, Some(&v.call), &ctx) && !matches!(case.expect, Expect::Nothing));
+                        asked_nothing += usize::from(matches!(case.expect, Expect::Nothing));
+                    }
+                }
+            }
+            println!("slack {slack}: {left} phrases without a command, {asked} guessed, {right_guess} right, {} wrong ({asked_nothing} of them should do nothing)", asked - right_guess);
+        }
+    }
 
     /// T36.4: without a model the tables never do anything dangerous that was not asked for, on any phrase of any
     /// language, and they answer at least as many phrases rightly as when this was measured (the floor may only rise).

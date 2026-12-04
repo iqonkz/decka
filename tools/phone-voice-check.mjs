@@ -21,7 +21,7 @@ const config = mkdtempSync(join(tmpdir(), "decka-phone-voice-"));
 const code = "ABCD2345";
 
 const agent = spawn(exe, ["--ai-root", resolve(aiRoot), "--port", port, "--pair-code", code, "--lang", lang], {
-  env: { ...process.env, DECKA_CONFIG_DIR: config, DECKA_VOICE_WAV: resolve(wav) },
+  env: { ...process.env, DECKA_CONFIG_DIR: config, DECKA_BIND: "127.0.0.1", DECKA_VOICE_WAV: resolve(wav) },
   stdio: ["ignore", "pipe", "inherit"],
 });
 let printed = "";

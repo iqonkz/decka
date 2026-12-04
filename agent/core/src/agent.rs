@@ -484,8 +484,8 @@ impl Agent {
     pub async fn start(opts: AgentOptions) -> Result<Agent, StartError> {
         let config_dir = crate::paths::config_dir(opts.config_dir.clone());
         let Loaded { mut config, actions, layout, devices, issues } = config::load_or_init(&config_dir);
-        if let Some(b) = &opts.bind_override {
-            config.bind = b.clone();
+        if let Some(b) = opts.bind_override.clone().or_else(|| test_copy_bind(std::env::var_os("DECKA_CONFIG_DIR"), std::env::var_os("DECKA_BIND"))) {
+            config.bind = b;
         }
         if config.bind.parse::<IpAddr>().is_err() {
             return Err(StartError::BadBind(config.bind));
@@ -2624,7 +2624,7 @@ impl Agent {
 
     /// Opens the page of a release in the browser; only addresses under the project's releases are accepted.
     pub fn open_release(&self, url: &str) -> Result<(), String> {
-        if !url.starts_with(crate::updates::RELEASES_PREFIX) {
+        if !crate::updates::is_release_page(url) {
             return Err("not a release page of Decka".to_string());
         }
         crate::actions::process::open_url(url)
@@ -3376,6 +3376,13 @@ pub enum ApkGetError {
     BadOffset,
 }
 
+/// T43.F: `DECKA_BIND=127.0.0.1` keeps a test copy off the network. Read only together with `DECKA_CONFIG_DIR`, so an
+/// installed Decka never obeys it; any other value is ignored.
+fn test_copy_bind(config_dir: Option<std::ffi::OsString>, bind: Option<std::ffi::OsString>) -> Option<String> {
+    config_dir.filter(|d| !d.is_empty())?;
+    bind.filter(|b| b == "127.0.0.1").map(|_| "127.0.0.1".to_string())
+}
+
 /// `%LOCALAPPDATA%\Decka\lyrics`; a test copy keeps it inside its own folder.
 /// One check of a saved mailbox. Without a password (none yet, or one this Windows user cannot read) it ends at the sign-in.
 async fn probe_mailbox(account: &crate::model::MailAccount) -> crate::mail::Probe {
@@ -3434,4 +3441,21 @@ pub fn lan_ips() -> Vec<String> {
         }
     }
     ips.into_iter().take(4).map(|ip| ip.to_string()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// T43.F: the loopback of a test copy.
+    #[test]
+    fn decka_bind_is_obeyed_only_by_a_test_copy() {
+        let v = |s: &str| Some(std::ffi::OsString::from(s));
+        assert_eq!(test_copy_bind(v("C:/copy"), v("127.0.0.1")).as_deref(), Some("127.0.0.1"));
+        // The installed Decka has no configuration folder of its own.
+        assert_eq!(test_copy_bind(None, v("127.0.0.1")), None);
+        assert_eq!(test_copy_bind(v(""), v("127.0.0.1")), None);
+        // Nothing but the loopback.
+        assert_eq!([v("0.0.0.0"), v("192.168.1.5"), v(""), None].map(|b| test_copy_bind(v("C:/copy"), b)), [None, None, None, None]);
+    }
 }
