@@ -2,7 +2,7 @@
  * The oldest phone app this PC works fully with (T38.G): the version of the last released APK. It equals `PHONE_MIN` of
  * the agent (a test keeps them equal) and changes only when a new APK is released.
  */
-export const PHONE_MIN = "0.77.0";
+export const PHONE_MIN = "0.78.0";
 
 /** The numbers of `1.2.3` (also `v1.2.3-beta.1`); anything else -> `null`. */
 function numbers(version: string): number[] | null {
