@@ -361,6 +361,7 @@ if (scene === "deck" || scene === "settings") {
       voice_status: q.get("voiceError")
         ? { state: "error", reason: q.get("voiceError"), hardware: { gpu: "GTX 1050", vramGb: 2, ramGb: 8 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] }
         : { state: "ready", hardware: { ramGb: 32 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] },
+      voice_train_status: { trained: false, at: null, keptRecordings: 0 },
       reply_voice_get: {
         engine: "piper",
         espeakInstalled: false,
@@ -945,6 +946,34 @@ if (scene === "deck" || scene === "settings") {
       </div>,
     );
   }
+} else if (scene === "train") {
+  await import("../../agent/src/styles.css");
+  const { setLanguage } = await import("../../shared/src");
+  const { default: VoiceTrainModal } = await import("../../agent/src/tabs/VoiceTrainModal");
+  const lang = (q.get("lang") ?? "ru") as "ru" | "en";
+  setLanguage(lang);
+  const scheme = q.get("scheme") === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-window-theme", scheme);
+  document.body.style.cssText = `margin:0;min-height:100vh;background:${scheme === "light" ? "#eef1f6" : "#0b0d14"};font-family:system-ui,-apple-system,sans-serif;`;
+  const stage = (q.get("stage") ?? "phrase") as "phrase" | "working" | "result";
+  const phrases = Array.from({ length: 25 }, (_, i) => ({
+    id: i + 1,
+    text: i === 6 ? (lang === "en" ? "Decka, open Spotify" : "Декка, открой Spotify") : `${lang === "en" ? "Command" : "Команда"} ${i + 1}`,
+    kind: (i === 6 ? "wake" : i >= 20 ? "casual" : "command") as "wake" | "casual" | "command",
+  }));
+  root.render(
+    <VoiceTrainModal
+      onClose={() => {}}
+      initialPreview={{
+        stage,
+        phrases,
+        index: 6,
+        level: 0.68,
+        phraseState: "listening",
+        result: { before: 15, after: 23, of: 25 },
+      }}
+    />,
+  );
 } else {
   // The two bundles have their own style sheets that must not meet: only the scene's one is loaded.
   await import("../../client/src/styles.css");

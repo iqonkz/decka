@@ -396,6 +396,12 @@ const SHOTS = {
   "t44b-editor-gestures-dark": [{ w: 1280, h: 1260, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&pack=t44-gestures&go=deck", ".editor-item::0|.disclosure-trigger::0"],
   "t44b-editor-gestures-light": [{ w: 1280, h: 1260, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&pack=t44-gestures&go=deck", ".editor-item::0|.disclosure-trigger::0"],
   "t44b-phone-gestures": [{ w: 844, h: 390, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t44-gestures"],
+  "t47b-train-phrase-dark": [{ w: 900, h: 720, scale: 1 }, "scene=train&stage=phrase&lang=ru&scheme=dark"],
+  "t47b-train-phrase-light": [{ w: 900, h: 720, scale: 1 }, "scene=train&stage=phrase&lang=ru&scheme=light"],
+  "t47b-train-working-dark": [{ w: 900, h: 540, scale: 1 }, "scene=train&stage=working&lang=ru&scheme=dark"],
+  "t47b-train-working-light": [{ w: 900, h: 540, scale: 1 }, "scene=train&stage=working&lang=ru&scheme=light"],
+  "t47b-train-result-dark": [{ w: 900, h: 560, scale: 1 }, "scene=train&stage=result&lang=ru&scheme=dark"],
+  "t47b-train-result-light": [{ w: 900, h: 560, scale: 1 }, "scene=train&stage=result&lang=en&scheme=light"],
   "t29-tab-notch-light": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=light"],
   "t29-tab-notch-dark": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=dark"],
   "t29-dictation-orb-light": [{ w: 320, h: 120, scale: 2 }, "scene=island&dictation=1&state=error&error=1&lang=ru&theme=light"],
@@ -435,7 +441,7 @@ const only = process.env.ONLY?.split(",");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The screens kept as baselines: the settings pages and the island in both schemes, the phone, its themes and the M31 screens.
-const BASELINE = /^(a2-|m31-|m32-|m33-|t44b-|editor-|theme-|phone-)/;
+const BASELINE = /^(a2-|m31-|m32-|m33-|t44b-|t47b-|editor-|theme-|phone-)/;
 
 // Two runs must give the same picture: a fixed clock and random numbers, and animation frames that stop
 // after a second and a half of virtual time.

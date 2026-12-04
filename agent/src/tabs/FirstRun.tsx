@@ -14,6 +14,7 @@ import { formatHardware } from "./VoiceSection";
 import { voiceErrorCopy } from "./voiceM28Types";
 import { enableLabel, useDownloadEta } from "./downloadEta";
 import { formatChord } from "../editor/addButton";
+import VoiceTrainModal from "./VoiceTrainModal";
 
 export const WIZARD_KEY = "decka.wizard.done.v1";
 
@@ -61,6 +62,7 @@ export default function FirstRun({
   const [voice, setVoice] = useState<VoiceStatus | null>(initialVoiceStatus ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [trainOpen, setTrainOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -260,6 +262,15 @@ export default function FirstRun({
               ) : voice.state === "ready" ? (
                 <div style={{ padding: "14px 0" }}>
                   <Banner kind="success">{t("m31.wizard_voice_ready")}</Banner>
+                  <div className="row" style={{ marginTop: 12, justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                    <div>
+                      <div style={{ fontWeight: 500 }}>{t("train.title")}</div>
+                      <div className="muted" style={{ fontSize: 12 }}>{t("train.wizard_step_hint")}</div>
+                    </div>
+                    <Button disabled={busy} onClick={() => setTrainOpen(true)}>
+                      {t("train.start_btn")}
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <div style={{ padding: "14px 0" }}>
@@ -310,6 +321,7 @@ export default function FirstRun({
           )}
         </div>
       </div>
+      {trainOpen && <VoiceTrainModal onClose={() => setTrainOpen(false)} />}
     </div>
   );
 }
