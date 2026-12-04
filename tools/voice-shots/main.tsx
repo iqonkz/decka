@@ -252,6 +252,12 @@ if (scene === "deck" || scene === "settings") {
     ] as never;
   } else if (pack === "m24-empty-deck") {
     fx.layout.pages = [{ id: "main", name: "Main", items: [] }];
+  } else if (pack === "t44-gestures") {
+    fx.layout.pages[0]!.items = [
+      { id: "g-both", kind: "button", x: 0, y: 0, w: 1, h: 1, label: "Play", icon: "lucide:play", actionId: "media-play", doubleActionId: "media-next", holdActionId: "mic-toggle" },
+      { id: "g-hold", kind: "button", x: 1, y: 0, w: 1, h: 1, label: "Mute", icon: "lucide:volume-x", actionId: "out-mute", holdActionId: "obs-record", color: "#312e81" },
+      { id: "g-plain", kind: "button", x: 2, y: 0, w: 1, h: 1, label: "Next", icon: "lucide:skip-forward", actionId: "media-next" },
+    ];
   } else {
     (fx.media as Record<string, unknown>).art = SAMPLE_ART;
     fx.layout.pages[0]!.items.push({ id: "w-media", kind: "media", x: 2, y: 3, w: 3, h: 1, prevAction: "media-prev", playAction: "media-play", nextAction: "media-next" });
