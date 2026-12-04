@@ -12,6 +12,7 @@ import {
   snapRingRuntime,
   stepRingRuntime,
   type RingState,
+  type RingTheme,
   type RingVariant,
 } from "./ringModel";
 import "./ring.css";
@@ -19,6 +20,10 @@ import "./ring.css";
 export interface RingFaceProps {
   state: RingState;
   variant?: RingVariant;
+  /** Element background theme (`DESIGN.md §9 «Светлый фон»`); defaults to `"dark"`. */
+  theme?: RingTheme;
+  /** Glow multiplier (`DESIGN.md §9 / §9.3`); defaults to `1.2`. */
+  glow?: number;
   /** CSS diameter in px for `mini` (default 44) and `tray` (default 24). */
   size?: number;
   /** Task progress 0..1 when `state === "work"`. */
@@ -56,6 +61,8 @@ const DEFAULT_SIZE: Record<RingVariant, number> = {
 export default function RingFace({
   state,
   variant = "mini",
+  theme = "dark",
+  glow,
   size,
   progress = 0,
   level = 0,
@@ -88,6 +95,8 @@ export default function RingFace({
   const propsRef = useRef({
     state,
     variant,
+    theme,
+    glow,
     progress,
     level,
     levelSource,
@@ -99,6 +108,8 @@ export default function RingFace({
   propsRef.current = {
     state,
     variant,
+    theme,
+    glow,
     progress,
     level,
     levelSource,
@@ -181,6 +192,8 @@ export default function RingFace({
       const lv = clamp(p.levelSource ? p.levelSource() : p.level, 0, 1);
       renderRingFrame(ctx, rtRef.current, {
         variant: p.variant,
+        theme: p.theme,
+        glow: p.glow,
         width: canvas.width,
         height: canvas.height,
         dpr,
@@ -227,7 +240,7 @@ export default function RingFace({
       cancelAnimationFrame(rafId);
       ro?.disconnect();
     };
-  }, [variant, size, state, progress, level, paused, staticFrame, freezeAtSec, docVisible, inView, reducedMotion]);
+  }, [variant, theme, glow, size, state, progress, level, paused, staticFrame, freezeAtSec, docVisible, inView, reducedMotion]);
 
   const canTouch = interactive ?? variant === "phone";
 
@@ -287,6 +300,7 @@ export default function RingFace({
       style={dimStyle}
       data-ring-state={shownState}
       data-ring-variant={variant}
+      data-ring-theme={theme}
       role="img"
       aria-label={ariaLabel ?? t("ring.aria")}
       onPointerMove={handlePointerMove}

@@ -139,6 +139,7 @@ export function ringStateFromVoice(
 export interface VoiceScreenProps {
   voice: VoiceInfo | null;
   face?: FaceInfo | null;
+  theme?: "dark" | "light";
   recording: boolean;
   level: number;
   onStop: () => void;
@@ -151,7 +152,7 @@ export interface VoiceScreenProps {
  * Full-screen phone voice assistant screen displaying "Кольцо" with touch reactions
  * (finger tracking, ring arc shudder, tap to talk) and localized bottom captions.
  */
-export default function VoiceScreen({ voice, face = null, recording, level, onStop, onClose, onTapFace }: VoiceScreenProps) {
+export default function VoiceScreen({ voice, face = null, theme = "dark", recording, level, onStop, onClose, onTapFace }: VoiceScreenProps) {
   const { ringState, progress, level: faceLevel, caption, heard, isListening, isConfirm } = ringStateFromVoice(voice, {
     recording,
     face,
@@ -162,6 +163,7 @@ export default function VoiceScreen({ voice, face = null, recording, level, onSt
   return (
     <div
       className={`voice-screen${isListening || isConfirm ? " has-actions" : ""}`}
+      data-voice-theme={theme}
       role="dialog"
       aria-label={t("ring.aria")}
       onPointerDown={(e) => {
@@ -194,6 +196,7 @@ export default function VoiceScreen({ voice, face = null, recording, level, onSt
       <RingFace
         state={ringState}
         variant="phone"
+        theme={theme}
         progress={progress}
         level={faceLevel ?? level}
         caption={caption}

@@ -724,6 +724,18 @@ input { user-select: text; touch-action: manipulation; }
   align-items: center;
   justify-content: center;
 }
+.voice-screen[data-voice-theme="light"] {
+  background: #eceff6;
+  color: #16181f;
+}
+.voice-screen[data-voice-theme="light"] .voice-screen-close {
+  border-color: rgba(18, 24, 40, 0.14);
+  background: rgba(255, 255, 255, 0.85);
+  color: #16181f;
+}
+.voice-screen[data-voice-theme="light"] .voice-screen-heard {
+  color: #596070;
+}
 .voice-screen-close {
   position: fixed;
   top: max(16px, env(safe-area-inset-top, 0px));

@@ -63,6 +63,7 @@ export default function DictationOrb({
           <RingFace
             state={ringState}
             variant="mini"
+            theme={theme}
             size={24}
             maxFps={24}
             progress={face?.progress ?? 0}

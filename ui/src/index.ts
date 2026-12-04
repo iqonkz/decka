@@ -53,6 +53,7 @@ export {
   onRingPointerDown,
   formatWorkCaption,
   type RingState,
+  type RingTheme,
   type RingVariant,
   type RingTrayState,
   type RingEyeStyle,

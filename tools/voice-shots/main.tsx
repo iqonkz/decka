@@ -974,6 +974,43 @@ if (scene === "deck" || scene === "settings") {
       }}
     />,
   );
+} else if (scene === "ring-light") {
+  const { setLanguage: setLang, t: tr } = await import("../../shared/src");
+  const lang = (q.get("lang") ?? "ru") as Language;
+  setLang(lang);
+  const ringState = (q.get("ringState") ?? "idle") as "idle" | "think" | "error" | "muted";
+  const view = q.get("view") ?? "44";
+  if (view === "44") {
+    const { RingFace } = await import("../../ui/src");
+    document.documentElement.style.background = "#eceff6";
+    document.body.style.cssText = "margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#eceff6;font-family:system-ui,-apple-system,sans-serif;";
+    const labels: Record<string, string> = {
+      idle: tr("ring.idle_hint"),
+      think: tr("ring.state.think"),
+      error: tr("ring.state.error"),
+      muted: tr("ring.state.muted"),
+    };
+    root.render(
+      <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 14px 6px 6px", borderRadius: 999, background: "#ffffff", border: "1px solid rgba(18,24,40,0.12)", boxShadow: "0 2px 8px rgba(18,24,40,0.08)", color: "#16181f", fontSize: 13, fontWeight: 500 }}>
+        <RingFace state={ringState} variant="mini" theme="light" size={44} freezeAtSec={1.2} />
+        <span>{labels[ringState]}</span>
+      </div>,
+    );
+  } else {
+    await import("../../client/src/styles.css");
+    const { default: VoiceScreen } = await import("../../client/src/voice/VoiceScreen");
+    root.render(
+      <VoiceScreen
+        theme="light"
+        face={{ state: ringState }}
+        voice={ringState === "error" ? { state: "error", heard: "Открой неизвестно что", reply: tr("ring.state.error") } : ringState === "think" ? { state: "thinking", heard: "Поставь таймер" } : null}
+        recording={false}
+        level={0}
+        onStop={() => {}}
+        onClose={() => {}}
+      />,
+    );
+  }
 } else {
   // The two bundles have their own style sheets that must not meet: only the scene's one is loaded.
   await import("../../client/src/styles.css");
