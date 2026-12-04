@@ -765,6 +765,12 @@ pub async fn voice_self_check(app: AppHandle) -> Result<Vec<decka_core::voice::c
     .await
 }
 
+/// M48 (T48.4): the face now, for the first frame of a window; then the event `face`.
+#[tauri::command]
+pub fn face_get(app: AppHandle) -> decka_core::voice::face::FaceInfo {
+    voice_host(&app).map(|h| h.face()).unwrap_or_else(|_| decka_core::voice::face::FaceInfo::idle())
+}
+
 /// The sink of the voice training: the event `voice-train` (PROTOCOL "IPC M47").
 fn train_sink(app: &AppHandle) -> decka_core::voice::host::TrainSink {
     let window = app.clone();

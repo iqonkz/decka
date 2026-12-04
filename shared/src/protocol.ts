@@ -84,7 +84,7 @@ export interface ApkChunkMsg { t: "apk_chunk"; offset: number; data: string; tot
 export type ServerMsg = ChallengeMsg | AuthOkMsg | PairedMsg | WelcomeMsg | PatchMsg | PressResultMsg | PongMsg | ApkChunkMsg | ErrorMsg;
 
 // ===== State (sections) =====
-export type SectionName = "layout" | "sys" | "statuses" | "notifications" | "vars" | "focus" | "media" | "icons" | "weather" | "obs" | "ai" | "twitch" | "youtube" | "strip" | "battery" | "mail" | "calendar" | "update" | "voice" | "reminders" | "lists" | "lyrics"; // lyrics: M24; reminders, lists: M22; weather, obs: M15; ai: M16; strip, battery, mail: M17; update: M20; voice: M21
+export type SectionName = "layout" | "sys" | "statuses" | "notifications" | "vars" | "focus" | "media" | "icons" | "weather" | "obs" | "ai" | "twitch" | "youtube" | "strip" | "battery" | "mail" | "calendar" | "update" | "voice" | "reminders" | "lists" | "lyrics" | "face"; // face: M48; lyrics: M24; reminders, lists: M22; weather, obs: M15; ai: M16; strip, battery, mail: M17; update: M20; voice: M21
 export interface FullState {
   layout: ClientLayout;
   sys: SysStats | null;            // null = collector disabled
@@ -108,6 +108,15 @@ export interface FullState {
   reminders?: RemindersSection;    // M22 (DATA_MODEL.md 13.7): the next 5 reminders
   lists?: ListsSection;            // M22: every list, the first 50 items of each
   lyrics?: LyricsInfo | null;      // M24 (DATA_MODEL.md 14): the lyrics of the current song; null = off, nothing playing or no text
+  face?: FaceInfo | null;          // M48 (T48.4): the face "Ring"; an older client skips it
+}
+
+/** M48 (PROTOCOL "M48: лицо «Кольцо»", DESIGN 9): one state of the face for the island, the mini panel and the phone. */
+export type FaceState = "idle" | "listen" | "think" | "speak" | "happy" | "ask" | "error" | "work" | "muted" | "sleep";
+export interface FaceInfo {
+  state: FaceState;
+  level?: number;      // 0..1, only with listen and speak (phone: at most 10 a second; window: 20)
+  progress?: number;   // 0..1, only with work (phone: at most twice a second)
 }
 
 export interface RemindersSection { items: { id: string; text: string; at: string; repeat?: "daily" | "weekdays" | "weekly" }[] } // soonest first, at: local time YYYY-MM-DDTHH:MM

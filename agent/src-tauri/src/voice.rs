@@ -76,6 +76,11 @@ pub fn setup(app: &AppHandle, agent: &Agent) {
         let _ = window.emit("wake-status", status.clone());
         crate::tray::show_wake(&window, status.enabled && status.installed);
     }));
+    // M48 (T48.4): the island and the mini panel draw the face "Ring" from the event `face`.
+    let window = app.clone();
+    host.on_face(Arc::new(move |face| {
+        let _ = window.emit("face", face);
+    }));
     app.manage(service);
     app.manage(host);
 }

@@ -1,4 +1,4 @@
-import type { CalendarEvent, CalendarInfo, Id, MediaInfo, WeatherInfo } from "./protocol";
+import type { CalendarEvent, CalendarInfo, FaceInfo, Id, MediaInfo, WeatherInfo } from "./protocol";
 import type { ActionsFile } from "./actions";
 import type { LayoutFile } from "./layout";
 import type { ConfigFile, DeviceInfo } from "./config";
@@ -259,6 +259,7 @@ export interface IpcCommands {
   voice_train_record(args: { session: string; id: number }): void;   // one phrase until the end of speech, at most 8 s
   voice_train_finish(args: { session: string; keepRecordings: boolean }): { before: number; after: number; of: number };
   voice_train_cancel(args: { session: string }): void;               // the recordings are removed at once
+  face_get(): FaceInfo;                                              // M48 (T48.4): the first frame; then the event `face` (FaceInfo, level up to 20 a second)
   wake_get(): WakeStatus;
   wake_set(args: { enabled: boolean; sensitivity: WakeSensitivity }): WakeStatus; // the first time on downloads the files
   wake_test(args: { on: boolean }): WakeStatus;                // 15 s: a detection is only counted

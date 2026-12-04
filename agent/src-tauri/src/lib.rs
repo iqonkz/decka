@@ -174,6 +174,7 @@ pub fn run() {
             commands::voice_train_record,
             commands::voice_train_finish,
             commands::voice_train_cancel,
+            commands::face_get,
             commands::preview_problem_report,
             commands::save_problem_report,
             commands::backup_export,

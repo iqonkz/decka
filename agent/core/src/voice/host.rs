@@ -4,7 +4,7 @@
 //! `Host` is the glue. The window of the pill is created by the application through the `PillHook`.
 
 use std::collections::{BTreeMap, HashMap};
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
@@ -19,6 +19,7 @@ use super::hotkey::{self, Pressed, Plan, Tracker};
 use super::matcher::Table;
 use super::mic;
 use super::pipeline::{follow_up_after, key, msg, BoxFut, Driver, Ear, Event, Phase, Ports, Source, State, VoiceInfo};
+use super::face::{self, Face, FaceInfo};
 use super::training::{self, TrainEvent, TrainPhrase, TrainResult, TrainStatus};
 use super::winops;
 use super::tools::{ActionRef, AppRef, ButtonRef, Context, MicOp, PageRef, RawCall, ToolCall, VolumeOp};
@@ -834,6 +835,13 @@ struct Inner {
     checking: AtomicBool,
     /// M47 (T47.2): the voice training that is running.
     training: Arc<Mutex<Option<Training>>>,
+    /// M48 (T48.4): the face "Ring", what was sent of it and where the window hears of it.
+    face: Mutex<FaceRun>,
+    face_hook: Mutex<Option<FaceHook>>,
+    /// The level of the microphone of the request that listens (bits of an `f32`).
+    mic_level: Arc<AtomicU32>,
+    /// The level of the speech of Decka (the output of the PC), only read while it speaks.
+    speech_meter: OnceLock<crate::audio::PeakMeter>,
     /// T29.1: the window and the element that had the focus when the request began.
     focus: FocusMemory,
     /// T29.2: the percent of the Screen help package while it is downloaded for a question.
@@ -925,6 +933,10 @@ impl Host {
             screen: OnceLock::new(),
             checking: AtomicBool::new(false),
             training: Arc::default(),
+            face: Mutex::new(FaceRun::new(Instant::now())),
+            face_hook: Mutex::new(None),
+            mic_level: Arc::default(),
+            speech_meter: OnceLock::new(),
             focus: FocusMemory::default(),
             download: Arc::default(),
             ducker: super::duck::Ducker::start(&config_dir),
@@ -942,6 +954,15 @@ impl Host {
         let _ = inner.driver.set(driver);
         let host = Host { inner };
         host.start_wake();
+        // M48 (T48.4): the face follows the request 20 times a second (and at once with every change of it).
+        let weak = Arc::downgrade(&host.inner);
+        handle.spawn(async move {
+            loop {
+                tokio::time::sleep(face::WINDOW_EVERY).await;
+                let Some(inner) = weak.upgrade() else { break };
+                inner.face_step(None);
+            }
+        });
         // M30 (T30.1): the meeting notes use the same recognition and model; what happens to them is said on the island.
         let notes = host.inner.agent.notes();
         notes.set_backend(Arc::new(NoteModels { agent: host.inner.agent.clone(), service: host.inner.service.clone() }));
@@ -1246,6 +1267,16 @@ impl Host {
         }
         let lang = inner.language();
         Ok(super::check::run(&HostCheck { inner, progress }, lang).await)
+    }
+
+    /// M48 (T48.4): the face now (`face_get`, the first frame of a window).
+    pub fn face(&self) -> FaceInfo {
+        self.inner.face.lock().unwrap().info
+    }
+
+    /// M48 (T48.4): the windows of the PC hear of every change of the face (the level up to 20 times a second).
+    pub fn on_face(&self, hook: FaceHook) {
+        *self.inner.face_hook.lock().unwrap() = Some(hook);
     }
 
     // ---- "Teach Decka your voice" (M47, T47.2; PROTOCOL "IPC M47") ---------------------------------------------
@@ -1645,6 +1676,62 @@ impl Inner {
         self.driver.get().expect("the driver is set in Host::new")
     }
 
+    /// M48 (T48.4): the face now; `voice` is the state of the request when it has just changed. The phone gets the
+    /// section `face` (the level at most 10 times a second, the progress twice), the windows of the PC the event.
+    fn face_step(&self, voice: Option<&'static str>) {
+        let now = Instant::now();
+        let speaking = super::speak::is_speaking();
+        let meter = self.speech_meter.get_or_init(crate::audio::PeakMeter::start);
+        meter.set_active(speaking);
+        let slow_due = self.face.lock().unwrap().slow_at.is_none_or(|t| now.duration_since(t) >= FACE_SLOW_EVERY);
+        // Read outside the lock: the status of voice control and the layout take a moment.
+        let slow = slow_due.then(|| {
+            let progress = self.service.status().progress.filter(|p| p.total > 0).map(|p| p.done as f32 / p.total as f32);
+            let work = progress.or_else(|| self.download.lock().unwrap().map(|p| f32::from(p) / 100.0)).or_else(|| self.wake.status().percent.map(|p| f32::from(p) / 100.0));
+            let muted = self.agent.store().get("vars").get("mic.muted").and_then(Value::as_bool).unwrap_or(false);
+            let display = self.agent.layout().display;
+            let clock = crate::assistant::Local::now();
+            (work, muted, display.night, display.sleep_after_sec, clock.hour * 60 + clock.minute)
+        });
+        let (info, phone, window) = {
+            let mut run = self.face.lock().unwrap();
+            if let Some(v) = voice {
+                run.voice = v;
+            }
+            if run.voice != "idle" || speaking {
+                run.active = now;
+            }
+            if let Some((work, muted, night, sleep_after, minute)) = slow {
+                run.slow_at = Some(now);
+                run.work = work;
+                run.muted = muted;
+                run.sleeping = face::sleeping(&night, minute, now.duration_since(run.active), sleep_after);
+            }
+            let level = if speaking { crate::audio::music_level(meter.level()) } else { f32::from_bits(self.mic_level.load(Ordering::Relaxed)) };
+            let inputs = face::Inputs { voice: run.voice, speaking, work: run.work, muted: run.muted, sleeping: run.sleeping, level };
+            run.face.update(&inputs, now);
+            let info = run.face.info(&inputs);
+            run.info = info;
+            let phone = face::due(run.phone, &info, now, face::PHONE_LEVEL_EVERY, face::PHONE_PROGRESS_EVERY);
+            let window = face::due(run.window, &info, now, face::WINDOW_EVERY, face::WINDOW_EVERY);
+            if phone {
+                run.phone = Some((info, now));
+            }
+            if window {
+                run.window = Some((info, now));
+            }
+            (info, phone, window)
+        };
+        if phone {
+            self.agent.store().set("face", serde_json::to_value(info).unwrap_or(Value::Null));
+        }
+        if window {
+            if let Some(hook) = self.face_hook.lock().unwrap().clone() {
+                hook(info);
+            }
+        }
+    }
+
     fn language(&self) -> &'static str {
         crate::tray_text::agent_language(self.agent.layout().display.language.as_deref())
     }
@@ -1912,6 +1999,36 @@ fn record_for_check(wanted: Option<String>, max: Duration, to_the_pause: bool) -
 #[cfg(not(windows))]
 fn record_for_check(_: Option<String>, _: Duration, _: bool) -> Result<Recording, StepError> {
     Err(StepError::reason(Reason::Mic))
+}
+
+// ---- The face "Ring" (M48, T48.4) ------------------------------------------------------------------------------
+
+/// Where the windows of the PC hear of the face (event `face`).
+pub type FaceHook = Arc<dyn Fn(FaceInfo) + Send + Sync>;
+
+/// What the slower inputs of the face are read this often.
+const FACE_SLOW_EVERY: Duration = Duration::from_millis(500);
+
+struct FaceRun {
+    face: Face,
+    /// The state of the request published last.
+    voice: &'static str,
+    /// When anything happened last (a request, a reading): the quiet of `sleep` counts from it.
+    active: Instant,
+    /// Read every `FACE_SLOW_EVERY`: the share of a download, the muted microphone, sleep.
+    slow_at: Option<Instant>,
+    work: Option<f32>,
+    muted: bool,
+    sleeping: bool,
+    info: FaceInfo,
+    phone: Option<(FaceInfo, Instant)>,
+    window: Option<(FaceInfo, Instant)>,
+}
+
+impl FaceRun {
+    fn new(now: Instant) -> FaceRun {
+        FaceRun { face: Face::new(now), voice: "idle", active: now, slow_at: None, work: None, muted: false, sleeping: false, info: FaceInfo::idle(), phone: None, window: None }
+    }
 }
 
 // ---- The voice training (M47, T47.2) ---------------------------------------------------------------------------
@@ -2539,6 +2656,7 @@ impl Ports for Inner {
                 // the answer to a question).
                 let after_signal = signals(&state, self.service.settings().start_sound);
                 let tuning = self.service.settings().profile.map(|p| p.tuning());
+                let mic_level = self.mic_level.clone();
                 let listen = mic::Listen { wait_ms: follow.as_ref().map(|f| f.window_ms), after_signal, tuning };
                 let mut waiting = follow.is_some();
                 mic::ring_clear();
@@ -2558,6 +2676,8 @@ impl Ports for Inner {
                         mic::ring_push(line);
                         feed.note_speech(fed.decision.speech_ms);
                         feed.push_audio(&fed.pcm);
+                        // M48: the face listens with the same level as the wave of the pill.
+                        mic_level.store(fed.level.to_bits(), Ordering::Relaxed);
                         // The wave of the pill follows the voice (a chunk is 100 ms, so at most 10 times a second).
                         if waiting && fed.decision.speech_ms >= super::endpoint::MIN_SPEECH_MS {
                             waiting = false;
@@ -2664,6 +2784,11 @@ impl Ports for Inner {
             self.dictation_request.store(false, Ordering::SeqCst);
         }
         self.agent.store().set("voice", serde_json::to_value(&info).unwrap_or(Value::Null));
+        // M48 (T48.4): the face hears of every change at once, so that a short question or a joy is never missed.
+        if info.state != "listening" {
+            self.mic_level.store(0, Ordering::Relaxed);
+        }
+        self.face_step(Some(info.state));
         let shown = Instant::now();
         self.show(&info, 0.0);
         self.set_aux(&state);

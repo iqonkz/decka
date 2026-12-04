@@ -17,6 +17,7 @@ pub mod cues;
 pub mod dictation;
 pub mod duck;
 pub mod endpoint;
+pub mod face;
 pub mod host;
 pub mod guides;
 pub mod intent_eval;
