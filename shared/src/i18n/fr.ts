@@ -1631,4 +1631,9 @@ export const fr: Dictionary = {
   "m44.battery_tip_why": "Un téléphone utilisé comme panneau reste branché des mois. Limiter la charge à 80–85 % préserve la batterie.",
   "m44.battery_tip_brands": "• Samsung : Paramètres → Batterie → Protection de la batterie\n• Xiaomi : Paramètres → Batterie → Protection de la batterie\n• Google Pixel : Paramètres → Batterie → Charge adaptative",
   "m44.battery_tip_ok": "Compris",
+  "item.more_gestures": "Autres gestes",
+  "item.double_tap": "Double appui",
+  "item.hold": "Appui long",
+  "item.choose": "Choisir…",
+  "item.hold_confirm_disabled": "Désactivez la confirmation pour ajouter un appui long",
 };

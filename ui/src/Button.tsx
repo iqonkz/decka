@@ -29,6 +29,8 @@ export default function Button({ item }: { item: ButtonItem }) {
   return (
     <Key
       {...(item.actionId !== undefined ? { actionId: item.actionId } : {})}
+      {...(item.doubleActionId !== undefined ? { doubleActionId: item.doubleActionId } : {})}
+      {...(item.holdActionId !== undefined ? { holdActionId: item.holdActionId } : {})}
       {...(item.confirm !== undefined ? { confirm: item.confirm } : {})}
       {...(icon !== undefined ? { icon } : {})}
       {...(labelShown(label, item.showLabel, keyLabels) ? { label: label as string } : {})}

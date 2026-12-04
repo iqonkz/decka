@@ -1631,4 +1631,9 @@ export const zh: Dictionary = {
   "m44.battery_tip_why": "作为桌面面板使用的手机会长期插着电源线。将充电上限设为 80–85% 可减少电池老化。",
   "m44.battery_tip_brands": "• Samsung：设置 → 电池 → 电池保护\n• Xiaomi：设置 → 电池 → 电池保护\n• Google Pixel：设置 → 电池 → 自适应充电",
   "m44.battery_tip_ok": "知道了",
+  "item.more_gestures": "更多手势",
+  "item.double_tap": "双击",
+  "item.hold": "长按",
+  "item.choose": "选择…",
+  "item.hold_confirm_disabled": "请先关闭确认开关再添加长按",
 };

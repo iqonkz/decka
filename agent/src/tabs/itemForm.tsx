@@ -94,8 +94,8 @@ interface Props {
   actions: ActionsFile;
   onChange: (patch: Partial<LayoutItem>) => void;
   onDelete: () => void;
-  /** Opens the quick picker to give this button another action. */
-  onChangeAction: () => void;
+  /** Opens the quick picker to give this button another action (primary, double tap, or hold). */
+  onChangeAction: (field?: "actionId" | "doubleActionId" | "holdActionId") => void;
 }
 
 export default function ItemForm({ item, display, page, pages, grid, actions, onChange, onDelete, onChangeAction }: Props) {
@@ -176,13 +176,15 @@ export default function ItemForm({ item, display, page, pages, grid, actions, on
   );
 }
 
-function ButtonFields({ display, item, pages, inPopup, actions, patch, onChangeAction, position }: { display: DisplaySettings; item: ButtonItem; pages: Page[]; inPopup: boolean; actions: ActionsFile; patch: (p: Record<string, unknown>) => void; onChangeAction: () => void; position: React.ReactNode }) {
+function ButtonFields({ display, item, pages, inPopup, actions, patch, onChangeAction, position }: { display: DisplaySettings; item: ButtonItem; pages: Page[]; inPopup: boolean; actions: ActionsFile; patch: (p: Record<string, unknown>) => void; onChangeAction: (field?: "actionId" | "doubleActionId" | "holdActionId") => void; position: React.ReactNode }) {
   const mode = tapModeOf(item);
   const normal = normalPages(pages);
   const popups = popupPages(pages);
   const actionEntries = Object.entries(actions.actions).sort(([, a], [, b]) => a.name.localeCompare(b.name));
   const states = Object.entries(item.bind?.states ?? {});
   const selectedAction = item.actionId !== undefined ? actions.actions[item.actionId] : undefined;
+  const doubleAction = item.doubleActionId !== undefined ? actions.actions[item.doubleActionId] : undefined;
+  const holdAction = item.holdActionId !== undefined ? actions.actions[item.holdActionId] : undefined;
   const launchProgram = selectedAction?.type === "launch" ? selectedAction.program : null;
 
   /** Choosing a `launch` action on a button without an icon takes the program's icon (kept until Save). */
@@ -218,8 +220,37 @@ function ButtonFields({ display, item, pages, inPopup, actions, patch, onChangeA
       <div className="does-card">
         <span className="muted">{t("item.does")}</span>
         <strong title={describeAction(selectedAction)}>{describeAction(selectedAction)}</strong>
-        <Button onClick={onChangeAction}>{t("item.change")}</Button>
+        <Button onClick={() => onChangeAction("actionId")}>{t("item.change")}</Button>
       </div>
+      <Disclosure title={t("item.more_gestures")}>
+        <div className="gestures-list">
+          <div className="does-card">
+            <span className="muted">{t("item.double_tap")}</span>
+            <strong title={doubleAction ? describeAction(doubleAction) : undefined}>
+              {doubleAction ? describeAction(doubleAction) : t("item.none")}
+            </strong>
+            <Button onClick={() => onChangeAction("doubleActionId")}>
+              {doubleAction ? t("item.change") : t("item.choose")}
+            </Button>
+            {item.doubleActionId !== undefined && (
+              <Button onClick={() => patch({ doubleActionId: undefined })}>{t("item.clear")}</Button>
+            )}
+          </div>
+          <div className="does-card">
+            <span className="muted">{t("item.hold")}</span>
+            <strong title={holdAction ? describeAction(holdAction) : item.confirm ? t("item.hold_confirm_disabled") : undefined}>
+              {holdAction ? describeAction(holdAction) : t("item.none")}
+            </strong>
+            <Button disabled={item.confirm === true} onClick={() => onChangeAction("holdActionId")}>
+              {holdAction ? t("item.change") : t("item.choose")}
+            </Button>
+            {item.holdActionId !== undefined && (
+              <Button onClick={() => patch({ holdActionId: undefined })}>{t("item.clear")}</Button>
+            )}
+          </div>
+          {item.confirm === true && <div className="hint-text">{t("item.hold_confirm_disabled")}</div>}
+        </div>
+      </Disclosure>
       <Field label={t("menu_item.color")}>
         <div className="row wrap" style={{ gap: 10 }}>
           <ColorPicker value={item.color ?? "#1e1e24"} onChange={(hex) => patch({ color: hex })} />
@@ -227,7 +258,11 @@ function ButtonFields({ display, item, pages, inPopup, actions, patch, onChangeA
         </div>
       </Field>
       <label className="switch-row">
-        <Switch checked={item.confirm === true} label={t("menu_item.ask")} onChange={(checked) => patch({ confirm: checked || undefined })} />
+        <Switch
+          checked={item.confirm === true}
+          label={t("menu_item.ask")}
+          onChange={(checked) => patch({ confirm: checked || undefined, ...(checked ? { holdActionId: undefined } : {}) })}
+        />
         <span>{t("menu_item.ask")}</span>
       </label>
       </div>

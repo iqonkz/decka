@@ -1666,4 +1666,9 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "m44.battery_tip_why": "Телефон на столе месяцами стоит на кабеле. Ограничение заряда до 80–85 % бережёт аккумулятор от износа.",
   "m44.battery_tip_brands": "• Samsung: Настройки → Батарея → Защита батареи\n• Xiaomi: Настройки → Батарея → Защита батареи\n• Google Pixel: Настройки → Батарея → Адаптивная зарядка",
   "m44.battery_tip_ok": "Понятно",
+  "item.more_gestures": "Ещё жесты",
+  "item.double_tap": "Двойное нажатие",
+  "item.hold": "Удержание",
+  "item.choose": "Выбрать…",
+  "item.hold_confirm_disabled": "Отключите подтверждение, чтобы добавить удержание",
 };

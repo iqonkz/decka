@@ -1631,4 +1631,9 @@ export const hi: Dictionary = {
   "m44.battery_tip_why": "डेस्क पैनल के रूप में उपयोग किया गया फ़ोन महीनों तक केबल पर लगा रहता है। चार्ज 80–85% तक सीमित करने से बैटरी खराब नहीं होती।",
   "m44.battery_tip_brands": "• Samsung: सेटिंग्स → बैटरी → बैटरी सुरक्षा\n• Xiaomi: सेटिंग्स → बैटरी → बैटरी सुरक्षा\n• Google Pixel: सेटिंग्स → बैटरी → अनुकूली चार्जिंग",
   "m44.battery_tip_ok": "समझ गया",
+  "item.more_gestures": "अधिक जेस्चर",
+  "item.double_tap": "डबल टैप",
+  "item.hold": "दबाए रखें",
+  "item.choose": "चुनें…",
+  "item.hold_confirm_disabled": "दबाए रखने की क्रिया जोड़ने के लिए पुष्टि बंद करें",
 };

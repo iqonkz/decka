@@ -1631,4 +1631,9 @@ export const es: Dictionary = {
   "m44.battery_tip_why": "Un teléfono usado como panel pasa meses conectado al cable. Limitar la carga al 80–85 % evita el desgaste.",
   "m44.battery_tip_brands": "• Samsung: Ajustes → Batería → Protección de batería\n• Xiaomi: Ajustes → Batería → Protección de batería\n• Google Pixel: Ajustes → Batería → Carga adaptativa",
   "m44.battery_tip_ok": "Entendido",
+  "item.more_gestures": "Más gestos",
+  "item.double_tap": "Doble toque",
+  "item.hold": "Mantener pulsado",
+  "item.choose": "Elegir…",
+  "item.hold_confirm_disabled": "Desactiva la confirmación para añadir mantener pulsado",
 };

@@ -1631,4 +1631,9 @@ export const pt: Dictionary = {
   "m44.battery_tip_why": "Um celular usado como painel fica meses conectado no cabo. Limitar a carga a 80–85% evita desgaste da bateria.",
   "m44.battery_tip_brands": "• Samsung: Configurações → Bateria → Proteção da bateria\n• Xiaomi: Configurações → Bateria → Proteção da bateria\n• Google Pixel: Configurações → Bateria → Carregamento adaptável",
   "m44.battery_tip_ok": "Entendi",
+  "item.more_gestures": "Mais gestos",
+  "item.double_tap": "Toque duplo",
+  "item.hold": "Segurar",
+  "item.choose": "Escolher…",
+  "item.hold_confirm_disabled": "Desative a confirmação para adicionar segurar",
 };

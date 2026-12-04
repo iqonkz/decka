@@ -1631,4 +1631,9 @@ export const de: Dictionary = {
   "m44.battery_tip_why": "Ein Telefon als Tischpanel hängt monatelang am Kabel. Eine Ladebegrenzung auf 80–85 % schützt den Akku vor Verschleiß.",
   "m44.battery_tip_brands": "• Samsung: Einstellungen → Akku → Akkuschutz\n• Xiaomi: Einstellungen → Akku → Akkuschutz\n• Google Pixel: Einstellungen → Akku → Adaptives Laden",
   "m44.battery_tip_ok": "Verstanden",
+  "item.more_gestures": "Weitere Gesten",
+  "item.double_tap": "Doppeltippen",
+  "item.hold": "Gedrückt halten",
+  "item.choose": "Auswählen…",
+  "item.hold_confirm_disabled": "Bestätigung deaktivieren, um Halten hinzuzufügen",
 };

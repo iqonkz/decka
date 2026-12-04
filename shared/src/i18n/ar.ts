@@ -1675,4 +1675,9 @@ export const ar: Dictionary = {
   "m44.battery_tip_why": "الهاتف المستخدم كلوحة مكتبية يظل متصلاً بالشاحن لأشهر. تحديد الشحن عند 80–85% يحمي البطارية من التلف.",
   "m44.battery_tip_brands": "• Samsung: الإعدادات ← البطارية ← حماية البطارية\n• Xiaomi: الإعدادات ← البطارية ← حماية البطارية\n• Google Pixel: الإعدادات ← البطارية ← الشحن التكيفي",
   "m44.battery_tip_ok": "حسناً",
+  "item.more_gestures": "إيماءات إضافية",
+  "item.double_tap": "نقر مزدوج",
+  "item.hold": "ضغط مطوّل",
+  "item.choose": "اختيار…",
+  "item.hold_confirm_disabled": "أوقف التأكيد لإضافة الضغط المطوّل",
 };
