@@ -4,6 +4,8 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.78.0 — 2026-12-04
+
 ### Added
 - **Assistant widget** for the phone panel: the face with what Decka hears and answers, in four sizes (2×3, 2×4, 3×2, 4×2), one per page. Tap it to talk; it asks "Yes / No" right on the widget when Decka needs a confirmation.
 - **"Voice assistant" switch** in the panel settings: turned off, the phone has no voice button, no face on the screensaver and no assistant widget, and it cannot start a recording. The PC keeps its island and wake word.
