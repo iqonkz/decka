@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
-import type { AgentStatus, IpcCommands, TrainEvent, VoiceStatus } from "@decka/shared";
+import type { AgentStatus, FaceInfo, IpcCommands, TrainEvent, VoiceStatus } from "@decka/shared";
 
 export { listen };
 
@@ -17,6 +17,11 @@ export async function onVoiceStatus(fn: (status: VoiceStatus) => void): Promise<
 /** Subscribes to `voice-train` (PROTOCOL.md §IPC M47); returns the unsubscribe function. */
 export async function onVoiceTrain(fn: (data: TrainEvent) => void): Promise<() => void> {
   return listen<TrainEvent>("voice-train", (event) => fn(event.payload));
+}
+
+/** Subscribes to `face` (M48 / T48.4); returns the unsubscribe function. */
+export async function onFace(fn: (face: FaceInfo) => void): Promise<() => void> {
+  return listen<FaceInfo>("face", (event) => fn(event.payload));
 }
 
 export interface VoicePillEvent {

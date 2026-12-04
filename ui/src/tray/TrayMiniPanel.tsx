@@ -1,6 +1,8 @@
 import { t } from "@decka/shared";
 import { Mic, MicOff, Music, Pause, Play, Settings, SkipBack, SkipForward, Video } from "lucide-react";
 import Icon from "../Icon";
+import RingFace from "../ring/RingFace";
+import { formatWorkCaption, type RingState } from "../ring/ringModel";
 import "./tray.css";
 
 export interface TrayMiniAction {
@@ -36,6 +38,11 @@ export interface TrayMiniPanelProps {
   onFavorite?: (actionId: string) => void;
   onJoinEvent?: (actionId: string) => void;
   onOpenSettings?: () => void;
+  /** T48.5 / T48.4: optional live Ring face state, progress, level, and caption. */
+  faceState?: RingState;
+  faceProgress?: number;
+  faceLevel?: number;
+  faceCaption?: string | null;
   /** What went wrong with the last button, in words. */
   error?: string;
 }
@@ -59,13 +66,37 @@ export default function TrayMiniPanel({
   onFavorite,
   onJoinEvent,
   onOpenSettings,
+  faceState,
+  faceProgress,
+  faceLevel,
+  faceCaption,
   error,
 }: TrayMiniPanelProps) {
   const pct = Math.min(100, Math.max(0, Math.round(volume)));
   const shownFavs = favorites.slice(0, 6);
+  const effectiveFaceState: RingState = faceState ?? (micMuted ? "muted" : "idle");
+  const faceText =
+    faceCaption ??
+    (effectiveFaceState === "idle"
+      ? t("ring.idle_hint")
+      : effectiveFaceState === "work"
+        ? formatWorkCaption(t("ring.state.work"), faceProgress)
+        : t(`ring.state.${effectiveFaceState}`));
 
   return (
     <div className="tray-mini" data-tray-theme={theme}>
+      {/* Voice Ring Pill (44 px) */}
+      <div className="tray-card tray-ring-pill">
+        <RingFace
+          state={effectiveFaceState}
+          variant="mini"
+          size={44}
+          progress={faceProgress}
+          level={faceLevel}
+        />
+        <span className="tray-ring-text">{faceText}</span>
+      </div>
+
       {/* Player */}
       <div className="tray-card tray-player">
         {track?.art ? (

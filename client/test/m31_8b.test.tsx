@@ -62,7 +62,7 @@ describe("T31.8b phone surrounding screens", () => {
     expect(html).toContain("Three");
   });
 
-  test("Screensaver renders tabular clock, date, and active track", () => {
+  test("Screensaver renders full-screen sleep RingFace and active track", () => {
     setState({
       conn: "online",
       state: {
@@ -89,8 +89,8 @@ describe("T31.8b phone surrounding screens", () => {
       } as never,
     });
     const html = renderToStaticMarkup(<Screensaver />);
-    expect(html).toContain("saver-time");
-    expect(html).toContain("saver-date");
+    expect(html).toContain('data-ring-state="sleep"');
+    expect(html).toContain('data-ring-variant="phone"');
     expect(html).toContain("M83 — Midnight City");
   });
 });

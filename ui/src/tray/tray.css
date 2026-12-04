@@ -2,11 +2,11 @@
   width: 320px;
   height: 420px;
   box-sizing: border-box;
-  padding: 12px;
+  padding: 10px 12px;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   background: #14151a;
   color: #f4f4f6;
@@ -35,8 +35,27 @@
   background: var(--tray-card);
   border: 1px solid var(--tray-border);
   border-radius: 12px;
-  padding: 10px;
+  padding: 7px 10px;
   box-sizing: border-box;
+}
+
+.tray-ring-pill {
+  border-radius: 999px;
+  padding: 3px 12px 3px 3px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.tray-ring-text {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .tray-player {
@@ -179,9 +198,10 @@
 .tray-favs-card {
   flex: 1;
   min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 
 .tray-sec-title {
@@ -194,10 +214,11 @@
 
 .tray-favs-grid {
   flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
 }
 
 .tray-fav-btn {
@@ -205,14 +226,15 @@
   border: 1px solid var(--tray-border);
   background: var(--tray-hover);
   color: inherit;
-  padding: 6px 4px;
+  padding: 3px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   cursor: pointer;
   min-width: 0;
+  min-height: 0;
 }
 
 .tray-fav-btn.active {
@@ -281,7 +303,7 @@
 }
 
 .tray-footer-btn {
-  height: 36px;
+  height: 34px;
   border-radius: 10px;
   border: 1px solid var(--tray-border);
   background: var(--tray-card);

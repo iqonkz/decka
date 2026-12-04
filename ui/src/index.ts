@@ -65,6 +65,7 @@ export { createLevels, type Levels, type LevelSource } from "./island/levels";
 export { default as Island, chipIconKind, expandedStatusText, hasVoiceContent, type IslandProps, type IslandRecordingState, type IslandMemoryProcess } from "./island/Island";
 export {
   orbStateFromIsland,
+  ringStateFromIsland,
   type OrbState,
   type IslandMode,
   type IslandVoicePhase,

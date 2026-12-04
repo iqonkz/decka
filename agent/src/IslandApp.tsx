@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { t, tVoice, type IslandEvent, type LanguageSetting } from "@decka/shared";
+import { t, tVoice, type FaceInfo, type IslandEvent, type LanguageSetting } from "@decka/shared";
 import { createLevels, DictationOrb, GuidePanel, Island, useApplyLanguage, type GuideStepEvent, type Levels } from "@decka/ui";
 import { applyAccent } from "./accent";
-import { call, listen } from "./ipc";
+import { call, listen, onFace } from "./ipc";
 
 const HIDDEN: IslandEvent = { mode: "hidden" };
 
@@ -48,6 +48,8 @@ export default function IslandApp() {
   const host = useRef<HTMLDivElement>(null);
   // T27.5: the guide in progress (goal, step, text); its buttons name the control, the PC decides what it means.
   const [guide, setGuide] = useState<GuideStepEvent | null>(null);
+  // M48 (T48.4): authoritative face state for island & dictation orb (`face_get` + `face` event).
+  const [face, setFace] = useState<FaceInfo | null>(null);
   useApplyLanguage(language, navigator.language);
   // T32.F: the levels come 20 times a second and move the meter and the orb without a new state.
   const [levels] = useState(createLevels);
@@ -85,11 +87,25 @@ export default function IslandApp() {
       if (live) offGuide = fn;
       else fn();
     });
+    call("face_get").then(
+      (f) => {
+        if (live) setFace(f);
+      },
+      () => {},
+    );
+    let offFace: (() => void) | undefined;
+    void onFace((f) => {
+      if (live) setFace(f);
+    }).then((fn) => {
+      if (live) offFace = fn;
+      else fn();
+    });
     return () => {
       live = false;
       off?.();
       offGuide?.();
       offLevel?.();
+      offFace?.();
       media.removeEventListener("change", onTheme);
     };
   }, []);
@@ -146,6 +162,7 @@ export default function IslandApp() {
           {event.recording?.active && <span className="island-rec-dot" aria-label={t("m30.rec_label")} role="img" />}
           <DictationOrb
             theme={theme}
+            face={face}
             state={orb.phase === "listening" ? "listening" : orb.phase === "thinking" ? "thinking" : "idle"}
             level={orb.level}
             error={orb.phase === "error" ? (tVoice(orb.key ?? undefined, undefined, orb.text ?? undefined) ?? orb.text) : null}
@@ -154,6 +171,7 @@ export default function IslandApp() {
       )}
       <Island
         event={shown}
+        face={face}
         levels={levels}
         theme={theme}
         barHeight={event.barHeight}

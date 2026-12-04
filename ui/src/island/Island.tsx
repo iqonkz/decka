@@ -22,11 +22,11 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { LANGUAGE_NAMES, LANGUAGES, locale, t, type Language } from "@decka/shared";
+import { LANGUAGE_NAMES, LANGUAGES, locale, t, type FaceInfo, type Language } from "@decka/shared";
 import { formatTime } from "../widgets/mediaPos";
-import { compactVoiceText, orbStateFromIsland, songView, type IslandContextChip, type IslandEvent, type IslandMediaKind, type IslandVoicePhase } from "./islandTypes";
+import { compactVoiceText, ringStateFromIsland, songView, type IslandContextChip, type IslandEvent, type IslandMediaKind, type IslandVoicePhase } from "./islandTypes";
 import { compactWidth, currentWraps } from "./compactWidth";
-import ParticlesOrb from "./ParticlesOrb";
+import RingFace from "../ring/RingFace";
 import { meterScale, type LevelSource } from "./levels";
 import Icon from "../Icon";
 import "./island.css";
@@ -81,6 +81,8 @@ export interface IslandProps {
   onStopRecording?: () => void;
   /** T32.F: the live levels; without them the island shows the `level` and `musicLevel` of the event. */
   levels?: LevelSource;
+  /** M48 (T48.4): real face state from `face_get` / `face` event (`PROTOCOL.md §M48`). */
+  face?: FaceInfo | null;
 }
 
 /** T32.F: the meter of the bar: no canvas, only a `transform` that follows the level. */
@@ -360,6 +362,7 @@ export default function Island({
   onCloseProcess,
   onStopRecording,
   levels,
+  face = null,
 }: IslandProps) {
   const { mode, lyrics, voice } = event;
   const externalLyricsMode = lyricsModeProp ?? event.lyricsMode;
@@ -551,7 +554,24 @@ export default function Island({
   // The orb of a dictation is drawn by `DictationOrb`, not by the island.
   if (mode === "hidden" || mode === "orb") return null;
 
-  const { orbState, isError } = orbStateFromIsland(event);
+  const derived = ringStateFromIsland(event);
+  const ringState = face ? face.state : derived.ringState;
+  const ringProgress = face ? face.progress : derived.progress;
+  const isError = face ? face.state === "error" : derived.isError;
+  const isMusic = derived.isMusic;
+  const ringLevel = face
+    ? face.state === "listen" || face.state === "speak"
+      ? (face.level ?? (isMusic ? (event.musicLevel ?? 0) : (voice?.level ?? 0)))
+      : 0
+    : isMusic
+      ? (event.musicLevel ?? 0)
+      : (voice?.level ?? 0);
+  const ringLevelSource =
+    face && face.state !== "listen" && face.state !== "speak"
+      ? undefined
+      : levels
+        ? () => (face ? Math.max(face.level ?? 0, levels.get().voice) : isMusic ? levels.get().music : levels.get().voice)
+        : undefined;
   const voiceActive = Boolean(voice?.active);
 
   if (mode === "tab") {
@@ -641,16 +661,14 @@ export default function Island({
                 <div className="island-player-media">
                   {voiceActive ? (
                     <div className={`island-player-orb${isError ? " is-error" : ""}`}>
-                      <ParticlesOrb
-                        state={orbState}
-                        size={40}
-                        colorFrom={colorFrom}
-                        colorTo={colorTo}
-                        level={voice?.level}
-                        levelSource={levels && (() => levels.get().voice)}
-                        particleCount={160}
+                      <RingFace
+                        state={ringState}
+                        variant="mini"
+                        size={44}
+                        progress={ringProgress}
+                        level={ringLevel}
+                        levelSource={ringLevelSource}
                         maxFps={COMPACT_ORB_FPS}
-                        amplitude={0.8}
                         staticFrame={false}
                       />
                     </div>
@@ -716,16 +734,15 @@ export default function Island({
           ) : (
             <div className="island-compact-left">
               <div className={`island-orb-wrap compact${isError ? " is-error" : ""}`}>
-                <ParticlesOrb
-                  state={orbState}
-                  size={32}
-                  colorFrom={colorFrom}
-                  colorTo={colorTo}
-                  level={voice?.level}
-                  levelSource={levels && (() => levels.get().voice)}
+                <RingFace
+                  state={ringState}
+                  variant="mini"
+                  size={44}
+                  progress={ringProgress}
+                  level={ringLevel}
+                  levelSource={ringLevelSource}
                   maxFps={COMPACT_ORB_FPS}
-                  amplitude={1}
-                  staticFrame={!voiceActive}
+                  staticFrame={face ? face.state === "muted" : !voiceActive && !isMusic}
                 />
               </div>
             </div>
@@ -883,13 +900,13 @@ export default function Island({
             className={`island-orb-wrap expanded${isError ? " is-error" : ""}`}
             style={previewOrbWrapStyle}
           >
-            <ParticlesOrb
-              state={orbState}
+            <RingFace
+              state={ringState}
+              variant="mini"
               size={orbCanvasSize}
-              colorFrom={colorFrom}
-              colorTo={colorTo}
-              level={voice?.level}
-              levelSource={levels && (() => levels.get().voice)}
+              progress={ringProgress}
+              level={ringLevel}
+              levelSource={ringLevelSource}
               maxFps={ORB_FPS}
             />
           </div>
