@@ -57,6 +57,7 @@ pub mod target;
 pub mod appnames;
 pub mod timephrase;
 pub mod tools;
+pub mod training;
 pub mod transcript;
 pub mod uia;
 pub mod uia_events;

@@ -238,12 +238,14 @@ pub fn downmix(interleaved: &[i16], channels: u16) -> Vec<i16> {
 }
 
 /// How one recording is listened to.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Listen {
     /// T43.2: the continuation of a conversation: speech is waited for this long.
     pub wait_ms: Option<u32>,
     /// T43.3: the start signal sounds as the recording begins and is taken out of it.
     pub after_signal: bool,
+    /// M47 (T47.2): the room noise and the end of a phrase of the voice profile.
+    pub tuning: Option<super::endpoint::Tuning>,
 }
 
 /// The device-rate samples -> 16 kHz chunks of 100 ms with the silence decision.
@@ -278,6 +280,7 @@ impl Capture {
         if let Some(wait) = listen.wait_ms {
             capture.endpointer = Endpointer::waiting(wait);
         }
+        capture.endpointer = std::mem::take(&mut capture.endpointer).tuned(listen.tuning);
         capture.signal = listen.after_signal.then(|| super::startsound::Cleaner::new(16_000));
         capture
     }

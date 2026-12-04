@@ -39,6 +39,10 @@ pub fn run() {
     if let Some(worker) = decka_core::voice::wake_engine::WorkerArgs::parse(&args) {
         std::process::exit(decka_core::voice::wake_engine::run_worker(&worker));
     }
+    // M47 (T47.2): and the one that tries the thresholds of the wake word on the recordings of a voice training.
+    if let Some(score) = decka_core::voice::wake_engine::ScoreArgs::parse(&args) {
+        std::process::exit(decka_core::voice::wake_engine::run_score(&score));
+    }
     // T33.1: the same executable is the process of the neural voice.
     if let Some(voice) = decka_core::voice::piper_engine::VoiceFiles::parse(&args) {
         std::process::exit(decka_core::voice::piper_engine::run_worker(&voice));
@@ -64,6 +68,12 @@ pub fn run() {
             // Closing the window destroys it (its WebView2 processes go with it); the app lives in the tray until "Quit".
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
+                // M47 (T47.2): closing the settings window cancels a voice training.
+                if window.label() == "settings" {
+                    if let Some(host) = window.app_handle().try_state::<decka_core::voice::host::Host>() {
+                        host.train_cancel_any();
+                    }
+                }
                 let _ = window.destroy();
             }
         })
@@ -159,6 +169,11 @@ pub fn run() {
             commands::voice_remove,
             commands::voice_redownload,
             commands::voice_self_check,
+            commands::voice_train_status,
+            commands::voice_train_start,
+            commands::voice_train_record,
+            commands::voice_train_finish,
+            commands::voice_train_cancel,
             commands::preview_problem_report,
             commands::save_problem_report,
             commands::backup_export,

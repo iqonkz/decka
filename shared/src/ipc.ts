@@ -244,7 +244,21 @@ export interface TrayState {
   icons: Record<string, string> | null;
 }
 
+/** M47 (T47.2): "Teach Decka your voice" (PROTOCOL "IPC M47"). Event Rust -> window: `voice-train` (TrainEvent). */
+export interface TrainPhrase { id: number; text: string; kind: "command" | "wake" | "casual" }
+export interface TrainEvent {
+  session: string;
+  id?: number;
+  state: "listening" | "done" | "empty" | "working";
+  level?: number;           // 0..1, only with "listening"
+}
+
 export interface IpcCommands {
+  voice_train_status(): { trained: boolean; at: number | null; keptRecordings: number };
+  voice_train_start(): { session: string; phrases: TrainPhrase[] };   // an error string when voice control is not installed
+  voice_train_record(args: { session: string; id: number }): void;   // one phrase until the end of speech, at most 8 s
+  voice_train_finish(args: { session: string; keepRecordings: boolean }): { before: number; after: number; of: number };
+  voice_train_cancel(args: { session: string }): void;               // the recordings are removed at once
   wake_get(): WakeStatus;
   wake_set(args: { enabled: boolean; sensitivity: WakeSensitivity }): WakeStatus; // the first time on downloads the files
   wake_test(args: { on: boolean }): WakeStatus;                // 15 s: a detection is only counted

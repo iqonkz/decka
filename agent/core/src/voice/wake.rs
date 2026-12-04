@@ -96,8 +96,21 @@ const ENOUGH_SPELLINGS: [(&str, f32, f32); 2] = [("▁х ва ти т", 2.0, 0.1
 /// The keywords in the form of the spotter: the pieces of the model (its SentencePiece vocabulary), then the score, the
 /// threshold and the name. The word is "Decka" alone: nothing in the interface asks for a greeting before it (T34.5).
 pub fn keywords(s: Sensitivity) -> String {
+    keywords_tuned(s, None)
+}
+
+/// M47 (T47.2): `keywords` with the threshold the training of the voice found for the first spelling of "Decka"; the
+/// other spellings keep their distance to it (a riskier spelling stays stricter).
+pub fn keywords_tuned(s: Sensitivity, threshold: Option<f32>) -> String {
     let lines = |words: &[(&str, f32, f32)], name: &str| -> String { words.iter().enumerate().map(|(i, (pieces, score, threshold))| format!("{pieces} :{score:.2} #{threshold:.2} @{name}{i}\n")).collect() };
-    lines(s.spellings(), "decka") + &lines(&STOP_SPELLINGS, "stop") + &lines(&ENOUGH_SPELLINGS, "enough")
+    let spellings: Vec<(&str, f32, f32)> = match threshold {
+        Some(t) => {
+            let first = s.spellings()[0].2;
+            s.spellings().iter().map(|(p, score, own)| (*p, *score, (t * own / first).clamp(0.04, 0.6))).collect()
+        }
+        None => s.spellings().to_vec(),
+    };
+    lines(&spellings, "decka") + &lines(&STOP_SPELLINGS, "stop") + &lines(&ENOUGH_SPELLINGS, "enough")
 }
 
 /// Which word the model heard.
@@ -433,6 +446,16 @@ mod tests {
         assert_eq!((Keyword::of("decka3"), Keyword::of("stop5")), (Keyword::Decka, Keyword::Stop));
         assert_eq!(Sensitivity::parse("high"), Some(high));
         assert_eq!(Sensitivity::parse("max"), None);
+    }
+
+    #[test]
+    fn the_trained_threshold_moves_every_spelling_of_the_name_and_leaves_stop_alone() {
+        let lines: Vec<String> = keywords_tuned(Sensitivity::Medium, Some(0.20)).lines().map(str::to_string).collect();
+        assert_eq!(lines[0], "▁де к ка :3.00 #0.20 @decka0");
+        assert_eq!(lines[1], "▁д э ка :2.00 #0.30 @decka1");
+        assert_eq!(lines[3], "▁де ка :2.00 #0.60 @decka3", "the riskiest spelling stays the strictest, within the cap");
+        assert_eq!(lines[4], "▁сто п :2.00 #0.15 @stop0");
+        assert_eq!(keywords_tuned(Sensitivity::High, None), keywords(Sensitivity::High));
     }
 
     #[test]
