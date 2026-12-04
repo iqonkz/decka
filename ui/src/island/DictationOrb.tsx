@@ -1,4 +1,4 @@
-import { t } from "@decka/shared";
+import { t, type FaceInfo } from "@decka/shared";
 import type { OrbState } from "./islandTypes";
 import RingFace from "../ring/RingFace";
 import type { RingState } from "../ring/ringModel";
@@ -22,6 +22,8 @@ function toRingState(state: OrbState, hasError: boolean): RingState {
 export interface DictationOrbProps {
   state?: OrbState;
   level?: number;
+  /** M48 (T48.4): live `face` state from PC (`face` event / `face_get`). */
+  face?: FaceInfo | null;
   colorFrom?: string;
   colorTo?: string;
   theme?: "light" | "dark";
@@ -38,6 +40,7 @@ export interface DictationOrbProps {
 export default function DictationOrb({
   state = "listening",
   level = 0.5,
+  face = null,
   colorFrom: _colorFrom = "#22d3ee",
   colorTo: _colorTo = "#d946ef",
   theme = "dark",
@@ -46,6 +49,8 @@ export default function DictationOrb({
   error,
 }: DictationOrbProps) {
   const posStyle = x !== undefined && y !== undefined ? { left: x + 8, top: y + 8 } : undefined;
+  const ringState = error ? "error" : (face?.state ?? toRingState(state, false));
+  const ringLevel = face ? (face.state === "listen" || face.state === "speak" ? (face.level ?? level) : 0) : level;
   return (
     <div className="island-host" data-island-theme={theme}>
       <div
@@ -54,14 +59,15 @@ export default function DictationOrb({
         role="status"
         aria-label={t("orb.aria")}
       >
-        <div className={`island-orb-wrap dictation${error ? " is-error" : ""}`}>
+        <div className={`island-orb-wrap dictation${error || ringState === "error" ? " is-error" : ""}`}>
           <RingFace
-            state={toRingState(state, Boolean(error))}
+            state={ringState}
             variant="mini"
             size={24}
             maxFps={24}
-            level={level}
-            staticFrame={Boolean(error)}
+            progress={face?.progress ?? 0}
+            level={ringLevel}
+            staticFrame={Boolean(error) || ringState === "muted"}
           />
         </div>
         {error && (

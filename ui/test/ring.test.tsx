@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import { setLanguage, t } from "@decka/shared";
 import {
+  DictationOrb,
+  Island,
   RING_CONFIG,
   RING_STATES,
   RING_STATE_KEYS,
@@ -109,11 +111,25 @@ describe("T48.5 RingFace component and island/tray integration", () => {
     expect(miniHtml).toContain("ring-face is-mini");
 
     const trayPanelHtml = renderToString(
-      <TrayMiniPanel theme="dark" micMuted={false} favorites={[]} nextEvent={null} />,
+      <TrayMiniPanel theme="dark" micMuted={false} faceState="ask" favorites={[]} nextEvent={null} />,
     );
     expect(trayPanelHtml).toContain("tray-ring-pill");
-    expect(trayPanelHtml).toContain("Декка");
+    expect(trayPanelHtml).toContain('data-ring-state="ask"');
+    expect(trayPanelHtml).toContain("Переспрашиваю");
     expect(trayPanelHtml).not.toContain("Палира");
+
+    const islandFaceHtml = renderToString(
+      <Island
+        event={{ mode: "compact" }}
+        face={{ state: "work", progress: 0.42 }}
+      />,
+    );
+    expect(islandFaceHtml).toContain('data-ring-state="work"');
+
+    const orbFaceHtml = renderToString(
+      <DictationOrb face={{ state: "speak", level: 0.7 }} />,
+    );
+    expect(orbFaceHtml).toContain('data-ring-state="speak"');
     setLanguage("en");
   });
 });

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { t, type LanguageSetting, type TrayState } from "@decka/shared";
+import { t, type FaceInfo, type LanguageSetting, type TrayState } from "@decka/shared";
 import { DeckEnvContext, EMPTY_DATA, TrayMiniPanel, useApplyLanguage } from "@decka/ui";
 import { applyAccent } from "./accent";
-import { call } from "./ipc";
+import { call, onFace } from "./ipc";
 
 const LOOK_EVERY_MS = 1000;
 /** A key that asks "sure?" waits this long for the second press. */
@@ -27,6 +27,7 @@ export function panelData(state: TrayState | null, armed: string | null) {
  */
 export default function TrayApp() {
   const [state, setState] = useState<TrayState | null>(null);
+  const [face, setFace] = useState<FaceInfo | null>(null);
   const [language, setLanguage] = useState<LanguageSetting | undefined>(undefined);
   const [theme, setTheme] = useState<"light" | "dark">(window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
   const [armed, setArmed] = useState<string | null>(null);
@@ -38,6 +39,7 @@ export default function TrayApp() {
     // A hidden panel waits for its end: it reads nothing.
     if (document.visibilityState === "hidden") return;
     call("tray_state").then(setState, failed);
+    call("face_get").then(setFace, failed);
   }, [failed]);
 
   useEffect(() => {
@@ -54,9 +56,22 @@ export default function TrayApp() {
     const onTheme = () => setTheme(media.matches ? "light" : "dark");
     media.addEventListener("change", onTheme);
     look();
+    let live = true;
+    let offFace: (() => void) | undefined;
+    void onFace((next) => {
+      if (live) setFace(next);
+    }).then(
+      (fn) => {
+        if (live) offFace = fn;
+        else fn();
+      },
+      failed,
+    );
     const id = window.setInterval(look, LOOK_EVERY_MS);
     document.addEventListener("visibilitychange", look);
     return () => {
+      live = false;
+      offFace?.();
       media.removeEventListener("change", onTheme);
       document.removeEventListener("visibilitychange", look);
       window.clearInterval(id);
@@ -87,6 +102,9 @@ export default function TrayApp() {
       <TrayMiniPanel
         theme={theme}
         {...panelData(state, armed)}
+        faceState={face?.state}
+        faceProgress={face?.progress}
+        faceLevel={face?.level}
         error={error ?? undefined}
         onMedia={(kind) => run(call("media_control", { kind }))}
         onVolumeChange={(percent) => {

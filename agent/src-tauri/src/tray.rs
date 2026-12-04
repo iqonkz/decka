@@ -5,6 +5,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use decka_core::tray_text::{agent_language, tray_text, update_available_text, TrayKey};
+use decka_core::voice::face::FaceState;
 use decka_core::voice::host::Host;
 use decka_core::Agent;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
@@ -23,6 +24,10 @@ struct TrayItems {
     update_version: Mutex<Option<String>>,
     /// T32.1: the icon carries the dot of the microphone now.
     wake_dot: Mutex<bool>,
+    /// M48: latest face state reported by `Host::on_face`.
+    face_state: Mutex<FaceState>,
+    /// M48: last 24 px tray ring frame pushed to the OS tray icon.
+    ring_state: Mutex<TrayRingState>,
 }
 
 /// T31.5: when the settings window was asked for, until the new window reports its first frame.
@@ -202,7 +207,6 @@ pub fn show_update(app: &AppHandle, version: Option<&str>) {
 
 /// T48.5: static 24 px tray icon frames generated from `@decka/ui` `RingFace` ("Кольцо").
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[allow(dead_code)]
 pub enum TrayRingState {
     Idle,
     Listen,
@@ -222,28 +226,61 @@ pub fn ring_icon(state: TrayRingState) -> tauri::image::Image<'static> {
     tauri::image::Image::new(rgba, 24, 24)
 }
 
-/// Switches the tray icon to one of the 5 static 24 px "Кольцо" frames (`Idle`, `Listen`, `Think`, `Error`, `Muted`).
-#[allow(dead_code)]
-pub fn show_ring(app: &AppHandle, state: TrayRingState) {
-    let Some(tray) = app.tray_by_id("main") else { return };
-    if let Err(e) = tray.set_icon(Some(ring_icon(state))) {
-        tracing::warn!("tray ring icon: {e}");
+/// Maps the 10-state `FaceState` + wake-word activity into one of the 5 static 24 px tray frames.
+pub fn tray_ring_for_face(face: FaceState, wake_on: bool) -> TrayRingState {
+    match face {
+        FaceState::Muted => TrayRingState::Muted,
+        FaceState::Error => TrayRingState::Error,
+        FaceState::Think | FaceState::Work | FaceState::Ask => TrayRingState::Think,
+        FaceState::Listen | FaceState::Speak | FaceState::Happy => TrayRingState::Listen,
+        FaceState::Idle | FaceState::Sleep => {
+            if wake_on {
+                TrayRingState::Listen
+            } else {
+                TrayRingState::Idle
+            }
+        }
     }
 }
 
-/// T32.1 / T48.5: while the wake word is on, the tray icon shows the active `Listen` ring frame.
-pub fn show_wake(app: &AppHandle, on: bool) {
+fn sync_ring_icon(app: &AppHandle) {
     let (Some(items), Some(tray)) = (app.try_state::<TrayItems>(), app.tray_by_id("main")) else { return };
-    let mut shown = items.wake_dot.lock().unwrap();
-    if *shown == on {
+    let face = *items.face_state.lock().unwrap();
+    let wake_on = *items.wake_dot.lock().unwrap();
+    let next = tray_ring_for_face(face, wake_on);
+    let mut current = items.ring_state.lock().unwrap();
+    if *current == next {
         return;
     }
-    let image = ring_icon(if on { TrayRingState::Listen } else { TrayRingState::Idle });
-    let tooltip = if on { tray_text(current_language(app), TrayKey::WakeListening) } else { "Decka" };
-    match tray.set_icon(Some(image)).and_then(|()| tray.set_tooltip(Some(tooltip))) {
-        Ok(()) => *shown = on,
-        Err(e) => tracing::warn!("tray icon of the wake word: {e}"),
+    match tray.set_icon(Some(ring_icon(next))) {
+        Ok(()) => *current = next,
+        Err(e) => tracing::warn!("tray ring icon: {e}"),
     }
+}
+
+/// Switches the tray icon to follow the system-wide M48 `face` event.
+pub fn show_face(app: &AppHandle, face: FaceState) {
+    let Some(items) = app.try_state::<TrayItems>() else { return };
+    *items.face_state.lock().unwrap() = face;
+    sync_ring_icon(app);
+}
+
+/// T32.1 / T48.5: while the wake word is on, the tray icon shows the active `Listen` ring frame when idle.
+pub fn show_wake(app: &AppHandle, on: bool) {
+    let (Some(items), Some(tray)) = (app.try_state::<TrayItems>(), app.tray_by_id("main")) else { return };
+    let changed = {
+        let mut shown = items.wake_dot.lock().unwrap();
+        let diff = *shown != on;
+        *shown = on;
+        diff
+    };
+    if changed {
+        let tooltip = if on { tray_text(current_language(app), TrayKey::WakeListening) } else { "Decka" };
+        if let Err(e) = tray.set_tooltip(Some(tooltip)) {
+            tracing::warn!("tray tooltip of the wake word: {e}");
+        }
+    }
+    sync_ring_icon(app);
 }
 
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
@@ -255,7 +292,17 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     let quit_item = MenuItem::with_id(app, "quit", tray_text(lang, TrayKey::Quit), true, None::<&str>)?;
     let update = MenuItem::with_id(app, "update", update_available_text(lang, ""), true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &pair, &separator, &quit_item])?;
-    app.manage(TrayItems { menu: menu.clone(), open, pair, quit: quit_item, update, update_version: Mutex::new(None), wake_dot: Mutex::new(false) });
+    app.manage(TrayItems {
+        menu: menu.clone(),
+        open,
+        pair,
+        quit: quit_item,
+        update,
+        update_version: Mutex::new(None),
+        wake_dot: Mutex::new(false),
+        face_state: Mutex::new(FaceState::Idle),
+        ring_state: Mutex::new(TrayRingState::Idle),
+    });
 
     let builder = TrayIconBuilder::with_id("main")
         .tooltip("Decka")
@@ -315,5 +362,21 @@ mod tests {
             assert_eq!(icon.rgba().len(), 24 * 24 * 4);
             assert!(icon.rgba().iter().any(|&b| b > 0));
         }
+    }
+
+    #[test]
+    fn tray_ring_maps_all_10_face_states() {
+        assert_eq!(tray_ring_for_face(FaceState::Idle, false), TrayRingState::Idle);
+        assert_eq!(tray_ring_for_face(FaceState::Sleep, false), TrayRingState::Idle);
+        assert_eq!(tray_ring_for_face(FaceState::Idle, true), TrayRingState::Listen);
+        assert_eq!(tray_ring_for_face(FaceState::Sleep, true), TrayRingState::Listen);
+        assert_eq!(tray_ring_for_face(FaceState::Listen, false), TrayRingState::Listen);
+        assert_eq!(tray_ring_for_face(FaceState::Speak, false), TrayRingState::Listen);
+        assert_eq!(tray_ring_for_face(FaceState::Happy, false), TrayRingState::Listen);
+        assert_eq!(tray_ring_for_face(FaceState::Think, false), TrayRingState::Think);
+        assert_eq!(tray_ring_for_face(FaceState::Work, false), TrayRingState::Think);
+        assert_eq!(tray_ring_for_face(FaceState::Ask, false), TrayRingState::Think);
+        assert_eq!(tray_ring_for_face(FaceState::Error, false), TrayRingState::Error);
+        assert_eq!(tray_ring_for_face(FaceState::Muted, true), TrayRingState::Muted);
     }
 }

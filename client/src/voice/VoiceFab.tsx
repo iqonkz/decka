@@ -29,6 +29,7 @@ import { useAppState } from "../store/store";
 
 export default function VoiceFab() {
   const voiceState = useVoiceState();
+  const face = useAppState((s) => s.state?.face ?? null);
   const theme = useAppState((s) => s.state?.layout?.display?.theme ?? "amoled");
   const isReady = useAppState(() => voiceReady());
   const [enabled, setEnabled] = useState(() => loadVoiceButtonEnabled());
@@ -241,7 +242,7 @@ export default function VoiceFab() {
   // it must be seen.
   if (!isReady || !enabled) {
     return showScreen ? (
-      <VoiceScreen voice={activeVoice} recording={recording} level={level} onStop={stopVoice} onClose={closeScreen} />
+      <VoiceScreen voice={activeVoice} face={face} recording={recording} level={level} onStop={stopVoice} onClose={closeScreen} onTapFace={tap} />
     ) : null;
   }
 
@@ -251,7 +252,7 @@ export default function VoiceFab() {
   return (
     <>
       {showScreen && (
-        <VoiceScreen voice={activeVoice} recording={recording} level={level} onStop={stopVoice} onClose={closeScreen} />
+        <VoiceScreen voice={activeVoice} face={face} recording={recording} level={level} onStop={stopVoice} onClose={closeScreen} onTapFace={tap} />
       )}
       <div
         ref={setFabEl}
