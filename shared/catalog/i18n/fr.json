@@ -226,6 +226,10 @@
       "label": "Touches app",
       "name": "Touches du programme au premier plan"
     },
+    "widget.assistant": {
+      "label": "Assistant",
+      "name": "Assistant"
+    },
     "widget.ai.claude": {
       "label": "Claude",
       "name": "Limites de Claude Code (2x1)"

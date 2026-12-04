@@ -147,7 +147,11 @@ export function addButtonAt(layout: LayoutFile, actions: ActionsFile, pageIndex:
 
   switch (choice.type) {
     case "widget":
-      item = withMediaDefaults(makeItem(choice.kind, cell.x, cell.y), Object.keys(actions.actions));
+      if (choice.kind === "assistant") {
+        if (page.popup === true) return { ok: false, error: t("assistant.no_popup") };
+        if (page.items.some((i) => i.kind === "assistant")) return { ok: false, error: t("assistant.one_per_page") };
+      }
+      item = withMediaDefaults(makeItem(choice.kind, cell.x, cell.y, undefined, layout.display.orientation), Object.keys(actions.actions));
       break;
     case "app":
       action = actionFromApp(choice.app);

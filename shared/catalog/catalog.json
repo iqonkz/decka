@@ -109,7 +109,8 @@
         "widget.ai",
         "widget.ai.claude",
         "widget.ai.codex",
-        "widget.context"
+        "widget.context",
+        "widget.assistant"
       ]
     },
     {
@@ -1129,6 +1130,23 @@
       "icon": "lucide:monitor",
       "widget": {
         "kind": "context",
+        "w": 3,
+        "h": 2
+      }
+    },
+    {
+      "id": "widget.assistant",
+      "label": {
+        "en": "Assistant",
+        "ru": "Помощник"
+      },
+      "name": {
+        "en": "Assistant",
+        "ru": "Помощник"
+      },
+      "icon": "lucide:mic",
+      "widget": {
+        "kind": "assistant",
         "w": 3,
         "h": 2
       }

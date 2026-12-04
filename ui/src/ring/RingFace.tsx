@@ -22,7 +22,7 @@ export interface RingFaceProps {
   variant?: RingVariant;
   /** Element background theme (`DESIGN.md §9 «Светлый фон»`); defaults to `"dark"`. */
   theme?: RingTheme;
-  /** Glow multiplier (`DESIGN.md §9 / §9.3`); defaults to `1.2`. */
+  /** Glow multiplier (`1.2` bright default, `0.5` soft, `0` off; `DESIGN.md §9 / §9.3`). */
   glow?: number;
   /** CSS diameter in px for `mini` (default 44) and `tray` (default 24). */
   size?: number;
@@ -30,6 +30,8 @@ export interface RingFaceProps {
   progress?: number;
   /** Audio level 0..1 for `listen` and `speak`. */
   level?: number;
+  /** Exact resting ring diameter in CSS px for `widget` variant (`DESIGN.md §9.1`). */
+  ringDiameterPx?: number;
   /** Live audio level reader called each animation frame (avoids React re-renders). */
   levelSource?: () => number;
   /** Caption shown below the ring in `phone` variant; falls back to localized state label when omitted. */
@@ -51,6 +53,7 @@ const DEFAULT_SIZE: Record<RingVariant, number> = {
   phone: 340,
   mini: 44,
   tray: 24,
+  widget: 96,
 };
 
 /**
@@ -66,6 +69,7 @@ export default function RingFace({
   size,
   progress = 0,
   level = 0,
+  ringDiameterPx,
   levelSource,
   caption,
   paused = false,
@@ -99,6 +103,7 @@ export default function RingFace({
     glow,
     progress,
     level,
+    ringDiameterPx,
     levelSource,
     staticFrame,
     freezeAtSec,
@@ -112,6 +117,7 @@ export default function RingFace({
     glow,
     progress,
     level,
+    ringDiameterPx,
     levelSource,
     staticFrame,
     freezeAtSec,
@@ -198,6 +204,7 @@ export default function RingFace({
         height: canvas.height,
         dpr,
         level: lv,
+        ringDiameterPx: p.ringDiameterPx,
         reducedMotion: p.reducedMotion,
       });
     };
@@ -240,7 +247,7 @@ export default function RingFace({
       cancelAnimationFrame(rafId);
       ro?.disconnect();
     };
-  }, [variant, theme, glow, size, state, progress, level, paused, staticFrame, freezeAtSec, docVisible, inView, reducedMotion]);
+  }, [variant, theme, glow, ringDiameterPx, size, state, progress, level, paused, staticFrame, freezeAtSec, docVisible, inView, reducedMotion]);
 
   const canTouch = interactive ?? variant === "phone";
 

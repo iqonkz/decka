@@ -226,6 +226,10 @@
       "label": "Teclas app",
       "name": "Teclas del programa en primer plano"
     },
+    "widget.assistant": {
+      "label": "Asistente",
+      "name": "Asistente"
+    },
     "widget.ai.claude": {
       "label": "Claude",
       "name": "Límites de Claude Code (2x1)"

@@ -22,6 +22,7 @@ import Statuses from "./widgets/Statuses";
 import StatusTile from "./widgets/StatusTile";
 import Sys from "./widgets/Sys";
 import Calendar from "./widgets/Calendar";
+import AssistantWidget from "./widgets/AssistantWidget";
 import { hasWidgetHeader } from "./widgets/density";
 
 const WIDGET_ICONS: Record<string, string> = {
@@ -47,7 +48,10 @@ const WIDGET_ICONS: Record<string, string> = {
 
 /** Common tile container; the content depends on `kind`. */
 export default function Tile({ item }: { item: LayoutItem }) {
-  const { lists } = useDeckEnv();
+  const { lists, assistantEnabled = true, preview } = useDeckEnv();
+  if (item.kind === "assistant" && !assistantEnabled && !preview) {
+    return null;
+  }
   // `kind` comes from the PC and may be newer than this client: unknown kinds render as "?".
   const kind: string = item.kind;
   let content;
@@ -115,6 +119,9 @@ export default function Tile({ item }: { item: LayoutItem }) {
     case "list":
       content = <ListWidget item={item} />;
       break;
+    case "assistant":
+      content = <AssistantWidget item={item} />;
+      break;
     default:
       content = <div className="tile-body">?</div>;
   }
@@ -137,7 +144,12 @@ export default function Tile({ item }: { item: LayoutItem }) {
   const headerIcon = WIDGET_ICONS[kind] ?? "lucide:square";
 
   return (
-    <div className={panel ? "tile panel" : "tile"} data-tile="" data-tile-id={item.id} style={{ gridColumn: `${item.x + 1} / span ${item.w}`, gridRow: `${item.y + 1} / span ${item.h}` }}>
+    <div
+      className={panel ? `tile panel${item.kind === "assistant" ? " tile-assistant" : ""}` : "tile"}
+      data-tile=""
+      data-tile-id={item.id}
+      style={{ gridColumn: `${item.x + 1} / span ${item.w}`, gridRow: `${item.y + 1} / span ${item.h}` }}
+    >
       {showHeader && (
         <div className={item.w === 1 ? "tile-head narrow" : "tile-head"}>
           <Icon icon={headerIcon} size={14} />

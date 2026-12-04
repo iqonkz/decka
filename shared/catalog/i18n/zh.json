@@ -226,6 +226,10 @@
       "label": "程序按键",
       "name": "前台程序的按键"
     },
+    "widget.assistant": {
+      "label": "助手",
+      "name": "助手"
+    },
     "widget.ai.claude": {
       "label": "Claude",
       "name": "Claude Code 额度（2x1）"

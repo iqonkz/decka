@@ -629,3 +629,121 @@
   .calendar-s, .calendar-m { display: none; }
   .calendar-l { display: flex; }
 }
+
+/* ===== M48 T48.7: Assistant widget (2x3, 2x4, 3x2, 4x2) ===== */
+.tile.panel.tile-assistant { cursor: pointer; }
+.tile.panel.tile-assistant .tile-content { overflow: visible; }
+.assistant-widget {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  color: var(--text-color, #ffffff);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 90ms ease;
+}
+.assistant-widget:active { transform: scale(0.985); }
+.assistant-widget.is-disabled { cursor: default; }
+.assistant-widget.is-disabled:active { transform: none; }
+.assistant-widget.is-off-preview { opacity: 0.62; }
+.assistant-widget.layout-row { flex-direction: row; align-items: center; }
+.assistant-widget.layout-col { flex-direction: column; align-items: center; }
+
+.aw-ring-slot {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  pointer-events: none;
+}
+.aw-ring-slot .ring-face.is-widget {
+  flex: none;
+}
+.aw-text-col {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  text-align: left;
+}
+.assistant-widget.layout-col .aw-text-col {
+  width: 100%;
+  align-items: center;
+  text-align: center;
+  justify-content: flex-start;
+}
+.aw-off-badge {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--label-color, #9ca3af);
+  opacity: 0.8;
+}
+.aw-heard {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--label-color, #9ca3af);
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.aw-main {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.28;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  max-width: 100%;
+}
+.aw-main.is-hint {
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--label-color, #9ca3af);
+  opacity: 0.85;
+}
+.aw-main.is-two-lines {
+  -webkit-line-clamp: 2;
+}
+.aw-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+.aw-actions button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 12px;
+  cursor: pointer;
+  min-height: 44px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.aw-btn-yes {
+  background: var(--accent, #7c5cff);
+  color: #ffffff;
+}
+.aw-btn-no {
+  background: rgba(128, 128, 144, 0.22);
+  color: var(--text-color, #ffffff);
+}

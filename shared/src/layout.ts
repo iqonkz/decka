@@ -34,6 +34,16 @@ export interface DisplaySettings {
   faceGlow?: FaceGlow;        // M48 (DESIGN.md 9.3): glow of the face on the phone 1.2 / 0.5 / 0; absent or unknown = "bright"
 }
 export type FaceGlow = "bright" | "soft" | "off";
+
+/** Numeric glow multiplier for `RingFace` on the phone (`DESIGN.md §9.3`), capped at `soft` (0.5) at night. */
+export const FACE_GLOW_VALUES: Record<FaceGlow, number> = { bright: 1.2, soft: 0.5, off: 0 };
+
+/** Maps `display.faceGlow` (default `"bright"`) and night-mode status to a canvas glow factor. */
+export function resolveFaceGlow(glow?: FaceGlow | string, nightActive = false): number {
+  const base = glow === "off" ? FACE_GLOW_VALUES.off : glow === "soft" ? FACE_GLOW_VALUES.soft : FACE_GLOW_VALUES.bright;
+  return nightActive ? Math.min(FACE_GLOW_VALUES.soft, base) : base;
+}
+
 export type WindowTheme = "system" | "light" | "dark";
 export type Orientation = "landscape" | "portrait";
 export type LanguageSetting = "auto" | Language;

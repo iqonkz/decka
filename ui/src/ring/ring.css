@@ -20,6 +20,11 @@
   overflow: hidden;
 }
 
+.ring-face.is-widget {
+  background: transparent;
+  overflow: visible;
+}
+
 .ring-face.is-phone {
   display: flex;
   width: 100%;

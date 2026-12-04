@@ -142,6 +142,7 @@ export interface VoiceScreenProps {
   theme?: "dark" | "light";
   recording: boolean;
   level: number;
+  glow?: number;
   onStop: () => void;
   onClose: () => void;
   /** PROTOCOL.md §M48: tapping the face triggers the same action as pressing the voice button (`voice_start`). */
@@ -152,7 +153,7 @@ export interface VoiceScreenProps {
  * Full-screen phone voice assistant screen displaying "Кольцо" with touch reactions
  * (finger tracking, ring arc shudder, tap to talk) and localized bottom captions.
  */
-export default function VoiceScreen({ voice, face = null, theme = "dark", recording, level, onStop, onClose, onTapFace }: VoiceScreenProps) {
+export default function VoiceScreen({ voice, face = null, theme = "dark", recording, level, glow, onStop, onClose, onTapFace }: VoiceScreenProps) {
   const { ringState, progress, level: faceLevel, caption, heard, isListening, isConfirm } = ringStateFromVoice(voice, {
     recording,
     face,
@@ -199,6 +200,7 @@ export default function VoiceScreen({ voice, face = null, theme = "dark", record
         theme={theme}
         progress={progress}
         level={faceLevel ?? level}
+        glow={glow}
         caption={caption}
         interactive
       />

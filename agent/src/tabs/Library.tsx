@@ -94,7 +94,7 @@ export default function Library({ layout, actions, pageIndex, integrations, onBe
       >
         <EntryIcon icon={item.icon} />
         <span>{found !== null ? highlightParts(pickText(item.name, lang), q).map((p, i) => (p.bold ? <b key={i}>{p.text}</b> : p.text)) : pickText(item.name, lang)}</span>
-        <small className="muted">{waiting ? t("library.setup") : hintOf(item)}</small>
+        <small className="muted">{waiting ? t("library.setup") : hintOf(item, layout.display.orientation)}</small>
         <button type="button" className="row-add" aria-label={t("library.add_here")} title={t("library.add_here")} onPointerDown={(e) => e.stopPropagation()} onClick={() => add(item)}>
           <PhIcon name="plus" size={14} />
         </button>

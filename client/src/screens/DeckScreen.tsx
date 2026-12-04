@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { t } from "@decka/shared";
+import { resolveFaceGlow, t } from "@decka/shared";
 import { useVoiceRecording } from "../voice/api";
 import { connectAgain, setPage, switchPc, unpair } from "../app/controller";
 import ConnBadge from "../deck/ConnBadge";
 import BatteryTipCard, { loadBatteryTipSeen, markBatteryTipSeen } from "../display/BatteryTipCard";
 import DimOverlay from "../display/DimOverlay";
-import { useDisplayMode } from "../display/idle";
+import { useDisplayMode, useNightActive } from "../display/idle";
 import Screensaver from "../display/Screensaver";
 import { usePixelShift } from "../display/pixelShift";
 import { applyTheme, GlassLayer, PageDots, resolveTheme, useFrost } from "@decka/ui";
@@ -94,8 +94,14 @@ export default function DeckScreen() {
   }, [theme.theme]);
   useFrost(theme.theme === "glass" && reduced); // position of the frosted wallpaper inside every key (DESIGN.md 1.4)
   const mode = useDisplayMode(layout?.display ?? null);
+  const nightActive = useNightActive(layout?.display ?? null);
   const shift = usePixelShift(layout?.display.pixelShift === true);
   if (!layout) return null;
+
+  const assistantOn = layout.display.assistant !== false;
+  const effectiveGlow = resolveFaceGlow(layout.display.faceGlow, nightActive);
+  const currentPage = layout.pages[pageIndex];
+  const hasAssistantWidget = assistantOn && (currentPage?.items.some((i) => i.kind === "assistant") ?? false);
 
   // Dots and swipe count only normal pages; popup groups are not among them.
   const nav = navigableIndices(layout.pages);
@@ -186,8 +192,8 @@ export default function DeckScreen() {
       {mode === "sleep" && <Screensaver />}
       <PermSheet />
       <PermHistory />
-      <VoiceFab />
-      <VoiceConfirmSheet />
+      {assistantOn && <VoiceFab glow={effectiveGlow} hideUi={hasAssistantWidget} />}
+      {assistantOn && !hasAssistantWidget && <VoiceConfirmSheet />}
       {confirmUnpair && (
         <div className="dialog-backdrop" onPointerDown={() => setConfirmUnpair(false)}>
           <ServiceCard role="dialog" icon="link-break" title={t("unpair.title")}>

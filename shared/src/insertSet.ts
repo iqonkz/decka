@@ -271,8 +271,10 @@ export function insertItem(layout: LayoutFile, actions: ActionsFile, pageId: str
   const catalog = ctx.catalog ?? CATALOG;
   const item = catalogItem(itemId, catalog);
   if (!item) return { ok: false, error: `unknown catalog item '${itemId}'` };
-  const w = item.widget?.w ?? 1;
-  const h = item.widget?.h ?? 1;
+  // DESIGN.md 9.1: Assistant suggests a portrait (2x3) or landscape (3x2) size based on phone orientation.
+  const assistantPortrait = item.widget?.kind === "assistant" && layout.display.orientation === "portrait";
+  const w = assistantPortrait ? 2 : (item.widget?.w ?? 1);
+  const h = assistantPortrait ? 3 : (item.widget?.h ?? 1);
   return place(layout, actions, pageId, [{ item, dx: 0, dy: 0, w, h, answer }], [], ctx, cell ? { at: cell } : { single: true });
 }
 
@@ -314,7 +316,7 @@ function place(
     const id = newItemId(entry.item.widget ? "w" : "b", random, taken);
     taken.add(id);
     added.push(id);
-    const item = { id, ...built.layoutItem, x: at.x, y: at.y } as LayoutItem;
+    const item = { id, ...built.layoutItem, x: at.x, y: at.y, w: entry.w, h: entry.h } as LayoutItem;
     return { ...target, items: [...target.items, item] };
   };
   const sizeOk = (m: (typeof made)[number], g: { cols: number; rows: number }) => !m.entry.item.widget || sizeAllowed(m.entry.item.widget.kind, m.entry.w, m.entry.h, g, m.entry.item.widget.options?.graph === true);
@@ -322,16 +324,26 @@ function place(
   // A single spot given by the caller.
   if ("at" in mode) {
     const m = made[0]!;
+    if (m.entry.item.widget?.kind === "assistant") {
+      if (page.popup === true) return { ok: false, error: "the assistant cannot be in a popup group" };
+      if (page.items.some((i) => i.kind === "assistant")) return { ok: false, error: "One assistant per page" };
+    }
     if (!sizeOk(m, grid) || !fits(page, grid, { ...mode.at, w: m.entry.w, h: m.entry.h })) return { ok: false, error: "No free cell on this page" };
     pages[pageIndex] = put(page, m.entry, m.built, mode.at);
     return { ok: true, layout: { ...layout, pages }, actions: mergeActions(actions, newActions), placedOn: [pageId], skipped, added };
   }
 
   // Rule 2: the whole shape at the first place where it fits.
+  const hasAssistantEntry = made.some((m) => m.entry.item.widget?.kind === "assistant");
+  const assistantConflict = (target: Page) => hasAssistantEntry && (target.popup === true || target.items.some((i) => i.kind === "assistant"));
+  if (made.length === 1 && hasAssistantEntry && assistantConflict(page)) {
+    return { ok: false, error: page.popup === true ? "the assistant cannot be in a popup group" : "One assistant per page" };
+  }
   const shapeW = Math.max(...made.map((m) => m.entry.dx + m.entry.w));
   const shapeH = Math.max(...made.map((m) => m.entry.dy + m.entry.h));
   const cellsFor = (origin: { x: number; y: number }) => made.map((m) => ({ x: origin.x + m.entry.dx, y: origin.y + m.entry.dy, w: m.entry.w, h: m.entry.h }));
   const wholeAt = (target: Page): { x: number; y: number } | null => {
+    if (assistantConflict(target)) return null;
     const okAt = (o: { x: number; y: number }) => {
       const cells = cellsFor(o);
       return cells.every((c, i) => fits(target, grid, c, cells.slice(0, i)) && sizeOk(made[i]!, grid));

@@ -226,6 +226,10 @@
       "label": "アプリのキー",
       "name": "前面のプログラムのキー"
     },
+    "widget.assistant": {
+      "label": "アシスタント",
+      "name": "アシスタント"
+    },
     "widget.ai.claude": {
       "label": "Claude",
       "name": "Claude Code の上限（2x1）"
