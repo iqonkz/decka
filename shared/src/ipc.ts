@@ -244,6 +244,35 @@ export interface TrayState {
   icons: Record<string, string> | null;
 }
 
+/** M47 (T47.2 / T47.2b): Voice training session types (PROTOCOL.md §IPC M47). */
+export type TrainPhraseKind = "command" | "wake" | "casual";
+export interface TrainPhrase {
+  id: number;
+  text: string;
+  kind: TrainPhraseKind;
+}
+export interface TrainEvent {
+  session: string;
+  id?: number;
+  state: "listening" | "done" | "empty" | "working";
+  /** Microphone level 0..1 when `state === "listening"`, sent at up to 20 Hz. */
+  level?: number;
+}
+export interface VoiceTrainStatus {
+  trained: boolean;
+  at: number | null;
+  keptRecordings: number;
+}
+export interface VoiceTrainStartResult {
+  session: string;
+  phrases: TrainPhrase[];
+}
+export interface VoiceTrainResult {
+  before: number;
+  after: number;
+  of: number;
+}
+
 export interface IpcCommands {
   wake_get(): WakeStatus;
   wake_set(args: { enabled: boolean; sensitivity: WakeSensitivity }): WakeStatus; // the first time on downloads the files
@@ -301,6 +330,11 @@ export interface IpcCommands {
   island_lyrics_mode(args: { mode: LyricsPcOverlay }): void;      // T35.8: `media.lyrics.pcOverlay` from the island; the island shows it at once
   island_rect(args: { x: number; y: number; width: number; height: number }): void;                          // T26.4: the visible panel of the island; the rest of its window lets clicks through
   voice_stop(args: Record<string, never>): void;               // the stop button of the PC pill: end the recording now (12.6a)
+  voice_train_status(): VoiceTrainStatus;                      // T47.2: saved profile & recordings status
+  voice_train_start(): VoiceTrainStartResult;                  // T47.2: builds 25 training phrases and opens session
+  voice_train_record(args: { session: string; id: number }): void; // T47.2: records one phrase, emits `voice-train`
+  voice_train_finish(args: { keepRecordings: boolean }): VoiceTrainResult; // T47.2: emits `working` then returns before/after/of
+  voice_train_cancel(args: { session: string }): void;         // T47.2: stops active training session and removes temp audio
   voice_remove(): VoiceStatus;
   voice_set(args: VoiceSetArgs): VoiceStatus;                  // an invalid hotkey is an error string
   youtube_status(): YoutubeStatus;

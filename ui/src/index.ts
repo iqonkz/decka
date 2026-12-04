@@ -39,6 +39,26 @@ export { averageRgbFromPixels, coverGradient, darkenCoverColor, rgbToHex, rgbToH
 export { effectiveMediaPositionMs, formatOffsetSeconds, selectActiveLyricIndex } from "./widgets/lyricsLogic";
 export { formatRepeatLabel } from "./widgets/repeatLabel";
 export { default as WidgetEmpty } from "./widgets/WidgetEmpty";
+export { default as RingFace, type RingFaceProps } from "./ring/RingFace";
+export {
+  RING_CONFIG,
+  RING_STATES,
+  RING_STATE_KEYS,
+  RING_TRAY_STATES,
+  createRingRuntime,
+  stepRingRuntime,
+  renderRingFrame,
+  snapRingRuntime,
+  onRingPointerMove,
+  onRingPointerDown,
+  formatWorkCaption,
+  type RingState,
+  type RingVariant,
+  type RingTrayState,
+  type RingEyeStyle,
+  type RingStateSpec,
+  type RingRuntime,
+} from "./ring/ringModel";
 export { default as ParticlesOrb, particleCountForSize, type ParticlesOrbProps } from "./island/ParticlesOrb";
 export { default as DictationOrb, type DictationOrbProps } from "./island/DictationOrb";
 export { createLevels, type Levels, type LevelSource } from "./island/levels";

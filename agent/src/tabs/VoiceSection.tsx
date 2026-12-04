@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { t, type IslandSettings, type VoiceStatus, type WakeStatus } from "@decka/shared";
+import { t, type IslandSettings, type VoiceStatus, type VoiceTrainStatus, type WakeStatus } from "@decka/shared";
 import type { SavedGuide, VoiceModelTier, WorkMode } from "@decka/ui";
 import { call, onVoiceStatus } from "../ipc";
 import Button from "../ui/Button";
@@ -16,6 +16,7 @@ import ModesBlock from "./ModesBlock";
 import VoiceCheckPanel from "./VoiceCheckPanel";
 import WakeWordBlock from "./WakeWordBlock";
 import ReplyVoiceBlock from "./ReplyVoiceBlock";
+import VoiceTrainModal from "./VoiceTrainModal";
 import { voiceErrorCopy, type VoiceCheckStep } from "./voiceM28Types";
 import { Group, PageHeader, Row, SectionHeader } from "../ui/SettingsGroup";
 import Disclosure from "../ui/Disclosure";
@@ -88,6 +89,8 @@ export interface VoiceSectionProps {
   previewModes?: WorkMode[];
   openAdvanced?: boolean;
   initialWakeWord?: WakeStatus;
+  initialTrainStatus?: VoiceTrainStatus;
+  initialTrainOpen?: boolean;
 }
 
 /** Settings window: More → Voice (DATA_MODEL.md 12.7 + M27/M28 UI). */
@@ -104,6 +107,8 @@ export default function VoiceSection({
   previewModes,
   openAdvanced,
   initialWakeWord,
+  initialTrainStatus,
+  initialTrainOpen = false,
 }: VoiceSectionProps = {}) {
   const [status, setStatus] = useState<VoiceStatus>(initialStatus ?? DEFAULT_STATUS);
   const [modelTier, setModelTier] = useState<VoiceModelTier>(initialModelTier ?? (initialStatus?.model ?? "standard"));
@@ -111,6 +116,8 @@ export default function VoiceSection({
   const [duckMusic, setDuckMusic] = useState<boolean>(initialDuckMusic);
   const [island, setIsland] = useState<IslandSettings>({ restingMode: initialIslandRest, barHeight: initialIslandBarHeight, barPosition: initialIslandBarPosition });
   const [confirm9bOpen, setConfirm9bOpen] = useState(false);
+  const [trainStatus, setTrainStatus] = useState<VoiceTrainStatus | null>(initialTrainStatus ?? null);
+  const [trainOpen, setTrainOpen] = useState(initialTrainOpen);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const eta = useDownloadEta(status);
@@ -138,6 +145,14 @@ export default function VoiceSection({
         setModelTier((cur) => (cur === "9b" ? cur : s.model));
       },
       () => {},
+    );
+    call("voice_train_status").then(
+      (ts) => {
+        if (active) setTrainStatus(ts);
+      },
+      (e) => {
+        if (active) setError(String(e));
+      },
     );
 
     let off: (() => void) | null = null;
@@ -571,6 +586,42 @@ export default function VoiceSection({
         >
           <p>{t("m27.model_9b_confirm_body", { size: MODEL_9B_GB })}</p>
         </Modal>
+      )}
+
+      {status.state === "ready" && (
+        <Group>
+          <Row
+            id="section-voice-train"
+            icon="waveform"
+            title={t("train.title")}
+            description={
+              <>
+                {t("train.desc")}
+                {trainStatus?.trained && trainStatus.at != null && (
+                  <span style={{ display: "block", marginTop: 4 }}>
+                    {t("train.status_done", { date: new Date(trainStatus.at).toLocaleDateString() })}
+                    {trainStatus.keptRecordings > 0
+                      ? ` · ${t("train.status_kept", { count: trainStatus.keptRecordings })}`
+                      : ""}
+                  </span>
+                )}
+              </>
+            }
+          >
+            <Button id="btn-voice-train" disabled={busy} onClick={() => setTrainOpen(true)}>
+              {trainStatus?.trained ? t("train.repeat_btn") : t("train.start_btn")}
+            </Button>
+          </Row>
+        </Group>
+      )}
+
+      {trainOpen && (
+        <VoiceTrainModal
+          onClose={() => setTrainOpen(false)}
+          onFinished={() => {
+            call("voice_train_status").then(setTrainStatus, (e) => setError(String(e)));
+          }}
+        />
       )}
 
       {status.state !== "off" && status.state !== "downloading" && <VoiceCheckPanel initialSteps={initialCheckSteps} />}
