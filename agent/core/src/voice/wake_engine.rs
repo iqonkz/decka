@@ -16,6 +16,8 @@ pub struct WorkerArgs {
     pub model: PathBuf,
     pub sensitivity: Sensitivity,
     pub mic: Option<String>,
+    /// M47 (T47.2): the threshold the training of the voice found.
+    pub threshold: Option<f32>,
 }
 
 impl WorkerArgs {
@@ -24,6 +26,10 @@ impl WorkerArgs {
         if let Some(mic) = &self.mic {
             out.push("--mic".into());
             out.push(mic.into());
+        }
+        if let Some(t) = self.threshold {
+            out.push("--threshold".into());
+            out.push(format!("{t:.2}").into());
         }
         out
     }
@@ -38,12 +44,56 @@ impl WorkerArgs {
             model: value("--model")?.into(),
             sensitivity: Sensitivity::parse(&value("--sensitivity")?)?,
             mic: value("--mic"),
+            threshold: value("--threshold").and_then(|t| t.parse().ok()),
         })
     }
 }
 
+/// M47 (T47.2): the first argument of a worker that tries the thresholds of the wake word on the wake phrases of a voice
+/// training (`.wav` files, 16 kHz mono) and prints `caught <threshold> <files>` for each one.
+pub const SCORE_FLAG: &str = "--wake-score";
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ScoreArgs {
+    pub library: PathBuf,
+    pub model: PathBuf,
+    pub sensitivity: Sensitivity,
+    pub files: Vec<PathBuf>,
+}
+
+impl ScoreArgs {
+    pub fn to_args(&self) -> Vec<std::ffi::OsString> {
+        let mut out: Vec<std::ffi::OsString> = vec![SCORE_FLAG.into(), "--library".into(), self.library.clone().into(), "--model".into(), self.model.clone().into(), "--sensitivity".into(), self.sensitivity.name().into()];
+        for f in &self.files {
+            out.push("--file".into());
+            out.push(f.into());
+        }
+        out
+    }
+
+    pub fn parse(args: &[String]) -> Option<ScoreArgs> {
+        if args.first().map(String::as_str) != Some(SCORE_FLAG) {
+            return None;
+        }
+        let value = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned());
+        let files = args.windows(2).filter(|w| w[0] == "--file").map(|w| PathBuf::from(&w[1])).collect();
+        Some(ScoreArgs { library: value("--library")?.into(), model: value("--model")?.into(), sensitivity: Sensitivity::parse(&value("--sensitivity")?)?, files })
+    }
+}
+
+/// The lines of the scoring worker: (threshold, files caught).
+pub fn parse_scores(out: &str) -> Vec<(f32, usize)> {
+    out.lines()
+        .filter_map(|l| {
+            let mut parts = l.split_whitespace();
+            (parts.next()? == "caught").then_some(())?;
+            Some((parts.next()?.parse().ok()?, parts.next()?.parse().ok()?))
+        })
+        .collect()
+}
+
 #[cfg(windows)]
-pub use engine::{run_worker, Spotter};
+pub use engine::{run_score, run_worker, Spotter};
 
 #[cfg(windows)]
 mod engine {
@@ -274,7 +324,7 @@ mod engine {
             while std::io::stdin().read(&mut buf).is_ok_and(|n| n > 0) {}
             std::process::exit(0);
         });
-        let mut spotter = match Spotter::open(&args.library, &args.model, &wake::keywords(args.sensitivity), args.sensitivity.active_paths()) {
+        let mut spotter = match Spotter::open(&args.library, &args.model, &wake::keywords_tuned(args.sensitivity, args.threshold), args.sensitivity.active_paths()) {
             Ok(s) => s,
             Err(e) => {
                 say(&format!("error {e}"));
@@ -342,6 +392,37 @@ mod engine {
         }
     }
 
+    /// M47 (T47.2): every threshold of `training::KWS_CANDIDATES` on every file; the return value is the exit code.
+    pub fn run_score(args: &super::ScoreArgs) -> i32 {
+        let sounds: Vec<Vec<i16>> = args
+            .files
+            .iter()
+            .filter_map(|f| std::fs::read(f).ok())
+            .map(|bytes| bytes.get(44..).unwrap_or_default().as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect())
+            .collect();
+        // A second of silence after the phrase lets the model finish the word.
+        let tail = vec![0i16; 16_000];
+        for threshold in crate::voice::training::KWS_CANDIDATES {
+            let mut spotter = match Spotter::open(&args.library, &args.model, &wake::keywords_tuned(args.sensitivity, Some(threshold)), args.sensitivity.active_paths()) {
+                Ok(s) => s,
+                Err(e) => {
+                    say(&format!("error {e}"));
+                    return 2;
+                }
+            };
+            let mut caught = 0;
+            for sound in &sounds {
+                spotter.reset();
+                let heard = sound.chunks(1_600).chain(tail.chunks(1_600)).filter_map(|c| spotter.feed(c)).any(|k| k == Keyword::Decka);
+                caught += usize::from(heard);
+            }
+            if !say(&format!("caught {threshold:.2} {caught}")) {
+                return 0;
+            }
+        }
+        0
+    }
+
     #[cfg(test)]
     mod tests {
         use super::*;
@@ -372,12 +453,21 @@ mod tests {
 
     #[test]
     fn the_arguments_of_the_worker_come_back_as_they_were_sent() {
-        let a = WorkerArgs { library: "C:\\a b\\x.dll".into(), model: "C:\\m".into(), sensitivity: Sensitivity::Low, mic: Some("Mic (USB)".into()) };
+        let a = WorkerArgs { library: "C:\\a b\\x.dll".into(), model: "C:\\m".into(), sensitivity: Sensitivity::Low, mic: Some("Mic (USB)".into()), threshold: Some(0.25) };
         let text: Vec<String> = a.to_args().iter().map(|s| s.to_string_lossy().into_owned()).collect();
         assert_eq!(WorkerArgs::parse(&text), Some(a.clone()));
         assert_eq!(WorkerArgs::parse(&["--minimized".to_string()]), None);
-        let without = WorkerArgs { mic: None, ..a };
+        let without = WorkerArgs { mic: None, threshold: None, ..a };
         let text: Vec<String> = without.to_args().iter().map(|s| s.to_string_lossy().into_owned()).collect();
         assert_eq!(WorkerArgs::parse(&text), Some(without));
+    }
+
+    #[test]
+    fn the_scoring_worker_takes_its_files_and_its_lines_are_read_back() {
+        let a = ScoreArgs { library: "C:\\x.dll".into(), model: "C:\\m".into(), sensitivity: Sensitivity::Medium, files: vec!["C:\\t\\wake-16.wav".into(), "C:\\t\\wake-17.wav".into()] };
+        let text: Vec<String> = a.to_args().iter().map(|s| s.to_string_lossy().into_owned()).collect();
+        assert_eq!(ScoreArgs::parse(&text), Some(a));
+        assert_eq!(WorkerArgs::parse(&text), None);
+        assert_eq!(parse_scores("caught 0.40 0\nnoise\ncaught 0.25 4\nerror x"), vec![(0.40, 0), (0.25, 4)]);
     }
 }

@@ -160,6 +160,13 @@ pub struct VoiceProfile {
     pub keep_recordings: bool,
 }
 
+impl VoiceProfile {
+    /// What the recording of a command takes from the profile.
+    pub fn tuning(&self) -> crate::voice::endpoint::Tuning {
+        crate::voice::endpoint::Tuning { noise_floor: self.noise_floor, end_silence_ms: self.end_silence_ms }
+    }
+}
+
 /// What the recognition hears steadily wrong for this voice, and what was meant.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Correction {
@@ -763,6 +770,12 @@ impl VoiceService {
     /// seconds: nothing that stands between the user and an open microphone asks for it.
     pub fn settings(&self) -> VoiceSettings {
         self.inner.state.lock().unwrap().settings.clone()
+    }
+
+    /// M47 (T47.2): keeps what the training of the voice found.
+    pub fn set_profile(&self, profile: Option<VoiceProfile>) {
+        self.inner.state.lock().unwrap().settings.profile = profile;
+        self.save_settings();
     }
 
     pub fn status(&self) -> VoiceStatus {

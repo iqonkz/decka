@@ -16,6 +16,11 @@ use super::tools::{validate, Context, RawCall, Resolved, ToolCall, Validated};
 /// A risky call waits this long for `voice_confirm` (or a spoken yes/no), then it is cancelled.
 pub const CONFIRM_TIMEOUT_MS: u64 = 10_000;
 const MAX_TEXT: usize = 300;
+/// T47.4: how many more sounds a guess may be away than a reading that is done at once (measured on the sets of
+/// phrases, `guesses_are_measured_on_the_sets`).
+pub const GUESS_SLACK: usize = 1;
+/// T47.4: a guess waits for its "yes" as long as a continuation of a conversation (T43.2).
+pub const GUESS_WAIT_MS: u64 = 4_000;
 
 /// Texts the user sees (PROTOCOL.md 3, DATA_MODEL.md 12.4).
 pub mod msg {
@@ -42,6 +47,10 @@ pub mod msg {
     pub const TOO_MANY: &str = "Say up to three commands at once";
     /// T29.1: there was no field to type into; the text waits on the clipboard.
     pub const COPIED_PASTE: &str = "Copied: paste with Ctrl+V";
+    /// T47.4: a guess was answered "no".
+    pub const SAY_OTHERWISE: &str = "Say it another way";
+    /// T47.5: a command was said with a negation.
+    pub const WONT: &str = "Okay, I won't";
     pub use crate::voice::calc::{DIV_ZERO, NOT_NUMBER};
     pub use crate::voice::textops::{NO_ANSWER, NO_CONTEXT, SELECT_FIRST, TOO_LONG};
 }
@@ -51,6 +60,9 @@ pub mod key {
     pub const DIDNT_CATCH: &str = "voice.reply.didnt_catch";
     pub const DIDNT_GET: &str = "voice.reply.didnt_get";
     pub const CANCELLED: &str = "voice.reply.cancelled";
+    pub const SAY_OTHERWISE: &str = "voice.reply.say_otherwise";
+    pub const WONT: &str = "voice.reply.wont";
+    pub const GUESS: &str = "voice.confirm.guess";
     pub const DONE: &str = "voice.reply.done";
     pub const WHICH: &str = "voice.reply.which";
     pub const CANT: &str = "voice.reply.cant";
@@ -279,6 +291,8 @@ pub struct State {
     pub said: Option<String>,
     pub done: Vec<ToolCall>,
     pub doing: Option<ToolCall>,
+    /// T47.4: the question that waits is a guess: "no" asks to say it another way.
+    pub guessing: bool,
 }
 
 /// T43.2: the wait for a continuation: the answer that stays on show while it lasts.
@@ -294,7 +308,7 @@ pub struct Follow {
 
 impl State {
     pub fn idle() -> State {
-        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None, retried: false, rest: Vec::new(), running: None, follow: None, no_follow: false, silent: false, said: None, done: Vec::new(), doing: None }
+        State { phase: Phase::Idle, id: None, source: None, heard: None, say: None, reply_key: None, activity: None, actions: false, understood: None, model_wait: false, paste: None, retried: false, rest: Vec::new(), running: None, follow: None, no_follow: false, silent: false, said: None, done: Vec::new(), doing: None, guessing: false }
     }
 
     /// Whether sound is being recorded now: the phrase, or the answer to a question.
@@ -543,8 +557,60 @@ fn no_app(s: State, name: &str) -> (State, Vec<Effect>) {
     finish_key(s, Phase::Failed(format!("Couldn't find the program {name}")), ReplyKey::with(key::NO_APP, "name", name))
 }
 
+/// T47.4: the one command a phrase that was not understood most likely meant, by sound, with the question to ask about
+/// it ("Открой Spotify?"). Nothing when the nearest readings mean different things or none can be done here.
+pub fn best_guess(heard: &str, env: &Env, slack: usize) -> Option<Validated> {
+    let mut found: Vec<Validated> = Vec::new();
+    let mut nearest = None;
+    for (distance, intent, words) in env.table.guesses(heard, slack) {
+        if nearest.is_some_and(|n| distance > n) {
+            break;
+        }
+        let Resolved::Ready(mut v) = validate(&RawCall { tool: intent.tool, args: serde_json::Value::Object(intent.args) }, env.ctx) else { continue };
+        // What is dangerous is never guessed: it is asked as before, from words that say it.
+        if v.confirm || matches!(v.call, ToolCall::CloseApp { .. }) {
+            continue;
+        }
+        nearest = Some(distance);
+        if found.iter().any(|other| other.call == v.call) {
+            continue;
+        }
+        let what = match &v.call {
+            ToolCall::OpenApp { name, .. } | ToolCall::SwitchApp { name, .. } | ToolCall::CloseApp { name, .. } => format!("{words} {name}"),
+            _ => words,
+        };
+        let mut chars = what.chars();
+        let what: String = chars.next().into_iter().flat_map(char::to_uppercase).chain(chars).collect();
+        v.summary = format!("{what}?");
+        v.key = Some(key::GUESS);
+        v.args = [("what".to_string(), what)].into_iter().collect();
+        v.confirm = true;
+        found.push(v);
+    }
+    if found.len() == 1 { found.pop() } else { None }
+}
+
+/// T47.4: asks the guess, or says "didn't get" when there is none.
+fn guess_or(s: State, env: &Env, now_ms: u64, otherwise: (State, Vec<Effect>)) -> (State, Vec<Effect>) {
+    match s.heard.as_deref().and_then(|h| best_guess(h, env, GUESS_SLACK)) {
+        Some(v) => {
+            let mut s = s;
+            s.guessing = true;
+            s.say = None;
+            let pc = s.source == Some(Source::Pc);
+            s.phase = Phase::Confirming { call: v, deadline_ms: now_ms + GUESS_WAIT_MS, ear: if pc { Ear::Open } else { Ear::Off } };
+            let mut effects = vec![Effect::ScheduleTick(GUESS_WAIT_MS)];
+            if pc {
+                effects.insert(0, Effect::StartCapture);
+            }
+            (s, effects)
+        }
+        None => otherwise,
+    }
+}
+
 /// The model gave nothing: say why the table's own reading was refused, when there was one, else `otherwise`.
-fn no_answer(s: State, env: &Env, otherwise: &str) -> (State, Vec<Effect>) {
+fn no_answer(s: State, env: &Env, otherwise: &str, now_ms: u64) -> (State, Vec<Effect>) {
     if let Some(name) = unknown_app(&s, env) {
         return no_app(s, &name);
     }
@@ -557,8 +623,14 @@ fn no_answer(s: State, env: &Env, otherwise: &str) -> (State, Vec<Effect>) {
     });
     match table_reject {
         Some(why) => finish_key(s, Phase::Failed(format!("Can't do that: {why}")), ReplyKey::with(key::CANT, "why", &why)),
-        None => finish_key(s, Phase::Failed(otherwise.to_string()), ReplyKey::plain(executor_key(otherwise).unwrap_or(key::DIDNT_GET))),
+        None => no_guess(s, env, otherwise, now_ms),
     }
+}
+
+/// "Didn't get that" (or why the model is not there), unless a guess can be asked instead.
+fn no_guess(s: State, env: &Env, otherwise: &str, now_ms: u64) -> (State, Vec<Effect>) {
+    let failed = finish_key(s.clone(), Phase::Failed(otherwise.to_string()), ReplyKey::plain(executor_key(otherwise).unwrap_or(key::DIDNT_GET)));
+    guess_or(s, env, now_ms, failed)
 }
 
 /// T32.H.2: the command behind a verb the recognition got wrong. Of the readings that can be done on this PC the nearest
@@ -671,7 +743,25 @@ fn finish_key(mut s: State, phase: Phase, key: ReplyKey) -> (State, Vec<Effect>)
 
 /// Runs a tool call through `validate` and moves to confirm, execute, a question or a failure.
 fn resolve(s: State, raw: &RawCall, now_ms: u64, env: &Env, from_model: bool) -> (State, Vec<Effect>) {
+    if negated(&s, raw, env) {
+        return finish_key(s, Phase::Done(msg::WONT.into()), ReplyKey::plain(key::WONT));
+    }
     proceed(s, validate(raw, env.ctx), now_ms, env, from_model)
+}
+
+/// T47.5: commands whose own words are a negation ("не то", "stop reading", "don't remember").
+const SAID_AS_NEGATION: &[&str] = &["find_on_screen", "read_aloud", "memory_remove", "text_transform", "guide_control", "reply_action", "type_text"];
+
+/// T47.5: the phrase negates the command it reads as ("не включай ничего на ютубе"): nothing is done, by the tables
+/// and by the model alike. The words the command takes as they are (a query, a text) may hold a negation of their own.
+fn negated(s: &State, raw: &RawCall, env: &Env) -> bool {
+    let Some(heard) = s.heard.as_deref() else { return false };
+    if SAID_AS_NEGATION.contains(&raw.tool.as_str()) {
+        return false;
+    }
+    // A name of a program is not free: a slot swallows "discord मत" as well as "discord".
+    let free: Vec<&str> = raw.args.as_object().map(|a| a.iter().filter(|(k, _)| k.as_str() != "name").filter_map(|(_, v)| v.as_str()).collect()).unwrap_or_default();
+    env.table.negated(heard, &free)
 }
 
 fn proceed(s: State, resolved: Resolved, now_ms: u64, env: &Env, from_model: bool) -> (State, Vec<Effect>) {
@@ -692,7 +782,7 @@ fn proceed(s: State, resolved: Resolved, now_ms: u64, env: &Env, from_model: boo
         }
         Resolved::Reject(why) if from_model => match unknown_app(&s, env).filter(|_| why == super::tools::NOT_INSTALLED) {
             Some(name) => no_app(s, &name),
-            None => finish_key(s, Phase::Failed(msg::DIDNT_GET.into()), ReplyKey::plain(key::DIDNT_GET)),
+            None => no_guess(s, env, msg::DIDNT_GET, now_ms),
         },
         Resolved::Reject(why) => finish_key(s, Phase::Failed(format!("Can't do that: {why}")), ReplyKey::with(key::CANT, "why", &why)),
     }
@@ -711,9 +801,15 @@ fn confirming(mut s: State, call: Validated, now_ms: u64, env: &Env) -> (State, 
 }
 
 /// A "yes": the microphone closes and the call runs. A "no": the microphone closes.
-fn answered(s: State, call: &Validated, yes: bool) -> (State, Vec<Effect>) {
+fn answered(mut s: State, call: &Validated, yes: bool) -> (State, Vec<Effect>) {
     let pc = s.source == Some(Source::Pc);
-    let (next, mut effects) = if yes { executing(s, call) } else { finish_key(s, Phase::Done(msg::CANCELLED.into()), ReplyKey::plain(key::CANCELLED)) };
+    // T47.4: a guess that was wrong asks for other words.
+    let guess = std::mem::take(&mut s.guessing);
+    let (next, mut effects) = match (yes, guess) {
+        (true, _) => executing(s, call),
+        (false, true) => finish_key(s, Phase::Done(msg::SAY_OTHERWISE.into()), ReplyKey::plain(key::SAY_OTHERWISE)),
+        (false, false) => finish_key(s, Phase::Done(msg::CANCELLED.into()), ReplyKey::plain(key::CANCELLED)),
+    };
     if pc {
         effects.insert(0, Effect::StopCapture);
     }
@@ -957,7 +1053,7 @@ fn advance(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<E
             }
         }
         (Phase::Thinking | Phase::Loading | Phase::Transcribing, Event::LlmAnswer(answer)) => match answer {
-            None => no_answer(s, env, msg::DIDNT_GET),
+            None => no_answer(s, env, msg::DIDNT_GET, now_ms),
             // The model may remember something only when the user asked for it in so many words (13.6).
             Some((raw, _)) if raw.tool == "memory_add" && !s.heard.as_deref().is_some_and(super::memory::asks_to_remember) => {
                 finish_key(s, Phase::Failed(msg::DIDNT_GET.into()), ReplyKey::plain(key::DIDNT_GET))
@@ -970,6 +1066,10 @@ fn advance(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<E
                     Some(heard) => super::llm::adjust(raw, heard, env.table, env.ctx, &env.ctx.lang),
                     None => raw,
                 };
+                // T47.5: the model reads "do not play anything" as playing: a negation is the same for it.
+                if negated(&s, &raw, env) {
+                    return finish_key(s, Phase::Done(msg::WONT.into()), ReplyKey::plain(key::WONT));
+                }
                 let resolved = validate(&raw, env.ctx);
                 // T36.4: a thing no tool does is not done by a tool that sounds like it, and a second try would only
                 // find the next one.
@@ -994,7 +1094,7 @@ fn advance(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<E
                 proceed(s, resolved, now_ms, env, true)
             }
         },
-        (Phase::Thinking | Phase::Loading | Phase::Transcribing, Event::ModelFailed(why)) => no_answer(s, env, why),
+        (Phase::Thinking | Phase::Loading | Phase::Transcribing, Event::ModelFailed(why)) => no_answer(s, env, why, now_ms),
         // The PC recorded an answer: recognise it; the deadline waits for the recognition.
         (Phase::Confirming { call, deadline_ms, ear: Ear::Open }, Event::AudioEnd) => {
             let deadline_ms = (*deadline_ms).max(now_ms + ANSWER_GRACE_MS);
@@ -1440,6 +1540,99 @@ mod tests {
             (state, effects) = (next, more);
         }
         (calls, state)
+    }
+
+    /// T47.4: a phrase that is neither understood nor heard close enough to be done at once is asked about: "yes" does
+    /// it, "no" and silence ask for other words. A program is never closed on a guess.
+    #[test]
+    fn what_is_not_understood_is_asked_as_one_guess() {
+        let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        let ctx = pc("ru");
+        let env = Env { table: &ru, ctx: &ctx, confirm_ms: 8000, dictate: false };
+        assert!(ru.near_commands("отвари telegram").is_empty(), "not near enough to be done at once");
+        let start = State { phase: Phase::Thinking, id: Some("1".into()), source: Some(Source::Pc), heard: Some("отвари telegram".into()), ..State::idle() };
+        // The model gave nothing.
+        let (asked, effects) = step(&start, Event::LlmAnswer(None), 100, &env);
+        let Phase::Confirming { call, deadline_ms, .. } = &asked.phase else { panic!("{:?}", asked.phase) };
+        assert_eq!((call.key, call.args.get("what").map(String::as_str), *deadline_ms), (Some(key::GUESS), Some("Открой Telegram"), 100 + GUESS_WAIT_MS));
+        assert_eq!(effects, [Effect::StartCapture, Effect::ScheduleTick(GUESS_WAIT_MS)]);
+        // A spoken "yes".
+        let (yes, _) = step(&asked, Event::AudioEnd, 200, &env);
+        let (done, effects) = step(&yes, Event::Transcript(Ok("да".into())), 300, &env);
+        assert!(matches!(effects.as_slice(), [Effect::StopCapture, Effect::Execute(ToolCall::OpenApp { name, .. })] if name == "Telegram"), "{effects:?}");
+        assert!(!done.guessing);
+        // "No", and the time running out.
+        let key_of = |s: &State| s.reply_key.as_ref().map(|k| k.key);
+        let (no, _) = step(&yes, Event::Transcript(Ok("нет".into())), 300, &env);
+        assert_eq!(key_of(&no), Some(key::SAY_OTHERWISE));
+        let (late, _) = step(&asked, Event::Tick { now_ms: 100 + GUESS_WAIT_MS }, 100 + GUESS_WAIT_MS, &env);
+        assert_eq!(key_of(&late), Some(key::SAY_OTHERWISE));
+        // Words that are close to nothing: "didn't get" as before.
+        let lost = State { heard: Some("какая красивая погода сегодня".into()), ..start.clone() };
+        assert_eq!(key_of(&step(&lost, Event::LlmAnswer(None), 100, &env).0), Some(key::DIDNT_GET));
+        // A guess of closing is not asked.
+        let close = State { heard: Some("закрутка telegram".into()), ..start };
+        assert!(!matches!(step(&close, Event::LlmAnswer(None), 100, &env).0.phase, Phase::Confirming { .. }));
+    }
+
+    /// T47.5: a command said with a negation does nothing, in every language; the same command without it is done.
+    /// The words of a reminder may hold a negation of their own, and "not that one" is a command.
+    #[test]
+    fn a_negated_command_is_not_done_in_all_11_languages() {
+        let rows = [
+            ("en", "do not play anything on youtube", "play lofi on youtube"),
+            ("ru", "не включай ничего на ютубе", "включи на ютубе lofi"),
+            ("es", "no subas el volumen", "sube el volumen"),
+            ("de", "nicht lauter", "lauter"),
+            ("fr", "ne monte pas le son", "monte le son"),
+            ("pt", "não aumente o volume", "aumentar volume"),
+            ("zh", "别打开discord", "打开discord"),
+            ("ja", "discordを開かないで", "discordを開いて"),
+            ("kk", "discord ашпа", "discord аш"),
+            ("hi", "discord मत खोलो", "discord खोलो"),
+            ("ar", "لا تفتح discord", "افتح discord"),
+        ];
+        let mut wrong = Vec::new();
+        for (lang, negated, plain) in rows {
+            let table = Table::parse(crate::voice::host::table_text(lang)).unwrap();
+            let ctx = pc(lang);
+            let (calls, state) = chain(&table, &ctx, negated);
+            // Not understood by the tables, the phrase goes to the model, whose answer is held the same way (below).
+            if !calls.is_empty() || (state.reply_key.as_ref().map(|k| k.key) != Some(key::WONT) && state.phase != Phase::Thinking) {
+                wrong.push(format!("{lang} {negated}: {calls:?} {:?}", state.reply_key.map(|k| k.key)));
+            }
+            if chain(&table, &ctx, plain).0.is_empty() {
+                wrong.push(format!("{lang} {plain}: nothing"));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+        let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        // The model reads it as an order: the same answer.
+        let env = Env { table: &ru, ctx: &pc("ru"), confirm_ms: 8000, dictate: false };
+        let thinking = State { phase: Phase::Thinking, id: Some("1".into()), source: Some(Source::Phone), heard: Some("не включай ничего на ютубе".into()), ..State::idle() };
+        let (s, effects) = step(&thinking, Event::LlmAnswer(Some((RawCall { tool: "media".into(), args: json!({ "op": "play_pause" }) }, None))), 0, &env);
+        assert_eq!((s.reply_key.map(|k| k.key), effects), (Some(key::WONT), Vec::new()));
+        // "Запусти на ютубе клип queen" is a YouTube search and its first video (T43.F).
+        assert_eq!(chain(&ru, &pc("ru"), "запусти на ютубе клип queen").0, ["youtube_play"]);
+        let en = Table::parse(crate::voice::host::table_text("en")).unwrap();
+        assert_eq!(chain(&en, &pc("en"), "could you start a queen video on youtube").0, ["youtube_play"]);
+    }
+
+    /// T47.4: "yes" and "no" to a guess in every language.
+    #[test]
+    fn a_guess_is_answered_yes_or_no_in_all_11_languages() {
+        let rows = [("en", "yes", "no"), ("ru", "да", "нет"), ("es", "sí", "no"), ("de", "ja", "nein"), ("fr", "oui", "non"), ("pt", "sim", "não"), ("zh", "是的", "不"), ("ja", "はい", "いいえ"), ("kk", "иә", "жоқ"), ("hi", "हाँ", "नहीं"), ("ar", "نعم", "لا")];
+        for (lang, yes, no) in rows {
+            let table = Table::parse(crate::voice::host::table_text(lang)).unwrap();
+            let ctx = pc(lang);
+            let env = Env { table: &table, ctx: &ctx, confirm_ms: 8000, dictate: false };
+            let guess = Validated { call: ToolCall::Volume(crate::voice::tools::VolumeOp::Up), confirm: true, summary: "Louder?".into(), key: Some(key::GUESS), args: Default::default() };
+            let asked = State { phase: Phase::Confirming { call: guess, deadline_ms: 9_000, ear: Ear::Busy }, id: Some("1".into()), source: Some(Source::Pc), guessing: true, ..State::idle() };
+            let (_, effects) = step(&asked, Event::Transcript(Ok(yes.into())), 0, &env);
+            assert!(effects.iter().any(|e| matches!(e, Effect::Execute(_))), "{lang} {yes}");
+            let (said_no, _) = step(&asked, Event::Transcript(Ok(no.into())), 0, &env);
+            assert_eq!(said_no.reply_key.map(|k| k.key), Some(key::SAY_OTHERWISE), "{lang} {no}");
+        }
     }
 
     /// T44.2: a request that was done is remembered, "save this as a button" asks, and only a "yes" runs it.

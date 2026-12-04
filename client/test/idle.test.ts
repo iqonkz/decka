@@ -32,10 +32,11 @@ describe("computeMode", () => {
     expect(mode(20, display(), { offlineForSec: 29 })).toBe("active");
   });
 
-  it("rule 3: night means sleep", () => {
+  it("rule 3: night means sleep after 30 s wake grace", () => {
     const night = display({ night: { enabled: true, from: "23:00", to: "07:00" } });
-    expect(mode(20, night, { nowMinutes: at(23, 30) })).toBe("sleep");
-    expect(mode(20, display(), { nowMinutes: at(23, 30) })).toBe("active"); // night disabled
+    expect(mode(29, night, { nowMinutes: at(23, 30) })).toBe("active");
+    expect(mode(30, night, { nowMinutes: at(23, 30) })).toBe("sleep");
+    expect(mode(35, display(), { nowMinutes: at(23, 30) })).toBe("active"); // night disabled
   });
 
   it("rule 4: sleepAfterSec", () => {

@@ -34,6 +34,37 @@ async fn fake_github(status: u16, body: &'static str) -> (String, Arc<std::sync:
     (url, seen)
 }
 
+/// Sends every request for `/old/...` on to `/new/...` with `code`, and answers `/new/...` with `body`.
+async fn moved_github(code: u16, body: &'static str) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut socket, _)) = listener.accept().await else { return };
+            let mut buf = vec![0u8; 4096];
+            let n = socket.read(&mut buf).await.unwrap_or(0);
+            let request = String::from_utf8_lossy(&buf[..n]).to_string();
+            let path = request.split_whitespace().nth(1).unwrap_or("/").to_string();
+            let reply = match path.strip_prefix("/old/") {
+                Some(rest) => format!("HTTP/1.1 {code} Moved\r\nLocation: /new/{rest}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"),
+                None => format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()),
+            };
+            let _ = socket.write_all(reply.as_bytes()).await;
+        }
+    });
+    base
+}
+
+/// T48.1: after the move of the repository GitHub answers the old addresses with a redirect: the check follows it.
+#[tokio::test]
+async fn the_check_follows_a_redirect_of_the_moved_repository() {
+    for code in [301, 302] {
+        let base = moved_github(code, release()).await;
+        let body = decka_core::updates::fetch_latest(&format!("{base}/old/releases/latest")).await.unwrap_or_else(|_| panic!("{code}: not followed"));
+        assert!(decka_core::updates::newer_release(&body, "0.1.0").unwrap().is_some(), "{code}");
+    }
+}
+
 async fn start(dir: &std::path::Path) -> Agent {
     Agent::start(AgentOptions { bind_override: Some("127.0.0.1".to_string()), config_dir: Some(dir.to_path_buf()), client_dist: None, port_override: Some(0), runner: Arc::new(DryRunner), fixed_pair_code: None }).await.unwrap()
 }

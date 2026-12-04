@@ -3,8 +3,8 @@
 //! The decisions (`press_event`, `pill_cmds`, `tool_action`, `build_context`, `pill_payload`) are pure functions with tests;
 //! `Host` is the glue. The window of the pill is created by the application through the `PillHook`.
 
-use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::collections::{BTreeMap, HashMap};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
@@ -19,12 +19,14 @@ use super::hotkey::{self, Pressed, Plan, Tracker};
 use super::matcher::Table;
 use super::mic;
 use super::pipeline::{follow_up_after, key, msg, BoxFut, Driver, Ear, Event, Phase, Ports, Source, State, VoiceInfo};
+use super::face::{self, Face, FaceInfo};
+use super::training::{self, TrainEvent, TrainPhrase, TrainResult, TrainStatus};
 use super::winops;
 use super::tools::{ActionRef, AppRef, ButtonRef, Context, MicOp, PageRef, RawCall, ToolCall, VolumeOp};
 use crate::actions::ActionRunner;
 use crate::agent::Agent;
 use crate::ai::failure::{Reason, Server};
-use crate::ai::service::{VoiceService, VoiceSetArgs, VoiceState, VoiceStatus};
+use crate::ai::service::{Correction, VoiceProfile, VoiceService, VoiceSetArgs, VoiceState, VoiceStatus};
 use crate::ai::supervisor::SupState;
 use crate::installed::InstalledApp;
 use crate::model::{Action, ActionsFile, LayoutFile, LayoutItem, MediaOp, VarValue};
@@ -831,6 +833,15 @@ struct Inner {
     screen: OnceLock<Arc<super::screenrun::ScreenRun>>,
     /// "Check voice" is running (T28.3).
     checking: AtomicBool,
+    /// M47 (T47.2): the voice training that is running.
+    training: Arc<Mutex<Option<Training>>>,
+    /// M48 (T48.4): the face "Ring", what was sent of it and where the window hears of it.
+    face: Mutex<FaceRun>,
+    face_hook: Mutex<Option<FaceHook>>,
+    /// The level of the microphone of the request that listens (bits of an `f32`).
+    mic_level: Arc<AtomicU32>,
+    /// The level of the speech of Decka (the output of the PC), only read while it speaks.
+    speech_meter: OnceLock<crate::audio::PeakMeter>,
     /// T29.1: the window and the element that had the focus when the request began.
     focus: FocusMemory,
     /// T29.2: the percent of the Screen help package while it is downloaded for a question.
@@ -921,6 +932,11 @@ impl Host {
             changes: Arc::new(AtomicU64::new(0)),
             screen: OnceLock::new(),
             checking: AtomicBool::new(false),
+            training: Arc::default(),
+            face: Mutex::new(FaceRun::new(Instant::now())),
+            face_hook: Mutex::new(None),
+            mic_level: Arc::default(),
+            speech_meter: OnceLock::new(),
             focus: FocusMemory::default(),
             download: Arc::default(),
             ducker: super::duck::Ducker::start(&config_dir),
@@ -938,6 +954,15 @@ impl Host {
         let _ = inner.driver.set(driver);
         let host = Host { inner };
         host.start_wake();
+        // M48 (T48.4): the face follows the request 20 times a second (and at once with every change of it).
+        let weak = Arc::downgrade(&host.inner);
+        handle.spawn(async move {
+            loop {
+                tokio::time::sleep(face::WINDOW_EVERY).await;
+                let Some(inner) = weak.upgrade() else { break };
+                inner.face_step(None);
+            }
+        });
         // M30 (T30.1): the meeting notes use the same recognition and model; what happens to them is said on the island.
         let notes = host.inner.agent.notes();
         notes.set_backend(Arc::new(NoteModels { agent: host.inner.agent.clone(), service: host.inner.service.clone() }));
@@ -1244,6 +1269,159 @@ impl Host {
         Ok(super::check::run(&HostCheck { inner, progress }, lang).await)
     }
 
+    /// M48 (T48.4): the face now (`face_get`, the first frame of a window).
+    pub fn face(&self) -> FaceInfo {
+        self.inner.face.lock().unwrap().info
+    }
+
+    /// M48 (T48.4): the windows of the PC hear of every change of the face (the level up to 20 times a second).
+    pub fn on_face(&self, hook: FaceHook) {
+        *self.inner.face_hook.lock().unwrap() = Some(hook);
+    }
+
+    // ---- "Teach Decka your voice" (M47, T47.2; PROTOCOL "IPC M47") ---------------------------------------------
+
+    pub fn train_status(&self) -> TrainStatus {
+        let profile = self.inner.service.settings().profile;
+        let dir = training::recordings_dir(self.inner.agent.config_dir());
+        TrainStatus { trained: profile.is_some(), at: profile.and_then(|p| training::trained_ms(&p.trained_at)), kept_recordings: training::kept_recordings(&dir) }
+    }
+
+    /// A new session (one at a time: an older one is cancelled). The wake word and the voice commands wait until it ends.
+    pub fn train_start(&self) -> Result<(String, Vec<TrainPhrase>), String> {
+        let inner = &self.inner;
+        if !is_on(&inner.service.status()) {
+            return Err("Voice control is not installed".into());
+        }
+        if is_active(&inner.driver().state().phase) {
+            return Err("A voice request is running".into());
+        }
+        let lang = inner.language();
+        let phrases = training::phrases(lang, &inner.programs_and_captions().0);
+        let session = format!("{:016x}", rand::random::<u64>());
+        let dir = training::recordings_dir(inner.agent.config_dir());
+        if let Some(old) = inner.training.lock().unwrap().replace(Training { session: session.clone(), lang, phrases: phrases.clone(), takes: BTreeMap::new(), dir: dir.clone() }) {
+            training::delete_recordings(&old.dir, Some(&old.session));
+        }
+        Ok((session, phrases))
+    }
+
+    /// Records one phrase until the end of speech (the end of a command, at most 8 s); the window hears of it by `sink`.
+    /// The same id again replaces the take.
+    pub async fn train_record(&self, session: &str, id: u32, sink: TrainSink) -> Result<(), String> {
+        let (phrase, dir) = {
+            let guard = self.inner.training.lock().unwrap();
+            let t = guard.as_ref().filter(|t| t.session == session).ok_or("Unknown session")?;
+            (t.phrases.iter().find(|p| p.id == id).cloned().ok_or("Unknown phrase")?, t.dir.clone())
+        };
+        let event = |state: &'static str, level: Option<f32>| TrainEvent { session: session.to_string(), id: Some(id), state, level };
+        let wanted = self.inner.service.microphone();
+        let tuning = self.inner.service.settings().profile.map(|p| p.tuning());
+        let (levels, ses) = (sink.clone(), session.to_string());
+        let on_level = move |level: f32| levels(TrainEvent { session: ses.clone(), id: Some(id), state: "listening", level: Some(level.clamp(0.0, 1.0)) });
+        sink(event("listening", Some(0.0)));
+        let got = tokio::task::spawn_blocking(move || record_training(wanted, mic::Listen { tuning, ..Default::default() }, Duration::from_millis(training::MAX_RECORD_MS), on_level)).await.map_err(|e| e.to_string())?;
+        let take = match got {
+            Ok(take) if take.speech => take,
+            Ok(_) => {
+                sink(event("empty", None));
+                return Ok(());
+            }
+            Err(e) => {
+                sink(event("empty", None));
+                return Err(e);
+            }
+        };
+        training::save_recording(&training::recording_path(&dir, session, &phrase), &take.pcm)?;
+        // A session cancelled meanwhile keeps nothing.
+        let mut guard = self.inner.training.lock().unwrap();
+        match guard.as_mut().filter(|t| t.session == session) {
+            Some(t) => {
+                t.takes.insert(id, take);
+            }
+            None => training::delete_recordings(&dir, Some(session)),
+        }
+        drop(guard);
+        sink(event("done", None));
+        Ok(())
+    }
+
+    /// Hears every take the way a command is heard, sets the profile and says how many phrases are understood before and
+    /// after. The recordings are removed unless `keep_recordings`.
+    pub async fn train_finish(&self, session: &str, keep_recordings: bool, sink: TrainSink) -> Result<TrainResult, String> {
+        let inner = self.inner.clone();
+        let (lang, phrases, takes, dir) = {
+            let guard = inner.training.lock().unwrap();
+            let t = guard.as_ref().filter(|t| t.session == session).ok_or("Unknown session")?;
+            (t.lang, t.phrases.clone(), t.takes.iter().map(|(id, take)| (*id, take.pcm.clone(), take.rms.clone())).collect::<Vec<_>>(), t.dir.clone())
+        };
+        sink(TrainEvent { session: session.to_string(), id: None, state: "working", level: None });
+        let result = self.train_settle(lang, &phrases, takes, &dir, session, keep_recordings).await;
+        // Whatever happened, the session is over; its recordings go unless they are to be kept.
+        let mut guard = inner.training.lock().unwrap();
+        if guard.as_ref().is_some_and(|t| t.session == session) {
+            *guard = None;
+        }
+        drop(guard);
+        if !keep_recordings || result.is_err() {
+            training::delete_recordings(&dir, if keep_recordings { Some(session) } else { None });
+        }
+        result
+    }
+
+    async fn train_settle(&self, lang: &'static str, phrases: &[TrainPhrase], takes: Vec<(u32, Vec<u8>, Vec<f32>)>, dir: &std::path::Path, session: &str, keep_recordings: bool) -> Result<TrainResult, String> {
+        let inner = &self.inner;
+        let of = takes.len();
+        if of == 0 {
+            return Ok(TrainResult { before: 0, after: 0, of });
+        }
+        let sup = inner.service.supervisor().clone();
+        sup.ensure_stt().await.map_err(|f| super::pipeline::failure_msg(f.reason).to_string())?;
+        let prompt = inner.command_prompt(lang);
+        let mut heard: Vec<(TrainPhrase, String)> = Vec::new();
+        for (id, pcm, _) in &takes {
+            let Some(phrase) = phrases.iter().find(|p| p.id == *id) else { continue };
+            let text = sup.transcribe_prompted(pcm, lang, Some(&prompt)).await.map(|t| super::transcript::collapse_command(&t))?;
+            heard.push((phrase.clone(), text));
+        }
+        let table = inner.table(lang);
+        let previous = inner.service.settings().profile;
+        let old: Vec<Correction> = previous.as_ref().map(|p| p.corrections.clone()).unwrap_or_default();
+        let before = training::score(&table, lang, &heard, &old);
+        let found = training::corrections(&table, lang, &heard, &old);
+        let after = training::score(&table, lang, &heard, &found);
+        let mut corrections: Vec<Correction> = old.into_iter().filter(|c| c.lang != lang).collect();
+        corrections.extend(found);
+        let levels: Vec<Vec<f32>> = takes.iter().map(|(_, _, rms)| rms.clone()).collect();
+        let noise_floor = training::noise_floor(&levels);
+        let end_silence_ms = training::end_silence_ms(&levels, noise_floor);
+        let wake_files: Vec<std::path::PathBuf> = phrases.iter().filter(|p| p.kind == training::Kind::Wake && takes.iter().any(|(id, _, _)| *id == p.id)).map(|p| training::recording_path(dir, session, p)).collect();
+        let default = previous.as_ref().map_or_else(|| inner.wake.default_threshold(), |p| p.kws_threshold);
+        let total = wake_files.len();
+        let wake = inner.wake.clone();
+        let scores = tokio::task::spawn_blocking(move || wake.score(wake_files)).await.ok().flatten().unwrap_or_default();
+        let kws_threshold = training::kws_threshold(&scores, if scores.is_empty() { 0 } else { total }, default);
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
+        inner.service.set_profile(Some(VoiceProfile { trained_at: training::trained_at(now), noise_floor, end_silence_ms, kws_threshold, corrections, keep_recordings }));
+        mic::log_line(&format!("voice training: {of} phrases, understood {before} -> {after}, floor={noise_floor:.4} end={end_silence_ms} kws={kws_threshold:.2}"));
+        Ok(TrainResult { before, after, of })
+    }
+
+    /// Ends the session at once and removes its recordings.
+    pub fn train_cancel(&self, session: &str) -> Result<(), String> {
+        let mut guard = self.inner.training.lock().unwrap();
+        let t = guard.take_if(|t| t.session == session).ok_or("Unknown session")?;
+        training::delete_recordings(&t.dir, Some(&t.session));
+        Ok(())
+    }
+
+    /// The settings window closed: whatever session runs is cancelled.
+    pub fn train_cancel_any(&self) {
+        if let Some(t) = self.inner.training.lock().unwrap().take() {
+            training::delete_recordings(&t.dir, Some(&t.session));
+        }
+    }
+
     /// Starts or ends a PC voice request, as if the hotkey were pressed.
     pub fn trigger(&self) {
         self.inner.pressed(Pressed::Main);
@@ -1411,8 +1589,10 @@ impl Host {
                         voice_on: inner.sink_on.load(Ordering::SeqCst),
                         recording_note: inner.agent.notes().status().active,
                         fullscreen: tokio::task::spawn_blocking(crate::lyrics_overlay::foreground_is_fullscreen).await.unwrap_or(false),
-                        checking: inner.checking.load(Ordering::SeqCst),
+                        // M47 (T47.2): a voice training holds the microphone like the check.
+                        checking: inner.checking.load(Ordering::SeqCst) || inner.training.lock().unwrap().is_some(),
                         mic: inner.service.microphone(),
+                        threshold: inner.service.settings().profile.map(|p| p.kws_threshold),
                     }
                 } else {
                     Surroundings::default()
@@ -1496,6 +1676,62 @@ impl Inner {
         self.driver.get().expect("the driver is set in Host::new")
     }
 
+    /// M48 (T48.4): the face now; `voice` is the state of the request when it has just changed. The phone gets the
+    /// section `face` (the level at most 10 times a second, the progress twice), the windows of the PC the event.
+    fn face_step(&self, voice: Option<&'static str>) {
+        let now = Instant::now();
+        let speaking = super::speak::is_speaking();
+        let meter = self.speech_meter.get_or_init(crate::audio::PeakMeter::start);
+        meter.set_active(speaking);
+        let slow_due = self.face.lock().unwrap().slow_at.is_none_or(|t| now.duration_since(t) >= FACE_SLOW_EVERY);
+        // Read outside the lock: the status of voice control and the layout take a moment.
+        let slow = slow_due.then(|| {
+            let progress = self.service.status().progress.filter(|p| p.total > 0).map(|p| p.done as f32 / p.total as f32);
+            let work = progress.or_else(|| self.download.lock().unwrap().map(|p| f32::from(p) / 100.0)).or_else(|| self.wake.status().percent.map(|p| f32::from(p) / 100.0));
+            let muted = self.agent.store().get("vars").get("mic.muted").and_then(Value::as_bool).unwrap_or(false);
+            let display = self.agent.layout().display;
+            let clock = crate::assistant::Local::now();
+            (work, muted, display.night, display.sleep_after_sec, clock.hour * 60 + clock.minute)
+        });
+        let (info, phone, window) = {
+            let mut run = self.face.lock().unwrap();
+            if let Some(v) = voice {
+                run.voice = v;
+            }
+            if run.voice != "idle" || speaking {
+                run.active = now;
+            }
+            if let Some((work, muted, night, sleep_after, minute)) = slow {
+                run.slow_at = Some(now);
+                run.work = work;
+                run.muted = muted;
+                run.sleeping = face::sleeping(&night, minute, now.duration_since(run.active), sleep_after);
+            }
+            let level = if speaking { crate::audio::music_level(meter.level()) } else { f32::from_bits(self.mic_level.load(Ordering::Relaxed)) };
+            let inputs = face::Inputs { voice: run.voice, speaking, work: run.work, muted: run.muted, sleeping: run.sleeping, level };
+            run.face.update(&inputs, now);
+            let info = run.face.info(&inputs);
+            run.info = info;
+            let phone = face::due(run.phone, &info, now, face::PHONE_LEVEL_EVERY, face::PHONE_PROGRESS_EVERY);
+            let window = face::due(run.window, &info, now, face::WINDOW_EVERY, face::WINDOW_EVERY);
+            if phone {
+                run.phone = Some((info, now));
+            }
+            if window {
+                run.window = Some((info, now));
+            }
+            (info, phone, window)
+        };
+        if phone {
+            self.agent.store().set("face", serde_json::to_value(info).unwrap_or(Value::Null));
+        }
+        if window {
+            if let Some(hook) = self.face_hook.lock().unwrap().clone() {
+                hook(info);
+            }
+        }
+    }
+
     fn language(&self) -> &'static str {
         crate::tray_text::agent_language(self.agent.layout().display.language.as_deref())
     }
@@ -1511,6 +1747,18 @@ impl Inner {
     /// T47.1: the prompt of the recognition for a command: the command words, then the programs of this PC (those with
     /// a button first), the captions of the buttons and what the voice profile corrects.
     fn command_prompt(&self, lang: &str) -> String {
+        let (apps, labels) = self.programs_and_captions();
+        let parts = super::sttprompt::Parts {
+            commands: self.table(lang).stt_prompt(),
+            apps,
+            labels,
+            meant: self.service.settings().profile.map(|p| p.corrections.into_iter().filter(|c| c.lang == lang).map(|c| c.meant).collect()).unwrap_or_default(),
+        };
+        self.stt_prompt.lock().unwrap().get(&parts)
+    }
+
+    /// The names of the programs of this PC, those with a button first, and the captions of the buttons.
+    fn programs_and_captions(&self) -> (Vec<String>, Vec<String>) {
         let (actions, layout) = (self.agent.actions(), self.agent.layout());
         let buttons: Vec<&crate::model::ButtonItem> = layout
             .pages
@@ -1530,13 +1778,7 @@ impl Inner {
             .collect();
         let mut apps: Vec<(bool, String)> = self.installed.lock().unwrap().iter().map(|a| (!launched.contains(&a.program.to_lowercase()), a.name.clone())).collect();
         apps.sort();
-        let parts = super::sttprompt::Parts {
-            commands: self.table(lang).stt_prompt(),
-            apps: apps.into_iter().map(|(_, name)| name).collect(),
-            labels: buttons.iter().filter_map(|b| b.label.clone()).collect(),
-            meant: self.service.settings().profile.map(|p| p.corrections.into_iter().filter(|c| c.lang == lang).map(|c| c.meant).collect()).unwrap_or_default(),
-        };
-        self.stt_prompt.lock().unwrap().get(&parts)
+        (apps.into_iter().map(|(_, name)| name).collect(), buttons.iter().filter_map(|b| b.label.clone()).collect())
     }
 
     /// The double Ctrl starts a dictation; a single tap of Ctrl ends the one that is listening.
@@ -1580,8 +1822,8 @@ impl Inner {
     }
 
     fn pressed(&self, p: Pressed) {
-        // "Check voice" holds the microphone.
-        if self.checking.load(Ordering::SeqCst) {
+        // "Check voice" and the voice training hold the microphone.
+        if self.checking.load(Ordering::SeqCst) || self.training.lock().unwrap().is_some() {
             return;
         }
         if p == Pressed::Dictate {
@@ -1759,6 +2001,99 @@ fn record_for_check(_: Option<String>, _: Duration, _: bool) -> Result<Recording
     Err(StepError::reason(Reason::Mic))
 }
 
+// ---- The face "Ring" (M48, T48.4) ------------------------------------------------------------------------------
+
+/// Where the windows of the PC hear of the face (event `face`).
+pub type FaceHook = Arc<dyn Fn(FaceInfo) + Send + Sync>;
+
+/// What the slower inputs of the face are read this often.
+const FACE_SLOW_EVERY: Duration = Duration::from_millis(500);
+
+struct FaceRun {
+    face: Face,
+    /// The state of the request published last.
+    voice: &'static str,
+    /// When anything happened last (a request, a reading): the quiet of `sleep` counts from it.
+    active: Instant,
+    /// Read every `FACE_SLOW_EVERY`: the share of a download, the muted microphone, sleep.
+    slow_at: Option<Instant>,
+    work: Option<f32>,
+    muted: bool,
+    sleeping: bool,
+    info: FaceInfo,
+    phone: Option<(FaceInfo, Instant)>,
+    window: Option<(FaceInfo, Instant)>,
+}
+
+impl FaceRun {
+    fn new(now: Instant) -> FaceRun {
+        FaceRun { face: Face::new(now), voice: "idle", active: now, slow_at: None, work: None, muted: false, sleeping: false, info: FaceInfo::idle(), phone: None, window: None }
+    }
+}
+
+// ---- The voice training (M47, T47.2) ---------------------------------------------------------------------------
+
+/// Where the window hears of a recording of the training (event `voice-train`).
+pub type TrainSink = Arc<dyn Fn(TrainEvent) + Send + Sync>;
+
+/// A session of "Teach Decka your voice".
+pub struct Training {
+    session: String,
+    lang: &'static str,
+    phrases: Vec<TrainPhrase>,
+    takes: BTreeMap<u32, Take>,
+    dir: std::path::PathBuf,
+}
+
+/// One phrase as it was recorded: 16 kHz mono PCM and the RMS of each 100 ms.
+#[derive(Debug, Clone, Default)]
+struct Take {
+    pcm: Vec<u8>,
+    rms: Vec<f32>,
+    speech: bool,
+}
+
+/// A phrase of the training from the PC microphone, until the end of speech or `max`; `on_level` gets the level of each
+/// 100 ms.
+#[cfg(windows)]
+fn record_training(wanted: Option<String>, listen: mic::Listen, max: Duration, on_level: impl Fn(f32) + Send + 'static) -> Result<Take, String> {
+    let got = Arc::new(Mutex::new(Take::default()));
+    let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
+    let (sink, done, broke) = (got.clone(), tx.clone(), tx);
+    let microphone = mic::start_as(
+        listen,
+        wanted,
+        false,
+        move |fed| {
+            let mut t = sink.lock().unwrap();
+            t.pcm.extend_from_slice(&fed.pcm);
+            t.rms.push(fed.decision.rms);
+            t.speech = fed.decision.speech_ms >= super::endpoint::MIN_SPEECH_MS;
+            drop(t);
+            on_level(fed.level);
+            if fed.verdict != Verdict::Continue {
+                let _ = done.send(Ok(()));
+            }
+        },
+        move |e| {
+            let _ = broke.send(Err(e));
+        },
+        |_| {},
+    )?;
+    let ended = rx.recv_timeout(max);
+    drop(microphone);
+    let take = got.lock().unwrap().clone();
+    match ended {
+        Ok(Err(e)) if take.pcm.is_empty() => Err(e),
+        _ => Ok(take),
+    }
+}
+
+#[cfg(not(windows))]
+fn record_training(_: Option<String>, _: mic::Listen, _: Duration, _: impl Fn(f32) + Send + 'static) -> Result<Take, String> {
+    Err(msg::NO_MIC.into())
+}
+
 struct HostCheck {
     inner: Arc<Inner>,
     progress: CheckProgress,
@@ -1843,6 +2178,8 @@ impl Ports for Inner {
         let settings = self.dictation.lock().unwrap().clone();
         // T32.H.2: a command is recognised with the words of frequent commands to expect.
         let words = self.command_prompt(self.language());
+        // M47 (T47.2): what this voice is steadily heard as is put right (a command only, never a dictation).
+        let corrections = self.service.settings().profile.map(|p| p.corrections).unwrap_or_default();
         Box::pin(async move {
             // Less than a tenth of a second is a key click, not speech.
             if pcm.len() < super::MAX_CHUNK_BYTES / 2 {
@@ -1858,7 +2195,7 @@ impl Ports for Inner {
             // T29.2: a phrase that the recognition repeats is kept once.
             if !dictating {
                 let heard = sup.transcribe_prompted(&pcm, lang, Some(&words)).await.map(|t| super::transcript::collapse_command(&t)).map_err(reason)?;
-                return Ok(if super::transcript::echoes_prompt(&heard, &words) { String::new() } else { heard });
+                return Ok(if super::transcript::echoes_prompt(&heard, &words) { String::new() } else { super::training::apply(&corrections, lang, &heard) });
             }
             let prompt = dictation::whisper_prompt(&settings.dictionary);
             let raw = sup.transcribe_prompted(&pcm, lang, prompt.as_deref()).await.map(|t| super::transcript::collapse_repeats(&t)).map_err(reason)?;
@@ -2318,7 +2655,9 @@ impl Ports for Inner {
                 // T43.3: the start signal sounds with a request that was asked for (not with a continuation, not with
                 // the answer to a question).
                 let after_signal = signals(&state, self.service.settings().start_sound);
-                let listen = mic::Listen { wait_ms: follow.as_ref().map(|f| f.window_ms), after_signal };
+                let tuning = self.service.settings().profile.map(|p| p.tuning());
+                let mic_level = self.mic_level.clone();
+                let listen = mic::Listen { wait_ms: follow.as_ref().map(|f| f.window_ms), after_signal, tuning };
                 let mut waiting = follow.is_some();
                 mic::ring_clear();
                 let decided = Arc::new(AtomicBool::new(false));
@@ -2337,6 +2676,8 @@ impl Ports for Inner {
                         mic::ring_push(line);
                         feed.note_speech(fed.decision.speech_ms);
                         feed.push_audio(&fed.pcm);
+                        // M48: the face listens with the same level as the wave of the pill.
+                        mic_level.store(fed.level.to_bits(), Ordering::Relaxed);
                         // The wave of the pill follows the voice (a chunk is 100 ms, so at most 10 times a second).
                         if waiting && fed.decision.speech_ms >= super::endpoint::MIN_SPEECH_MS {
                             waiting = false;
@@ -2443,6 +2784,11 @@ impl Ports for Inner {
             self.dictation_request.store(false, Ordering::SeqCst);
         }
         self.agent.store().set("voice", serde_json::to_value(&info).unwrap_or(Value::Null));
+        // M48 (T48.4): the face hears of every change at once, so that a short question or a joy is never missed.
+        if info.state != "listening" {
+            self.mic_level.store(0, Ordering::Relaxed);
+        }
+        self.face_step(Some(info.state));
         let shown = Instant::now();
         self.show(&info, 0.0);
         self.set_aux(&state);

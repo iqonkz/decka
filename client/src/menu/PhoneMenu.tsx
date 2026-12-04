@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { phoneTooOld, t } from "@decka/shared";
 import { Icon } from "@decka/ui";
-import { Check, LayoutGrid, Monitor, PlusCircle, Usb, Wifi, WifiOff } from "lucide-react";
+import { BatteryCharging, Check, LayoutGrid, Monitor, PlusCircle, Usb, Wifi, WifiOff } from "lucide-react";
 import pkg from "../../package.json";
 import { connectAgain, startAppUpdate } from "../app/controller";
 import { isNewerVersion } from "../update/apkAssembler";
@@ -30,6 +30,7 @@ interface Props {
   pcs?: PairedPcEntry[];
   onSwitchPc?: (pcId: string) => void;
   onAddPc?: () => void;
+  onBatteryTip?: () => void;
   onUnpair: () => void;
   onClose: () => void;
 }
@@ -43,6 +44,7 @@ export default function PhoneMenu({
   pcs,
   onSwitchPc,
   onAddPc,
+  onBatteryTip,
   onUnpair,
   onClose,
 }: Props) {
@@ -207,6 +209,12 @@ export default function PhoneMenu({
 
           <div className="phone-group-title">{t("sidebar.group.app")}</div>
           <div className="phone-group">
+            {onBatteryTip && (
+              <button type="button" className="phone-row menu-button" onClick={onBatteryTip}>
+                <span className="phone-row-icon"><BatteryCharging size={20} strokeWidth={1.75} /></span>
+                <span className="phone-row-label">{t("m44.battery_menu")}</span>
+              </button>
+            )}
             <button type="button" className="phone-row menu-button" onClick={() => location.reload()}>
               <span className="phone-row-icon"><Icon icon="lucide:refresh-cw" size={20} /></span>
               <span className="phone-row-label">{t("menu.reload")}</span>

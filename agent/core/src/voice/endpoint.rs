@@ -51,6 +51,16 @@ pub struct Endpointer {
     last: Decision,
     /// T43.2: how long the start of speech is waited for in the continuation of a conversation.
     wait_ms: Option<u32>,
+    /// M47 (T47.2): what the training of the voice set.
+    tuning: Option<Tuning>,
+}
+
+/// M47 (T47.2): the noise of the room the training measured (the floor is never taken lower) and the pause that ends a
+/// phrase of this voice.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Tuning {
+    pub noise_floor: f32,
+    pub end_silence_ms: u32,
 }
 
 /// Speech that began within the wait of a continuation has this long to become long enough to count.
@@ -64,6 +74,15 @@ impl Endpointer {
     /// T43.2: an endpointer that gives up after `wait_ms` without speech (speech that has just begun is let through).
     pub fn waiting(wait_ms: u32) -> Endpointer {
         Endpointer { wait_ms: Some(wait_ms), ..Endpointer::default() }
+    }
+
+    /// This endpointer with the voice profile's values.
+    pub fn tuned(self, tuning: Option<Tuning>) -> Endpointer {
+        Endpointer { tuning, ..self }
+    }
+
+    fn end_silence_ms(&self) -> u32 {
+        self.tuning.map_or(END_SILENCE_MS, |t| t.end_silence_ms.clamp(super::training::MIN_END_SILENCE_MS, END_SILENCE_MS))
     }
 
     /// The decision about the chunk fed last.
@@ -84,7 +103,7 @@ impl Endpointer {
         if self.window.len() > FLOOR_WINDOW {
             self.window.pop_front();
         }
-        let floor = self.floor();
+        let floor = self.floor().max(self.tuning.map_or(0.0, |t| t.noise_floor));
         let start = (floor * NOISE_FACTOR).clamp(MIN_THRESHOLD, MAX_THRESHOLD);
         let in_speech = self.speech_ms >= MIN_SPEECH_MS;
         let threshold = if in_speech { start.max(END_RATIO * self.speech_sum / self.speech_n.max(1) as f32) } else { start };
@@ -97,7 +116,7 @@ impl Endpointer {
             self.silence_ms += CHUNK_MS;
         }
         self.last = Decision { rms, floor, threshold, speech_ms: self.speech_ms, silence_ms: self.silence_ms };
-        if self.elapsed_ms >= MAX_MS || self.silence_ms >= END_SILENCE_MS {
+        if self.elapsed_ms >= MAX_MS || self.silence_ms >= self.end_silence_ms() {
             Verdict::End
         } else if self.speech_ms < MIN_SPEECH_MS && self.nobody_speaks() {
             Verdict::NoSpeech
@@ -198,6 +217,29 @@ mod tests {
         c.extend(rep(SPEECH, 10));
         c.extend(rep(QUIET, 30));
         assert_eq!(run(&c), Some((3 + 10 + 20, Verdict::End)));
+    }
+
+    #[test]
+    fn the_voice_profile_ends_a_phrase_sooner_and_keeps_a_measured_room_noise_out_of_speech() {
+        let tuned = |floor: f32, end: u32| Endpointer::new().tuned(Some(Tuning { noise_floor: floor, end_silence_ms: end }));
+        let mut c = rep(QUIET, 3);
+        c.extend(rep(SPEECH, 10));
+        c.extend(rep(QUIET, 30));
+        let mut e = tuned(0.0, 1_200);
+        let end = c.iter().position(|x| e.feed(*x) != Verdict::Continue).map(|i| i + 1);
+        assert_eq!(end, Some(3 + 10 + 12));
+        // A hand-edited profile cannot make the pause shorter than a second.
+        let mut e = tuned(0.0, 100);
+        assert_eq!(c.iter().position(|x| e.feed(*x) != Verdict::Continue).map(|i| i + 1), Some(3 + 10 + 10));
+        // The training measured a hum of 0.008: after one still chunk, 0.02 is speech for the plain endpointer (its floor
+        // is that chunk) and the hum of the room for the tuned one (0.008 * 3 = 0.024).
+        let mut e = tuned(0.008, 2_000);
+        let mut plain = Endpointer::new();
+        for x in [0.001, 0.02] {
+            e.feed(x);
+            plain.feed(x);
+        }
+        assert_eq!((e.last().speech_ms, plain.last().speech_ms), (0, 100));
     }
 
     #[test]

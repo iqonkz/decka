@@ -765,6 +765,52 @@ pub async fn voice_self_check(app: AppHandle) -> Result<Vec<decka_core::voice::c
     .await
 }
 
+/// M48 (T48.4): the face now, for the first frame of a window; then the event `face`.
+#[tauri::command]
+pub fn face_get(app: AppHandle) -> decka_core::voice::face::FaceInfo {
+    voice_host(&app).map(|h| h.face()).unwrap_or_else(|_| decka_core::voice::face::FaceInfo::idle())
+}
+
+/// The sink of the voice training: the event `voice-train` (PROTOCOL "IPC M47").
+fn train_sink(app: &AppHandle) -> decka_core::voice::host::TrainSink {
+    let window = app.clone();
+    std::sync::Arc::new(move |event: decka_core::voice::training::TrainEvent| {
+        let _ = window.emit("voice-train", event);
+    })
+}
+
+#[derive(serde::Serialize)]
+pub struct TrainStarted {
+    session: String,
+    phrases: Vec<decka_core::voice::training::TrainPhrase>,
+}
+
+#[tauri::command]
+pub fn voice_train_status(app: AppHandle) -> Result<decka_core::voice::training::TrainStatus, String> {
+    Ok(voice_host(&app)?.train_status())
+}
+
+#[tauri::command]
+pub fn voice_train_start(app: AppHandle) -> Result<TrainStarted, String> {
+    let (session, phrases) = voice_host(&app)?.train_start()?;
+    Ok(TrainStarted { session, phrases })
+}
+
+#[tauri::command]
+pub async fn voice_train_record(app: AppHandle, session: String, id: u32) -> Result<(), String> {
+    voice_host(&app)?.train_record(&session, id, train_sink(&app)).await
+}
+
+#[tauri::command]
+pub async fn voice_train_finish(app: AppHandle, session: String, keep_recordings: bool) -> Result<decka_core::voice::training::TrainResult, String> {
+    voice_host(&app)?.train_finish(&session, keep_recordings, train_sink(&app)).await
+}
+
+#[tauri::command]
+pub fn voice_train_cancel(app: AppHandle, session: String) -> Result<(), String> {
+    voice_host(&app)?.train_cancel(&session)
+}
+
 /// Name and bytes of every file of a report.
 type ReportFiles = Vec<(String, Vec<u8>)>;
 

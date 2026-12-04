@@ -393,6 +393,9 @@ const SHOTS = {
   ...m33Shots(),
   ...m35Shots(),
   ...t352bShots(),
+  "t44b-editor-gestures-dark": [{ w: 1280, h: 1260, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&pack=t44-gestures&go=deck", ".editor-item::0|.disclosure-trigger::0"],
+  "t44b-editor-gestures-light": [{ w: 1280, h: 1260, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&pack=t44-gestures&go=deck", ".editor-item::0|.disclosure-trigger::0"],
+  "t44b-phone-gestures": [{ w: 844, h: 390, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t44-gestures"],
   "t29-tab-notch-light": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=light"],
   "t29-tab-notch-dark": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=dark"],
   "t29-dictation-orb-light": [{ w: 320, h: 120, scale: 2 }, "scene=island&dictation=1&state=error&error=1&lang=ru&theme=light"],
@@ -432,7 +435,7 @@ const only = process.env.ONLY?.split(",");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The screens kept as baselines: the settings pages and the island in both schemes, the phone, its themes and the M31 screens.
-const BASELINE = /^(a2-|m31-|m32-|m33-|editor-|theme-|phone-)/;
+const BASELINE = /^(a2-|m31-|m32-|m33-|t44b-|editor-|theme-|phone-)/;
 
 // Two runs must give the same picture: a fixed clock and random numbers, and animation frames that stop
 // after a second and a half of virtual time.
@@ -547,13 +550,15 @@ async function shoot(name, [size, query, click]) {
       await sleep(500);
     }
     if (click) {
-      const r = await send("Runtime.evaluate", { expression: `(() => { const [sel, txt] = ${JSON.stringify(click)}.split("::"); const e = [...document.querySelectorAll(sel)][Number(txt) || 0]; if (!e) return null; const b = e.getBoundingClientRect(); return JSON.stringify([b.x + b.width / 2, b.y + b.height / 2]); })()`, returnByValue: true });
-      if (!r.result.value) throw new Error(`${name}: nothing matches ${click}`);
-      const [x, y] = JSON.parse(r.result.value);
-      await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
-      await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
-      await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
-      await sleep(600);
+      for (const step of click.split("|")) {
+        const r = await send("Runtime.evaluate", { expression: `(() => { const [sel, txt] = ${JSON.stringify(step)}.split("::"); const e = [...document.querySelectorAll(sel)][Number(txt) || 0]; if (!e) return null; const b = e.getBoundingClientRect(); return JSON.stringify([b.x + b.width / 2, b.y + b.height / 2]); })()`, returnByValue: true });
+        if (!r.result.value) throw new Error(`${name}: nothing matches ${step}`);
+        const [x, y] = JSON.parse(r.result.value);
+        await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+        await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+        await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+        await sleep(500);
+      }
     }
     const focusSel = new URLSearchParams(query).get("focus");
     if (focusSel) {

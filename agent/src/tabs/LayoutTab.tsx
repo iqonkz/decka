@@ -50,8 +50,8 @@ export default function LayoutTab() {
   const [pageIdx, setPageIdx] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // The quick picker (DESIGN.md 4.5): the empty cell that was clicked and where it is on screen.
-  // `replaceId`: the picker changes the action of that button instead of adding one.
-  const [creating, setCreating] = useState<{ x: number; y: number; rect: DOMRect; replaceId?: string } | null>(null);
+  // `replaceId`: the picker changes the action (or double/hold gesture) of that button instead of adding one.
+  const [creating, setCreating] = useState<{ x: number; y: number; rect: DOMRect; replaceId?: string; gestureField?: "actionId" | "doubleActionId" | "holdActionId" } | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [serverIssues, setServerIssues] = useState<ValidationIssue[]>([]);
@@ -351,10 +351,14 @@ export default function LayoutTab() {
       const made = await addChoice(without, actions!, { x: old.x, y: old.y }, choice);
       if ("error" in made) return setNotice(made.error);
       const fresh = made.layout.pages[pageIdx]!.items.at(-1) as ButtonItem;
-      const oldAction = old.actionId ? actions!.actions[old.actionId] : undefined;
-      const automatic = !old.label || old.label === oldAction?.name.slice(0, 24);
       applyActions(made.actions);
-      setPage(updateItem(page!, old.id, { actionId: fresh.actionId, catalogId: undefined, ...(automatic ? { label: fresh.label, icon: fresh.icon } : {}), ...(fresh.confirm ? { confirm: true } : {}) } as Partial<LayoutItem>));
+      if (creating.gestureField === "doubleActionId" || creating.gestureField === "holdActionId") {
+        setPage(updateItem(page!, old.id, { [creating.gestureField]: fresh.actionId } as Partial<LayoutItem>));
+      } else {
+        const oldAction = old.actionId ? actions!.actions[old.actionId] : undefined;
+        const automatic = !old.label || old.label === oldAction?.name.slice(0, 24);
+        setPage(updateItem(page!, old.id, { actionId: fresh.actionId, catalogId: undefined, ...(automatic ? { label: fresh.label, icon: fresh.icon } : {}), ...(fresh.confirm ? { confirm: true } : {}) } as Partial<LayoutItem>));
+      }
       setSelectedId(old.id);
       return setCreating(null);
     }
@@ -910,7 +914,7 @@ export default function LayoutTab() {
               actions={actions}
               onChange={(patch) => setPage(updateItem(page, selected.id, patch))}
               onDelete={() => { setPage(removeItem(page, selected.id)); setSelectedId(null); }}
-              onChangeAction={() => setCreating({ x: selected.x, y: selected.y, rect: new DOMRect(window.innerWidth / 2 - 180, window.innerHeight / 3, 0, 0), replaceId: selected.id })}
+              onChangeAction={(field = "actionId") => setCreating({ x: selected.x, y: selected.y, rect: new DOMRect(window.innerWidth / 2 - 180, window.innerHeight / 3, 0, 0), replaceId: selected.id, gestureField: field })}
             />
           )}
           {!selected && <p className="muted">{t("layout.select_hint")}</p>}

@@ -571,6 +571,38 @@ mod tests {
         ("kk", include_str!("../../../../shared/voice/eval/kk.json")),
     ];
 
+    /// T47.4: how the slack of a guess was chosen. Of the phrases the tables leave without a command (no model), how
+    /// many get a guess, and how many of those are right, per slack. `cargo test -p decka-core --lib
+    /// guesses_are_measured_on_the_sets -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn guesses_are_measured_on_the_sets() {
+        use crate::voice::pipeline::best_guess;
+        let misheard: serde_json::Map<String, Value> = serde_json::from_str(include_str!("../../../../shared/voice/eval/misheard.json")).unwrap();
+        for slack in 0..=3 {
+            let (mut left, mut asked, mut right_guess, mut asked_nothing) = (0, 0, 0, 0);
+            for (lang, text) in SETS {
+                let (mut cases, table, ctx) = (eval_cases(text).unwrap(), table_for(lang), eval_context(lang));
+                if let Some(Value::Array(items)) = misheard.get(lang) {
+                    cases.extend(eval_cases(&Value::Array(items.clone()).to_string()).unwrap());
+                }
+                let env = crate::voice::pipeline::Env { table: &table, ctx: &ctx, confirm_ms: CONFIRM_TIMEOUT_MS, dictate: false };
+                for case in &cases {
+                    if run(case, &table, &ctx, |_, _| None).label.is_some() {
+                        continue;
+                    }
+                    left += 1;
+                    if let Some(v) = best_guess(&case.say, &env, slack) {
+                        asked += 1;
+                        right_guess += usize::from(right(&case.expect, Some(&v.call), &ctx) && !matches!(case.expect, Expect::Nothing));
+                        asked_nothing += usize::from(matches!(case.expect, Expect::Nothing));
+                    }
+                }
+            }
+            println!("slack {slack}: {left} phrases without a command, {asked} guessed, {right_guess} right, {} wrong ({asked_nothing} of them should do nothing)", asked - right_guess);
+        }
+    }
+
     /// T36.4: without a model the tables never do anything dangerous that was not asked for, on any phrase of any
     /// language, and they answer at least as many phrases rightly as when this was measured (the floor may only rise).
     #[test]

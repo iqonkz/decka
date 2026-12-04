@@ -8,7 +8,7 @@ use tokio::sync::broadcast;
 
 use crate::model::{Notification, StatusItem, VarValue};
 
-pub const SECTIONS: [&str; 22] = ["layout", "sys", "statuses", "notifications", "vars", "focus", "media", "icons", "weather", "obs", "ai", "twitch", "youtube", "strip", "battery", "mail", "update", "voice", "reminders", "lists", "lyrics", "calendar"];
+pub const SECTIONS: [&str; 23] = ["layout", "sys", "statuses", "notifications", "vars", "focus", "media", "icons", "weather", "obs", "ai", "twitch", "youtube", "strip", "battery", "mail", "update", "voice", "reminders", "lists", "lyrics", "calendar", "face"];
 pub const MAX_NOTIFICATIONS: usize = 20;
 
 /// A change to one section; `value` is always the complete new value of the section.
@@ -73,6 +73,8 @@ impl Store {
         sections.insert("reminders", serde_json::json!({ "items": [] }));
         sections.insert("lists", serde_json::json!({ "lists": [] }));
         sections.insert("lyrics", Value::Null);
+        // M48 (T48.4): the face "Ring".
+        sections.insert("face", Value::Null);
         let (tx, _)= broadcast::channel(64);
         Store { inner: Arc::new(Mutex::new(Inner { sections, rev: 0 })), tx }
     }

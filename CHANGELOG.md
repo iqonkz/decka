@@ -4,6 +4,25 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.76.0 — 2026-12-04
+
+### Added
+- **Button gestures**: a button can do one thing on a tap, another on a double tap and a third when held. Set them in the button editor under "More gestures"; a small dot marks a button that has them. A button without a double tap still reacts at once.
+- **"Save this as a button"**: after a voice command (or a chain of them) say "save it as a button" — Decka asks first, then puts a button with those steps on the first free place of the current page.
+- **The old phone on its charger**: new layouts dim to a quiet clock at night (23:00–07:00, a touch shows the buttons for 30 seconds), and the phone suggests switching on the battery protection of its maker once.
+- **Decka asks instead of "didn't get that"**: when it is not sure, it asks one short guess ("Open Spotify?") — "yes" does it, "no" asks for other words. Dangerous commands are never guessed.
+- **More accurate recognition** in the voice settings (off by default): a larger model for PCs with a 6 GB video card; it is downloaded when switched on.
+- "Start <something> on YouTube" works like "play <something> on YouTube".
+
+### Changed
+- Decka understands careless speech better: the recognition is told the names of the programs and buttons of this PC before every phrase.
+- One look across the settings window: the same search field everywhere, even padding of cards, example phrases as chips.
+- Updates also accept the releases of the repository after its planned move to github.com/madiseit.
+
+### Fixed
+- A command said with "don't" ("don't play anything on YouTube") is no longer carried out; Decka answers "OK, I won't". All 11 languages.
+- The music is lowered only when someone actually speaks during the wait for a follow-up, not for the whole four seconds.
+
 ## 0.75.0 — 2026-11-30
 
 ### Added

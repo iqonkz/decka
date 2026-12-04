@@ -54,6 +54,7 @@
     "mostra a área de trabalho"
   ],
   "hedges": ["não", "nunca", "como", "por que", "porque", "o que", "onde", "quando", "qual"],
+  "negations": ["não","nunca"],
   "fillers": ["decka", "ei decka", "por favor", "pode", "você pode"],
   "microphone_words": ["microfone", "mic"],
   "seek_words": ["retrocede", "segundos", "minuto", "minutos"],

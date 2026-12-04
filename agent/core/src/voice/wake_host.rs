@@ -50,6 +50,8 @@ pub struct Surroundings {
     pub mic: Option<String>,
     /// Decka reads something aloud now (T34.2).
     pub speaking: bool,
+    /// M47 (T47.2): the threshold of the voice profile.
+    pub threshold: Option<f32>,
 }
 
 pub struct WakeDeps {
@@ -238,7 +240,7 @@ impl Wake {
             } else if let Some(files) = files {
                 match files.library() {
                     Some(library) => {
-                        let args = WorkerArgs { library, model: files.model, sensitivity: settings.sensitivity, mic: around.mic };
+                        let args = WorkerArgs { library, model: files.model, sensitivity: settings.sensitivity, mic: around.mic, threshold: around.threshold };
                         if live.worker.as_ref().is_some_and(|w| w.args != args) {
                             live.worker = None;
                         }
@@ -265,6 +267,29 @@ impl Wake {
         if settings.enabled {
             inner.note_not_listening();
         }
+    }
+
+    /// M47 (T47.2): the threshold of the first spelling of the name at the chosen sensitivity.
+    pub fn default_threshold(&self) -> f32 {
+        self.settings().sensitivity.spellings()[0].2
+    }
+
+    /// M47 (T47.2): tries the thresholds on the wake phrases of a training in a worker of its own (a fault of the native
+    /// library ends only that process). `None` without the files of the wake word or when the worker failed.
+    pub fn score(&self, files: Vec<PathBuf>) -> Option<Vec<(f32, usize)>> {
+        let installed = self.inner.files().filter(Files::installed)?;
+        let args = super::wake_engine::ScoreArgs { library: installed.library()?, model: installed.model, sensitivity: self.settings().sensitivity, files };
+        let mut command = std::process::Command::new(&self.inner.deps.exe);
+        command.args(args.to_args()).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        }
+        let child = command.spawn().map_err(|e| tracing::warn!("wake score: {e}")).ok()?;
+        let out = child.wait_with_output().ok()?;
+        let scores = super::wake_engine::parse_scores(&String::from_utf8_lossy(&out.stdout));
+        (!scores.is_empty()).then_some(scores)
     }
 
     /// The agent is leaving.
@@ -574,7 +599,7 @@ mod tests {
         wake.set(true, Sensitivity::Medium).unwrap();
         // A stand-in worker that waits on its input.
         let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
-        let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None };
+        let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None, threshold: None };
         wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: 7 });
         wake.test(true);
         wake.inner.line(7, Line::Wake);
@@ -594,7 +619,7 @@ mod tests {
     fn fail_four_times(wake: &Wake, reason: &str) {
         for id in 1..=4 {
             let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
-            let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None };
+            let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None, threshold: None };
             wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id });
             wake.inner.line(id, Line::Failed(reason.into()));
             wake.inner.ended(id);
@@ -626,7 +651,7 @@ mod tests {
         wake.set(true, Sensitivity::Medium).unwrap();
         for attempt in 1..=4u64 {
             let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
-            let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None };
+            let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None, threshold: None };
             wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: attempt });
             wake.inner.line(attempt, Line::Failed(crate::voice::mic::STALLED_ERROR.into()));
             wake.inner.ended(attempt);
@@ -645,7 +670,7 @@ mod tests {
         let wake = wake_in(dir.path(), true);
         wake.set(true, Sensitivity::Medium).unwrap();
         let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
-        let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None };
+        let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None, threshold: None };
         wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: 1 });
         wake.inner.line(1, Line::Ready);
         wake.inner.line(1, Line::Level(wake::Meter { chunks: 50, silent: 50, ..Default::default() }));
@@ -665,7 +690,7 @@ mod tests {
             count.fetch_add(1, Ordering::SeqCst);
         }));
         let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
-        let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None };
+        let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None, threshold: None };
         wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: 1 });
         // The word is off: a worker that runs for a reading only ends it.
         assert!(wake.hears_stop());
