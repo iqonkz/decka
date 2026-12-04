@@ -12,7 +12,7 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 - **Face glow** setting: bright, soft or off, with a preview; at night the glow is never brighter than soft.
 
 ### Changed
-- The face is readable on light backgrounds: the light theme of the island, the mini panel and the phone voice screen draws it darker, without the glow.
+- The face is readable on light backgrounds: in the light theme of the PC the island and the mini panel draw it darker, without the glow.
 - The phone app must be 0.78.0 for the assistant widget and the switch.
 
 ## 0.77.0 — 2026-12-04
