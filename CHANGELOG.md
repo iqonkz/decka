@@ -4,6 +4,14 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+### Added
+- **Decka has a face**: a calm ring that shows what Decka is doing — ready, listening, thinking, speaking, done, asking, an error, a long task with its percent, microphone off and sleep. The same face is on the PC island, the mini panel, the tray icon, the phone voice screen and the phone screensaver.
+- **"Teach Decka your voice"** in the voice settings and as an optional step of the first-run wizard: read 25 short phrases (about 3 minutes), and Decka adjusts the microphone level, the end of speech, the wake word and the words it often mishears. The result says honestly how many phrases it understands now and before. Recordings stay on this PC and are removed afterwards unless you keep them.
+
+### Changed
+- The phone screensaver shows only the face while sleeping, without a "Sleeping" caption.
+- The phone app must be 0.77.0 for the face to work on the phone.
+
 ## 0.76.0 — 2026-12-04
 
 ### Added

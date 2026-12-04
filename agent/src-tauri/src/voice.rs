@@ -82,7 +82,7 @@ pub fn setup(app: &AppHandle, agent: &Agent) {
         crate::tray::show_face(&window, face.state);
         let _ = window.emit("face", face);
     }));
-    crate::tray::show_face(&app, host.face().state);
+    crate::tray::show_face(app, host.face().state);
     app.manage(service);
     app.manage(host);
 }
