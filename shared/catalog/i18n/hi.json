@@ -226,6 +226,10 @@
       "label": "ऐप कुंजियाँ",
       "name": "सामने वाले ऐप की कुंजियाँ"
     },
+    "widget.assistant": {
+      "label": "सहायक",
+      "name": "सहायक"
+    },
     "widget.ai.claude": {
       "label": "Claude",
       "name": "Claude Code की सीमाएँ (2x1)"

@@ -226,6 +226,10 @@
       "label": "أزرار برنامج",
       "name": "أزرار البرنامج المعروض في المقدمة"
     },
+    "widget.assistant": {
+      "label": "المساعد",
+      "name": "المساعد"
+    },
     "widget.ai.claude": {
       "label": "Claude",
       "name": "حدود Claude Code (2x1)"

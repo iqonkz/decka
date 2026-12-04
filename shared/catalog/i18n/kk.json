@@ -226,6 +226,10 @@
       "label": "Бағд. перне",
       "name": "Алдыңғы қатардағы бағдарлама батырмалары"
     },
+    "widget.assistant": {
+      "label": "Көмекші",
+      "name": "Көмекші"
+    },
     "widget.ai.claude": {
       "label": "Claude",
       "name": "Claude Code лимиттері (2x1)"

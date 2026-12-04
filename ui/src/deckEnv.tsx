@@ -1,6 +1,18 @@
 import { createContext, useContext } from "react";
-import type { AiInfo, BatteryInfo, ListsSection, MailInfo, MediaInfo, Notification, Page, RemindersSection, ObsInfo, StatusItem, SysStats, TwitchInfo, VarValue, WeatherInfo, YoutubeInfo } from "@decka/shared";
+import type { AiInfo, BatteryInfo, FaceInfo, ListsSection, MailInfo, MediaInfo, Notification, Page, RemindersSection, ObsInfo, StatusItem, SysStats, TwitchInfo, VarValue, WeatherInfo, YoutubeInfo } from "@decka/shared";
 import type { CalendarInfo, LyricsInfo } from "@decka/shared";
+
+/** Live voice pipeline state displayed in the Assistant widget (`PROTOCOL.md §M21`). */
+export interface AssistantVoiceInfo {
+  state: "idle" | "listening" | "loading" | "recognizing" | "thinking" | "confirm" | "done" | "error";
+  id?: string;
+  source?: "pc" | "phone";
+  heard?: string;
+  reply?: string;
+  confirm?: { text: string; key?: string; args?: Record<string, string> };
+  replyKey?: string;
+  replyArgs?: Record<string, string>;
+}
 
 /** What the deck shows: the live sections of the agent's state. No connection, store or socket in here. */
 export interface DeckData {
@@ -40,6 +52,16 @@ export interface DeckData {
   /** `display.keyFace` / `display.keyLabels` (DESIGN.md 2.1): the look keys have unless a key says otherwise. */
   keyFace?: "standard" | "full";
   keyLabels?: boolean;
+  /** M48 (DESIGN.md 9.1-9.3): Assistant widget state, glow factor, and switch. */
+  face?: FaceInfo | null;
+  voice?: AssistantVoiceInfo | null;
+  voiceReady?: boolean;
+  voiceRecording?: boolean;
+  voiceLevel?: number;
+  assistantEnabled?: boolean;
+  faceGlow?: number;
+  /** Deterministic freeze timestamp in seconds for tests & baseline captures. */
+  freezeAtSec?: number;
 }
 
 export const EMPTY_DATA: DeckData = { online: false, vars: {}, sys: null, statuses: [], notifications: [], media: null, weather: null, obs: null, ai: null, twitch: null, youtube: null, icons: {} };
@@ -70,6 +92,10 @@ export interface DeckCallbacks {
   onToggleListItem?: (listId: string, itemId: string) => void;
   /** M24: user tapped `-0.5 s` / `+0.5 s` in lyrics overlay (`lyrics_offset`). */
   onLyricsOffset?: (trackKey: string, deltaMs: -500 | 500) => void;
+  /** M48: tapping the Assistant widget triggers voice tap (`voice_start` / `voice_end`). */
+  onVoiceTap?: () => void;
+  /** M48: Yes/No on Assistant widget confirmation (`voice_confirm`). */
+  onVoiceConfirm?: (yes: boolean) => void;
 }
 
 export type DeckEnv = DeckData & DeckCallbacks;

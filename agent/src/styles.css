@@ -2020,6 +2020,17 @@ textarea:focus {
 .tab-dot { width: 8px; height: 8px; margin-inline-start: auto; border-radius: 50%; background: #f59e0b; flex: none; }
 .tab.active .tab-dot { background: #fff; }
 .version-warn { color: #d97706; font-size: 12px; }
+.face-glow-control { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.face-glow-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  background: #05060a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex: none;
+}
 .program-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 
 .check-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }

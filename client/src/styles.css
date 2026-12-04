@@ -272,6 +272,11 @@ input { user-select: text; touch-action: manipulation; }
 .deck-inner { position: absolute; inset: 0; transition: transform 2s ease; }
 .deck.asleep { visibility: hidden; }
 .saver { position: fixed; inset: 0; z-index: 1000; background: #000; }
+.saver-clock-wrap { display: flex; align-items: center; justify-content: center; }
+.saver-clock { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: rgba(233, 237, 245, 0.56); user-select: none; }
+.saver-clock-time { font-size: clamp(48px, 14vw, 84px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.02em; }
+.saver-clock-date { font-size: 16px; font-weight: 500; opacity: 0.8; }
+.saver-clock-sub { margin-top: 8px; font-size: 14px; opacity: 0.7; max-width: 72vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .saver-errors-dot { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); font-size: 13px; color: #7f1d1d; pointer-events: none; }
 .dim-overlay { position: fixed; inset: 0; z-index: 1000; background: #000; opacity: 0; pointer-events: none; transition: opacity 600ms ease; }
 

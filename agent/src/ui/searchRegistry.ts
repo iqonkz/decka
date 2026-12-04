@@ -28,8 +28,8 @@ export const SEARCH_REGISTRY: SearchEntry[] = [
   // Primary pages: every page lists the settings that are on it.
   { id: "keys", page: "deck", titleKey: "sidebar.item.keys", keywords: ["buttons", "layout", "editor", "canvas"] },
   {
-    id: "look", page: "look", titleKey: "sidebar.item.look", keywords: ["appearance", "grid", "style"],
-    keyKeys: ["look.theme", "look.accent", "look.wallpaper", "look.key_style", "look.show_names", "look.pages", "look.brightness", "look.night"],
+    id: "look", page: "look", titleKey: "sidebar.item.look", keywords: ["appearance", "grid", "style", "assistant", "glow"],
+    keyKeys: ["look.theme", "look.accent", "look.wallpaper", "look.key_style", "look.show_names", "look.pages", "look.brightness", "look.night", "look.assistant_title", "look.face_glow"],
   },
   {
     id: "phone", page: "phone", titleKey: "sidebar.item.phone", keywords: ["device", "mobile", "qr"],
@@ -64,6 +64,8 @@ export const SEARCH_REGISTRY: SearchEntry[] = [
   { id: "look-accent", page: "look", anchor: "look-accent", titleKey: "look.accent" },
   { id: "look-wallpaper", page: "look", anchor: "look-wallpaper", titleKey: "look.wallpaper" },
   { id: "look-night", page: "look", anchor: "look-night", titleKey: "look.night" },
+  { id: "look-assistant", page: "look", anchor: "look-assistant", titleKey: "look.assistant_title", keywords: ["assistant", "voice", "phone"] },
+  { id: "look-face-glow", page: "look", anchor: "look-face-glow", titleKey: "look.face_glow", keywords: ["glow", "burn-in", "oled", "ring"] },
   { id: "phone-pair", page: "phone", anchor: "phone-pairing", titleKey: "pair.title" },
   { id: "phone-saver", page: "look", anchor: "look-screen-saving", titleKey: "look.screen_saving" },
   { id: "voice-mic", page: "voice", anchor: "voice-mic", titleKey: "voice.mic" },

@@ -57,12 +57,12 @@ onPcLeave(() => session.cancel());
 
 /** The level of the microphone for the ring of the button (0 when not recording). */
 export function useVoiceLevel(): number {
-  return useSyncExternalStore(subscribe, () => level);
+  return useSyncExternalStore(subscribe, () => level, () => level);
 }
 
 /** Whether this phone is recording now (the button shows `stop`). */
 export function useVoiceRecording(): boolean {
-  return useSyncExternalStore(subscribe, () => recording);
+  return useSyncExternalStore(subscribe, () => recording, () => recording);
 }
 
 /** Starts recording: `tap` ends by silence or the next tap, `hold` (walkie-talkie) only by `stopVoice`. Rejects when the PC is

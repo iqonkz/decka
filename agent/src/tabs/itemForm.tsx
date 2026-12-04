@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { t, type ActionsFile, type ButtonItem, type ButtonLook, type LayoutItem, type Page } from "@decka/shared";
+import { sizeAllowed, t, type ActionsFile, type ButtonItem, type ButtonLook, type LayoutItem, type Page } from "@decka/shared";
 import { call, navigate } from "../ipc";
 import IconField from "./IconField";
+import Banner from "../ui/Banner";
 import Button from "../ui/Button";
 import ColorPicker from "../ui/ColorPicker";
 import Disclosure from "../ui/Disclosure";
@@ -96,9 +97,11 @@ interface Props {
   onDelete: () => void;
   /** Opens the quick picker to give this button another action (primary, double tap, or hold). */
   onChangeAction: (field?: "actionId" | "doubleActionId" | "holdActionId") => void;
+  /** Live PC voice status (`false` shows enable-voice shortcut on the assistant widget). */
+  voiceReady?: boolean;
 }
 
-export default function ItemForm({ item, display, page, pages, grid, actions, onChange, onDelete, onChangeAction }: Props) {
+export default function ItemForm({ item, display, page, pages, grid, actions, onChange, onDelete, onChangeAction, voiceReady = true }: Props) {
   const [minW, maxW, minH, maxH] = sizeRange(item.kind, grid);
   const patch = (p: Record<string, unknown>) => onChange(p as Partial<LayoutItem>);
   const position = (
@@ -118,10 +121,50 @@ export default function ItemForm({ item, display, page, pages, grid, actions, on
       </h3>
       {item.kind === "button" && <KeyPreview item={item} display={display} />}
       {item.kind === "button" && <ButtonFields display={display} item={item} pages={pages} inPopup={page.popup === true} actions={actions} patch={patch} onChangeAction={onChangeAction} position={position} />}
-      {item.kind !== "button" && (
+      {item.kind !== "button" && item.kind !== "assistant" && (
         <Disclosure title={t("item.position_size")}>
           {position}
         </Disclosure>
+      )}
+      {item.kind === "assistant" && (
+        <>
+          <Disclosure title={t("item.position_size")}>
+            <div className="grid-4">
+              <NumberSelect label="X" value={item.x} options={range(0, grid.cols - item.w)} onChange={(x) => patch({ x })} />
+              <NumberSelect label="Y" value={item.y} options={range(0, grid.rows - item.h)} onChange={(y) => patch({ y })} />
+              <Field label={t("menu_item.size")}>
+                <Select
+                  aria-label={t("menu_item.size")}
+                  value={`${item.w}x${item.h}`}
+                  options={[
+                    { w: 2, h: 3 },
+                    { w: 2, h: 4 },
+                    { w: 3, h: 2 },
+                    { w: 4, h: 2 },
+                  ]
+                    .filter((s) => sizeAllowed("assistant", s.w, s.h, grid))
+                    .map((s) => ({ value: `${s.w}x${s.h}`, label: `${s.w}×${s.h}` }))}
+                  onChange={(val) => {
+                    const [w, h] = val.split("x").map(Number);
+                    if (w && h) patch({ w, h });
+                  }}
+                />
+              </Field>
+            </div>
+          </Disclosure>
+          {display.assistant === false && (
+            <Banner kind="info">
+              <span>{t("assistant.disabled_on_panel")}</span>{" "}
+              <Button onClick={() => void navigate("look")}>{t("look.assistant_title")}</Button>
+            </Banner>
+          )}
+          {!voiceReady && (
+            <Banner kind="info">
+              <span>{t("assistant.pc_off_editor_hint")}</span>{" "}
+              <Button onClick={() => void navigate("voice")}>{t("assistant.enable_voice")}</Button>
+            </Banner>
+          )}
+        </>
       )}
 
       {item.kind === "clock" && (

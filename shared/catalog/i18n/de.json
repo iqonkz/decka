@@ -226,6 +226,10 @@
       "label": "App-Tasten",
       "name": "Tasten des Programms im Vordergrund"
     },
+    "widget.assistant": {
+      "label": "Assistent",
+      "name": "Assistent"
+    },
     "widget.ai.claude": {
       "label": "Claude",
       "name": "Claude-Code-Limits (2x1)"

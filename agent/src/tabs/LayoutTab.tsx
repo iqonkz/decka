@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Action, ActionsFile, Answer, ButtonItem, CatalogItem, CatalogSet, InsertOutcome, LayoutFile, LayoutItem, Page, SequenceStep, ValidationIssue } from "@decka/shared";
-import { SETS, catalogItem, getLanguage, pickText, insertItem, insertSet, previewSet, makeActionId, t, tn, validateLayout } from "@decka/shared";
+import { SETS, catalogItem, getLanguage, pickText, insertItem, insertSet, previewSet, makeActionId, sizeAllowed, t, tn, validateLayout } from "@decka/shared";
 import { call, navigate } from "../ipc";
 import Banner from "../ui/Banner";
 import Button from "../ui/Button";
@@ -19,7 +19,7 @@ import SequenceEditor from "../editor/SequenceEditor";
 import { insertContext, itemsOfSet, loadIntegrations, loadObs, type Integrations } from "../editor/catalogUi";
 import ItemForm from "./itemForm";
 import { describeIssue, itemPath } from "./issueText";
-import { COLS_RANGE, DEFAULT_SIZE, fits, movePage, newItemId, newPageId, newPopupPage, removeItem, ROWS_RANGE, sizeRange, tapModePatch, updateItem } from "./layoutOps";
+import { COLS_RANGE, DEFAULT_SIZE, defaultWidgetSize, fits, movePage, newItemId, newPageId, newPopupPage, removeItem, ROWS_RANGE, sizeRange, tapModePatch, updateItem } from "./layoutOps";
 import { resizeItem } from "./editorOps";
 import ContextMenu, { suppressNativeMenu, type MenuItem } from "../editor/ContextMenu";
 import { describeAction } from "../editor/describeAction";
@@ -72,10 +72,12 @@ export default function LayoutTab() {
   const [clipboard, setClipboard] = useState<LayoutItem | null>(null);
   // The library (DESIGN.md 4.8): which integrations are on, the dialog of an item that asks, the sequence editor (`null` = first free cell).
   const [integrations, setIntegrations] = useState<Integrations>({ obs: false, weather: false, twitch: false, youtube: false });
+  const [voiceReady, setVoiceReady] = useState<boolean>(true);
   const [ask, setAsk] = useState<{ item: CatalogItem; cell?: { x: number; y: number }; obs: { scenes: string[]; inputs: string[] } | null } | null>(null);
   const [sequenceAt, setSequenceAt] = useState<{ x: number; y: number } | null | undefined>(undefined);
   useEffect(() => {
     void loadIntegrations().then(setIntegrations);
+    call("voice_status").then((s) => setVoiceReady(s.state !== "off" && s.state !== "error"), () => {});
   }, []);
   const keysRef = useRef<(e: KeyboardEvent) => void>(() => {});
 
@@ -509,6 +511,9 @@ export default function LayoutTab() {
   function duplicateItem(id: string) {
     const item = page.items.find((i) => i.id === id);
     if (!item) return;
+    if (item.kind === "assistant" && (page.popup === true || page.items.some((i) => i.kind === "assistant"))) {
+      return setNotice(t(page.popup === true ? "assistant.no_popup" : "assistant.one_per_page"));
+    }
     const spot = nearestFreeCell(page, layout!.grid, item.x, item.y, item.w, item.h);
     if (!spot) return setNotice(t("layout.no_free_cell"));
     const copy = { ...item, id: newItemId(item.kind), x: spot.x, y: spot.y } as LayoutItem;
@@ -524,6 +529,10 @@ export default function LayoutTab() {
   }
   function pasteAt(cell: { x: number; y: number } | null) {
     if (!clipboard) return;
+    if (clipboard.kind === "assistant") {
+      if (page.popup === true) return setNotice(t("assistant.no_popup"));
+      if (page.items.some((i) => i.kind === "assistant")) return setNotice(t("assistant.one_per_page"));
+    }
     const spot = nearestFreeCell(page, layout!.grid, cell?.x ?? clipboard.x, cell?.y ?? clipboard.y, clipboard.w, clipboard.h);
     if (!spot) return setNotice(t("layout.no_free_cell"));
     const copy = { ...clipboard, id: newItemId(clipboard.kind), x: spot.x, y: spot.y } as LayoutItem;
@@ -568,7 +577,7 @@ export default function LayoutTab() {
     input.click();
   }
   const COLORS = ["#7c5cff", "#3b82f6", "#06b6d4", "#16a34a", "#eab308", "#f97316", "#ef4444", "#ec4899"];
-  const WIDGET_KINDS = ["clock", "sys", "media", "statuses", "notifications"] as const;
+  const WIDGET_KINDS = ["clock", "sys", "media", "statuses", "notifications", "assistant"] as const;
   const widgetName = (kind: (typeof WIDGET_KINDS)[number]) => t(`widget_name.${kind}`);
 
   /** The context menu of a key or widget (DESIGN.md 4.6). */
@@ -608,6 +617,7 @@ export default function LayoutTab() {
       const sizes: MenuItem[] = [];
       for (let w = minW; w <= maxW; w++)
         for (let h = minH; h <= maxH; h++) {
+          if (!sizeAllowed(item.kind, w, h, layout!.grid, "graph" in item && item.graph === true)) continue;
           sizes.push({
             label: `${w}×${h}`,
             checked: w === item.w && h === item.h,
@@ -640,7 +650,12 @@ export default function LayoutTab() {
   /** The context menu of an empty cell. */
   function cellMenu(cell: { x: number; y: number }, x: number, y: number, rect: DOMRect) {
     setSelectedId(null);
-    const fitting = WIDGET_KINDS.filter((kind) => fits(page, layout!.grid, { x: cell.x, y: cell.y, w: DEFAULT_SIZE[kind].w, h: DEFAULT_SIZE[kind].h }));
+    const hasAssistant = page.items.some((i) => i.kind === "assistant");
+    const fitting = WIDGET_KINDS.filter((kind) => {
+      if (kind === "assistant" && (page.popup === true || hasAssistant)) return false;
+      const sz = defaultWidgetSize(kind, layout!.display.orientation);
+      return fits(page, layout!.grid, { x: cell.x, y: cell.y, w: sz.w, h: sz.h });
+    });
     setMenu({
       x,
       y,
@@ -867,6 +882,7 @@ export default function LayoutTab() {
             page={page}
             selectedId={selectedId}
             availableWidth={mainWidth - 16}
+            voiceReady={voiceReady}
             onSelect={(id) => { setSelectedId(id); setCreating(null); }}
             onChangePage={setPage}
             hover={session.hover ?? fileHover}
@@ -912,6 +928,7 @@ export default function LayoutTab() {
               pages={layout.pages}
               grid={layout.grid}
               actions={actions}
+              voiceReady={voiceReady}
               onChange={(patch) => setPage(updateItem(page, selected.id, patch))}
               onDelete={() => { setPage(removeItem(page, selected.id)); setSelectedId(null); }}
               onChangeAction={(field = "actionId") => setCreating({ x: selected.x, y: selected.y, rect: new DOMRect(window.innerWidth / 2 - 180, window.innerHeight / 3, 0, 0), replaceId: selected.id, gestureField: field })}
@@ -941,7 +958,7 @@ export default function LayoutTab() {
       )}
 
       {creating && (
-        <QuickPicker anchor={creating.rect} cell={creating} page={page} grid={layout.grid} actions={actions} hideWidgets={creating.replaceId !== undefined} onChoose={(c) => void choose(c)} onCatalog={creating.replaceId === undefined ? (id) => { const cell = { x: creating.x, y: creating.y }; setCreating(null); void placeCatalog(id, cell); } : undefined} onClose={() => setCreating(null)} />
+        <QuickPicker anchor={creating.rect} cell={creating} page={page} grid={layout.grid} orientation={layout.display.orientation} actions={actions} hideWidgets={creating.replaceId !== undefined} onChoose={(c) => void choose(c)} onCatalog={creating.replaceId === undefined ? (id) => { const cell = { x: creating.x, y: creating.y }; setCreating(null); void placeCatalog(id, cell); } : undefined} onClose={() => setCreating(null)} />
       )}
       {ask && (
         <AskDialog

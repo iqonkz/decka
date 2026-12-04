@@ -396,6 +396,17 @@ const SHOTS = {
   "t44b-editor-gestures-dark": [{ w: 1280, h: 1260, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&pack=t44-gestures&go=deck", ".editor-item::0|.disclosure-trigger::0"],
   "t44b-editor-gestures-light": [{ w: 1280, h: 1260, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&pack=t44-gestures&go=deck", ".editor-item::0|.disclosure-trigger::0"],
   "t44b-phone-gestures": [{ w: 844, h: 390, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t44-gestures"],
+  "t48w-2x3-idle": [{ w: 412, h: 732, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t48-widget&orient=portrait&assistantState=idle"],
+  "t48w-2x3-listen": [{ w: 412, h: 732, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t48-widget&orient=portrait&assistantState=listen"],
+  "t48w-2x3-reply": [{ w: 412, h: 732, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t48-widget&orient=portrait&assistantState=reply"],
+  "t48w-2x3-confirm": [{ w: 412, h: 732, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t48-widget&orient=portrait&assistantState=confirm"],
+  "t48w-2x3-pc-off": [{ w: 412, h: 732, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t48-widget&orient=portrait&assistantState=pc_off"],
+  "t48w-4x2-idle": [{ w: 720, h: 360, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t48-widget&orient=landscape&assistantState=idle"],
+  "t48w-4x2-listen": [{ w: 720, h: 360, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t48-widget&orient=landscape&assistantState=listen"],
+  "t48w-4x2-reply": [{ w: 720, h: 360, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t48-widget&orient=landscape&assistantState=reply"],
+  "t48w-4x2-confirm": [{ w: 720, h: 360, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t48-widget&orient=landscape&assistantState=confirm"],
+  "t48w-4x2-pc-off": [{ w: 720, h: 360, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t48-widget&orient=landscape&assistantState=pc_off"],
+  "t48w-panel-assistant-off": [{ w: 720, h: 360, scale: 1 }, "scene=deck&theme=studio&lang=ru&pack=t48-widget&orient=landscape&assistantOff=1"],
   "t47b-train-phrase-dark": [{ w: 900, h: 720, scale: 1 }, "scene=train&stage=phrase&lang=ru&scheme=dark"],
   "t47b-train-phrase-light": [{ w: 900, h: 720, scale: 1 }, "scene=train&stage=phrase&lang=ru&scheme=light"],
   "t47b-train-working-dark": [{ w: 900, h: 540, scale: 1 }, "scene=train&stage=working&lang=ru&scheme=dark"],
@@ -441,7 +452,7 @@ const only = process.env.ONLY?.split(",");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The screens kept as baselines: the settings pages and the island in both schemes, the phone, its themes and the M31 screens.
-const BASELINE = /^(a2-|m31-|m32-|m33-|t44b-|t47b-|editor-|theme-|phone-)/;
+const BASELINE = /^(a2-|m31-|m32-|m33-|t44b-|t47b-|t48w-|editor-|theme-|phone-)/;
 
 // Two runs must give the same picture: a fixed clock and random numbers, and animation frames that stop
 // after a second and a half of virtual time.

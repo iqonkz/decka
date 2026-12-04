@@ -1,10 +1,11 @@
 import { useCallback, useMemo } from "react";
-import { t, BACK_PAGE } from "@decka/shared";
+import { resolveFaceGlow, t, BACK_PAGE } from "@decka/shared";
 import { EMPTY_DATA, pressErrorTitle, type DeckCallbacks, type DeckData } from "@decka/ui";
 import { dismiss, openNotification, press, sendLyricsOffset, toggleListItem } from "../app/controller";
-import { lastTouchWokeScreen } from "../display/idle";
+import { lastTouchWokeScreen, useNightActive } from "../display/idle";
 import { hapticEvent } from "../platform/haptics";
 import { getState, goBack, navigateManually, openPopup, pushToast, openPermHistory, reopenPerm, signalAttention, useAppState } from "../store/store";
+import { confirmVoice, startVoice, stopVoice, useVoiceLevel, useVoiceRecording, useVoiceState } from "../voice/api";
 
 const ERROR_TOAST_MS = 4000;
 const NO_ICONS: Record<string, string> = {};
@@ -29,12 +30,21 @@ export function useDeckProps(): { data: DeckData } & Required<DeckCallbacks> {
   const reminders = useAppState((s) => s.state?.reminders);
   const lists = useAppState((s) => s.state?.lists);
   const icons = useAppState((s) => s.state?.icons);
+  const face = useAppState((s) => s.state?.face);
+  const voice = useVoiceState();
+  const voiceRecording = useVoiceRecording();
+  const voiceLevel = useVoiceLevel();
+  const display = useAppState((s) => s.state?.layout.display ?? null);
+  const nightActive = useNightActive(display);
   const allPages = useAppState((s) => s.state?.layout.pages);
   const focusApp = useAppState((s) => s.state?.focus?.app);
   // Only the pages that follow an app matter to the context widget; the list is stable until one of them changes.
   const appPages = useMemo(() => allPages?.filter((p) => p.apps !== undefined && p.apps.length > 0), [allPages]);
-  const keyFace = useAppState((s) => s.state?.layout.display.keyFace);
-  const keyLabels = useAppState((s) => s.state?.layout.display.keyLabels);
+  const keyFace = display?.keyFace;
+  const keyLabels = display?.keyLabels;
+  const assistantEnabled = display?.assistant !== false;
+  const faceGlow = resolveFaceGlow(display?.faceGlow, nightActive);
+  const voiceReady = vars?.["voice.ready"] === true;
 
   const data: DeckData = useMemo(
     () => ({
@@ -56,12 +66,19 @@ export function useDeckProps(): { data: DeckData } & Required<DeckCallbacks> {
       reminders: reminders ?? null,
       lists: lists ?? null,
       icons: icons ?? NO_ICONS,
+      face: face ?? null,
+      voice,
+      voiceReady,
+      voiceRecording,
+      voiceLevel,
+      assistantEnabled,
+      faceGlow,
       ...(appPages !== undefined ? { pages: appPages } : {}),
       ...(focusApp !== undefined ? { focusApp } : {}),
       ...(keyFace !== undefined ? { keyFace } : {}),
       ...(keyLabels !== undefined ? { keyLabels } : {}),
     }),
-    [online, vars, sys, statuses, notifications, media, lyrics, weather, obs, ai, twitch, youtube, battery, mail, calendar, reminders, lists, icons, appPages, focusApp, keyFace, keyLabels],
+    [online, vars, sys, statuses, notifications, media, lyrics, weather, obs, ai, twitch, youtube, battery, mail, calendar, reminders, lists, icons, face, voice, voiceReady, voiceRecording, voiceLevel, assistantEnabled, faceGlow, appPages, focusApp, keyFace, keyLabels],
   );
 
   const onPressError = useCallback((e: { code: string; message?: string }) => {
@@ -91,6 +108,10 @@ export function useDeckProps(): { data: DeckData } & Required<DeckCallbacks> {
     hapticEvent({ type: "popup_open" });
     openPopup(popupId, anchor);
   }, []);
+  const onVoiceTap = useCallback(() => {
+    if (voiceRecording) stopVoice();
+    else if (voice?.state !== "listening") void startVoice("tap").catch(() => {});
+  }, [voiceRecording, voice?.state]);
 
-  return { data, onPress: press, onPressError, onNavigate, onDismiss: dismiss, onOpenNotification: openNotification, onOpenPopup, onFeedback, onTimerDone, onOpenPerm: reopenPerm, onOpenPermHistory: openPermHistory, onToggleListItem: toggleListItem, onLyricsOffset: sendLyricsOffset };
+  return { data, onPress: press, onPressError, onNavigate, onDismiss: dismiss, onOpenNotification: openNotification, onOpenPopup, onFeedback, onTimerDone, onOpenPerm: reopenPerm, onOpenPermHistory: openPermHistory, onToggleListItem: toggleListItem, onLyricsOffset: sendLyricsOffset, onVoiceTap, onVoiceConfirm: confirmVoice };
 }

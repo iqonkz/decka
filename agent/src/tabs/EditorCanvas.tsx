@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { t, tn, type InstalledApp, type LayoutFile, type LayoutItem, type Page, type SetPreview, type SysStats, type WeatherInfo } from "@decka/shared";
+import { resolveFaceGlow, t, tn, type InstalledApp, type LayoutFile, type LayoutItem, type Page, type SetPreview, type SysStats, type WeatherInfo } from "@decka/shared";
 import { cellRect, deckGeometry, EMPTY_DATA, GlassLayer, Grid, resolveTheme, turnedMisfits, type DeckData } from "@decka/ui";
-import { call } from "../ipc";
+import { call, navigate } from "../ipc";
+import Button from "../ui/Button";
 import { cellFromPoint, type DragPayload } from "./dragMachine";
 import { dragSize, itemAt, resizeItem } from "./editorOps";
 import { sizeRange, type Grid as GridSize, type Kind } from "./layoutOps";
@@ -54,10 +55,12 @@ interface Props {
   onRename: (id: string, label: string | null) => void;
   /** An empty cell was clicked; `rect` is where it is on screen (the quick picker opens next to it). */
   onEmptyCell: (x: number, y: number, rect: DOMRect) => void;
+  /** Live PC voice status (`true` = enabled/ready, `false` = off on PC). */
+  voiceReady?: boolean;
 }
 
 /** The deck as it looks on the phone, in the chosen theme, with drag and drop on top of it (DESIGN.md 4.4). */
-export default function EditorCanvas({ layout, page, selectedId, availableWidth, onSelect, onChangePage, hover, draggingId, preview, shadow, cellAtRef, onItemPointerDown, onItemContextMenu, onCellContextMenu, renamingId, onRename, onEmptyCell }: Props) {
+export default function EditorCanvas({ layout, page, selectedId, availableWidth, onSelect, onChangePage, hover, draggingId, preview, shadow, cellAtRef, onItemPointerDown, onItemContextMenu, onCellContextMenu, renamingId, onRename, onEmptyCell, voiceReady = true }: Props) {
   const grid: GridSize = layout.grid;
   // A portrait deck is a tall screen: the preview is kept within an editor-sized height (DESIGN.md 2.2).
   const view = phoneView(layout.display.orientation);
@@ -71,13 +74,28 @@ export default function EditorCanvas({ layout, page, selectedId, availableWidth,
 
   const icons = useIconPreviews(page);
 
-  const { keyFace, keyLabels } = layout.display;
+  const { keyFace, keyLabels, assistant, faceGlow } = layout.display;
   // The app-keys widget previews the first page that follows an app.
   const appPages = useMemo(() => layout.pages.filter((p) => p.apps !== undefined && p.apps.length > 0), [layout.pages]);
   const previewApp = appPages[0]?.apps?.[0] ?? null;
   const data: DeckData = useMemo(
-    () => ({ ...EMPTY_DATA, online: true, preview: true, sys: SAMPLE_SYS, vars: SAMPLE_VARS, weather: SAMPLE_WEATHER, icons, pages: appPages, focusApp: previewApp, ...(keyFace !== undefined ? { keyFace } : {}), ...(keyLabels !== undefined ? { keyLabels } : {}) }),
-    [icons, appPages, previewApp, keyFace, keyLabels],
+    () => ({
+      ...EMPTY_DATA,
+      online: true,
+      preview: true,
+      voiceReady,
+      assistantEnabled: assistant !== false,
+      faceGlow: resolveFaceGlow(faceGlow),
+      sys: SAMPLE_SYS,
+      vars: SAMPLE_VARS,
+      weather: SAMPLE_WEATHER,
+      icons,
+      pages: appPages,
+      focusApp: previewApp,
+      ...(keyFace !== undefined ? { keyFace } : {}),
+      ...(keyLabels !== undefined ? { keyLabels } : {}),
+    }),
+    [voiceReady, assistant, faceGlow, icons, appPages, previewApp, keyFace, keyLabels],
   );
   const noop = useMemo(() => ({ onPress: () => Promise.resolve(), onPressError: () => {}, onNavigate: () => {}, onDismiss: () => {} }), []);
 
@@ -131,12 +149,21 @@ export default function EditorCanvas({ layout, page, selectedId, availableWidth,
     if (next) onChangePage(next);
   };
 
+  const hasAssistant = page.items.some((i) => i.kind === "assistant");
+
   return (
     <div className="editor-canvas-column">
     {misfits > 0 && (
       <div className="editor-misfit" role="status">
         <PhIcon name="warning" size={16} />
         <span>{tn("layout.portrait_misfit", misfits)}</span>
+      </div>
+    )}
+    {hasAssistant && !voiceReady && (
+      <div className="editor-misfit" role="status">
+        <PhIcon name="microphone-slash" size={16} />
+        <span>{t("assistant.pc_off_editor_hint")}</span>
+        <Button onClick={() => void navigate("voice")}>{t("assistant.enable_voice")}</Button>
       </div>
     )}
     <div className="editor-canvas">

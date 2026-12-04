@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { t, tn, type DisplaySettings, type LayoutFile, type ValidationIssue, type WindowTheme } from "@decka/shared";
+import { resolveFaceGlow, t, tn, type DisplaySettings, type FaceGlow, type LayoutFile, type ValidationIssue, type WindowTheme } from "@decka/shared";
+import { RingFace } from "@decka/ui";
 import { call } from "../ipc";
 import Banner from "../ui/Banner";
 import Button from "../ui/Button";
 import Field from "../ui/Field";
+import Modal from "../ui/Modal";
 import KeyPreview from "./KeyPreview";
 import { applyScreenPreset, fracToPercent, minToSec, percentToFrac, presetLabel, screenPreset, secToMin, type ScreenPreset } from "../editor/screenPreset";
 import OrientationSection from "./OrientationSection";
@@ -33,6 +35,7 @@ export default function AppearanceTab() {
   const [error, setError] = useState<string | null>(null);
   const [lowres, setLowres] = useState(0);
   const [custom, setCustom] = useState(false);
+  const [removePrompt, setRemovePrompt] = useState<number | null>(null);
 
   useEffect(() => {
     call("count_lowres_icons").then(setLowres, () => {});
@@ -81,6 +84,56 @@ export default function AppearanceTab() {
   const accent = display.accent ?? "#7c5cff";
 
   const screenPresets: ScreenPreset[] = ["off", "balanced", "maximum", "custom"];
+  const assistantOn = display.assistant !== false;
+  const faceGlowValue: FaceGlow = display.faceGlow === "soft" || display.faceGlow === "off" ? display.faceGlow : "bright";
+
+  const onToggleAssistant = async (checked: boolean) => {
+    if (checked) {
+      set({ assistant: true });
+      return;
+    }
+    try {
+      const fresh: LayoutFile = await call("get_layout");
+      const count = fresh.pages.reduce((sum, p) => sum + p.items.filter((i) => i.kind === "assistant").length, 0);
+      if (count > 0) {
+        setRemovePrompt(count);
+        return;
+      }
+    } catch {
+      // Fallback: proceed with toggling off if layout inspection fails.
+    }
+    set({ assistant: false });
+  };
+
+  const applyAssistantRemoval = async (removeWidgets: boolean) => {
+    setRemovePrompt(null);
+    if (!removeWidgets) {
+      set({ assistant: false });
+      return;
+    }
+    try {
+      const fresh: LayoutFile = await call("get_layout");
+      const nextDisplay: DisplaySettings = { ...display, assistant: false };
+      const cleaned: LayoutFile = {
+        ...fresh,
+        display: nextDisplay,
+        pages: fresh.pages.map((p) => ({
+          ...p,
+          items: p.items.filter((i) => i.kind !== "assistant"),
+        })),
+      };
+      const result = await call("save_layout", { layout: cleaned });
+      if (result && result.ok) {
+        setDisplay(nextDisplay);
+        setSaved(JSON.stringify(nextDisplay));
+        setIssues([]);
+      } else {
+        setIssues(result?.issues ?? []);
+      }
+    } catch (e) {
+      setError(String(e));
+    }
+  };
 
   return (
     <div className="page-container">
@@ -210,6 +263,40 @@ export default function AppearanceTab() {
         </>
       )}
 
+      <SectionHeader id="section-look-assistant" title={t("look.assistant_section")} />
+      <Group>
+        <Row title={t("look.assistant_title")} description={t("look.assistant_hint")}>
+          <Switch checked={assistantOn} onChange={(checked) => void onToggleAssistant(checked)} />
+        </Row>
+        <Row
+          id="section-look-face-glow"
+          title={t("look.face_glow")}
+          description={display.night.enabled ? t("look.face_glow_night_hint") : t("look.face_glow_hint")}
+        >
+          <div className="face-glow-control">
+            <div className="face-glow-preview" aria-hidden="true">
+              <RingFace
+                state="idle"
+                variant="mini"
+                size={52}
+                glow={resolveFaceGlow(faceGlowValue)}
+                interactive={false}
+              />
+            </div>
+            <Segmented
+              aria-label={t("look.face_glow")}
+              options={[
+                { value: "bright", label: t("look.face_glow_bright") },
+                { value: "soft", label: t("look.face_glow_soft") },
+                { value: "off", label: t("look.face_glow_off") },
+              ]}
+              value={faceGlowValue}
+              onChange={(val) => set({ faceGlow: val as FaceGlow })}
+            />
+          </div>
+        </Row>
+      </Group>
+
       <SectionHeader id="section-look-screen-saving" title={t("look.screen_saving")} />
       <Group>
         <div style={{ padding: "14px 0 8px" }}>
@@ -268,6 +355,20 @@ export default function AppearanceTab() {
         </Banner>
       )}
       {message && <Banner kind="success">{message}</Banner>}
+      {removePrompt !== null && (
+        <Modal
+          title={t("look.assistant_off_modal_title")}
+          onClose={() => setRemovePrompt(null)}
+          footer={
+            <>
+              <Button onClick={() => void applyAssistantRemoval(false)}>{t("look.assistant_keep")}</Button>
+              <Button variant="primary" onClick={() => void applyAssistantRemoval(true)}>{t("look.assistant_remove")}</Button>
+            </>
+          }
+        >
+          <p>{t("look.assistant_off_modal_body", { n: removePrompt })}</p>
+        </Modal>
+      )}
     </div>
   );
 }

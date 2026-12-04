@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import EntryIcon from "../ui/EntryIcon";
-import { CATALOG, categoryItems, getLanguage, pickText, t, type ActionsFile, type InstalledApp, type Page } from "@decka/shared";
+import { CATALOG, categoryItems, getLanguage, pickText, t, type ActionsFile, type InstalledApp, type Orientation, type Page } from "@decka/shared";
 import { call } from "../ipc";
 import Button from "../ui/Button";
 import PhIcon from "../ui/PhIcon";
-import { DEFAULT_SIZE, fits, type Grid, type Kind } from "../tabs/layoutOps";
+import { DEFAULT_SIZE, defaultWidgetSize, fits, type Grid, type Kind } from "../tabs/layoutOps";
 import { actionFromKeys, actionFromUrl, defaultIconFor, formatChord, type Choice } from "./addButton";
 import { cachedApps, loadApps } from "./apps";
 import { chordFromEvent } from "./keyName";
@@ -39,6 +39,7 @@ interface Props {
   cell: { x: number; y: number };
   page: Page;
   grid: Grid;
+  orientation?: Orientation;
   actions: ActionsFile;
   /** Changing the action of a key: no widgets in the list. */
   hideWidgets?: boolean;
@@ -53,7 +54,7 @@ interface Props {
 type Mode = "list" | "website" | "keys";
 
 /** The quick picker (DESIGN.md 4.5): one popup next to an empty cell; one click on a row makes the button. */
-export default function QuickPicker({ anchor, cell, page, grid, actions, hideWidgets, appsOnly, onChoose, onCatalog, onClose }: Props) {
+export default function QuickPicker({ anchor, cell, page, grid, orientation, actions, hideWidgets, appsOnly, onChoose, onCatalog, onClose }: Props) {
   const lang = getLanguage();
   const pick = (row: Row) => (row.catalogId !== undefined && onCatalog ? onCatalog(row.catalogId) : onChoose(row.choice));
   const [query, setQuery] = useState("");
@@ -78,11 +79,14 @@ export default function QuickPicker({ anchor, cell, page, grid, actions, hideWid
       if (match(app.name)) out.push({ key: `app|${app.program}|${app.args.join(" ")}|${app.name}`, group: "apps", groupLabel: t("picker.group_apps"), label: app.name, icon: app.icon, hint: undefined, choice: { type: "app", app } });
     }
     // The categories of the library, in its order (DESIGN.md 4.8); a widget only when it fits the cell, and not when a key's action is being changed.
+    const hasAssistant = page.items.some((i) => i.kind === "assistant");
     for (const category of appsOnly || !onCatalog ? [] : CATALOG.categories) {
       for (const item of categoryItems(category)) {
-        if (item.widget && (hideWidgets || !fits(page, grid, { x: cell.x, y: cell.y, w: item.widget.w, h: item.widget.h }))) continue;
+        if (item.widget?.kind === "assistant" && (page.popup === true || hasAssistant)) continue;
+        const wSize = item.widget ? (item.widget.kind === "assistant" ? defaultWidgetSize("assistant", orientation) : item.widget) : undefined;
+        if (wSize && (hideWidgets || !fits(page, grid, { x: cell.x, y: cell.y, w: wSize.w, h: wSize.h }))) continue;
         if (!(match(pickText(item.name, lang)) || match(item.name.en) || match(item.name.ru ?? "") || match(pickText(item.label, lang)))) continue;
-        out.push({ key: `catalog|${item.id}`, group: category.id, groupLabel: pickText(category.name, lang), label: pickText(item.name, lang), phIcon: item.icon, hint: item.widget ? `${item.widget.w}×${item.widget.h}` : undefined, choice: { type: "action", actionId: "" }, catalogId: item.id });
+        out.push({ key: `catalog|${item.id}`, group: category.id, groupLabel: pickText(category.name, lang), label: pickText(item.name, lang), phIcon: item.icon, hint: wSize ? `${wSize.w}×${wSize.h}` : undefined, choice: { type: "action", actionId: "" }, catalogId: item.id });
       }
     }
     const yours = Object.entries(appsOnly ? {} : actions.actions)
@@ -95,7 +99,7 @@ export default function QuickPicker({ anchor, cell, page, grid, actions, hideWid
       if (match(w.name) && fits(page, grid, { x: cell.x, y: cell.y, w: size.w, h: size.h })) out.push({ key: `widget|${w.kind}`, group: "widgets", groupLabel: t("picker.group_widgets"), label: w.name, hint: `${size.w}×${size.h}`, choice: { type: "widget", kind: w.kind } });
     }
     return out;
-  }, [apps, actions, query, page, grid, cell.x, cell.y, hideWidgets, appsOnly, onCatalog, lang]);
+  }, [apps, actions, query, page, grid, orientation, cell.x, cell.y, hideWidgets, appsOnly, onCatalog, lang]);
 
   useEffect(() => setActive(0), [query]);
   useEffect(() => {

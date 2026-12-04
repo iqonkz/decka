@@ -27,7 +27,13 @@ import {
 import VoiceScreen from "./VoiceScreen";
 import { useAppState } from "../store/store";
 
-export default function VoiceFab() {
+export interface VoiceFabProps {
+  glow?: number;
+  /** True when the current page has an Assistant widget (hides floating button & fullscreen VoiceScreen). */
+  hideUi?: boolean;
+}
+
+export default function VoiceFab({ glow, hideUi = false }: VoiceFabProps = {}) {
   const voiceState = useVoiceState();
   const face = useAppState((s) => s.state?.face ?? null);
   const theme = useAppState((s) => s.state?.layout?.display?.theme ?? "amoled");
@@ -238,11 +244,15 @@ export default function VoiceFab() {
     setDismissed(true);
   };
 
+  if (hideUi) {
+    return null;
+  }
+
   // Without the button (switched off, or the PC not ready) a key of the grid can still start a request: what becomes of
   // it must be seen.
   if (!isReady || !enabled) {
     return showScreen ? (
-      <VoiceScreen voice={activeVoice} face={face} recording={recording} level={level} onStop={stopVoice} onClose={closeScreen} onTapFace={tap} />
+      <VoiceScreen voice={activeVoice} face={face} recording={recording} level={level} glow={glow} onStop={stopVoice} onClose={closeScreen} onTapFace={tap} />
     ) : null;
   }
 
@@ -252,7 +262,7 @@ export default function VoiceFab() {
   return (
     <>
       {showScreen && (
-        <VoiceScreen voice={activeVoice} face={face} recording={recording} level={level} onStop={stopVoice} onClose={closeScreen} onTapFace={tap} />
+        <VoiceScreen voice={activeVoice} face={face} recording={recording} level={level} glow={glow} onStop={stopVoice} onClose={closeScreen} onTapFace={tap} />
       )}
       <div
         ref={setFabEl}

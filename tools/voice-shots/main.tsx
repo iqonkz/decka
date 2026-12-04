@@ -72,6 +72,56 @@ if (scene === "deck" || scene === "settings") {
     fx.reminders = { items: M22_REMINDERS };
     fx.lists = { lists: M22_LISTS };
     fx.layout.pages[0]!.items.push({ id: "w-media", kind: "media", x: 2, y: 3, w: 3, h: 1, prevAction: "media-prev", playAction: "media-play", nextAction: "media-next" });
+  } else if (pack === "t48-widget") {
+    const upright = q.get("orient") === "portrait";
+    const assistantState = q.get("assistantState") ?? "idle";
+    const assistantOff = q.get("assistantOff") === "1";
+    const w = upright ? 2 : 4;
+    const h = upright ? 3 : 2;
+    fx.layout.display = {
+      ...fx.layout.display,
+      orientation: upright ? "portrait" : "landscape",
+      ...(assistantOff ? { assistant: false } : { assistant: true }),
+    };
+    (fx.layout as Record<string, unknown>).grid = upright ? { cols: 4, rows: 7 } : { cols: 7, rows: 4 };
+    fx.layout.pages[0]!.items = upright
+      ? [
+          { id: "t48-ast", kind: "assistant", x: 0, y: 0, w, h },
+          { id: "t48-b1", kind: "button", x: 2, y: 0, w: 1, h: 1, label: "Музыка", icon: "lucide:music", actionId: "media-play", color: "#2563eb" },
+          { id: "t48-b2", kind: "button", x: 3, y: 0, w: 1, h: 1, label: "Свет", icon: "lucide:lightbulb", actionId: "out-mute", color: "#7c3aed" },
+          { id: "t48-b3", kind: "button", x: 2, y: 1, w: 1, h: 1, label: "OBS", icon: "lucide:video", actionId: "obs-record", color: "#dc2626" },
+          { id: "t48-b4", kind: "button", x: 3, y: 1, w: 1, h: 1, label: "Микрофон", icon: "lucide:mic-off", actionId: "mic-toggle" },
+          { id: "t48-m", kind: "media", x: 0, y: 3, w: 4, h: 1, prevAction: "media-prev", playAction: "media-play", nextAction: "media-next" },
+          { id: "t48-w", kind: "weather", x: 0, y: 4, w: 2, h: 2 },
+          { id: "t48-c", kind: "clock", x: 2, y: 4, w: 2, h: 2 },
+        ]
+      : [
+          { id: "t48-ast", kind: "assistant", x: 0, y: 0, w, h },
+          { id: "t48-b1", kind: "button", x: 4, y: 0, w: 1, h: 1, label: "Музыка", icon: "lucide:music", actionId: "media-play", color: "#2563eb" },
+          { id: "t48-b2", kind: "button", x: 5, y: 0, w: 1, h: 1, label: "Свет", icon: "lucide:lightbulb", actionId: "out-mute", color: "#7c3aed" },
+          { id: "t48-b3", kind: "button", x: 6, y: 0, w: 1, h: 1, label: "OBS", icon: "lucide:video", actionId: "obs-record", color: "#dc2626" },
+          { id: "t48-b4", kind: "button", x: 4, y: 1, w: 1, h: 1, label: "Микрофон", icon: "lucide:mic-off", actionId: "mic-toggle" },
+          { id: "t48-m", kind: "media", x: 0, y: 2, w: 4, h: 1, prevAction: "media-prev", playAction: "media-play", nextAction: "media-next" },
+          { id: "t48-c", kind: "clock", x: 5, y: 1, w: 2, h: 1 },
+          { id: "t48-w", kind: "weather", x: 4, y: 2, w: 3, h: 2 },
+        ];
+    fx.vars = { ...(fx.vars as Record<string, unknown>), "voice.ready": assistantState !== "pc_off" };
+    if (assistantState === "listen") {
+      fx.face = { state: "listen", level: 0.78 };
+      fx.voice = { state: "listening", id: "v-t48", source: "phone", heard: "Открой календарь" };
+    } else if (assistantState === "reply") {
+      fx.face = { state: "speak", level: 0.65 };
+      fx.voice = { state: "done", id: "v-t48", source: "phone", heard: "Что у меня на завтра?", reply: "В 10:00 еженедельный стендап с командой в Zoom." };
+    } else if (assistantState === "confirm") {
+      fx.face = { state: "ask" };
+      fx.voice = { state: "confirm", id: "v-t48", source: "phone", heard: "Перезагрузи компьютер", confirm: { text: "Перезагрузить компьютер прямо сейчас?" } };
+    } else if (assistantState === "pc_off") {
+      fx.face = { state: "muted" };
+      fx.voice = { state: "idle" };
+    } else {
+      fx.face = { state: "idle" };
+      fx.voice = { state: "idle" };
+    }
   } else if (q.get("orient") === "portrait") {
     fx.layout.display = { ...fx.layout.display, orientation: "portrait" };
     (fx.layout as Record<string, unknown>).grid = { cols: 4, rows: 7 };

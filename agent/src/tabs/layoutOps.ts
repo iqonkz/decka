@@ -1,4 +1,4 @@
-import { t, type Action, type ActionsFile, type InstalledApp, type LayoutFile, type LayoutItem, type Page } from "@decka/shared";
+import { t, type Action, type ActionsFile, type InstalledApp, type LayoutFile, type LayoutItem, type Orientation, type Page } from "@decka/shared";
 
 /** Grid size of the layout being edited (DATA_MODEL.md 3.1: cols 3..8, rows 2..5). */
 export interface Grid {
@@ -35,6 +35,12 @@ export const DEFAULT_SIZE: Record<Kind, { w: number; h: number }> = {
   list: { w: 2, h: 2 },
   assistant: { w: 3, h: 2 },
 };
+
+/** Suggested default size, accounting for phone orientation (`DESIGN.md 9.1`). */
+export function defaultWidgetSize(kind: Kind, orientation?: Orientation): { w: number; h: number } {
+  if (kind === "assistant" && orientation === "portrait") return { w: 2, h: 3 };
+  return DEFAULT_SIZE[kind];
+}
 
 /** Allowed sizes per kind (DATA_MODEL.md 3.2 item 4): [minW, maxW, minH, maxH]; list widgets may fill the grid. */
 export function sizeRange(kind: Kind, grid: Grid): [number, number, number, number] {
@@ -151,8 +157,8 @@ export function newItemId(kind: Kind, random: () => number = Math.random): strin
 }
 
 /** A new item of `kind` with its default size at (x, y). */
-export function makeItem(kind: Kind, x: number, y: number, id = newItemId(kind)): LayoutItem {
-  const { w, h } = DEFAULT_SIZE[kind];
+export function makeItem(kind: Kind, x: number, y: number, id = newItemId(kind), orientation?: Orientation): LayoutItem {
+  const { w, h } = defaultWidgetSize(kind, orientation);
   const base = { id, x, y, w, h };
   switch (kind) {
     case "button":

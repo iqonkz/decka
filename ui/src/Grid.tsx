@@ -16,7 +16,7 @@ export interface GridProps extends DeckCallbacks {
 }
 
 /** Square keys of equal size with a small gap, centered; empty cells are not drawn. */
-export default function Grid({ page, grid, data, animate, orientation, onPress, onPressError, onNavigate, onDismiss, onOpenPopup, onFeedback, onTimerDone, onOpenPerm, onOpenPermHistory, onToggleListItem, onLyricsOffset }: GridProps) {
+export default function Grid({ page, grid, data, animate, orientation, onPress, onPressError, onNavigate, onDismiss, onOpenPopup, onFeedback, onTimerDone, onOpenPerm, onOpenPermHistory, onToggleListItem, onLyricsOffset, onVoiceTap, onVoiceConfirm }: GridProps) {
   const env = useMemo(
     () => ({
       ...data,
@@ -31,11 +31,16 @@ export default function Grid({ page, grid, data, animate, orientation, onPress, 
       ...(onOpenPermHistory ? { onOpenPermHistory } : {}),
       ...(onToggleListItem ? { onToggleListItem } : {}),
       ...(onLyricsOffset ? { onLyricsOffset } : {}),
+      ...(onVoiceTap ? { onVoiceTap } : {}),
+      ...(onVoiceConfirm ? { onVoiceConfirm } : {}),
     }),
-    [data, onPress, onPressError, onNavigate, onDismiss, onOpenPopup, onFeedback, onTimerDone, onOpenPerm, onOpenPermHistory, onToggleListItem, onLyricsOffset],
+    [data, onPress, onPressError, onNavigate, onDismiss, onOpenPopup, onFeedback, onTimerDone, onOpenPerm, onOpenPermHistory, onToggleListItem, onLyricsOffset, onVoiceTap, onVoiceConfirm],
   );
   const root = useRef<HTMLDivElement>(null);
-  const [viewport, setViewport] = useState({ w: window.innerWidth, h: window.innerHeight });
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== "undefined" ? window.innerWidth : 800,
+    h: typeof window !== "undefined" ? window.innerHeight : 480,
+  }));
   useEffect(() => {
     const el = root.current;
     if (!el) return;

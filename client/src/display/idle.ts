@@ -56,6 +56,24 @@ export function lastTouchWokeScreen(): boolean {
   return wokeByLastTouch;
 }
 
+/** True when `now` falls inside the configured night interval. */
+export function isNightActive(display: DisplaySettings | null | undefined, now = new Date()): boolean {
+  if (!display?.night.enabled) return false;
+  return inNight(display.night, now.getHours() * 60 + now.getMinutes());
+}
+
+/** Reactive boolean tracking whether Night mode is currently active (re-checked every minute). */
+export function useNightActive(display: DisplaySettings | null | undefined): boolean {
+  const [active, setActive] = useState(() => isNightActive(display));
+  useEffect(() => {
+    setActive(isNightActive(display));
+    if (!display?.night.enabled) return;
+    const timer = window.setInterval(() => setActive(isNightActive(display)), 30_000);
+    return () => window.clearInterval(timer);
+  }, [display]);
+  return active;
+}
+
 /** Latest mode computed by `useDisplayMode` (read by the toast gate). */
 export function getDisplayMode(): DisplayMode {
   return currentMode;

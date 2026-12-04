@@ -1,4 +1,4 @@
-import type { LayoutItem, Page } from "@decka/shared";
+import { sizeAllowed, type LayoutItem, type Page } from "@decka/shared";
 import { fits, sizeRange, type Grid } from "./layoutOps";
 
 /** The item that covers cell (x, y), if any. */
@@ -61,16 +61,38 @@ export function resizeItem(page: Page, grid: Grid, id: string, w: number, h: num
   if (!item) return null;
   const [minW, maxW, minH, maxH] = sizeRange(item.kind, grid);
   if (w < minW || w > maxW || h < minH || h > maxH) return null;
+  if (!sizeAllowed(item.kind, w, h, grid, "graph" in item && item.graph === true)) return null;
   if (w === item.w && h === item.h) return null;
   if (!fits(page, grid, { x: item.x, y: item.y, w, h }, id)) return null;
   return withItem(page, id, { w, h });
 }
 
+const ASSISTANT_SHAPES: readonly { w: number; h: number }[] = [
+  { w: 2, h: 3 },
+  { w: 2, h: 4 },
+  { w: 3, h: 2 },
+  { w: 4, h: 2 },
+];
+
 /** The size a corner drag of `dxCells`/`dyCells` asks for, clamped to the allowed range. */
 export function dragSize(item: LayoutItem, grid: Grid, dxCells: number, dyCells: number): { w: number; h: number } {
   const [minW, maxW, minH, maxH] = sizeRange(item.kind, grid);
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-  return { w: clamp(item.w + dxCells, minW, maxW), h: clamp(item.h + dyCells, minH, maxH) };
+  const rawW = clamp(item.w + dxCells, minW, maxW);
+  const rawH = clamp(item.h + dyCells, minH, maxH);
+  if (item.kind === "assistant") {
+    let best = { w: item.w, h: item.h };
+    let bestDist = Infinity;
+    for (const s of ASSISTANT_SHAPES) {
+      const d = (s.w - rawW) ** 2 + (s.h - rawH) ** 2;
+      if (d < bestDist) {
+        best = s;
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+  return { w: rawW, h: rawH };
 }
 
 // ===== undo / redo =====

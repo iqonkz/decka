@@ -36,8 +36,8 @@ export function widgetDensityByCells(w: number, h: number): WidgetDensity {
   return "M";
 }
 
-/** Header appears on all widget panels with h >= 2 or w >= 3 (never on 1x1, 2x1, keys, context, or voice key). */
+/** Header appears on all widget panels with h >= 2 or w >= 3 (never on 1x1, 2x1, keys, context, voice key, or assistant). */
 export function hasWidgetHeader(item: { kind: string; w: number; h: number }): boolean {
-  if (item.kind === "button" || item.kind === "context" || item.kind === "voice") return false;
+  if (item.kind === "button" || item.kind === "context" || item.kind === "voice" || item.kind === "assistant") return false;
   return item.h >= 2 || item.w >= 3;
 }
