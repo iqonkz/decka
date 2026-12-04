@@ -428,7 +428,7 @@ pub fn save_recording(path: &Path, pcm: &[u8]) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
-    let samples: Vec<i16> = pcm.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]])).collect();
+    let samples: Vec<i16> = pcm.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect();
     std::fs::write(path, super::audio::encode_wav_pcm16(&samples, 16_000)).map_err(|e| e.to_string())
 }
 

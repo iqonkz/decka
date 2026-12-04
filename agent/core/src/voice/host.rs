@@ -1283,7 +1283,7 @@ impl Host {
 
     pub fn train_status(&self) -> TrainStatus {
         let profile = self.inner.service.settings().profile;
-        let dir = training::recordings_dir(&self.inner.agent.config_dir());
+        let dir = training::recordings_dir(self.inner.agent.config_dir());
         TrainStatus { trained: profile.is_some(), at: profile.and_then(|p| training::trained_ms(&p.trained_at)), kept_recordings: training::kept_recordings(&dir) }
     }
 
@@ -1299,7 +1299,7 @@ impl Host {
         let lang = inner.language();
         let phrases = training::phrases(lang, &inner.programs_and_captions().0);
         let session = format!("{:016x}", rand::random::<u64>());
-        let dir = training::recordings_dir(&inner.agent.config_dir());
+        let dir = training::recordings_dir(inner.agent.config_dir());
         if let Some(old) = inner.training.lock().unwrap().replace(Training { session: session.clone(), lang, phrases: phrases.clone(), takes: BTreeMap::new(), dir: dir.clone() }) {
             training::delete_recordings(&old.dir, Some(&old.session));
         }
