@@ -102,7 +102,9 @@ export default function VoiceTrainModal({
     setError(null);
     if (initialPreview) return;
     try {
-      const res = await call("voice_train_finish", { keepRecordings: keepRef.current });
+      const session = sessionRef.current;
+      if (!session) throw new Error("no training session");
+      const res = await call("voice_train_finish", { session, keepRecordings: keepRef.current });
       if (!mountedRef.current) return;
       sessionRef.current = null;
       setResult(res);

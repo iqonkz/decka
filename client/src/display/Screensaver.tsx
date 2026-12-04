@@ -26,11 +26,12 @@ export default function Screensaver() {
       : faceState === "idle"
         ? t("ring.state.sleep")
         : t(`ring.state.${faceState}`);
+  // No "Sleeping" caption on the screensaver: the face alone shows the sleep state (T48.R).
   const caption = offline
     ? t("saver.offline")
     : face && face.state !== "sleep" && face.state !== "idle"
       ? stateLabel
-      : (trackLine ?? t("ring.state.sleep"));
+      : trackLine;
 
   return (
     <div className="saver" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>

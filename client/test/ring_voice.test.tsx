@@ -136,6 +136,13 @@ describe("T48.5 / T48.4 Phone VoiceScreen & Screensaver with RingFace", () => {
     const saverHtml = renderToStaticMarkup(<Screensaver />);
     expect(saverHtml).toContain('data-ring-state="work"');
     expect(saverHtml).toContain("Выполняю… 65%");
+
+    // T48.R: no "Sleeping" caption on the screensaver, the face alone shows sleep.
+    setState((s) => ({ state: { ...s.state!, face: { state: "sleep" } } }));
+    const sleepHtml = renderToStaticMarkup(<Screensaver />);
+    expect(sleepHtml).toContain('data-ring-state="sleep"');
+    expect(sleepHtml).not.toContain("ring-face-caption");
+    expect(sleepHtml).not.toContain(">Спит<"); // only the screen-reader label keeps the word
     resetState();
     setLanguage("en");
   });
