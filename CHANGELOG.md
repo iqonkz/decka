@@ -4,6 +4,8 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.76.0 — 2026-12-04
+
 ### Added
 - **Button gestures**: a button can do one thing on a tap, another on a double tap and a third when held. Set them in the button editor under "More gestures"; a small dot marks a button that has them. A button without a double tap still reacts at once.
 - **"Save this as a button"**: after a voice command (or a chain of them) say "save it as a button" — Decka asks first, then puts a button with those steps on the first free place of the current page.
