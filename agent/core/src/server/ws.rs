@@ -328,6 +328,8 @@ async fn run_device(agent: Agent, remote: SocketAddr, mut link: Link, device_id:
     let (guard, mut kicked) = agent.register_connection(&device_id, &client.name, remote);
     let mut patches = agent.store().subscribe();
     let (snapshot_rev, state) = agent.store().snapshot();
+    let assistant = crate::state::assistant_on(&state["layout"]);
+    let state = crate::state::for_phone(state);
 
     let version = if link.sec.is_some() { crate::PROTOCOL_VERSION } else { 1 };
     let welcome = ServerMsg::Welcome {
@@ -342,7 +344,7 @@ async fn run_device(agent: Agent, remote: SocketAddr, mut link: Link, device_id:
     }
     let name = agent.devices().name_of(&device_id).unwrap_or_else(|| client.name.clone());
     let who = Peer { device_id, name, remote, since: std::time::Instant::now() };
-    session(&agent, &mut link, &mut patches, &mut kicked, snapshot_rev, &who).await;
+    session(&agent, &mut link, &mut patches, &mut kicked, (snapshot_rev, assistant), &who).await;
     agent.apk_release(&who.device_id, &who.remote.to_string());
     agent.voice().device_gone(&who.device_id);
     drop(guard);
@@ -358,7 +360,7 @@ async fn session(
     link: &mut Link,
     patches: &mut tokio::sync::broadcast::Receiver<crate::state::Patch>,
     kicked: &mut tokio::sync::oneshot::Receiver<()>,
-    snapshot_rev: u64,
+    (snapshot_rev, mut assistant): (u64, bool),
     who: &Peer,
 ) {
     let idle = sleep(IDLE_TIMEOUT);
@@ -373,6 +375,12 @@ async fn session(
             }
             patch = patches.recv() => match patch {
                 Ok(p) if p.rev > snapshot_rev => {
+                    // M48: no `voice`/`face` while the assistant is off (the store sends them again when it is turned on).
+                    if p.section == "layout" {
+                        assistant = crate::state::assistant_on(&p.value);
+                    } else if !assistant && crate::state::ASSISTANT_SECTIONS.contains(&p.section) {
+                        continue;
+                    }
                     let msg = ServerMsg::Patch { rev: p.rev, section: p.section.to_string(), value: (*p.value).clone() };
                     if !link.send(&msg).await { return; }
                 }
@@ -469,6 +477,10 @@ async fn handle_text(
         ) => {
             if link.sec.is_none() {
                 return link.send(&error_msg(ErrorCode::BadMessage, "voice needs the encrypted channel")).await;
+            }
+            // M48: with the assistant off a new recording is refused and nothing is recorded.
+            if matches!(msg, ClientMsg::VoiceStart { .. }) && !agent.assistant_on() {
+                return link.send(&error_msg(ErrorCode::BadMessage, "the voice assistant is off")).await;
             }
             let device = who.device_id.as_str();
             let voice = agent.voice();

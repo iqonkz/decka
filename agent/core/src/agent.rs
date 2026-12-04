@@ -2864,6 +2864,11 @@ impl Agent {
         self.inner.layout.lock().unwrap().clone()
     }
 
+    /// M48: whether the voice assistant is on for the phones (`display.assistant`, absent = on).
+    pub fn assistant_on(&self) -> bool {
+        self.inner.layout.lock().unwrap().display.assistant_on()
+    }
+
     /// Runs an action by id: runner on the blocking pool, then `toggleVar` on success. A `sequence` runs its steps one by one
     /// (DATA_MODEL.md 2.3) and answers `Already running` to a second press while it is still going.
     pub async fn execute(&self, action_id: &str) -> Result<(), (ErrorCode, String)> {
@@ -3003,8 +3008,13 @@ impl Agent {
     fn apply_layout(&self, layout: LayoutFile) {
         let value = serde_json::to_value(layout.to_client()).expect("layout serializes");
         self.store_icons(&layout);
+        let turned_on = layout.display.assistant_on() && !self.assistant_on();
         *self.inner.layout.lock().unwrap() = layout;
         self.inner.store.set("layout", value);
+        if turned_on {
+            // M48: the phones skipped `voice` and `face` while the assistant was off; give them the current values.
+            self.inner.store.resend(&crate::state::ASSISTANT_SECTIONS);
+        }
         self.restart_if_needed_changed();
         self.schedule_strip(); // a page for the app may have appeared or gone
     }

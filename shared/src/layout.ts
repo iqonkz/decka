@@ -30,7 +30,10 @@ export interface DisplaySettings {
   language?: LanguageSetting; // M14: interface language, DESIGN.md 6; absent = "auto"
   orientation?: Orientation;  // M14: the phone's orientation, DATA_MODEL.md 3.7; absent = "landscape"
   windowTheme?: WindowTheme;  // DESIGN.md 4.15: "system" | "light" | "dark"; absent = "system"
+  assistant?: boolean;        // M48 (DESIGN.md 9.2): the voice assistant on the phone; absent = true; false = no voice key, assistant widget, voice/face sections
+  faceGlow?: FaceGlow;        // M48 (DESIGN.md 9.3): glow of the face on the phone 1.2 / 0.5 / 0; absent or unknown = "bright"
 }
+export type FaceGlow = "bright" | "soft" | "off";
 export type WindowTheme = "system" | "light" | "dark";
 export type Orientation = "landscape" | "portrait";
 export type LanguageSetting = "auto" | Language;
@@ -97,8 +100,12 @@ export interface RemindersItem extends ItemBase { kind: "reminders"; }
 /** M22 (DATA_MODEL.md 13.7): one list with tick marks; `listId` is the id of a list of the PC (16 hex characters). */
 export interface ListItem extends ItemBase { kind: "list"; listId?: string; }
 
+/** M48 (DESIGN.md 9.1): the ring face with text; sizes 2x3, 2x4, 3x2, 4x2; one per page, not in a popup group. */
+export interface AssistantItem extends ItemBase { kind: "assistant"; }
+
 export type LayoutItem = ButtonItem | ClockItem | SysItem | StatusesItem | StatusItemTile | NotificationsItem | MediaItem
-  | VolumeItem | TimerItem | WeatherItem | ObsItem | AiItem | TwitchItem | YoutubeItem | BatteryItem | MailItem | CalendarItem | ContextItem | VoiceItem | RemindersItem | ListItem;
+  | VolumeItem | TimerItem | WeatherItem | ObsItem | AiItem | TwitchItem | YoutubeItem | BatteryItem | MailItem | CalendarItem | ContextItem | VoiceItem | RemindersItem | ListItem
+  | AssistantItem;
 
 /** `navigate` value of a button that goes back to the page the user came from (DATA_MODEL.md 3.8). */
 export const BACK_PAGE = "$back";

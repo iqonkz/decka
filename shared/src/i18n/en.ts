@@ -803,6 +803,8 @@ export const en = {
   "widget_name.list": "List",
   "kind.reminders": "reminders widget",
   "kind.list": "list widget",
+  "widget_name.assistant": "Assistant",
+  "kind.assistant": "assistant widget",
   "reminders.title": "Reminders",
   "reminders.none": "No reminders",
   "lists.title": "List",

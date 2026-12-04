@@ -52,6 +52,8 @@ export function sizeLimits(kind: string, grid: LayoutFile["grid"], graph = false
     case "mail":
     case "calendar":
       return [1, 2, 1, 2];
+    case "assistant":
+      return [2, 4, 2, 4];
     default:
       return undefined;
   }
@@ -76,6 +78,8 @@ export function sizeAllowed(kind: string, w: number, h: number, grid: LayoutFile
     case "mail":
     case "calendar":
       return !(w === 1 && h === 2); // 1x1, 2x1, 2x2
+    case "assistant":
+      return (w === 2 && h >= 3) || (h === 2 && w >= 3); // M48: 2x3, 2x4, 3x2, 4x2
     default:
       return true;
   }
@@ -140,8 +144,15 @@ export function validateLayout(layout: LayoutFile, actions: ActionsFile): Valida
 
   const itemIds = new Set<string>();
   layout.pages.forEach((page, pi) => {
+    let hasAssistant = false;
     page.items.forEach((item, ii) => {
       const path = `/pages/${pi}/items/${ii}`;
+      // M48: one assistant per page, never in a popup group (same texts as validate.rs).
+      if (item.kind === "assistant") {
+        if (page.popup === true) add(path, "the assistant cannot be in a popup group");
+        else if (hasAssistant) add(path, "One assistant per page");
+        hasAssistant = true;
+      }
 
       if (itemIds.has(item.id)) add(path, `duplicate item id '${item.id}'`);
       itemIds.add(item.id);

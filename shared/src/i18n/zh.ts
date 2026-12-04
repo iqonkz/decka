@@ -801,6 +801,8 @@ export const zh: Dictionary = {
   "widget_name.list": "清单",
   "kind.reminders": "提醒小组件",
   "kind.list": "清单小组件",
+  "widget_name.assistant": "助手",
+  "kind.assistant": "助手小组件",
   "reminders.title": "提醒",
   "reminders.none": "没有提醒",
   "lists.title": "清单",

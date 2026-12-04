@@ -801,6 +801,8 @@ export const fr: Dictionary = {
   "widget_name.list": "Liste",
   "kind.reminders": "widget de rappels",
   "kind.list": "widget de liste",
+  "widget_name.assistant": "Assistant",
+  "kind.assistant": "widget d'assistant",
   "reminders.title": "Rappels",
   "reminders.none": "Aucun rappel",
   "lists.title": "Liste",

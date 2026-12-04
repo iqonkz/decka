@@ -801,6 +801,8 @@ export const hi: Dictionary = {
   "widget_name.list": "सूची",
   "kind.reminders": "रिमाइंडर विजेट",
   "kind.list": "सूची विजेट",
+  "widget_name.assistant": "सहायक",
+  "kind.assistant": "सहायक विजेट",
   "reminders.title": "रिमाइंडर",
   "reminders.none": "कोई रिमाइंडर नहीं",
   "lists.title": "सूची",

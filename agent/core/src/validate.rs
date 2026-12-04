@@ -256,6 +256,7 @@ fn size_limits(kind: &str, cols: i32, rows: i32, graph: bool) -> (i32, i32, i32,
         "ai" | "twitch" | "youtube" => (2, 4, 1, 2),
         "battery" => (1, 3, 1, 2),
         "mail" | "calendar" => (1, 2, 1, 2),
+        "assistant" => (2, 4, 2, 4),
         _ => (2, cols, 1, rows), // statuses, notifications
     }
 }
@@ -275,6 +276,8 @@ fn size_allowed(kind: &str, w: i32, h: i32, cols: i32, rows: i32, graph: bool) -
         // 1x1, 2x1, 2x2, 3x1 (DATA_MODEL.md 10.6) and 1x1, 2x1, 2x2 (10.7).
         "battery" => (w, h) != (1, 2) && (w, h) != (3, 2),
         "mail" | "calendar" => (w, h) != (1, 2),
+        // M48: 2x3, 2x4, 3x2, 4x2 (DATA_MODEL.md 3.2 rule 13).
+        "assistant" => (w == 2 && h >= 3) || (h == 2 && w >= 3),
         _ => true,
     }
 }
@@ -384,6 +387,7 @@ pub fn validate_layout(layout: &LayoutFile, actions: &ActionsFile) -> Vec<Valida
 
     let mut item_ids = HashSet::new();
     for (pi, page) in layout.pages.iter().enumerate() {
+        let mut has_assistant = false;
         for (ii, item) in page.items.iter().enumerate() {
             let path = format!("/pages/{pi}/items/{ii}");
             let (id, x, y, w, h) = item.rect();
@@ -524,6 +528,15 @@ pub fn validate_layout(layout: &LayoutFile, actions: &ActionsFile) -> Vec<Valida
                         out.push(issue(format!("{path}/listId"), "listId must be 16 hex characters"));
                     }
                 }
+                // M48: one per page, never in a popup group (same texts as shared/src/validate.ts).
+                LayoutItem::Assistant(_) => {
+                    if page.popup == Some(true) {
+                        out.push(issue(path.clone(), "the assistant cannot be in a popup group"));
+                    } else if has_assistant {
+                        out.push(issue(path.clone(), "One assistant per page"));
+                    }
+                    has_assistant = true;
+                }
                 LayoutItem::Clock(_) | LayoutItem::Sys(_) | LayoutItem::Notifications(_) | LayoutItem::Weather(_) | LayoutItem::Obs(_) | LayoutItem::Twitch(_) | LayoutItem::Youtube(_) | LayoutItem::Context(_) | LayoutItem::Voice(_) | LayoutItem::Battery(_) | LayoutItem::Mail(_) | LayoutItem::Calendar(_) | LayoutItem::Reminders(_) => {}
             }
         }
@@ -562,6 +575,7 @@ pub fn validate_layout(layout: &LayoutFile, actions: &ActionsFile) -> Vec<Valida
     if d.wallpaper.as_deref().is_some_and(|w| !["aurora", "sunset", "ocean", "graphite", "album"].contains(&w)) {
         out.push(issue("/display/wallpaper", "wallpaper must be aurora, sunset, ocean, graphite or album"));
     }
+    // `faceGlow` is not checked: an unknown value reads as "bright" (DATA_MODEL.md 3.1).
     out
 }
 

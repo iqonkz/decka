@@ -391,6 +391,19 @@ pub struct DisplaySettings {
     /// DESIGN.md 4.15: theme of the settings window `system` | `light` | `dark`; absent = system.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub window_theme: Option<String>,
+    /// M48 (DESIGN.md 9.2): the voice assistant on the phone; absent = true. `false`: no `voice`/`face` sections to phones.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assistant: Option<bool>,
+    /// M48 (DESIGN.md 9.3): glow of the face on the phone `bright` | `soft` | `off`; absent or unknown = bright (kept as is).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub face_glow: Option<String>,
+}
+
+impl DisplaySettings {
+    /// M48: whether the voice assistant is on for the phones (absent = on).
+    pub fn assistant_on(&self) -> bool {
+        self.assistant != Some(false)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -628,6 +641,8 @@ pub enum LayoutItem {
     Reminders(PlainItem),
     /// M22: one list with tick marks (DATA_MODEL.md 13.7).
     List(ListWidgetItem),
+    /// M48 (DESIGN.md 9.1): the ring face with text; reads the `face` and `voice` sections.
+    Assistant(PlainItem),
 }
 
 impl LayoutItem {
@@ -644,7 +659,7 @@ impl LayoutItem {
             LayoutItem::Media(i) => (&i.id, i.x, i.y, i.w, i.h),
             LayoutItem::Volume(i) => (&i.id, i.x, i.y, i.w, i.h),
             LayoutItem::Timer(i) => (&i.id, i.x, i.y, i.w, i.h),
-            LayoutItem::Weather(i) | LayoutItem::Obs(i) | LayoutItem::Twitch(i) | LayoutItem::Youtube(i) | LayoutItem::Context(i) | LayoutItem::Battery(i) | LayoutItem::Mail(i) | LayoutItem::Calendar(i) => (&i.id, i.x, i.y, i.w, i.h),
+            LayoutItem::Weather(i) | LayoutItem::Obs(i) | LayoutItem::Twitch(i) | LayoutItem::Youtube(i) | LayoutItem::Context(i) | LayoutItem::Battery(i) | LayoutItem::Mail(i) | LayoutItem::Calendar(i) | LayoutItem::Assistant(i) => (&i.id, i.x, i.y, i.w, i.h),
             LayoutItem::Ai(i) => (&i.id, i.x, i.y, i.w, i.h),
             LayoutItem::Reminders(i) => (&i.id, i.x, i.y, i.w, i.h),
             LayoutItem::List(i) => (&i.id, i.x, i.y, i.w, i.h),
@@ -664,7 +679,7 @@ impl LayoutItem {
             LayoutItem::Media(i) => (i.x, i.y) = (x, y),
             LayoutItem::Volume(i) => (i.x, i.y) = (x, y),
             LayoutItem::Timer(i) => (i.x, i.y) = (x, y),
-            LayoutItem::Weather(i) | LayoutItem::Obs(i) | LayoutItem::Twitch(i) | LayoutItem::Youtube(i) | LayoutItem::Context(i) | LayoutItem::Battery(i) | LayoutItem::Mail(i) | LayoutItem::Calendar(i) => (i.x, i.y) = (x, y),
+            LayoutItem::Weather(i) | LayoutItem::Obs(i) | LayoutItem::Twitch(i) | LayoutItem::Youtube(i) | LayoutItem::Context(i) | LayoutItem::Battery(i) | LayoutItem::Mail(i) | LayoutItem::Calendar(i) | LayoutItem::Assistant(i) => (i.x, i.y) = (x, y),
             LayoutItem::Ai(i) => (i.x, i.y) = (x, y),
             LayoutItem::Reminders(i) => (i.x, i.y) = (x, y),
             LayoutItem::List(i) => (i.x, i.y) = (x, y),
@@ -694,6 +709,7 @@ impl LayoutItem {
             LayoutItem::Voice(_) => "voice",
             LayoutItem::Reminders(_) => "reminders",
             LayoutItem::List(_) => "list",
+            LayoutItem::Assistant(_) => "assistant",
         }
     }
 }

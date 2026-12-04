@@ -822,6 +822,8 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "widget_name.list": "Список",
   "kind.reminders": "виджет «Напоминания»",
   "kind.list": "виджет «Список»",
+  "widget_name.assistant": "Помощник",
+  "kind.assistant": "виджет «Помощник»",
   "reminders.title": "Напоминания",
   "reminders.none": "Напоминаний нет",
   "lists.title": "Список",

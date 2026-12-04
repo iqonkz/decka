@@ -33,6 +33,7 @@ export const DEFAULT_SIZE: Record<Kind, { w: number; h: number }> = {
   voice: { w: 1, h: 1 },
   reminders: { w: 2, h: 2 },
   list: { w: 2, h: 2 },
+  assistant: { w: 3, h: 2 },
 };
 
 /** Allowed sizes per kind (DATA_MODEL.md 3.2 item 4): [minW, maxW, minH, maxH]; list widgets may fill the grid. */
@@ -70,6 +71,8 @@ export function sizeRange(kind: Kind, grid: Grid): [number, number, number, numb
     case "mail":
     case "calendar":
       return [1, 2, 1, 2];
+    case "assistant":
+      return [2, 4, 2, 4];
   }
 }
 
@@ -180,6 +183,7 @@ export function makeItem(kind: Kind, x: number, y: number, id = newItemId(kind))
     case "context":
     case "reminders":
     case "list":
+    case "assistant":
       return { ...base, kind };
   }
 }

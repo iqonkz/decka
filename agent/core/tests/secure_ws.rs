@@ -487,6 +487,58 @@ async fn voice_messages_are_checked_and_answered_with_protocol_errors() {
     e.agent.shutdown().await;
 }
 
+/// M48: with `display.assistant: false` phones get no `voice`/`face` (welcome null, no patches) and `voice_start` is
+/// `BAD_MESSAGE`; turned back on, the current values come again and recording works.
+#[tokio::test]
+async fn assistant_off_hides_voice_and_face_and_refuses_voice_start() {
+    struct Sink;
+    impl decka_core::voice::PhoneSink for Sink {
+        fn start(&self, _: &str) -> Result<(), decka_core::voice::VoiceError> {
+            Ok(())
+        }
+        fn audio(&self, _: &[u8]) {}
+        fn end(&self, _: &str) {}
+        fn cancel(&self, _: &str) {}
+        fn confirm(&self, _: &str, _: bool) {}
+    }
+    let e = env().await;
+    e.agent.voice().set_sink(Some(Arc::new(Sink)));
+    let with_assistant = |on: bool| {
+        let mut layout = e.agent.layout();
+        layout.display.assistant = Some(on);
+        assert_eq!(e.agent.save_layout(layout), decka_core::SaveResult::Saved);
+    };
+    e.agent.store().set("face", json!({ "state": "idle" }));
+    with_assistant(false);
+
+    let (id, token) = pair_by_code(&e).await;
+    let mut phone = handshake(e.port, Proof::Device(id, secure::k_dev(&token))).await;
+    let welcome = phone.recv().await;
+    assert_eq!((welcome["state"]["face"].clone(), welcome["state"]["voice"].clone()), (Value::Null, Value::Null));
+    assert_eq!(welcome["state"]["layout"]["display"]["assistant"], false);
+
+    e.agent.store().set("face", json!({ "state": "think" }));
+    phone.send(json!({ "t": "voice_start", "id": "00112233aabbccdd" })).await;
+    let err = phone.recv().await;
+    assert_eq!((err["t"].as_str(), err["code"].as_str(), err["fatal"].as_bool()), (Some("error"), Some("BAD_MESSAGE"), Some(false)), "no face patch before the refusal");
+
+    with_assistant(true);
+    let mut seen = Vec::new();
+    while !seen.contains(&"face".to_string()) {
+        let m = phone.recv().await;
+        assert_eq!(m["t"], "patch");
+        if m["section"] == "face" {
+            assert_eq!(m["value"], json!({ "state": "think" }));
+        }
+        seen.push(m["section"].as_str().unwrap().to_string());
+    }
+    assert!(seen.contains(&"layout".to_string()) && seen.contains(&"voice".to_string()), "{seen:?}");
+    phone.send(json!({ "t": "voice_start", "id": "00112233aabbccdd" })).await;
+    phone.send(json!({ "t": "ping", "ts": 1 })).await;
+    assert_eq!(phone.recv().await, json!({ "t": "pong", "ts": 1 }), "recording starts without an answer");
+    e.agent.shutdown().await;
+}
+
 /// Plain v1 (loopback, unencrypted) must not carry voice.
 #[tokio::test]
 async fn voice_is_refused_outside_the_encrypted_channel() {

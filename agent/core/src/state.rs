@@ -10,6 +10,23 @@ use crate::model::{Notification, StatusItem, VarValue};
 
 pub const SECTIONS: [&str; 23] = ["layout", "sys", "statuses", "notifications", "vars", "focus", "media", "icons", "weather", "obs", "ai", "twitch", "youtube", "strip", "battery", "mail", "update", "voice", "reminders", "lists", "lyrics", "calendar", "face"];
 pub const MAX_NOTIFICATIONS: usize = 20;
+/// M48: the sections phones do not get while `layout.display.assistant` is false (PROTOCOL.md M48).
+pub const ASSISTANT_SECTIONS: [&str; 2] = ["voice", "face"];
+
+/// M48: whether the `layout` section (ClientLayout) has the voice assistant on; absent = on.
+pub fn assistant_on(layout: &Value) -> bool {
+    layout.pointer("/display/assistant") != Some(&Value::Bool(false))
+}
+
+/// M48: a FullState for a phone: `voice` and `face` are null while the assistant is off.
+pub fn for_phone(mut state: Value) -> Value {
+    if !assistant_on(&state["layout"]) {
+        for s in ASSISTANT_SECTIONS {
+            state[s] = Value::Null;
+        }
+    }
+    state
+}
 
 /// A change to one section; `value` is always the complete new value of the section.
 #[derive(Debug, Clone)]
@@ -86,6 +103,17 @@ impl Store {
             return false;
         };
         self.inner.lock().unwrap().set(&self.tx, name, value)
+    }
+
+    /// Broadcasts the current value of each section again under a new `rev` (M48: the assistant was turned back on).
+    pub fn resend(&self, sections: &[&str]) {
+        let mut inner = self.inner.lock().unwrap();
+        for section in sections {
+            let Some(name) = section_name(section) else { continue };
+            let value = inner.sections.get(name).cloned().unwrap_or(Value::Null);
+            inner.rev += 1;
+            let _ = self.tx.send(Patch { rev: inner.rev, section: name, value: Arc::new(value) });
+        }
     }
 
     pub fn get(&self, section: &str) -> Value {

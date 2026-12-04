@@ -801,6 +801,8 @@ export const kk: Dictionary = {
   "widget_name.list": "Тізім",
   "kind.reminders": "еске салулар виджеті",
   "kind.list": "тізім виджеті",
+  "widget_name.assistant": "Көмекші",
+  "kind.assistant": "көмекші виджеті",
   "reminders.title": "Еске салулар",
   "reminders.none": "Еске салулар жоқ",
   "lists.title": "Тізім",

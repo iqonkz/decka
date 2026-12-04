@@ -837,6 +837,8 @@ export const ar: Dictionary = {
   "widget_name.list": "قائمة",
   "kind.reminders": "أداة التذكيرات",
   "kind.list": "أداة القائمة",
+  "widget_name.assistant": "المساعد",
+  "kind.assistant": "أداة المساعد",
   "reminders.title": "التذكيرات",
   "reminders.none": "لا توجد تذكيرات",
   "lists.title": "قائمة",

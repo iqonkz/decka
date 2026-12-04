@@ -801,6 +801,8 @@ export const ja: Dictionary = {
   "widget_name.list": "リスト",
   "kind.reminders": "リマインダー ウィジェット",
   "kind.list": "リスト ウィジェット",
+  "widget_name.assistant": "アシスタント",
+  "kind.assistant": "アシスタント ウィジェット",
   "reminders.title": "リマインダー",
   "reminders.none": "リマインダーはありません",
   "lists.title": "リスト",
