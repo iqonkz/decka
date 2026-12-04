@@ -770,4 +770,6 @@ export interface FaceInfo {
 ```
 - Телефон: секция `face` в `welcome.state` и `patch` (`FullState.face?: FaceInfo | null`; старый клиент незнакомую секцию пропускает). Смена состояния — сразу; `level` — не чаще 10 раз/с и только пока `listen`/`speak`; `progress` — не чаще 2 раз/с.
 - Окно ПК (остров, мини-панель): событие Rust → окно `face` (payload `FaceInfo`), `level` до 20 раз/с; `face_get(): FaceInfo` для первого кадра.
+- `layout.display.assistant === false` (DATA_MODEL §3.1) — агент не шлёт телефонам секции `voice` и `face` (в `welcome.state` — `null`, `patch` не идут), а `voice_start` отвечает `error` `BAD_MESSAGE` без записи. Окну ПК `face` идёт как прежде.
+- Виджет `assistant` (DESIGN §9.1) берёт данные из тех же секций `face` и `voice`; новых сообщений нет.
 - `happy` и `ask` держатся не меньше времени своей анимации (DESIGN §9), даже если следующее состояние пришло раньше; `sleep` — ночной интервал или простой, как у заставки телефона. Телефон ничего не шлёт в ответ: касание лица на телефоне — то же, что кнопка голоса (`voice_start`).

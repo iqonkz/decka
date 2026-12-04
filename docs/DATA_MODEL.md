@@ -142,6 +142,7 @@ export interface DisplaySettings {
   keyLabels?: boolean;             // M14: показывать подписи кнопок по умолчанию; отсутствует = true
   language?: "auto" | Language;    // M14: язык интерфейса, DESIGN.md §6; отсутствует = "auto". M19: Language = "en"|"zh"|"hi"|"es"|"ar"|"fr"|"pt"|"ru"|"de"|"ja"|"kk"; неизвестный код при чтении → "auto"
   orientation?: "landscape" | "portrait"; // M14: ориентация телефона, §3.7; отсутствует = "landscape"
+  assistant?: boolean;             // M48 (DESIGN §9.2): голосовой помощник на телефоне; отсутствует = true; false — без кнопки голоса, виджета assistant и секций voice/face
 }
 
 interface ItemBase { id: Id; x: number; y: number; w: number; h: number; }
@@ -181,8 +182,11 @@ export interface ObsItem     extends ItemBase { kind: "obs"; }
 // M16 (§6.8)
 export interface AiItem      extends ItemBase { kind: "ai"; show?: "both" | "claude" | "codex"; } // по умолчанию "both"; размеры 2×1, 2×2, 3×2, 4×2
 
+// M48 (DESIGN §9.1): лицо «Кольцо» с текстом на сетке; размеры 2×3, 2×4, 3×2, 4×2; не больше одного на странице
+export interface AssistantItem extends ItemBase { kind: "assistant"; }
+
 export type LayoutItem = ButtonItem | ClockItem | SysItem | StatusesItem | StatusItemTile | NotificationsItem | MediaItem
-  | VolumeItem | TimerItem | WeatherItem | ObsItem | AiItem;
+  | VolumeItem | TimerItem | WeatherItem | ObsItem | AiItem | AssistantItem;
 
 // То, что уходит на телефон в секции "layout": LayoutFile без поля version.
 export type ClientLayout = Omit<LayoutFile, "version">;
@@ -205,7 +209,7 @@ export type ClientLayout = Omit<LayoutFile, "version">;
 9. (M11) `apps`: 0..10 элементов, каждый — regex `^[a-z0-9._ ()-]{1,60}\.exe$`, без повторов внутри страницы; одно приложение может быть указано только на одной странице файла (иначе ошибка на второй странице: `/pages/<i>/apps/<j>`). Первая страница (`pages[0]`) не может иметь `apps` — она домашняя по умолчанию.
 9a. (M13, правило 12) Кнопка: допустимы только сочетания `actionId`, `navigate`, `popup`, `actionId + popup` (иначе ошибка с текстом T11.9). `navigate` указывает на существующую страницу без `popup`; `popup` — на существующую страницу с `popup: true`. Страница с `popup: true` не может быть первой, не может иметь `apps`, её кнопки не могут иметь `popup` и `navigate` (из панели нельзя уйти на другую страницу). `stayOpen` допустим только при `popup: true`. `display.accent` — regex `^#[0-9a-fA-F]{6}$`. Правило 5 (ровно одно из `actionId`/`navigate`) заменяется этим правилом.
 10. (M11) `media`: размер от 2×1 до `cols×2`; `prevAction`/`playAction`/`nextAction`, если заданы, должны существовать в `actions.json` (как `actionId` кнопки).
-13. (M15) Размеры: `volume` — 1×2..1×4 (вертикальный) или 2×1..4×1 (горизонтальный); `timer` — 1×1, 2×1, 2×2; `weather` — 1×1, 2×1, 3×2, 4×2; `obs` — 2×1..4×2; `sys` с `graph: true` — 2×1..4×2. `upAction`/`downAction`/`muteAction` у `volume` — существующие действия. `navigate: "$back"` допустим только у кнопки обычной страницы. `timer.presets` — 1..4 целых 1..180. (M16) `ai` — 2×1, 2×2, 3×2, 4×2 (`fitWidgetSize` — по тем же правилам).
+13. (M15) Размеры: `volume` — 1×2..1×4 (вертикальный) или 2×1..4×1 (горизонтальный); `timer` — 1×1, 2×1, 2×2; `weather` — 1×1, 2×1, 3×2, 4×2; `obs` — 2×1..4×2; `sys` с `graph: true` — 2×1..4×2. `upAction`/`downAction`/`muteAction` у `volume` — существующие действия. `navigate: "$back"` допустим только у кнопки обычной страницы. `timer.presets` — 1..4 целых 1..180. (M16) `ai` — 2×1, 2×2, 3×2, 4×2 (`fitWidgetSize` — по тем же правилам). (M48) `assistant` — 2×3, 2×4, 3×2, 4×2, не больше одного на странице (ошибка на втором: `One assistant per page`); на popup-странице запрещён.
 11. (M12) см. §8.2.
 
 Проверки 1–4, 6–8 выражены в JSON Schema там, где это возможно (§5); пересечения, уникальность, ссылки (п. 3, 5) проверяются кодом — одинаково в Rust (`decka-core::config::validate_layout`) и в TS (`shared/src/validate.ts`, используется редактором в окне настроек).
