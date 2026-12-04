@@ -65,7 +65,10 @@ pub fn load_estimate_sec(last_ms: u64, model_bytes: u64) -> u64 {
 }
 
 /// `ngl` layers go to the video card (T28.1); with less than all of them the projector stays on the processor.
-pub fn llama_args(model: &Path, mmproj: Option<&Path>, port: u16, key: &str, ngl: u32) -> Vec<String> {
+/// M49: with `no_card` (built-in graphics) no device is used at all: the Vulkan build would otherwise hand the long
+/// prompt to the built-in graphics even with `-ngl 0`, many times slower than the processor.
+pub fn llama_args(model: &Path, mmproj: Option<&Path>, port: u16, key: &str, ngl: u32, no_card: bool) -> Vec<String> {
+    let ngl = if no_card { 0 } else { ngl };
     let mut a: Vec<String> = ["-m"].iter().map(|s| s.to_string()).collect();
     a.push(model.display().to_string());
     // The optional Screen help package (DATA_MODEL.md 13.3): the projector that lets the model read an image.
@@ -85,6 +88,15 @@ pub fn llama_args(model: &Path, mmproj: Option<&Path>, port: u16, key: &str, ngl
     a.push(port.to_string());
     a.push("--api-key".into());
     a.push(key.into());
+    // M49: on the processor the threads are the physical cores (hyper-threads only slow the arithmetic down).
+    if ngl == "0" {
+        a.push("-t".into());
+        a.push(physical_cores().to_string());
+    }
+    if no_card {
+        a.push("-dev".into());
+        a.push("none".into());
+    }
     a
 }
 
@@ -218,6 +230,10 @@ pub struct SupervisorConfig {
     pub unload_after_ms: u64,
     /// whisper_exe is the GPU build.
     pub whisper_gpu: bool,
+    /// M49: a weak PC without "Smart answers": the model is never started.
+    pub commands_only: bool,
+    /// M49: built-in graphics only: the model uses no device (`-dev none`).
+    pub no_card: bool,
 }
 
 /// One attempt with `ngl` layers; if it fails and layers were on the card, one more entirely on the processor (T28.1).
@@ -357,6 +373,8 @@ fn plain_failure(server: Server, detail: impl Into<String>) -> Failure {
 }
 
 const NOT_INSTALLED: &str = "Voice control is not installed";
+/// M49: the detail of the refusal to start the model in commands-only mode (the log only).
+const COMMANDS_ONLY: &str = "Commands only on this PC: the model is not used";
 
 impl Supervisor {
     pub fn new(handle: tokio::runtime::Handle) -> std::io::Result<Supervisor> {
@@ -406,7 +424,7 @@ impl Supervisor {
     pub fn can_start(&self, server: Server) -> bool {
         let gap = self.inner.limits.lock().unwrap().gap;
         let long_ago = self.slot(server).failed_at.lock().unwrap().is_none_or(|t| t.elapsed() >= gap);
-        self.failure_of(server).is_none_or(|f| f.timed_out && long_ago)
+        !(server == Server::Llm && self.commands_only()) && self.failure_of(server).is_none_or(|f| f.timed_out && long_ago)
     }
 
     /// T37.1: the model has answered since it started. Until then an answer may take far longer: the first one after
@@ -450,7 +468,7 @@ impl Supervisor {
     pub fn configure(&self, cfg: Option<SupervisorConfig>) {
         let (llm_changed, stt_changed) = {
             let mut current = self.inner.cfg.lock().unwrap();
-            let llm = |c: &SupervisorConfig| (c.llama_exe.clone(), c.llama_model.clone(), c.mmproj.clone(), c.ngl);
+            let llm = |c: &SupervisorConfig| (c.llama_exe.clone(), c.llama_model.clone(), c.mmproj.clone(), c.ngl, c.commands_only, c.no_card);
             let stt = |c: &SupervisorConfig| (c.whisper_exe.clone(), c.whisper_model.clone(), c.whisper_gpu);
             let changed = (current.as_ref().map(llm) != cfg.as_ref().map(llm), current.as_ref().map(stt) != cfg.as_ref().map(stt));
             *current = cfg;
@@ -506,6 +524,11 @@ impl Supervisor {
     /// recognition first, as the phrase needs it first. The error is the model's when both failed.
     pub async fn ensure_started(&self) -> Result<Endpoints, String> {
         let stt = self.ensure_stt().await;
+        // M49: in commands-only mode the recognition is all there is (no model port).
+        if self.commands_only() {
+            let (whisper_port, whisper_gpu) = stt.map_err(|f| f.detail)?;
+            return Ok(Endpoints { llama_port: 0, llama_key: String::new(), whisper_port, whisper_gpu });
+        }
         let llm = self.ensure_llm().await;
         let (llama_port, llama_key) = llm.map_err(|f| f.detail)?;
         let (whisper_port, whisper_gpu) = stt.map_err(|f| f.detail)?;
@@ -524,7 +547,16 @@ impl Supervisor {
         Ok((port, gpu))
     }
 
+    /// M49: the model is not used on this PC (a weak PC without "Smart answers").
+    pub fn commands_only(&self) -> bool {
+        self.inner.cfg.lock().unwrap().as_ref().is_some_and(|c| c.commands_only)
+    }
+
     async fn ensure(&self, server: Server) -> Result<(u16, String), Failure> {
+        // M49: nothing starts the model in commands-only mode; it is no failure of the model either.
+        if server == Server::Llm && self.commands_only() {
+            return Err(plain_failure(server, COMMANDS_ONLY));
+        }
         // T36.3: the model waits while the recognition is starting (the lock of its slot is held for the whole start).
         if server == Server::Llm {
             drop(self.slot(Server::Stt).live.lock().await);
@@ -583,7 +615,7 @@ impl Supervisor {
         match server {
             Server::Llm => {
                 let (running, _, card) = with_cpu_fallback(cfg.ngl, |ngl| {
-                    let spec = Spec { server, exe: cfg.llama_exe.clone(), args: llama_args(&cfg.llama_model, cfg.mmproj.as_deref(), port, key, ngl), port, health: "/health" };
+                    let spec = Spec { server, exe: cfg.llama_exe.clone(), args: llama_args(&cfg.llama_model, cfg.mmproj.as_deref(), port, key, ngl, cfg.no_card), port, health: "/health" };
                     async move {
                         let began = Instant::now();
                         let running = self.start_server(&spec).await?;
@@ -1208,17 +1240,23 @@ mod tests {
 
     #[test]
     fn server_arguments_follow_section_12_3() {
-        let a = llama_args(Path::new("m.gguf"), None, 5555, "k", 99);
+        let a = llama_args(Path::new("m.gguf"), None, 5555, "k", 99, false);
         assert_eq!(
             a.join(" "),
             "-m m.gguf -c 4096 -ngl 99 --cache-ram 0 --ctx-checkpoints 4 --jinja --no-webui --host 127.0.0.1 --port 5555 --api-key k"
         );
-        let with = llama_args(Path::new("m.gguf"), Some(Path::new("p.gguf")), 5555, "k", 99);
+        let with = llama_args(Path::new("m.gguf"), Some(Path::new("p.gguf")), 5555, "k", 99, false);
         assert_eq!(with.join(" "), "-m m.gguf --mmproj p.gguf -c 4096 -ngl 99 --cache-ram 0 --ctx-checkpoints 4 --jinja --no-webui --host 127.0.0.1 --port 5555 --api-key k");
         // T28.1: a part of the layers (or none) puts the projector on the processor.
-        let part = llama_args(Path::new("m.gguf"), Some(Path::new("p.gguf")), 5555, "k", 18);
+        let part = llama_args(Path::new("m.gguf"), Some(Path::new("p.gguf")), 5555, "k", 18, false);
         assert_eq!(part.join(" "), "-m m.gguf --mmproj p.gguf --no-mmproj-offload -c 4096 -ngl 18 --cache-ram 0 --ctx-checkpoints 4 --jinja --no-webui --host 127.0.0.1 --port 5555 --api-key k");
-        assert!(!llama_args(Path::new("m.gguf"), None, 5555, "k", 0).contains(&"--no-mmproj-offload".to_string()));
+        assert!(!llama_args(Path::new("m.gguf"), None, 5555, "k", 0, false).contains(&"--no-mmproj-offload".to_string()));
+        // M49: on the processor the threads are the physical cores; built-in graphics uses no device at all.
+        let cores = physical_cores();
+        let cpu = llama_args(Path::new("m.gguf"), None, 5555, "k", 0, false).join(" ");
+        assert!(cpu.ends_with(&format!("--api-key k -t {cores}")), "{cpu}");
+        let built_in = llama_args(Path::new("m.gguf"), None, 5555, "k", 99, true).join(" ");
+        assert!(built_in.contains("-ngl 0 ") && built_in.ends_with(&format!("-t {cores} -dev none")), "{built_in}");
         assert_eq!(whisper_args(Path::new("w.bin"), 6000, 4).join(" "), "-m w.bin --host 127.0.0.1 --port 6000 -t 4");
         assert_eq!(whisper_args(Path::new("w.bin"), 6000, 1).last().unwrap(), "1", "at least one thread");
     }
@@ -1432,7 +1470,20 @@ mod tests {
             whisper_model: PathBuf::from("w"),
             unload_after_ms: IDLE_MS,
             whisper_gpu: false,
+            commands_only: false,
+            no_card: false,
         }
+    }
+
+    /// M49: in commands-only mode the model is refused without a start and without a failure; the recognition starts.
+    #[tokio::test]
+    async fn commands_only_never_starts_the_model() {
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        sup.configure(Some(SupervisorConfig { commands_only: true, ..missing() }));
+        let refused = sup.ensure_llm().await.expect_err("no model in commands-only mode");
+        assert_eq!(refused.detail, COMMANDS_ONLY);
+        assert_eq!((sup.failure_of(Server::Llm), sup.state()), (None, SupState::Idle), "nothing started, nothing failed");
+        assert!(!sup.can_start(Server::Llm) && sup.can_start(Server::Stt));
     }
 
     /// T37.5: "Quit" while the recognition is still starting returns at once.

@@ -38,7 +38,15 @@ pub struct WakeStatus {
     pub size: u64,
     /// It listens, but the microphone gave no sound at all in the last report (a noise gate, a muted headset).
     pub silent: bool,
+    /// M49: nothing but zeros for `MIC_SILENT_MS` or longer: the window says `MIC_SILENT` (a microphone that is off or
+    /// not allowed in the privacy settings of Windows gives zeros for hours).
+    pub mic_silent: bool,
 }
+
+/// M49 (DATA_MODEL.md 12.2 "Quiet microphone").
+pub const MIC_SILENT_MS: u32 = 10_000;
+pub const MIC_SILENT: &str = "The microphone gives silence — check that it is on and allowed in Windows privacy settings";
+pub const MIC_SILENT_KEY: &str = "voice.status.mic_silent";
 
 /// What the host knows now.
 #[derive(Debug, Clone, Default)]
@@ -101,6 +109,8 @@ struct Live {
     sent: Option<WakeStatus>,
     /// No sound in the last report of the worker.
     silent: bool,
+    /// M49: milliseconds of zeros in a row over the reports of the worker.
+    zeros_ms: u32,
     /// When `voice.log` last heard of a word that is on.
     noted: Option<Instant>,
 }
@@ -376,6 +386,7 @@ impl Inner {
             testing: live.test_until.is_some_and(|t| Instant::now() < t),
             size,
             silent: state == WakeState::Listening && live.silent,
+            mic_silent: state == WakeState::Listening && live.zeros_ms >= MIC_SILENT_MS,
         }
     }
 
@@ -482,11 +493,17 @@ impl Inner {
                 Line::Ready => {
                     live.ready = true;
                     live.silent = false;
+                    live.zeros_ms = 0;
                     live.reason = None;
                     false
                 }
                 Line::Level(m) => {
                     live.silent = m.no_signal();
+                    let was = live.zeros_ms >= MIC_SILENT_MS;
+                    live.zeros_ms = if live.silent { live.zeros_ms.saturating_add(m.chunks * super::endpoint::CHUNK_MS) } else { 0 };
+                    if !was && live.zeros_ms >= MIC_SILENT_MS {
+                        super::mic::log_line(&format!("microphone silent for {} s", live.zeros_ms / 1000));
+                    }
                     super::mic::log_line(&format!("wake alive: chunks={} peak={:.4} silent={} model={} hits={}", m.chunks, m.peak, m.silent, m.model, m.hits));
                     false
                 }
@@ -674,8 +691,13 @@ mod tests {
         wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: 1 });
         wake.inner.line(1, Line::Ready);
         wake.inner.line(1, Line::Level(wake::Meter { chunks: 50, silent: 50, ..Default::default() }));
-        assert!(wake.status().silent);
+        assert!(wake.status().silent && !wake.status().mic_silent, "5 s of zeros: not yet");
+        // M49: 10 s of zeros: the microphone is silent; one report with sound takes it back.
+        wake.inner.line(1, Line::Level(wake::Meter { chunks: 50, silent: 50, ..Default::default() }));
+        assert!(wake.status().mic_silent);
+        assert_eq!(serde_json::to_value(wake.status()).unwrap()["micSilent"], true);
         wake.inner.line(1, Line::Level(wake::Meter { chunks: 50, silent: 2, peak: 0.1, ..Default::default() }));
+        assert!(!wake.status().mic_silent);
         assert!(!wake.status().silent && wake.status().state == WakeState::Listening);
         wake.stop();
     }

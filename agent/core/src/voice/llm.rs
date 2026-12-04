@@ -418,6 +418,9 @@ pub fn request_body(text: &str, ctx: &Context, lang: &str) -> Value {
         "temperature": TEMPERATURE,
         "max_tokens": MAX_TOKENS,
         "stream": false,
+        // M49: the system prompt is the same from one phrase to the next up to its lists (`prompt_prefix`): the server
+        // keeps what it computed for it, and the second question reads only the lists and the phrase.
+        "cache_prompt": true,
         // A phrase is a quick decision: no thinking before the answer.
         "chat_template_kwargs": { "enable_thinking": false },
     })
@@ -578,6 +581,22 @@ mod tests {
         let system = b["messages"][0]["content"].as_str().unwrap();
         assert!(system.contains("The user speaks Kazakh. Reply text in Kazakh."));
         assert!(system.contains("\"Calculator\"") && system.contains("\"Mute mic\"") && system.contains("\"Main\""));
+    }
+
+    /// M49: two phrases with other facts of the memory share the whole prompt up to those facts, and the server is told
+    /// to keep what it computed for it.
+    #[test]
+    fn the_prompt_keeps_its_prefix_from_one_phrase_to_the_next() {
+        let (mut first, mut second) = (ctx(), ctx());
+        first.memory = vec!["The project is on drive D".into()];
+        second.memory = vec!["My wife is Aigerim".into()];
+        let (a, b) = (request_body("open the calculator", &first, "ru"), request_body("what is a black hole", &second, "ru"));
+        assert_eq!((a["cache_prompt"].as_bool(), b["cache_prompt"].as_bool()), (Some(true), Some(true)));
+        let (a, b) = (a["messages"][0]["content"].as_str().unwrap().to_string(), b["messages"][0]["content"].as_str().unwrap().to_string());
+        let shared = a.chars().zip(b.chars()).take_while(|(x, y)| x == y).count();
+        let facts = a.find("Facts the user asked to remember").expect("the facts are in the prompt");
+        assert!(shared >= a[..facts].chars().count(), "the prompt differs before the facts: {shared} of {facts}");
+        assert!(facts > a.len() * 9 / 10, "the facts come at the very end ({facts} of {})", a.len());
     }
 
     /// T30.7: what the model is told but does not always keep.

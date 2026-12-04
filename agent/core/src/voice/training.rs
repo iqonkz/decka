@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 use serde::Serialize;
 use serde_json::Value;
 
-use super::endpoint::{CHUNK_MS, END_SILENCE_MS, MAX_THRESHOLD, MIN_THRESHOLD, NOISE_FACTOR};
+use super::endpoint::{CHUNK_MS, END_SILENCE_MS, MAX_THRESHOLD, NOISE_FACTOR};
 use super::matcher::{tokens, Match, Table};
 use crate::ai::service::Correction;
 
@@ -362,7 +362,8 @@ pub fn noise_floor(recordings: &[Vec<f32>]) -> f32 {
 /// The pause that ends a phrase of this voice: the longest pause inside a phrase (nine of ten phrases have no longer
 /// one) and a margin, in whole tenths of a second, between `MIN_END_SILENCE_MS` and the usual `END_SILENCE_MS`.
 pub fn end_silence_ms(recordings: &[Vec<f32>], floor: f32) -> u32 {
-    let threshold = (floor * NOISE_FACTOR).clamp(MIN_THRESHOLD, MAX_THRESHOLD);
+    // M49: the same start as a command's recording.
+    let threshold = super::endpoint::start_threshold(floor);
     let pauses: Vec<f32> = recordings
         .iter()
         .filter_map(|r| {

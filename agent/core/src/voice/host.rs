@@ -1962,7 +1962,7 @@ fn check_recording(broke: Option<String>, recording: Recording) -> Result<Record
 fn record_for_check(wanted: Option<String>, max: Duration, to_the_pause: bool) -> Result<Recording, StepError> {
     // The test input of `capture` (T21.11) stands in for the microphone here too.
     if let Some(bytes) = std::env::var_os("DECKA_VOICE_WAV").and_then(|p| std::fs::read(p).ok()) {
-        return Ok(Recording { pcm: bytes.get(44..).unwrap_or_default().to_vec(), level: 0.5, sound: true, speech: true });
+        return Ok(Recording { pcm: bytes.get(44..).unwrap_or_default().to_vec(), level: 0.5, sound: true, speech: true, peak: 1.0 });
     }
     let failed = |e: String| {
         let error_key = if e == msg::NO_MIC { key::NO_MIC } else { key::MIC_UNAVAILABLE };
@@ -1978,6 +1978,7 @@ fn record_for_check(wanted: Option<String>, max: Duration, to_the_pause: bool) -
             let mut r = sink.lock().unwrap();
             r.pcm.extend_from_slice(&fed.pcm);
             r.level = r.level.max(fed.level);
+            r.peak = r.peak.max(fed.decision.rms);
             r.sound |= fed.decision.rms >= mic::DIGITAL_SILENCE;
             r.speech |= fed.decision.speech_ms > 0;
             if to_the_pause && fed.verdict != Verdict::Continue {
@@ -2134,6 +2135,9 @@ impl CheckPorts for HostCheck {
     fn ask_model(&self, phrase: String, ctx: Context) -> BoxFut<Result<RawCall, StepError>> {
         let (sup, lang) = (self.inner.service.supervisor().clone(), self.inner.language());
         Box::pin(async move {
+            if sup.commands_only() {
+                return Err(StepError::text(msg::COMMANDS_ONLY, Some(key::COMMANDS_ONLY)));
+            }
             // Starting it waits for `/health`.
             sup.ensure_llm().await.map_err(|f| StepError::reason(f.reason))?;
             let answer = super::llm::ask(&sup, lang, &phrase, &ctx).await;
@@ -2213,13 +2217,21 @@ impl Ports for Inner {
         ctx.memory = self.agent.memory().for_phrase(&text);
         let driver = self.driver().clone();
         Box::pin(async move {
+            // M49: no model on this PC: `model_failure` tells the pipeline why, it asks its guess or says so.
+            if sup.commands_only() {
+                return None;
+            }
             await_model(&sup, &driver).await;
             super::llm::ask(&sup, lang, &text, &ctx).await
         })
     }
 
     fn model_failure(&self) -> Option<&'static str> {
-        self.service.supervisor().failure_of(Server::Llm).map(|f| super::pipeline::failure_msg(f.reason))
+        let sup = self.service.supervisor();
+        if sup.commands_only() {
+            return Some(msg::COMMANDS_ONLY);
+        }
+        sup.failure_of(Server::Llm).map(|f| super::pipeline::failure_msg(f.reason))
     }
 
     fn remember(&self, saved: super::savebutton::Saved) {
@@ -2947,7 +2959,7 @@ mod tests {
         }
 
         let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
-        sup.configure(Some(SupervisorConfig { llama_exe: "llama-server.exe".into(), llama_model: "m".into(), mmproj: None, ngl: 0, whisper_exe: "w.exe".into(), whisper_model: "w".into(), unload_after_ms: IDLE_MS, whisper_gpu: false }));
+        sup.configure(Some(SupervisorConfig { llama_exe: "llama-server.exe".into(), llama_model: "m".into(), mmproj: None, ngl: 0, whisper_exe: "w.exe".into(), whisper_model: "w".into(), unload_after_ms: IDLE_MS, whisper_gpu: false, commands_only: false, no_card: false }));
         let script = Script::install(&sup, vec![Behaviour::Ready(Duration::from_secs(3))]);
         sup.set_limits(Duration::from_secs(20), Duration::from_secs(60));
         let ports = Arc::new(Waiting { sup, driver: OnceLock::new(), states: Mutex::default(), ran: Mutex::default() });

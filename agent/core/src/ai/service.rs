@@ -95,6 +95,12 @@ pub struct VoiceStatus {
     pub accurate_stt: bool,
     /// T47.3: this PC can carry it (the recognition on a video card with enough memory).
     pub accurate_stt_ok: bool,
+    /// M49 (DATA_MODEL.md 12.2 "Weak PC"): no 4 GB video card and less than 16 GB of RAM.
+    pub weak_pc: bool,
+    /// M49: "Smart answers" in `Advanced`: the light model on the processor of a weak PC.
+    pub smart_answers: bool,
+    /// M49: the model is neither downloaded nor started; phrases go to the tables only.
+    pub commands_only: bool,
 }
 
 /// Arguments of `voice_set`; every field is optional.
@@ -113,6 +119,7 @@ pub struct VoiceSetArgs {
     pub mic: Option<String>,
     pub light_stt: Option<bool>,
     pub accurate_stt: Option<bool>,
+    pub smart_answers: Option<bool>,
 }
 
 /// Persisted in `<config dir>/voice.json`. `model: None` = the recommendation for this PC.
@@ -146,6 +153,8 @@ pub struct VoiceSettings {
     pub profile: Option<VoiceProfile>,
     /// M47 (T47.3): the larger recognition model.
     pub accurate_stt: bool,
+    /// M49: "Smart answers" on a weak PC (off: commands only). A strong PC always has them.
+    pub smart_answers: bool,
 }
 
 /// DATA_MODEL "Профиль голоса": what "Teach Decka your voice" found.
@@ -219,6 +228,7 @@ impl Default for VoiceSettings {
             light_stt_chosen: false,
             profile: None,
             accurate_stt: false,
+            smart_answers: false,
         }
     }
 }
@@ -544,9 +554,20 @@ impl VoiceService {
         self.inner.state.lock().unwrap().settings.mic.clone()
     }
 
-    /// The files the chosen settings need.
+    /// The files of the chosen settings, the model among them (always four, in the order of `plan_with`).
     fn files(&self) -> Vec<&ManifestEntry> {
         plan_with(&self.inner.manifest, self.model(), self.whisper_gpu(), self.stt_id())
+    }
+
+    /// M49: a weak PC without "Smart answers": the model is neither downloaded nor started.
+    pub fn commands_only(&self) -> bool {
+        self.hardware().weak() && !self.inner.state.lock().unwrap().settings.smart_answers
+    }
+
+    /// What has to be on the disk: `files` without the model in commands-only mode.
+    fn needed(&self) -> Vec<&ManifestEntry> {
+        let only = self.commands_only();
+        self.files().into_iter().filter(|e| !(only && e.kind == "llm")).collect()
     }
 
     /// T47.3: the larger recognition model needs the recognition on a video card with this much memory.
@@ -571,8 +592,7 @@ impl VoiceService {
     }
 
     fn installed(&self) -> bool {
-        let files = self.files();
-        files.len() == 4 && files.iter().all(|e| is_present(&self.inner.root, e))
+        self.files().len() == 4 && self.needed().iter().all(|e| is_present(&self.inner.root, e))
     }
 
     /// Points the supervisor at the installed files (or at nothing).
@@ -604,12 +624,18 @@ impl VoiceService {
             whisper_model: target_of(root, files[3]),
             unload_after_ms,
             whisper_gpu,
+            commands_only: self.commands_only(),
+            no_card: self.hardware().integrated(),
         })
     }
 
     /// `-ngl` for this model on this card: what was remembered after a failed start, else the share that fits (T28.1).
+    /// M49: built-in graphics gets nothing, the model runs on the processor.
     fn gpu_layers(&self, model: &Path, mmproj: Option<&Path>, whisper_gpu: bool) -> u32 {
         let hw = self.hardware();
+        if hw.integrated() {
+            return 0;
+        }
         if let Some(kept) = self.inner.layers.load() {
             if kept.model == file_name(model) && kept.gpu == gpu_key(&hw) {
                 return kept.layers;
@@ -783,8 +809,9 @@ impl VoiceService {
         let model = self.model();
         let installed = self.installed();
         let sup = self.inner.supervisor.state();
-        let total: u64 = self.files().iter().map(|e| e.size).sum();
-        let remaining = if installed { total } else { self.files().iter().map(|e| left_of(&self.inner.root, e)).sum() };
+        let total: u64 = self.needed().iter().map(|e| e.size).sum();
+        let remaining = if installed { total } else { self.needed().iter().map(|e| left_of(&self.inner.root, e)).sum() };
+        let (weak_pc, commands_only) = (hw.weak(), self.commands_only());
         let light_stt = self.light_stt();
         let (accurate_stt, accurate_stt_ok) = (self.stt_id() == "stt-accurate", self.accurate_ok());
         let st = self.inner.state.lock().unwrap();
@@ -816,6 +843,9 @@ impl VoiceService {
             auto_light_stt: light_stt && !st.settings.light_stt_chosen && !st.settings.light_stt,
             accurate_stt,
             accurate_stt_ok,
+            weak_pc,
+            smart_answers: !commands_only,
+            commands_only,
             state,
             progress,
             hardware: hw,
@@ -893,10 +923,11 @@ impl VoiceService {
 
     async fn run_download(&self, cancel: Arc<AtomicBool>) {
         let files: Vec<ManifestEntry> = self.files().into_iter().cloned().collect();
+        let needed: Vec<ManifestEntry> = self.needed().into_iter().cloned().collect();
         let result = if files.len() != 4 {
             Err("The voice package list is incomplete".to_string())
         } else {
-            self.download_all(&files, &cancel).await
+            self.download_all(&needed, &cancel).await
         };
         {
             let mut st = self.inner.state.lock().unwrap();
@@ -1006,6 +1037,7 @@ impl VoiceService {
         }
         let mut switch_model = false;
         let light_before = self.light_stt();
+        let only_before = self.commands_only();
         let stt_before = self.stt_id();
         if args.accurate_stt == Some(true) && !self.accurate_ok() {
             return Err(format!("The accurate recognition needs the recognition on a video card with {} GB of memory", Self::ACCURATE_STT_VRAM_GB));
@@ -1068,7 +1100,14 @@ impl VoiceService {
                 }
             }
         }
-        switch_model |= self.stt_id() != stt_before;
+        // M49: "Smart answers" fetches the model (or stops using it); a download that runs keeps its plan.
+        if let Some(smart) = args.smart_answers {
+            let mut st = self.inner.state.lock().unwrap();
+            if st.download.is_none() {
+                st.settings.smart_answers = smart;
+            }
+        }
+        switch_model |= self.stt_id() != stt_before || self.commands_only() != only_before;
         self.save_settings();
         let unload_after_ms = self.inner.state.lock().unwrap().settings.unload_after_ms();
         self.inner.supervisor.set_unload_after(unload_after_ms);
@@ -1379,6 +1418,25 @@ mod tests {
         assert_eq!(json["state"], "off");
         assert!(json.get("progress").is_none() && json.get("error").is_none(), "optional fields are omitted");
         assert!(json["hardware"].get("ramGb").is_some() && json.get("downloadGb").is_some() && json.get("phoneButton").is_some());
+    }
+
+    /// M49: a weak PC is commands only: the model is not in the download; "Smart answers" brings it back. A strong PC
+    /// always has the model.
+    #[tokio::test]
+    async fn a_weak_pc_downloads_no_model_until_smart_answers_are_on() {
+        let dir = tempfile::tempdir().unwrap();
+        let (weak, _) = service(dir.path(), hw(Some(0.1), 7.8));
+        let s = weak.status();
+        assert_eq!((s.weak_pc, s.commands_only, s.smart_answers), (true, true, false));
+        assert!((s.download_gb - 6.0 / 1e9).abs() < 1e-12, "the runtimes and the recognition only: {}", s.download_gb);
+        let s = weak.set(VoiceSetArgs { smart_answers: Some(true), ..Default::default() }).unwrap();
+        assert_eq!((s.weak_pc, s.commands_only, s.smart_answers, s.model), (true, false, true, ModelChoice::Light));
+        assert!(s.download_gb > 6.0 / 1e9, "the light model is fetched");
+        assert!(weak.settings().smart_answers);
+        let other = tempfile::tempdir().unwrap();
+        let (strong, _) = service(other.path(), hw(Some(8.0), 16.0));
+        let s = strong.status();
+        assert_eq!((s.weak_pc, s.commands_only, s.smart_answers), (false, false, true));
     }
 
     #[tokio::test]

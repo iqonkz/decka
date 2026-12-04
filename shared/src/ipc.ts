@@ -130,6 +130,9 @@ export interface VoiceStatus {
   autoLightStt?: boolean;          // T29.P2: on by itself: recognition runs on the processor on this PC
   accurateStt?: boolean;           // T47.3: the larger recognition model is in use
   accurateSttOk?: boolean;         // T47.3: the recognition runs on a video card with enough memory for it
+  weakPc?: boolean;                // M49: no 4 GB video card and less than 16 GB of RAM (DATA_MODEL.md 12.2)
+  smartAnswers?: boolean;          // M49: the model answers; off only on a weak PC
+  commandsOnly?: boolean;          // M49: the model is neither downloaded nor started, phrases go to the tables
 }
 /** T28.2: the reason of a failure of voice control. */
 export type VoiceErrorReason = "vram" | "ram" | "model_file" | "port" | "crash" | "mic" | "stt";
@@ -143,6 +146,7 @@ export interface VoiceCheckStep {
   error?: string;                  // English; `errorKey` translates a fixed phrase
   errorKey?: string;
   silent?: boolean;                // the microphone works and gave only zeros (T35.5)
+  quiet?: boolean;                 // M49: the mic step heard sound with a peak under 0.02: offer `ms-settings:sound`
   understood?: { text: string; key?: string; args?: Record<string, string> };   // the action step, for translation
   confirm?: boolean;               // the action would ask for a "yes" first
   listening?: boolean;             // the microphone is open for the phrase: speak now
@@ -212,6 +216,7 @@ export interface VoiceSetArgs {
   mic?: string;
   lightStt?: boolean;
   accurateStt?: boolean;
+  smartAnswers?: boolean;          // M49: the light model on the processor of a weak PC
 }
 
 /** M32 (T32.1): the wake word "Decka". */
@@ -227,6 +232,7 @@ export interface WakeStatus {
   testing: boolean;
   size: number;             // bytes downloaded the first time
   silent: boolean;          // listening, but the microphone sent only silence in the last 5 s
+  micSilent?: boolean;      // M49: only zeros for 10 s or longer: "The microphone gives silence — check …"
 }
 
 /** M32 (T32.2): `calendar_get`. The saved link never comes back: `masked` shows the server and nothing of the secret. */
@@ -375,6 +381,7 @@ export interface IpcCommands {
   add_template(args: { templateId: string }): SaveResult;      // M11: adds the template's actions and page, saves both files
   open_config_dir(): void;
   open_logs_dir(): void;                                       // opens <configDir>\logs
+  open_sound_settings(): void;                                 // M49: opens ms-settings:sound (a quiet microphone)
   list_installed_apps(): InstalledApp[];                       // M12: Start menu shortcuts, DATA_MODEL.md 8
   refresh_program_icons(): { updated: number; failed: number };  // M14: DATA_MODEL.md 8.1; saves the layout when updated > 0
   count_lowres_icons(): number;                                  // M14: program buttons with a PNG icon < 256 px (the Sharpen line of Look)

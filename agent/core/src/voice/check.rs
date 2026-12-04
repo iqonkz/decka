@@ -59,13 +59,22 @@ pub struct CheckStep {
     /// The microphone is open for the phrase of the recognition step: speak now.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub listening: bool,
+    /// M49: the microphone hears, but its loudest moment stayed under `QUIET_PEAK`: the window offers the sound settings.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub quiet: bool,
 }
 
 impl CheckStep {
     fn pending(id: StepId) -> CheckStep {
-        CheckStep { id, state: StepState::Pending, duration_ms: None, silent: false, detail: None, reason: None, error: None, error_key: None, understood: None, confirm: None, listening: false }
+        CheckStep { id, state: StepState::Pending, duration_ms: None, silent: false, detail: None, reason: None, error: None, error_key: None, understood: None, confirm: None, listening: false, quiet: false }
     }
 }
+
+/// M49 (DATA_MODEL.md 12.2 "Quiet microphone"): a check whose loudest 100 ms stays under this RMS says the microphone is
+/// too quiet.
+pub const QUIET_PEAK: f32 = 0.02;
+pub const TOO_QUIET: &str = "Microphone is too quiet — raise its level in Windows";
+pub const TOO_QUIET_KEY: &str = "voice.check.mic_too_quiet";
 
 /// A short recording of the microphone.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -78,6 +87,8 @@ pub struct Recording {
     pub sound: bool,
     /// The end-of-speech decision heard speech.
     pub speech: bool,
+    /// M49: the loudest RMS of a chunk of 100 ms (PCM normalised to 1.0).
+    pub peak: f32,
 }
 
 /// A step that failed.
@@ -177,13 +188,16 @@ impl Run<'_> {
 /// The English text of a working microphone that gave only zeros; the window translates it by `silent`.
 pub const QUIET_NOW: &str = "The microphone works, it is quiet now — say something";
 
-/// The level, or the quiet. A failure is what `record_level` says it is: the same rule as everywhere (T35.1).
-async fn microphone(ports: &dyn CheckPorts) -> Result<(String, bool), StepError> {
+/// The level, or the quiet (zeros: `silent`; sound with a peak under `QUIET_PEAK`: `quiet`). A failure is what
+/// `record_level` says it is: the same rule as everywhere (T35.1).
+async fn microphone(ports: &dyn CheckPorts) -> Result<(String, bool, bool), StepError> {
     let r = ports.record_level().await?;
-    if r.sound {
-        Ok((format!("{} %", (r.level.clamp(0.0, 1.0) * 100.0).round() as u32), false))
+    if !r.sound {
+        Ok((QUIET_NOW.into(), true, false))
+    } else if r.peak < QUIET_PEAK {
+        Ok((TOO_QUIET.into(), false, true))
     } else {
-        Ok((QUIET_NOW.into(), true))
+        Ok((format!("{} %", (r.level.clamp(0.0, 1.0) * 100.0).round() as u32), false, false))
     }
 }
 
@@ -234,8 +248,9 @@ pub async fn run(ports: &dyn CheckPorts, lang: &str) -> Vec<CheckStep> {
     let since = run.begin(StepId::Mic);
     let mic = microphone(ports).await;
     let mic_ok = mic.is_ok();
-    run.step(StepId::Mic).silent = matches!(mic, Ok((_, true)));
-    run.end(StepId::Mic, since, mic.map(|(detail, _)| detail));
+    run.step(StepId::Mic).silent = matches!(mic, Ok((_, true, _)));
+    run.step(StepId::Mic).quiet = matches!(mic, Ok((_, _, true)));
+    run.end(StepId::Mic, since, mic.map(|(detail, ..)| detail));
 
     let mut heard = None;
     if mic_ok {
@@ -249,7 +264,14 @@ pub async fn run(ports: &dyn CheckPorts, lang: &str) -> Vec<CheckStep> {
     let (_, ctx) = ports.env();
     let model = ports.ask_model(time_phrase(lang).to_string(), ctx).await;
     let model_error = model.as_ref().err().cloned();
-    run.end(StepId::Model, since, model.map(|call| call.tool));
+    match model {
+        // M49: no model on a weak PC is how it should be, not a failure: the row says so (`errorKey` translates it).
+        Err(e) if e.error_key == Some(key::COMMANDS_ONLY) => {
+            run.step(StepId::Model).error_key = e.error_key;
+            run.end(StepId::Model, since, Ok(e.error));
+        }
+        model => run.end(StepId::Model, since, model.map(|call| call.tool)),
+    }
 
     let since = run.begin(StepId::Action);
     let phrase = heard.unwrap_or_else(|| time_phrase(lang).to_string());
@@ -280,7 +302,7 @@ mod tests {
     }
 
     fn sound() -> Recording {
-        Recording { pcm: vec![0; 3200], level: 0.42, sound: true, speech: true }
+        Recording { pcm: vec![0; 3200], level: 0.42, sound: true, speech: true, peak: 0.07 }
     }
 
     fn fake() -> Fake {
@@ -335,6 +357,22 @@ mod tests {
         let progress = f.progress.lock().unwrap();
         assert!(progress.iter().any(|p| p[1] == (StepState::Running, true)), "the window learns when to speak");
         assert_eq!(progress.first().unwrap()[0].0, StepState::Running);
+    }
+
+    /// M49: a peak of 0.007 (the owner's work PC) is a microphone too quiet; the window gets `quiet` and the phrase.
+    /// Commands only: the model row is fine and says so, and a phrase the tables do not know gets that answer.
+    #[tokio::test]
+    async fn a_quiet_microphone_and_a_pc_of_commands_only_are_told_plainly() {
+        let f = Fake { level: Ok(Recording { peak: 0.007, level: 0.04, ..sound() }), ..fake() };
+        let steps = run(&f, "en").await;
+        assert_eq!((steps[0].state, steps[0].quiet, steps[0].silent, steps[0].detail.as_deref()), (StepState::Ok, true, false, Some(TOO_QUIET)));
+        let loud = run(&fake(), "en").await;
+        assert!(!loud[0].quiet);
+        let only = || StepError::text(msg::COMMANDS_ONLY, Some(key::COMMANDS_ONLY));
+        let f = Fake { phrase: "why is the sky blue", model: Err(only()), ..fake() };
+        let steps = run(&f, "en").await;
+        assert_eq!((steps[2].state, steps[2].detail.as_deref(), steps[2].error_key), (StepState::Ok, Some(msg::COMMANDS_ONLY), Some(key::COMMANDS_ONLY)));
+        assert_eq!((steps[3].state, steps[3].error_key), (StepState::Error, Some(key::COMMANDS_ONLY)));
     }
 
     #[tokio::test]

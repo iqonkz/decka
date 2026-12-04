@@ -31,6 +31,8 @@ fn installed() -> SupervisorConfig {
         whisper_model: root.join("models").join("ggml-large-v3-turbo-q5_0.bin"),
         unload_after_ms: 600_000,
         whisper_gpu,
+        commands_only: false,
+        no_card: false,
     }
 }
 

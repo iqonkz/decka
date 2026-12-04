@@ -9,8 +9,20 @@ pub const FLOOR_PERCENTILE: f32 = 0.2;
 /// Speech is a chunk louder than `clamp(floor * NOISE_FACTOR, MIN_THRESHOLD, MAX_THRESHOLD)`. The cap keeps a loud first
 /// second (or a very noisy room) from hiding the speech.
 pub const NOISE_FACTOR: f32 = 3.0;
+/// The lowest threshold of a phone (and the highest lowest one of the PC, below).
 pub const MIN_THRESHOLD: f32 = 0.015;
 pub const MAX_THRESHOLD: f32 = 0.03;
+/// M49 (DATA_MODEL.md 12.2 "Quiet microphone"): on the PC the lowest threshold follows the noise,
+/// `max(QUIET_MIN_THRESHOLD, min(MIN_THRESHOLD, noise * QUIET_NOISE_FACTOR))`: a quiet microphone in a quiet room
+/// (speech at 0.005..0.013, noise at 0.0005) is heard; a noisy room keeps the old floor.
+pub const QUIET_MIN_THRESHOLD: f32 = 0.004;
+pub const QUIET_NOISE_FACTOR: f32 = 4.0;
+
+/// The threshold where speech starts for a noise floor `floor` (PC).
+pub fn start_threshold(floor: f32) -> f32 {
+    let lowest = (floor * QUIET_NOISE_FACTOR).clamp(QUIET_MIN_THRESHOLD, MIN_THRESHOLD);
+    (floor * NOISE_FACTOR).clamp(lowest, MAX_THRESHOLD)
+}
 /// After speech, a chunk is silence below this share of the mean speech level (a microphone whose gain rises in a pause
 /// would otherwise keep the phrase open for ever).
 pub const END_RATIO: f32 = 0.25;
@@ -104,7 +116,7 @@ impl Endpointer {
             self.window.pop_front();
         }
         let floor = self.floor().max(self.tuning.map_or(0.0, |t| t.noise_floor));
-        let start = (floor * NOISE_FACTOR).clamp(MIN_THRESHOLD, MAX_THRESHOLD);
+        let start = start_threshold(floor);
         let in_speech = self.speech_ms >= MIN_SPEECH_MS;
         let threshold = if in_speech { start.max(END_RATIO * self.speech_sum / self.speech_n.max(1) as f32) } else { start };
         if rms > threshold {
@@ -240,6 +252,33 @@ mod tests {
             plain.feed(x);
         }
         assert_eq!((e.last().speech_ms, plain.last().speech_ms), (0, 100));
+    }
+
+    /// M49: the recording of the owner's work PC that ended in "Didn't hear anything" (`voice.log`, threshold 0.015):
+    /// speech at 0.005..0.013 with a peak of 0.029, noise at 0.0005..0.002. It is speech now.
+    const WORK_PC: [f32; 50] = [
+        0.0, 0.0, 0.0, 0.0, 0.0002, 0.0021, 0.0016, 0.0007, 0.0006, 0.0004, 0.0002, 0.0006, 0.0005, 0.0003, 0.0004, 0.0008, 0.0006, 0.0011, 0.0006, 0.0003,
+        0.0004, 0.0005, 0.0020, 0.0017, 0.0005, 0.0008, 0.0026, 0.0024, 0.0022, 0.0020, 0.0082, 0.0292, 0.0100, 0.0056, 0.0023, 0.0041, 0.0068, 0.0094,
+        0.0128, 0.0064, 0.0055, 0.0055, 0.0023, 0.0065, 0.0082, 0.0059, 0.0069, 0.0085, 0.0070, 0.0072,
+    ];
+
+    #[test]
+    fn a_quiet_microphone_is_heard_and_a_noisy_room_keeps_its_threshold() {
+        let mut e = Endpointer::new();
+        let verdicts: Vec<Verdict> = WORK_PC.iter().map(|c| e.feed(*c)).collect();
+        assert!(!verdicts.contains(&Verdict::NoSpeech), "the work PC: speech is found");
+        assert!(e.last().speech_ms >= 1_000, "{:?}", e.last());
+        // Speech with a peak of 0.007 over noise of about 0.002 (it wobbles by a third).
+        let mut c = noise(0.002, 10);
+        c.extend((0..15).map(|i| [0.007, 0.0065, 0.006][i % 3]));
+        c.extend(noise(0.002, 30));
+        assert_eq!(run(&c).map(|(_, v)| v), Some(Verdict::End), "found and ended by the pause");
+        // The formula at its ends: never below 0.004, never below the old 0.015 in a noisy room.
+        let near = |floor: f32, expected: f32| assert!((start_threshold(floor) - expected).abs() < 1e-6, "{floor}: {}", start_threshold(floor));
+        near(0.0, QUIET_MIN_THRESHOLD);
+        near(0.002, 0.008);
+        near(0.006, 0.018);
+        near(0.05, MAX_THRESHOLD);
     }
 
     #[test]

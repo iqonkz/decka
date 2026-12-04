@@ -471,7 +471,7 @@ fn issues(file: &str, found: Vec<ValidationIssue>) -> Result<(), String> {
 
 /// The fields of `voice.json` that travel: the model, the microphone and the choice of the recognition belong to the PC.
 fn merge_voice(current: &VoiceSettings, backup: VoiceSettings) -> VoiceSettings {
-    VoiceSettings { model: current.model, mic: current.mic.clone(), light_stt: current.light_stt, light_stt_chosen: current.light_stt_chosen, accurate_stt: current.accurate_stt, ..backup }
+    VoiceSettings { model: current.model, mic: current.mic.clone(), light_stt: current.light_stt, light_stt_chosen: current.light_stt_chosen, accurate_stt: current.accurate_stt, smart_answers: current.smart_answers, ..backup }
 }
 
 fn plan(agent: &Agent, bytes: &[u8]) -> Result<Plan, String> {

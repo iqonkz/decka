@@ -51,6 +51,8 @@ pub mod msg {
     pub const SAY_OTHERWISE: &str = "Say it another way";
     /// T47.5: a command was said with a negation.
     pub const WONT: &str = "Okay, I won't";
+    /// M49: a weak PC without "Smart answers": what the tables did not understand is not asked of a model.
+    pub const COMMANDS_ONLY: &str = "On this PC Decka understands commands only";
     pub use crate::voice::calc::{DIV_ZERO, NOT_NUMBER};
     pub use crate::voice::textops::{NO_ANSWER, NO_CONTEXT, SELECT_FIRST, TOO_LONG};
 }
@@ -62,6 +64,7 @@ pub mod key {
     pub const CANCELLED: &str = "voice.reply.cancelled";
     pub const SAY_OTHERWISE: &str = "voice.reply.say_otherwise";
     pub const WONT: &str = "voice.reply.wont";
+    pub const COMMANDS_ONLY: &str = "voice.reply.commands_only";
     pub const GUESS: &str = "voice.confirm.guess";
     pub const DONE: &str = "voice.reply.done";
     pub const WHICH: &str = "voice.reply.which";
@@ -198,6 +201,7 @@ pub(crate) fn executor_key(text: &str) -> Option<&'static str> {
         msg::FAIL_CRASH => Some(key::FAIL_CRASH),
         msg::FAIL_STT => Some(key::FAIL_STT),
         msg::MIC_UNAVAILABLE => Some(key::MIC_UNAVAILABLE),
+        msg::COMMANDS_ONLY => Some(key::COMMANDS_ONLY),
         _ => None,
     }
 }
@@ -2668,6 +2672,22 @@ mod tests {
         assert_eq!(s.info().reply_key, Some("m28.err_stt_short"));
         // A phrase of the tables needs no model.
         assert_eq!(run(vec![start(Source::Pc), Event::AudioEnd, said("volume up")]).0.phase, Phase::Executing);
+    }
+
+    /// M49: commands only: a question the tables do not know is answered with the fixed line, from the PC and from a
+    /// phone; a command said a little wrong is still asked about (T47.4).
+    #[test]
+    fn commands_only_answers_a_question_with_its_line_and_still_guesses_a_command() {
+        for source in [Source::Pc, Source::Phone] {
+            let (s, _) = run(vec![start(source), Event::AudioEnd, said("why is the sky blue"), Event::ModelFailed(msg::COMMANDS_ONLY)]);
+            assert_eq!((s.info().state, s.info().reply_key, s.info().reply.as_deref()), ("error", Some(key::COMMANDS_ONLY), Some(msg::COMMANDS_ONLY)), "{source:?}");
+        }
+        let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        let ctx = pc("ru");
+        let env = Env { table: &ru, ctx: &ctx, confirm_ms: 8000, dictate: false };
+        let thinking = State { phase: Phase::Thinking, id: Some("1".into()), source: Some(Source::Phone), heard: Some("отвари telegram".into()), ..State::idle() };
+        let (asked, _) = step(&thinking, Event::ModelFailed(msg::COMMANDS_ONLY), 100, &env);
+        assert!(matches!(&asked.phase, Phase::Confirming { call, .. } if call.key == Some(key::GUESS)), "{:?}", asked.phase);
     }
 
     /// T28.3: "Heard" -> "Understood" -> doing it; the stages are for the window of the PC, not for the phones.

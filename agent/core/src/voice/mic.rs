@@ -124,6 +124,40 @@ impl Silence {
         self.zeros >= SILENT_CHUNKS
     }
 }
+/// M49: this many glitches of the capture buffer (xrun) within `XRUN_WINDOW` open the stream again with the next buffer
+/// of `CAPTURE_BUFFERS_MS` (0 = what Windows chooses). A slow PC with many of them lost pieces of every phrase.
+pub const XRUN_BURST: usize = 3;
+pub const XRUN_WINDOW: std::time::Duration = std::time::Duration::from_secs(2);
+pub const CAPTURE_BUFFERS_MS: [u32; 3] = [0, 100, 200];
+
+/// M49: counts glitches of the capture buffer and says when a larger buffer is due.
+#[derive(Debug, Default)]
+pub struct Xruns {
+    recent: std::collections::VecDeque<std::time::Duration>,
+    step: usize,
+}
+
+impl Xruns {
+    /// Counting on from a buffer already chosen (`CAPTURE_BUFFERS_MS`).
+    pub fn from_ms(ms: u32) -> Xruns {
+        Xruns { recent: Default::default(), step: CAPTURE_BUFFERS_MS.iter().position(|b| *b == ms).unwrap_or(0) }
+    }
+
+    /// A glitch at `at` (time since the capture began). `Some(ms)`: open the stream again with a buffer of `ms`.
+    pub fn push(&mut self, at: std::time::Duration) -> Option<u32> {
+        self.recent.push_back(at);
+        while self.recent.front().is_some_and(|first| at.saturating_sub(*first) > XRUN_WINDOW) {
+            self.recent.pop_front();
+        }
+        if self.recent.len() < XRUN_BURST || self.step + 1 >= CAPTURE_BUFFERS_MS.len() {
+            return None;
+        }
+        self.recent.clear();
+        self.step += 1;
+        Some(CAPTURE_BUFFERS_MS[self.step])
+    }
+}
+
 /// A chunk this quiet is digital silence (all zeros), not a quiet room.
 pub const DIGITAL_SILENCE: f32 = 0.000001;
 /// This many chunks of digital silence in a row (1 s) make `judge` look at the device.
@@ -385,6 +419,9 @@ mod device {
 
     type Sink = Arc<Mutex<Box<dyn FnMut(Fed) + Send>>>;
 
+    /// M49: the capture buffer the glitches asked for last; every later capture of this run starts with it.
+    static CHOSEN_BUFFER_MS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
     /// What a stream tells the thread that owns it.
     #[derive(Clone, Default)]
     struct Flags {
@@ -398,6 +435,11 @@ mod device {
         ever: Arc<AtomicBool>,
         /// The next stream is opened without a line in the log (the regular reopening in silence).
         quiet: Arc<AtomicBool>,
+        /// M49: the glitches of the buffer since the capture began, and the buffer they asked for (0 = the default).
+        xruns: Arc<Mutex<(Option<Instant>, super::Xruns)>>,
+        buffer_ms: Arc<std::sync::atomic::AtomicU32>,
+        /// The stream is to be opened again with `buffer_ms`.
+        bigger: Arc<AtomicBool>,
     }
 
     /// The name of the device that is used when nothing is chosen.
@@ -428,13 +470,29 @@ mod device {
             super::log_line(&format!("device name={} rate={rate} channels={channels} format={format:?}", device_name.as_deref().unwrap_or("?")));
         }
         let _ = log;
-        let config = supported.config();
+        let mut config = supported.config();
+        let buffer_ms = flags.buffer_ms.load(Ordering::SeqCst);
+        if buffer_ms > 0 {
+            config.buffer_size = cpal::BufferSize::Fixed(rate * buffer_ms / 1000);
+        }
         let mut capture = Capture::listening(rate, channels, listen);
         // A buffer under/overrun is a glitch of one block, not the end of the device (it used to close every recording).
+        // M49: many of them in a row ask for a larger buffer (the thread of the stream opens it again).
         let on_error = on_error.clone();
+        let (xruns, wanted_ms, bigger) = (flags.xruns.clone(), flags.buffer_ms.clone(), flags.bigger.clone());
         let on_err = move |e: cpal::Error| {
             if e.kind() == cpal::ErrorKind::Xrun {
-                super::log_line("xrun ignored");
+                let mut x = xruns.lock().unwrap();
+                let at = x.0.get_or_insert_with(Instant::now).elapsed();
+                match x.1.push(at) {
+                    Some(ms) => {
+                        super::log_line(&format!("xrun {} in {} s: capture buffer {ms} ms", super::XRUN_BURST, super::XRUN_WINDOW.as_secs()));
+                        wanted_ms.store(ms, Ordering::SeqCst);
+                        CHOSEN_BUFFER_MS.store(ms, Ordering::SeqCst);
+                        bigger.store(true, Ordering::SeqCst);
+                    }
+                    None => super::log_line("xrun ignored"),
+                }
             } else {
                 on_error(format!("Microphone stopped: {e}"));
             }
@@ -499,6 +557,9 @@ mod device {
             .name("decka-mic".into())
             .spawn(move || {
                 let flags = Flags::default();
+                let chosen = CHOSEN_BUFFER_MS.load(Ordering::SeqCst);
+                flags.buffer_ms.store(chosen, Ordering::SeqCst);
+                flags.xruns.lock().unwrap().1 = super::Xruns::from_ms(chosen);
                 let again = |name: &Option<String>| build(name, log, listen, &sink, &on_error, &flags);
                 // Not on this thread: the error stops the capture, which waits for this thread.
                 let fail = |e: String| {
@@ -534,6 +595,26 @@ mod device {
                     let blocks = flags.blocks.load(Ordering::SeqCst);
                     if blocks != seen {
                         (seen, heard) = (blocks, Instant::now());
+                    }
+                    // M49: glitches in a row: the same microphone with a larger buffer (the default one if that fails).
+                    if flags.bigger.swap(false, Ordering::SeqCst) {
+                        drop(stream.take());
+                        let same = if fell_back { current.clone() } else { wanted.clone() };
+                        let reopened_with = again(&same).or_else(|e| {
+                            super::log_line(&format!("capture buffer {} ms refused: {e}", flags.buffer_ms.load(Ordering::SeqCst)));
+                            flags.buffer_ms.store(0, Ordering::SeqCst);
+                            CHOSEN_BUFFER_MS.store(0, Ordering::SeqCst);
+                            again(&same)
+                        });
+                        match reopened_with {
+                            Ok((s, n)) => (stream, current) = (Some(s), n),
+                            Err(e) => {
+                                fail(e);
+                                break;
+                            }
+                        }
+                        (opened, heard) = (Instant::now(), Instant::now());
+                        continue;
                     }
                     let silent = flags.silent.swap(false, Ordering::SeqCst);
                     let health = judge(heard.elapsed(), silent, current.as_deref(), flags.ever.load(Ordering::SeqCst), opened.elapsed());
@@ -618,6 +699,20 @@ mod tests {
 
     fn tone(len: usize, amp: i16) -> Vec<i16> {
         (0..len).map(|i| if i % 2 == 0 { amp } else { -amp }).collect()
+    }
+
+    /// M49: single glitches are ignored; three within two seconds ask for 100 ms, three more for 200 ms, then no more.
+    #[test]
+    fn glitches_in_a_row_ask_for_a_larger_buffer() {
+        use std::time::Duration;
+        let ms = Duration::from_millis;
+        let mut x = Xruns::default();
+        assert_eq!([x.push(ms(0)), x.push(ms(3_000)), x.push(ms(6_000))], [None, None, None], "spread out: ignored");
+        assert_eq!([x.push(ms(6_500)), x.push(ms(7_000))], [None, Some(100)]);
+        assert_eq!([x.push(ms(7_100)), x.push(ms(7_200)), x.push(ms(7_300))], [None, None, Some(200)]);
+        assert_eq!([x.push(ms(7_400)), x.push(ms(7_500)), x.push(ms(7_600))], [None, None, None], "200 ms is the largest");
+        let mut later = Xruns::from_ms(100);
+        assert_eq!([later.push(ms(0)), later.push(ms(1)), later.push(ms(2))], [None, None, Some(200)], "a new capture goes on from the chosen buffer");
     }
 
     #[test]

@@ -155,7 +155,8 @@ mod tests {
         let mut cleaner = Cleaner::new(16_000);
         for chunk in heard.chunks_mut(1600) {
             cleaner.clean(chunk);
-            assert!(rms(chunk) < crate::voice::endpoint::MIN_THRESHOLD, "{}", rms(chunk));
+            // M49: below the lowest threshold of a quiet microphone in a quiet room, too.
+            assert!(rms(chunk) < crate::voice::endpoint::QUIET_MIN_THRESHOLD, "{}", rms(chunk));
         }
         // 450 ms are over: a tone of the same pitch passes as it is.
         let mut silence = vec![0i16; (16_000 * CLEAN_MS / 1000) as usize - heard.len()];
