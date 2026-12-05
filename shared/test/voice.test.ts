@@ -86,7 +86,8 @@ describe("Voice phrase tables (T21.3b)", () => {
 
       expect(Array.isArray(content.intents)).toBe(true);
       expect(content.intents.length).toBeGreaterThanOrEqual(10);
-      expect(content.intents.length).toBeLessThanOrEqual(120);
+      // M50 added about ninety commands of the PC to every table.
+      expect(content.intents.length).toBeLessThanOrEqual(220);
 
       for (const intent of content.intents) {
         expect(VALID_TOOLS.has(intent.tool)).toBe(true);
@@ -105,7 +106,20 @@ describe("Voice phrase tables (T21.3b)", () => {
 
       const tests = JSON.parse(fs.readFileSync(filePath, "utf-8"));
       expect(Array.isArray(tests)).toBe(true);
-      expect(tests.length).toBe(10);
+      // Ten phrases of T21.3b, then at least three for each command of M50 (DATA_MODEL.md 12.5a).
+      expect(tests.length).toBeGreaterThanOrEqual(10);
+      const table = JSON.parse(fs.readFileSync(path.join(voiceDir, `${lang}.json`), "utf-8"));
+      const isM50 = (tool: string) =>
+        ["edit_keys", "browser", "brightness", "screen_record", "open_system", "smalltalk"].includes(tool);
+      for (const intent of table.intents.filter((i: { tool: string }) => isM50(i.tool))) {
+        const key = JSON.stringify(intent.args ?? {});
+        const own = tests.filter((t: { tool: string; args?: Record<string, unknown> }) =>
+          t.tool === intent.tool && Object.entries(intent.args ?? {}).every(([k, v]) => t.args?.[k] === v));
+        expect(own.length, `${lang} ${intent.tool} ${key}`).toBeGreaterThanOrEqual(3);
+        expect(intent.patterns.length, `${lang} ${intent.tool} ${key}`).toBeGreaterThanOrEqual(6);
+        // A test phrase is never a template written as it is.
+        for (const t of own) expect(intent.patterns.includes(t.say), t.say).toBe(false);
+      }
 
       for (const t of tests) {
         expect(typeof t.say).toBe("string");
@@ -190,7 +204,13 @@ describe("Voice phrase tables (T21.3b)", () => {
           .filter((i: { tool: string }) => i.tool === "ui_act")
           .map((i: { args?: { action?: string } }) => i.args?.action),
       );
-      expect(uiActions).toEqual(new Set(["click", "scroll_down", "scroll_up", "close_tab"]));
+      // M27 actions, plus the keys and clicks M50 added (DATA_MODEL.md 12.5a).
+      expect(uiActions).toEqual(
+        new Set([
+          "click", "scroll_down", "scroll_up", "close_tab",
+          "right_click", "double_click", "page_up", "page_down", "scroll_top", "scroll_bottom",
+        ]),
+      );
 
       expect(table.intents.some((i: { tool: string }) => i.tool === "guide")).toBe(true);
       expect(table.intents.some((i: { tool: string }) => i.tool === "guide_record")).toBe(true);

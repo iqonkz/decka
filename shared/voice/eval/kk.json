@@ -58,9 +58,9 @@
   },
   {
     "say": "калькуляторды аш",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1196,17 +1196,17 @@
   },
   {
     "say": "калькулятор аш",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
   {
     "say": "декка калькуляторды қос",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1276,9 +1276,9 @@
   },
   {
     "say": "блокнот аш",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -1300,9 +1300,9 @@
   },
   {
     "say": "параметрлерді аш",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },
@@ -1324,9 +1324,9 @@
   },
   {
     "say": "тапсырмалар диспетчерін аш",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },
@@ -2214,9 +2214,11 @@
   },
   {
     "say": "бетті қайта жүкте",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "browser",
+    "args": {
+      "op": "refresh"
+    },
+    "kind": "positive"
   },
   {
     "say": "бөлме шамын өшір",

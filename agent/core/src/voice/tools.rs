@@ -547,6 +547,12 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
                 }
             }
             let (found, by_likeness) = find_apps(name, ctx);
+            // M50: a program of this name first, else the site of that name, else a program that sounds like it.
+            if tool == "open_app" && (found.is_empty() || by_likeness) {
+                if let Some(url) = super::sites::url_of(name) {
+                    return Ok(ready(ToolCall::OpenUrl { url: url.clone() }, false, format!("Open {url}")));
+                }
+            }
             match found.as_slice() {
                 [] => reject(NOT_INSTALLED),
                 [i] => {
@@ -701,6 +707,9 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
             only(args, &["kind"])?;
             // `lang:<code>` belongs to the window of the PC (IPC), not to a spoken phrase.
             match args.get("kind").and_then(Value::as_str).filter(|k| !k.starts_with("lang")).and_then(super::followup::Kind::parse) {
+                // M50: with no fresh answer, "copy" and "paste" are the keys of the window in focus.
+                Some(super::followup::Kind::Copy) if ctx.no_reply => ready(ToolCall::Quick(super::quick::Quick::Edit(super::quick::EditKey::Copy)), false, "edit_keys: copy"),
+                Some(super::followup::Kind::Insert) if ctx.no_reply => ready(ToolCall::Quick(super::quick::Quick::Edit(super::quick::EditKey::Paste)), false, "edit_keys: paste"),
                 Some(kind) => ready(ToolCall::ReplyAction { kind }, false, "Answer action"),
                 None => reject("unknown answer action"),
             }
@@ -1460,6 +1469,26 @@ mod tests {
             other => panic!("{other:?}"),
         }
         assert!(matches!(ready_of(call("open_app", json!({ "name": "google chrome" }))).call, ToolCall::OpenApp { .. }));
+    }
+
+    /// M50: "open {name}" is the installed program first, else the site of that name, else a program like it.
+    #[test]
+    fn a_name_opens_the_program_else_its_site() {
+        let url = |name: &str| match ready_of(call("open_app", json!({ "name": name }))).call {
+            ToolCall::OpenUrl { url } => url,
+            other => panic!("{name}: {other:?}"),
+        };
+        assert_eq!(url("YouTube"), "https://youtube.com");
+        assert_eq!(url("ютуб"), "https://youtube.com");
+        assert_eq!(url("Telegram"), "https://web.telegram.org");
+        // Chrome is installed here: the program wins.
+        assert!(matches!(ready_of(call("open_app", json!({ "name": "google chrome" }))).call, ToolCall::OpenApp { .. }));
+        let mut c = ctx();
+        c.apps.push(AppRef { name: "Telegram".into(), program: "C:\\tg.exe".into() });
+        let r = validate(&RawCall { tool: "open_app".into(), args: json!({ "name": "telegram" }) }, &c);
+        assert!(matches!(r, Resolved::Ready(v) if matches!(v.call, ToolCall::OpenApp { .. })));
+        // Neither a program nor a site: refused, as before.
+        assert!(is_reject(call("open_app", json!({ "name": "zzqx" }))));
     }
 
     #[test]

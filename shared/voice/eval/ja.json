@@ -1202,9 +1202,9 @@
   },
   {
     "say": "電卓を開いて",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1258,9 +1258,9 @@
   },
   {
     "say": "エクスプローラーを開いて",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
     "kind": "positive"
   },
@@ -1282,9 +1282,9 @@
   },
   {
     "say": "メモ帳を開いて",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -1322,17 +1322,17 @@
   },
   {
     "say": "システム設定",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },
   {
     "say": "タスクマネージャーを開いて",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },
@@ -2233,9 +2233,11 @@
   },
   {
     "say": "ページを再読み込み",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "browser",
+    "args": {
+      "op": "refresh"
+    },
+    "kind": "positive"
   },
   {
     "say": "寝室の電気を消して",

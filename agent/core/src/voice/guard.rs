@@ -40,8 +40,10 @@ fn roots(danger: Danger) -> &'static [&'static str] {
         Danger::Shutdown => &[
             "*выключ", "shut", "power", "off$", "herunterfahr", "fahr", "ausschalt", "abschalt", "apag", "étein", "eteindre", "arrêt", "arret", "deslig", "*关机", "*关闭", "*シャットダウン",
             "*電源", "*終了", "*बंद", "*शट", "*إيقاف", "*أطفئ", "*أغلق", "*өшір", "*сөндір",
+            // M50: the words of the shutdown phrases of the tables.
+            "*выруб", "*потуш", "*отключи комп", "*заверши работу", "*关掉", "extinct", "*pc aus", "*computer aus", "*rechner aus",
         ],
-        Danger::Restart => &["*перезагр", "restart", "reboot", "neustart", "neu$", "reinici", "redémarr", "redemarr", "*重启", "*重新启动", "*再起動", "*रीस्टार्ट", "*पुनः", "*إعادة", "*қайта"],
+        Danger::Restart => &["*перезагр", "restart", "reboot", "neustart", "neu$", "reinici", "redémarr", "redemarr", "*重启", "*重新启动", "*再起動", "*रीस्टार्ट", "*पुनः", "*إعادة", "*қайта", "*рестарт", "*перезапус", "*ребут", "*أعد تشغيل"],
         Danger::SignOut => &["*выйти", "*выйди", "*выход", "*разлогин", "sign", "log", "abmeld", "cerrar", "déconn", "deconn", "sair", "*注销", "*サインアウト", "*ログアウト", "*साइन", "*خروج", "*шығу"],
         Danger::Note => &[
             "*заметк", "*запиш", "*диктофон", "*встреч", "note", "record", "meeting", "memo", "dictaphone", "notiz", "aufnahm", "aufzeich", "besprech", "nota", "graba", "reunión", "reunion",
@@ -64,6 +66,8 @@ fn roots(danger: Danger) -> &'static [&'static str] {
             "*удал", "*вычерк", "*вычеркн", "*убер", "*сотр", "*стер", "*очист", "*выкин", "remove", "delete", "cross", "clear", "erase", "take", "scratch", "drop", "check", "lösch", "entfern", "streich", "nimm", "quita", "borra", "elimina", "tacha", "saca",
             "supprim", "retir", "efface", "enlèv", "enlev", "raye", "barre", "vire", "remov", "apag", "tira", "tire", "exclu", "risc", "*删", "*去掉", "*划掉", "*移除", "*清除", "*清空", "*削除", "*消", "*外し", "*外す", "*हटा", "*मिटा", "*निकाल", "*काट",
             "*احذف", "*امسح", "*ازل", "*أزل", "*شيل", "*اشطب", "*امح", "*өшір", "*жой", "*алып таста", "*сыз",
+            // M50: emptying the recycle bin.
+            "empty", "*опустош", "vací", "vaci", "vide", "nettoie", "limpa", "limpia", "esvazi", "leere", "entleer", "*空に", "*空っぽ", "*清理", "*खाली", "*साफ़", "*أفرغ", "*إفراغ", "*نظف", "*тазала", "*тазарт", "*босат",
         ],
         // T38.1: forgetting is asked for with a word of forgetting or of memory; "delete" alone is for lists and files.
         Danger::Forget => &[
@@ -381,7 +385,9 @@ mod tests {
             for intent in table["intents"].as_array().unwrap() {
                 let (tool, args) = (intent["tool"].as_str().unwrap(), &intent["args"]);
                 let op = args["op"].as_str();
-                if !(matches!(tool, "mic" | "window" | "help") || matches!((tool, op), ("media", Some("seek")) | ("read_aloud", Some("stop")))) {
+                // The commands of M50 (window switch and restore) have their own test in the matcher.
+                let m50 = matches!((tool, op), ("window", Some("switch" | "restore")));
+                if m50 || !(matches!(tool, "mic" | "window" | "help") || matches!((tool, op), ("media", Some("seek")) | ("read_aloud", Some("stop")))) {
                     continue;
                 }
                 seen.insert(match op {
@@ -480,6 +486,10 @@ mod tests {
                 let danger = match (intent["tool"].as_str().unwrap(), intent["args"]["op"].as_str()) {
                     ("system", Some("lock")) => Danger::Lock,
                     ("system", Some("sleep")) => Danger::Sleep,
+                    // M50: switching the PC off asks a "yes" too, and the model may choose it only on its word.
+                    ("system", Some("shutdown" | "shutdown_in")) => Danger::Shutdown,
+                    ("system", Some("restart")) => Danger::Restart,
+                    ("system", Some("empty_recycle_bin")) => Danger::Remove,
                     ("notes_record", _) => Danger::Note,
                     ("mode_run", _) => Danger::Mode,
                     ("close_app", _) | ("window", Some("close")) => Danger::Close,

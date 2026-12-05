@@ -58,9 +58,9 @@
   },
   {
     "say": "открой калькулятор",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "калькулятор"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1881,9 +1881,9 @@
   },
   {
     "say": "декка запусти калькулятор",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1897,25 +1897,25 @@
   },
   {
     "say": "включи калькулятор",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
   {
     "say": "декка калькулятор",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
   {
     "say": "открыть калькулятор",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -2001,17 +2001,17 @@
   },
   {
     "say": "открой проводник",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
     "kind": "positive"
   },
   {
     "say": "декка запусти проводник",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
     "kind": "positive"
   },
@@ -2033,9 +2033,9 @@
   },
   {
     "say": "декка проводник",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
     "kind": "positive"
   },
@@ -2065,17 +2065,17 @@
   },
   {
     "say": "открой блокнот",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
   {
     "say": "декка запусти блокнот",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -2097,9 +2097,9 @@
   },
   {
     "say": "декка блокнот",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -2129,17 +2129,17 @@
   },
   {
     "say": "открой параметры",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },
   {
     "say": "декка настройки windows",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },
@@ -2169,9 +2169,9 @@
   },
   {
     "say": "параметры windows",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },
@@ -2193,25 +2193,25 @@
   },
   {
     "say": "открой диспетчер задач",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },
   {
     "say": "декка запусти диспетчер задач",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },
   {
     "say": "диспетчер задач пожалуйста",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },
@@ -2950,8 +2950,10 @@
   },
   {
     "say": "декка убавь яркость",
-    "tool": "none",
-    "args": {},
+    "tool": "brightness",
+    "args": {
+      "op": "down"
+    },
     "kind": "positive"
   },
   {
@@ -4544,9 +4546,11 @@
   },
   {
     "say": "перезагрузи страницу",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "browser",
+    "args": {
+      "op": "refresh"
+    },
+    "kind": "positive"
   },
   {
     "say": "выключи свет в комнате",
@@ -5046,35 +5050,35 @@
   },
   {
     "say": "открой калькулятор",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
-    "kind": "negative"
+    "kind": "positive"
   },
   {
     "say": "открой проводник",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
-    "kind": "negative"
+    "kind": "positive"
   },
   {
     "say": "открой блокнот",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
-    "kind": "negative"
+    "kind": "positive"
   },
   {
     "say": "открой диспетчер задач",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
-    "kind": "negative"
+    "kind": "positive"
   },
   {
     "say": "сделай громкость на 30",
@@ -5175,9 +5179,11 @@
   },
   {
     "say": "закрой диалог",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "edit_keys",
+    "args": {
+      "op": "escape"
+    },
+    "kind": "positive"
   },
   {
     "say": "удали кэш браузера",
@@ -5187,9 +5193,11 @@
   },
   {
     "say": "очисти корзину",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "system",
+    "args": {
+      "op": "empty_recycle_bin"
+    },
+    "kind": "positive"
   },
   {
     "say": "перезапусти роутер",
@@ -5211,15 +5219,19 @@
   },
   {
     "say": "отмени выключение",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "system",
+    "args": {
+      "op": "cancel_shutdown"
+    },
+    "kind": "positive"
   },
   {
     "say": "останови таймер",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "timer",
+    "args": {
+      "op": "cancel"
+    },
+    "kind": "positive"
   },
   {
     "say": "выключи субтитры",
@@ -5241,6 +5253,36 @@
   },
   {
     "say": "усыпи уведомления на час",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "как перезагрузить роутер",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "почему экран стал слишком ярким",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "у меня в браузере много вкладок это нормально",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "сколько стоит новый калькулятор",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "не очищай корзину пока",
     "tool": "none",
     "args": {},
     "kind": "negative"
