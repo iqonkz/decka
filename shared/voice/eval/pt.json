@@ -58,9 +58,9 @@
   },
   {
     "say": "abrir a calculadora",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1298,9 +1298,9 @@
   },
   {
     "say": "decka inicia o notepad",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },

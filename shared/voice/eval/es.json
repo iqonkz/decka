@@ -1274,9 +1274,9 @@
   },
   {
     "say": "decka inicia notepad",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },

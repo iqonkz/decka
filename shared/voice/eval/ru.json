@@ -1929,9 +1929,9 @@
   },
   {
     "say": "аткрой калькулятор",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -2057,9 +2057,9 @@
   },
   {
     "say": "аткрой проводник",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
     "kind": "positive"
   },
@@ -2105,9 +2105,9 @@
   },
   {
     "say": "запустить блокнот",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -2121,9 +2121,9 @@
   },
   {
     "say": "аткрой блокнот",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -2185,9 +2185,9 @@
   },
   {
     "say": "аткрой параметры",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },

@@ -73,11 +73,13 @@
     ["erzähl mir, welche befehle du verstehst", "help", {}]
   ],
   "power_phrases": ["computer ausschalten", "pc ausschalten", "computer herunterfahren", "fahr den computer herunter", "computer neu starten", "pc neu starten", "windows neu starten"],
+  "verbs": {"turn_on":["starte","aktiviere","schalte ein","mach an","einschalten"],"turn_off":["deaktiviere","schalte aus","mach aus","ausschalten","ausmachen"],"open":["öffne","öffnen","mach auf","rufe auf","aufmachen"],"close":["schließe","schließen","mach zu","zumachen","beende"],"play":["spiel","spiele","abspielen","spiel ab","leg auf"],"find":["suche","such","suchen","finde","google"],"show":["zeig","zeige","zeig mir","anzeigen","zeigen"],"set":["stell","stelle","setze","stell ein","einstellen"],"louder":["lauter","mach lauter","erhöhe","dreh auf","lauter machen"],"quieter":["leiser","mach leiser","senke","dreh runter","leiser machen"]},
+  "fixes": {"öfne":"öffne","offne":"öffne","öffnet":"öffne","öffen":"öffne","zeigt":"zeig","schliese":"schließe","zeik":"zeig","zeich":"zeig","suchee":"suche","lauda":"lauter","lauta":"lauter","leisa":"leiser","leise":"leiser","spiehl":"spiel","pausee":"pause","starrte":"starte"},
   "intents": [
-    {"tool":"app_play","patterns":["spiel musik in {app}","spiele musik in {app}","spiel musik auf {app}","spiele musik auf {app}","spiel {app} und musik","öffne {app} und musik","starte {app} und musik"]},
-    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["spiel musik auf spotify","spiele musik auf spotify","spiel musik in spotify","spiele musik in spotify"]},
-    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["spiel {query} auf spotify","spiele {query} auf spotify","spiel {query} in spotify"]},
-    {"tool":"youtube_play","patterns":["spiel auf youtube {query}","spiel {query} auf youtube","spiele {query} auf youtube","such auf youtube {query} und spiel es ab","suche {query} auf youtube und spiel es ab"]},
+    {"tool":"app_play","patterns":["{v:play} musik in {app}","{v:play} musik auf {app}","{v:play} {app} und musik","{v:open} {app} und musik","{v:turn_on} {app} und musik"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["{v:play} musik auf spotify","{v:play} musik in spotify"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["{v:play} {query} auf spotify","{v:play} {query} in spotify"]},
+    {"tool":"youtube_play","patterns":["{v:play} auf youtube {query}","{v:play} {query} auf youtube","{v:find} auf youtube {query} und spiel es ab","{v:find} {query} auf youtube und spiel es ab"]},
     {
       "tool": "volume",
       "args": {
@@ -123,7 +125,7 @@
       "patterns": [
         "mach musik an",
         "musik abspielen",
-        "spiel musik",
+        "{v:play} musik",
         "wiedergabe fortsetzen"
       ]
     },
@@ -210,7 +212,7 @@
         "site": "web"
       },
       "patterns": [
-        "suche nach {query}",
+        "{v:find} nach {query}",
         "im web suchen nach {query}"
       ]
     },
@@ -231,7 +233,7 @@
       },
       "patterns": [
         "timer auf zehn minuten",
-        "stell einen timer auf zehn minuten"
+        "{v:set} einen timer auf zehn minuten"
       ]
     },
     {
@@ -239,9 +241,9 @@
       "patterns": [
         "timer auf {n} minuten",
         "timer für {n} minuten stellen",
-        "stell einen timer auf {n} minuten",
+        "{v:set} einen timer auf {n} minuten",
         "{n} minuten wecker",
-        "stell {n} minuten timer"
+        "{v:set} {n} minuten timer"
       ]
     },
     {
@@ -406,13 +408,13 @@
     {
       "tool": "reminders_show",
       "patterns": [
-        "zeige erinnerungen",
+        "{v:show} erinnerungen",
         "meine erinnerungen",
-        "öffne erinnerungen",
+        "{v:open} erinnerungen",
         "erinnerungsliste",
         "erinnerungen anzeigen",
         "was steht auf der liste",
-        "zeige mir alle anstehenden weckrufe und erinnerungen an"
+        "{v:show} mir alle anstehenden weckrufe und erinnerungen an"
       ]
     },
     {
@@ -426,8 +428,8 @@
     {
       "tool": "list_show",
       "patterns": [
-        "zeige liste {list}",
-        "öffne liste {list}"
+        "{v:show} liste {list}",
+        "{v:open} liste {list}"
       ]
     },
     {
@@ -476,7 +478,7 @@
       "patterns": [
         "kalender für heute",
         "termine heute",
-        "zeig meinen kalender"
+        "{v:show} meinen kalender"
       ]
     },
     {
@@ -732,7 +734,7 @@
       "tool": "find_on_screen",
       "patterns": [
         "wo ist {query}",
-        "finde {query} auf dem bildschirm",
+        "{v:find} {query} auf dem bildschirm",
         "markiere {query}"
       ]
     },
@@ -1166,7 +1168,7 @@
       "patterns": [
         "was kannst du",
         "was kann ich sagen",
-        "zeige die befehle",
+        "{v:show} die befehle",
         "welche befehle gibt es"
       ]
     },
@@ -1190,24 +1192,24 @@
     {"tool":"edit_keys","args":{"op":"redo"},"patterns":["wiederholen","wiederherstellen","letzte aktion wiederholen","mach das wieder","schritt wiederholen","rückgängig aufheben"]},
     {"tool":"edit_keys","args":{"op":"save"},"patterns":["speichern","speichere","speichere die datei","datei speichern","speichere das","dokument speichern"]},
     {"tool":"edit_keys","args":{"op":"save_as"},"patterns":["speichern unter","speichere unter","datei speichern unter","als neue datei speichern","kopie speichern","unter neuem namen speichern"]},
-    {"tool":"edit_keys","args":{"op":"find"},"patterns":["auf der seite suchen","suche auf der seite","im dokument suchen","text suchen","seite durchsuchen","suchfeld öffnen"]},
+    {"tool":"edit_keys","args":{"op":"find"},"patterns":["auf der seite suchen","{v:find} auf der seite","im dokument suchen","text suchen","seite durchsuchen","suchfeld öffnen"]},
     {"tool":"edit_keys","args":{"op":"print"},"patterns":["drucken","drucke das","seite drucken","dokument drucken","ausdrucken","an den drucker senden"]},
     {"tool":"edit_keys","args":{"op":"new"},"patterns":["neue datei","neues dokument","erstelle eine neue datei","erstelle ein neues dokument","neue datei anlegen","neues dokument anlegen"]},
     {"tool":"edit_keys","args":{"op":"enter"},"patterns":["enter drücken","drück enter","eingabetaste","enter","eingabe drücken","enter taste","drück die eingabetaste"]},
     {"tool":"edit_keys","args":{"op":"escape"},"patterns":["escape drücken","drück escape","escape","esc drücken","dialog schließen","dialog abbrechen"]},
     {"tool":"edit_keys","args":{"op":"delete_word"},"patterns":["wort löschen","letztes wort löschen","lösche das wort","lösche das letzte wort","wort entfernen","das wort löschen"]},
     {"tool":"edit_keys","args":{"op":"switch_input_lang"},"patterns":["tastatursprache wechseln","tastaturlayout wechseln","sprache der tastatur ändern","eingabesprache wechseln","layout wechseln","tastatur umschalten"]},
-    {"tool":"browser","args":{"op":"new_tab"},"patterns":["neuer tab","neuen tab öffnen","öffne einen neuen tab","neue registerkarte","tab öffnen","noch ein tab"]},
+    {"tool":"browser","args":{"op":"new_tab"},"patterns":["neuer tab","neuen tab öffnen","{v:open} einen neuen tab","neue registerkarte","tab öffnen","noch ein tab"]},
     {"tool":"browser","args":{"op":"reopen_tab"},"patterns":["tab wiederherstellen","geschlossenen tab öffnen","geschlossenen tab wiederherstellen","letzten tab wieder öffnen","tab zurückholen","geschlossenen tab zurück"]},
     {"tool":"browser","args":{"op":"next_tab"},"patterns":["nächster tab","zum nächsten tab","wechsle zum nächsten tab","tab rechts","nächste registerkarte","rechter tab"]},
     {"tool":"browser","args":{"op":"prev_tab"},"patterns":["vorheriger tab","zum vorherigen tab","wechsle zum vorherigen tab","tab links","vorherige registerkarte","linker tab"]},
     {"tool":"browser","args":{"op":"refresh"},"patterns":["seite neu laden","aktualisieren","neu laden","seite aktualisieren","lade die seite neu","tab neu laden"]},
     {"tool":"browser","args":{"op":"back"},"patterns":["seite zurück","im browser zurück","vorherige seite","zurück zur vorherigen seite","eine seite zurück","browser zurück"]},
     {"tool":"browser","args":{"op":"forward"},"patterns":["seite vor","im browser vor","nächste seite im browser","eine seite vor","browser vorwärts","im browser vorwärts"]},
-    {"tool":"browser","args":{"op":"new_window"},"patterns":["neues browserfenster","neues fenster öffnen","neues fenster","öffne ein neues fenster","neues browserfenster öffnen","noch ein browserfenster"]},
-    {"tool":"browser","args":{"op":"private_window"},"patterns":["inkognito","inkognito modus","privates fenster","öffne ein privates fenster","inkognito fenster","neues privates fenster"]},
-    {"tool":"browser","args":{"op":"history"},"patterns":["browserverlauf","verlauf öffnen","zeig den verlauf","browserverlauf öffnen","zeig den browserverlauf","chronik öffnen"]},
-    {"tool":"browser","args":{"op":"downloads"},"patterns":["browser downloads","zeig die downloads im browser","downloadliste","downloads im browser","was habe ich heruntergeladen","downloads des browsers"]},
+    {"tool":"browser","args":{"op":"new_window"},"patterns":["neues browserfenster","neues fenster öffnen","neues fenster","{v:open} ein neues fenster","neues browserfenster öffnen","noch ein browserfenster"]},
+    {"tool":"browser","args":{"op":"private_window"},"patterns":["inkognito","inkognito modus","privates fenster","{v:open} ein privates fenster","inkognito fenster","neues privates fenster"]},
+    {"tool":"browser","args":{"op":"history"},"patterns":["browserverlauf","verlauf öffnen","{v:show} den verlauf","browserverlauf öffnen","{v:show} den browserverlauf","chronik öffnen"]},
+    {"tool":"browser","args":{"op":"downloads"},"patterns":["browser downloads","{v:show} die downloads im browser","downloadliste","downloads im browser","was habe ich heruntergeladen","downloads des browsers"]},
     {"tool":"browser","args":{"op":"bookmark"},"patterns":["lesezeichen hinzufügen","als lesezeichen speichern","seite als lesezeichen","lesezeichen setzen","zu lesezeichen hinzufügen","lesezeichen für diese seite"]},
     {"tool":"browser","args":{"op":"address_bar"},"patterns":["adressleiste","zur adressleiste","adressleiste markieren","in die adressleiste","url leiste","adresszeile"]},
     {"tool":"browser","args":{"op":"zoom_in"},"patterns":["vergrößern","hineinzoomen","seite vergrößern","größer machen","zoom größer","mach es größer"]},
@@ -1220,57 +1222,57 @@
     {"tool":"ui_act","args":{"action":"scroll_top"},"patterns":["ganz nach oben","zum anfang der seite","nach oben scrollen bis zum anfang","an den seitenanfang","zum seitenanfang","ganz hoch"]},
     {"tool":"ui_act","args":{"action":"scroll_bottom"},"patterns":["ganz nach unten","zum ende der seite","nach unten scrollen bis zum ende","an das seitenende","zum seitenende","ganz runter"]},
     {"tool":"window","args":{"op":"switch"},"patterns":["fenster wechseln","wechsle das fenster","alt tab","anderes fenster","zum anderen fenster","vorheriges fenster"]},
-    {"tool":"window","args":{"op":"restore"},"patterns":["fenster wiederherstellen","fenstergröße wiederherstellen","normale fenstergröße","fenster normal","fenster auf normale größe","stell das fenster wieder her"]},
+    {"tool":"window","args":{"op":"restore"},"patterns":["fenster wiederherstellen","fenstergröße wiederherstellen","normale fenstergröße","fenster normal","fenster auf normale größe","{v:set} das fenster wieder her"]},
     {"tool":"media","args":{"op":"stop"},"patterns":["wiedergabe stoppen","wiedergabe beenden","player stoppen","video stoppen","stoppe die wiedergabe","medien stopp"]},
     {"tool":"brightness","args":{"op":"up"},"patterns":["heller","mach heller","helligkeit erhöhen","helligkeit hoch","bildschirm heller","mehr helligkeit"]},
     {"tool":"brightness","args":{"op":"down"},"patterns":["dunkler","mach dunkler","helligkeit verringern","helligkeit runter","bildschirm dunkler","weniger helligkeit"]},
-    {"tool":"brightness","args":{"op":"set"},"patterns":["helligkeit {n}","helligkeit auf {n}","helligkeit {n} prozent","stell die helligkeit auf {n}","bildschirmhelligkeit {n}","helligkeit auf {n} prozent"]},
-    {"tool":"screen_record","args":{"op":"start"},"patterns":["bildschirm aufnehmen","bildschirmaufnahme starten","starte die bildschirmaufnahme","nimm den bildschirm auf","aufnahme des bildschirms starten","bildschirmaufnahme an"]},
-    {"tool":"screen_record","args":{"op":"stop"},"patterns":["bildschirmaufnahme stoppen","bildschirmaufnahme beenden","stoppe die bildschirmaufnahme","aufnahme des bildschirms beenden","bildschirmaufnahme aus","beende die bildschirmaufnahme"]},
+    {"tool":"brightness","args":{"op":"set"},"patterns":["helligkeit {n}","helligkeit auf {n}","helligkeit {n} prozent","{v:set} die helligkeit auf {n}","bildschirmhelligkeit {n}","helligkeit auf {n} prozent"]},
+    {"tool":"screen_record","args":{"op":"start"},"patterns":["bildschirm aufnehmen","bildschirmaufnahme starten","{v:turn_on} die bildschirmaufnahme","nimm den bildschirm auf","aufnahme des bildschirms starten","bildschirmaufnahme an"]},
+    {"tool":"screen_record","args":{"op":"stop"},"patterns":["bildschirmaufnahme stoppen","bildschirmaufnahme beenden","stoppe die bildschirmaufnahme","aufnahme des bildschirms beenden","bildschirmaufnahme aus","{v:close} die bildschirmaufnahme"]},
     {"tool":"system","args":{"op":"shutdown"},"patterns":["computer herunterfahren","fahr den computer herunter","pc herunterfahren","computer ausschalten","schalte den pc aus","rechner herunterfahren"]},
     {"tool":"system","args":{"op":"restart"},"patterns":["computer neu starten","pc neu starten","neustart","starte den computer neu","rechner neu starten","windows neu starten"]},
     {"tool":"system","args":{"op":"shutdown_in"},"patterns":["in {n} minuten herunterfahren","computer in {n} minuten herunterfahren","pc in {n} minuten ausschalten","fahr den computer in {n} minuten herunter","in {n} minuten ausschalten","herunterfahren in {n} minuten"]},
     {"tool":"system","args":{"op":"cancel_shutdown"},"patterns":["herunterfahren abbrechen","brich das herunterfahren ab","geplantes herunterfahren abbrechen","herunterfahren stoppen","ausschalten abbrechen","herunterfahren verhindern"]},
     {"tool":"system","args":{"op":"empty_recycle_bin"},"patterns":["papierkorb leeren","leere den papierkorb","papierkorb entleeren","lösche den papierkorb","papierkorb löschen","alles im papierkorb löschen"]},
-    {"tool":"open_system","args":{"target":"settings"},"patterns":["einstellungen öffnen","windows einstellungen","öffne die einstellungen","öffne windows einstellungen","systemeinstellungen","einstellungen app"]},
-    {"tool":"open_system","args":{"target":"sound"},"patterns":["soundeinstellungen","toneinstellungen","öffne die soundeinstellungen","audioeinstellungen","soundeinstellungen öffnen","zeig die soundeinstellungen"]},
-    {"tool":"open_system","args":{"target":"display"},"patterns":["anzeigeeinstellungen","bildschirmeinstellungen","öffne die anzeigeeinstellungen","monitoreinstellungen","anzeigeeinstellungen öffnen","display einstellungen"]},
-    {"tool":"open_system","args":{"target":"night_light"},"patterns":["nachtlicht","nachtlicht öffnen","nachtlicht einstellungen","blaulichtfilter","nachtmodus einstellungen","öffne das nachtlicht"]},
-    {"tool":"open_system","args":{"target":"focus"},"patterns":["nicht stören","fokus einstellungen","nicht stören öffnen","benachrichtigungseinstellungen","fokusassistent","öffne nicht stören"]},
-    {"tool":"open_system","args":{"target":"bluetooth"},"patterns":["bluetooth einstellungen","bluetooth öffnen","öffne bluetooth","bluetooth geräte","zeig bluetooth","bluetooth einstellungen öffnen"]},
-    {"tool":"open_system","args":{"target":"wifi"},"patterns":["wlan einstellungen","wlan öffnen","wifi einstellungen","netzwerkeinstellungen","öffne die wlan einstellungen","drahtlos einstellungen"]},
+    {"tool":"open_system","args":{"target":"settings"},"patterns":["einstellungen öffnen","windows einstellungen","{v:open} die einstellungen","{v:open} windows einstellungen","systemeinstellungen","einstellungen app"]},
+    {"tool":"open_system","args":{"target":"sound"},"patterns":["soundeinstellungen","toneinstellungen","{v:open} die soundeinstellungen","audioeinstellungen","soundeinstellungen öffnen","{v:show} die soundeinstellungen"]},
+    {"tool":"open_system","args":{"target":"display"},"patterns":["anzeigeeinstellungen","bildschirmeinstellungen","{v:open} die anzeigeeinstellungen","monitoreinstellungen","anzeigeeinstellungen öffnen","display einstellungen"]},
+    {"tool":"open_system","args":{"target":"night_light"},"patterns":["nachtlicht","nachtlicht öffnen","nachtlicht einstellungen","blaulichtfilter","nachtmodus einstellungen","{v:open} das nachtlicht"]},
+    {"tool":"open_system","args":{"target":"focus"},"patterns":["nicht stören","fokus einstellungen","nicht stören öffnen","benachrichtigungseinstellungen","fokusassistent","{v:open} nicht stören"]},
+    {"tool":"open_system","args":{"target":"bluetooth"},"patterns":["bluetooth einstellungen","bluetooth öffnen","{v:open} bluetooth","bluetooth geräte","{v:show} bluetooth","bluetooth einstellungen öffnen"]},
+    {"tool":"open_system","args":{"target":"wifi"},"patterns":["wlan einstellungen","wlan öffnen","wifi einstellungen","netzwerkeinstellungen","{v:open} die wlan einstellungen","drahtlos einstellungen"]},
     {"tool":"open_system","args":{"target":"apps"},"patterns":["installierte apps","installierte programme","apps und features","programm deinstallieren","liste der programme","app einstellungen"]},
     {"tool":"open_system","args":{"target":"startup_apps"},"patterns":["autostart","autostart apps","autostart öffnen","programme beim start","autostart einstellungen","was startet beim hochfahren"]},
-    {"tool":"open_system","args":{"target":"storage"},"patterns":["speichereinstellungen","speicher öffnen","speicheroptimierung","speicherplatz einstellungen","zeig den speicher","speicherplatz","speicher anzeigen"]},
-    {"tool":"open_system","args":{"target":"windows_update"},"patterns":["windows update","windows update öffnen","nach updates suchen","updateeinstellungen","windows aktualisierungen","suche nach updates"]},
+    {"tool":"open_system","args":{"target":"storage"},"patterns":["speichereinstellungen","speicher öffnen","speicheroptimierung","speicherplatz einstellungen","{v:show} den speicher","speicherplatz","speicher anzeigen"]},
+    {"tool":"open_system","args":{"target":"windows_update"},"patterns":["windows update","windows update öffnen","nach updates suchen","updateeinstellungen","windows aktualisierungen","{v:find} nach updates"]},
     {"tool":"open_system","args":{"target":"about"},"patterns":["über diesen pc","systeminformationen","pc infos","über meinen computer","computer daten","info öffnen"]},
-    {"tool":"open_system","args":{"target":"explorer"},"patterns":["explorer öffnen","datei explorer","öffne den explorer","meine dateien","dieser pc","öffne den datei explorer"]},
-    {"tool":"open_system","args":{"target":"calculator"},"patterns":["rechner öffnen","taschenrechner","öffne den rechner","taschenrechner öffnen","starte den rechner","rechner starten"]},
-    {"tool":"open_system","args":{"target":"task_manager"},"patterns":["task manager öffnen","task manager","öffne den task manager","starte den task manager","zeig den task manager","aufgabenmanager"]},
-    {"tool":"open_system","args":{"target":"notepad"},"patterns":["editor öffnen","notepad","öffne den editor","öffne notepad","starte den editor","notepad öffnen"]},
-    {"tool":"open_system","args":{"target":"paint"},"patterns":["paint öffnen","paint","öffne paint","starte paint","ms paint","malprogramm öffnen"]},
-    {"tool":"open_system","args":{"target":"terminal"},"patterns":["terminal öffnen","terminal","öffne das terminal","eingabeaufforderung","öffne powershell","kommandozeile öffnen"]},
+    {"tool":"open_system","args":{"target":"explorer"},"patterns":["explorer öffnen","datei explorer","{v:open} den explorer","meine dateien","dieser pc","{v:open} den datei explorer"]},
+    {"tool":"open_system","args":{"target":"calculator"},"patterns":["rechner öffnen","taschenrechner","{v:open} den rechner","taschenrechner öffnen","{v:turn_on} den rechner","rechner starten"]},
+    {"tool":"open_system","args":{"target":"task_manager"},"patterns":["task manager öffnen","task manager","{v:open} den task manager","{v:turn_on} den task manager","{v:show} den task manager","aufgabenmanager"]},
+    {"tool":"open_system","args":{"target":"notepad"},"patterns":["editor öffnen","notepad","{v:open} den editor","{v:open} notepad","{v:turn_on} den editor","notepad öffnen"]},
+    {"tool":"open_system","args":{"target":"paint"},"patterns":["paint öffnen","paint","{v:open} paint","{v:turn_on} paint","ms paint","malprogramm öffnen"]},
+    {"tool":"open_system","args":{"target":"terminal"},"patterns":["terminal öffnen","terminal","{v:open} das terminal","eingabeaufforderung","{v:open} powershell","kommandozeile öffnen"]},
     {"tool":"open_system","args":{"target":"snipping"},"patterns":["snipping tool","ausschneiden und skizzieren","bildschirmausschnitt","ausschnitt vom bildschirm","snipping tool öffnen","bereich ausschneiden"]},
-    {"tool":"open_system","args":{"target":"magnifier"},"patterns":["bildschirmlupe","lupe öffnen","öffne die lupe","lupe","starte die lupe","lupe einschalten"]},
-    {"tool":"open_system","args":{"target":"clock"},"patterns":["uhr öffnen","uhr app","öffne die uhr","wecker öffnen","wecker und uhr","uhr app öffnen"]},
-    {"tool":"open_system","args":{"target":"calendar"},"patterns":["kalender öffnen","kalender app","öffne den kalender","starte den kalender","kalender app öffnen","windows kalender"]},
-    {"tool":"open_system","args":{"target":"photos"},"patterns":["fotos öffnen","fotos app","öffne die fotos","zeig meine fotos","fotoanzeige","fotos app öffnen"]},
-    {"tool":"open_system","args":{"target":"camera"},"patterns":["kamera öffnen","kamera app","öffne die kamera","starte die kamera","kamera starten","kamera app öffnen"]},
-    {"tool":"open_system","args":{"target":"run_dialog"},"patterns":["ausführen","ausführen öffnen","öffne ausführen","dialog ausführen","win r","ausführen fenster"]},
-    {"tool":"open_system","args":{"target":"emoji_panel"},"patterns":["emoji","emojis öffnen","emoji leiste","emoji panel","ein emoji einfügen","zeig emojis"]},
-    {"tool":"open_system","args":{"target":"clipboard_history"},"patterns":["zwischenablage verlauf","verlauf der zwischenablage","öffne die zwischenablage","zwischenablage anzeigen","zeig die zwischenablage","zwischenablage öffnen"]},
-    {"tool":"open_system","args":{"target":"downloads"},"patterns":["downloads öffnen","downloadordner","öffne den downloadordner","meine downloads","zeig meine downloads","ordner downloads"]},
-    {"tool":"open_system","args":{"target":"documents"},"patterns":["dokumente öffnen","dokumentenordner","öffne die dokumente","meine dokumente","zeig meine dokumente","ordner dokumente"]},
-    {"tool":"open_system","args":{"target":"desktop"},"patterns":["desktop ordner","öffne den desktop ordner","desktop ordner öffnen","dateien auf dem desktop","desktop im explorer","zeig den desktop ordner"]},
-    {"tool":"open_system","args":{"target":"pictures"},"patterns":["bilder öffnen","bilderordner","öffne den bilderordner","meine bilder","zeig meine bilder","ordner bilder"]},
-    {"tool":"open_system","args":{"target":"screenshots"},"patterns":["screenshot ordner","screenshots öffnen","öffne den screenshot ordner","meine screenshots","wo sind meine screenshots","zeig meine screenshots"]},
-    {"tool":"open_system","args":{"target":"recycle_bin"},"patterns":["papierkorb öffnen","papierkorb","öffne den papierkorb","zeig den papierkorb","was ist im papierkorb","inhalt des papierkorbs"]},
-    {"tool":"timer","args":{"op":"list"},"patterns":["welche timer laufen","zeig die timer","timer anzeigen","wie lange läuft der timer noch","meine timer","timer status"]},
+    {"tool":"open_system","args":{"target":"magnifier"},"patterns":["bildschirmlupe","lupe öffnen","{v:open} die lupe","lupe","{v:turn_on} die lupe","lupe einschalten"]},
+    {"tool":"open_system","args":{"target":"clock"},"patterns":["uhr öffnen","uhr app","{v:open} die uhr","wecker öffnen","wecker und uhr","uhr app öffnen"]},
+    {"tool":"open_system","args":{"target":"calendar"},"patterns":["kalender öffnen","kalender app","{v:open} den kalender","{v:turn_on} den kalender","kalender app öffnen","windows kalender"]},
+    {"tool":"open_system","args":{"target":"photos"},"patterns":["fotos öffnen","fotos app","{v:open} die fotos","{v:show} meine fotos","fotoanzeige","fotos app öffnen"]},
+    {"tool":"open_system","args":{"target":"camera"},"patterns":["kamera öffnen","kamera app","{v:open} die kamera","{v:turn_on} die kamera","kamera starten","kamera app öffnen"]},
+    {"tool":"open_system","args":{"target":"run_dialog"},"patterns":["ausführen","ausführen öffnen","{v:open} ausführen","dialog ausführen","win r","ausführen fenster"]},
+    {"tool":"open_system","args":{"target":"emoji_panel"},"patterns":["emoji","emojis öffnen","emoji leiste","emoji panel","ein emoji einfügen","{v:show} emojis"]},
+    {"tool":"open_system","args":{"target":"clipboard_history"},"patterns":["zwischenablage verlauf","verlauf der zwischenablage","{v:open} die zwischenablage","zwischenablage anzeigen","{v:show} die zwischenablage","zwischenablage öffnen"]},
+    {"tool":"open_system","args":{"target":"downloads"},"patterns":["downloads öffnen","downloadordner","{v:open} den downloadordner","meine downloads","{v:show} meine downloads","ordner downloads"]},
+    {"tool":"open_system","args":{"target":"documents"},"patterns":["dokumente öffnen","dokumentenordner","{v:open} die dokumente","meine dokumente","{v:show} meine dokumente","ordner dokumente"]},
+    {"tool":"open_system","args":{"target":"desktop"},"patterns":["desktop ordner","{v:open} den desktop ordner","desktop ordner öffnen","dateien auf dem desktop","desktop im explorer","{v:show} den desktop ordner"]},
+    {"tool":"open_system","args":{"target":"pictures"},"patterns":["bilder öffnen","bilderordner","{v:open} den bilderordner","meine bilder","{v:show} meine bilder","ordner bilder"]},
+    {"tool":"open_system","args":{"target":"screenshots"},"patterns":["screenshot ordner","screenshots öffnen","{v:open} den screenshot ordner","meine screenshots","wo sind meine screenshots","{v:show} meine screenshots"]},
+    {"tool":"open_system","args":{"target":"recycle_bin"},"patterns":["papierkorb öffnen","papierkorb","{v:open} den papierkorb","{v:show} den papierkorb","was ist im papierkorb","inhalt des papierkorbs"]},
+    {"tool":"timer","args":{"op":"list"},"patterns":["welche timer laufen","{v:show} die timer","timer anzeigen","wie lange läuft der timer noch","meine timer","timer status"]},
     {"tool":"timer","args":{"op":"cancel"},"patterns":["timer abbrechen","brich den timer ab","timer stoppen","timer löschen","timer ausschalten","stopp den timer"]},
     {"tool":"smalltalk","args":{"op":"hello"},"patterns":["hallo","hi","guten abend","guten tag","hallo decka","servus","moin"]},
     {"tool":"smalltalk","args":{"op":"how_are_you"},"patterns":["wie geht es dir","wie gehts","wie läuft es","alles gut bei dir","wie geht's dir","na wie gehts"]},
     {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["danke schön","danke dir","dankeschön","herzlichen dank","danke decka","danke sehr","merci dir"]},
-    {"tool":"smalltalk","args":{"op":"who_are_you"},"patterns":["wer bist du","was bist du","wie heißt du","stell dich vor","erzähl von dir","wie ist dein name"]}
+    {"tool":"smalltalk","args":{"op":"who_are_you"},"patterns":["wer bist du","was bist du","wie heißt du","{v:set} dich vor","erzähl von dir","wie ist dein name"]}
   ],
   "guide_controls": {
     "next": [

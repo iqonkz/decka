@@ -92,8 +92,9 @@ fn patterns(json: &Value, tools: &[&str]) -> Vec<(String, String)> {
         if !tools.contains(&tool) {
             continue;
         }
-        for p in intent["patterns"].as_array().into_iter().flatten().filter_map(Value::as_str) {
-            out.push((tool.to_string(), p.to_string()));
+        // M51: a template of a group of verbs is each of its verbs.
+        for p in intent["patterns"].as_array().into_iter().flatten().filter_map(Value::as_str).flat_map(|p| Table::expand_raw(json, p)) {
+            out.push((tool.to_string(), p));
         }
     }
     out
@@ -118,8 +119,8 @@ pub fn phrases(lang: &str, apps: &[String]) -> Vec<TrainPhrase> {
         if !["media", "volume", "window", "screenshot", "system_theme"].contains(&tool) {
             continue;
         }
-        if let Some(p) = intent["patterns"].as_array().into_iter().flatten().filter_map(Value::as_str).find(|p| !p.contains('{')) {
-            fixed.push(p.to_string());
+        if let Some(p) = intent["patterns"].as_array().into_iter().flatten().filter_map(Value::as_str).flat_map(|p| Table::expand_raw(&json, p)).find(|p| !p.contains('{')) {
+            fixed.push(p);
         }
     }
     let apps: Vec<&String> = apps.iter().filter(|a| !a.trim().is_empty()).take(5).collect();
