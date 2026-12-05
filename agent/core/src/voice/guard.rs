@@ -106,10 +106,14 @@ fn dangers(call: &ToolCall, ctx: &Context) -> Vec<Danger> {
     match call {
         ToolCall::System(SystemOp::Lock) => vec![Danger::Lock],
         ToolCall::System(SystemOp::Sleep) => vec![Danger::Sleep],
+        // M50: the model may switch the PC off only when the phrase says so.
+        ToolCall::System(SystemOp::Shutdown) | ToolCall::Quick(super::quick::Quick::ShutdownIn(_)) => vec![Danger::Shutdown],
+        ToolCall::System(SystemOp::Restart) => vec![Danger::Restart],
+        ToolCall::System(SystemOp::EmptyRecycleBin) => vec![Danger::Remove],
         ToolCall::NotesRecord { .. } => vec![Danger::Note],
         ToolCall::ModeRun { .. } | ToolCall::ModeSave { .. } => vec![Danger::Mode],
         ToolCall::CloseApp { .. } | ToolCall::CloseHeavy { .. } | ToolCall::Window(super::winops::WindowOp::Close) => vec![Danger::Close],
-        ToolCall::UiAct { action: super::screenhelp::UiAction::Click | super::screenhelp::UiAction::CloseTab, .. } => vec![Danger::Press],
+        ToolCall::UiAct { action: super::screenhelp::UiAction::Click | super::screenhelp::UiAction::DoubleClick | super::screenhelp::UiAction::CloseTab, .. } => vec![Danger::Press],
         ToolCall::ListRemove { .. } => vec![Danger::Remove],
         ToolCall::MemoryRemove { .. } => vec![Danger::Forget],
         ToolCall::RunAction { action_id } => ctx.guarded.iter().filter(|(id, _)| id == action_id).map(|(_, d)| *d).collect(),

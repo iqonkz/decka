@@ -26,6 +26,8 @@ pub const TOOLS: &[&str] = &[
     "calendar",
     // T38.2: the window in focus, the microphone, "what can you do".
     "window", "mic", "help",
+    // M50 (12.5a): commands of the PC without the model.
+    "edit_keys", "browser", "brightness", "screen_record", "open_system", "smalltalk",
 ];
 
 /// T43.1: commands that only the phrase tables make: the model is not offered them, `validate` takes them all the same.
@@ -255,6 +257,8 @@ pub enum ToolCall {
     ListShow { list: String },
     /// `item: None` deletes the whole list (after a confirmation).
     ListRemove { list: String, item: Option<String> },
+    /// M50 (12.5a): keys, the browser, the brightness, settings and folders, timers, small talk.
+    Quick(super::quick::Quick),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -631,6 +635,10 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
         }
         "ui_act" => {
             only(args, &["target", "action"])?;
+            // M50: paging and the ends of a page are keys of the window in focus; they need no element.
+            if let Some(k) = args.get("action").and_then(Value::as_str).and_then(super::quick::PageKey::parse) {
+                return Ok(ready(ToolCall::Quick(super::quick::Quick::Page(k)), false, format!("Page: {}", k.name())));
+            }
             let action = text(args, "action", 20).ok().and_then(super::screenhelp::UiAction::parse).ok_or_else(|| reject("unknown action"))?;
             let target = match args.get("target") {
                 None | Some(Value::Null) => None,
@@ -640,7 +648,7 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
                 }
             };
             // A dangerous name that was said is confirmed before anything is pressed; what is only "this" is checked when it runs.
-            let danger = action == super::screenhelp::UiAction::Click && target.as_deref().is_some_and(|t| super::screenhelp::is_dangerous(t, &super::screenhelp::all_danger_words().iter().map(String::as_str).collect::<Vec<_>>()));
+            let danger = action.presses() && target.as_deref().is_some_and(|t| super::screenhelp::is_dangerous(t, &super::screenhelp::all_danger_words().iter().map(String::as_str).collect::<Vec<_>>()));
             let summary = format!("Press {}", target.as_deref().unwrap_or("this"));
             ready(ToolCall::UiAct { target, action, confirmed: danger }, danger, summary)
         }
@@ -739,10 +747,13 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
         "window" => {
             only(args, &["op"])?;
             use crate::voice::winops::WindowOp;
-            let (op, summary) = match text(args, "op", 10)? {
+            let (op, summary) = match text(args, "op", 20)? {
                 "maximize" => (WindowOp::Maximize, "Maximize the window"),
                 "minimize" => (WindowOp::Minimize, "Minimize the window"),
                 "close" => (WindowOp::Close, "Close the window"),
+                "restore" => (WindowOp::Restore, "Restore the window"),
+                "switch" => return Ok(ready(ToolCall::Quick(super::quick::Quick::WindowSwitch), false, "Switch the window")),
+                "show_desktop" => return Ok(ready(ToolCall::ShowDesktop, false, "Show the desktop")),
                 _ => return Err(reject("unknown window op")),
             };
             // No question before closing: the program itself asks about unsaved work.
@@ -774,6 +785,9 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
             // T29.2: "play music" only ever starts; it is not the play/pause toggle.
             if args.get("op").and_then(Value::as_str) == Some("play") {
                 return Ok(ready(ToolCall::MediaPlay, false, "Media"));
+            }
+            if args.get("op").and_then(Value::as_str) == Some("stop") {
+                return Ok(ready(ToolCall::Quick(super::quick::Quick::MediaStop), false, "Media"));
             }
             let op = match args.get("op").and_then(Value::as_str).unwrap_or_default() {
                 "play_pause" => MediaOp::PlayPause,
@@ -827,7 +841,18 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
             ready(ToolCall::Dictate, false, "Dictate")
         }
         "timer" => {
-            only(args, &["minutes", "label"])?;
+            only(args, &["minutes", "label", "op"])?;
+            // M50: what runs, and cancelling the timer set last.
+            if let Some(op) = args.get("op") {
+                if args.contains_key("minutes") || args.contains_key("label") {
+                    return Err(reject("list and cancel take nothing else"));
+                }
+                return Ok(match op.as_str() {
+                    Some("list") => ready(ToolCall::Quick(super::quick::Quick::TimerList), false, "Timers"),
+                    Some("cancel") => ready(ToolCall::Quick(super::quick::Quick::TimerCancel), false, "Cancel the timer"),
+                    _ => reject("unknown timer op"),
+                });
+            }
             let minutes = args.get("minutes").and_then(Value::as_u64).filter(|m| (1..=180).contains(m)).ok_or_else(|| reject("minutes must be 1..180"))? as u32;
             let label = match args.get("label") {
                 None | Some(Value::Null) => None,
@@ -1075,13 +1100,64 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
             ready_key(call, true, format!("Add {} to the page {}?", entry.name, page.name), "voice.confirm.add_button", &[("name", &entry.name), ("page", &page.name), ("label", &entry.label), ("icon", &icon)])
         }
         "system" => {
-            only(args, &["op"])?;
-            // Only the harmless pair; shutdown, restart and the like are not voice tools.
-            match args.get("op").and_then(Value::as_str).unwrap_or_default() {
+            use super::quick::{Quick, MAX_SHUTDOWN_MINUTES};
+            only(args, &["op", "minutes"])?;
+            let op = args.get("op").and_then(Value::as_str).unwrap_or_default();
+            if op != "shutdown_in" && args.contains_key("minutes") {
+                return Err(reject("only shutdown_in takes minutes"));
+            }
+            // M50 (12.5a): everything that ends the work waits for a "yes"; cancelling a planned shutdown does not.
+            match op {
                 "lock" => ready_key(ToolCall::System(SystemOp::Lock), true, "Lock the computer", "voice.confirm.lock", &[]),
                 "sleep" => ready_key(ToolCall::System(SystemOp::Sleep), true, "Put the computer to sleep", "voice.confirm.sleep", &[]),
+                "shutdown" => ready_key(ToolCall::System(SystemOp::Shutdown), true, "Shut down the computer?", "voice.confirm.shutdown", &[]),
+                "restart" => ready_key(ToolCall::System(SystemOp::Restart), true, "Restart the computer?", "voice.confirm.restart", &[]),
+                "empty_recycle_bin" => ready_key(ToolCall::System(SystemOp::EmptyRecycleBin), true, "Empty the Recycle Bin?", "voice.confirm.empty_bin", &[]),
+                "shutdown_in" => {
+                    let m = args.get("minutes").and_then(Value::as_u64).filter(|m| (1..=u64::from(MAX_SHUTDOWN_MINUTES)).contains(m)).ok_or_else(|| reject("minutes must be 1..240"))?;
+                    let m = m.to_string();
+                    ready_key(ToolCall::Quick(Quick::ShutdownIn(m.parse().unwrap_or(1))), true, format!("Shut down the computer in {m} min?"), "voice.confirm.shutdown_in", &[("minutes", &m)])
+                }
+                "cancel_shutdown" => ready(ToolCall::Quick(Quick::CancelShutdown), false, "Cancel the shutdown"),
                 _ => reject("unknown system op"),
             }
+        }
+        "edit_keys" | "browser" | "screen_record" | "open_system" | "smalltalk" => {
+            use super::quick::{BrowserOp, EditKey, Quick, SysTarget, Talk};
+            let field = if tool == "open_system" { "target" } else { "op" };
+            only(args, &[field])?;
+            let v = text(args, field, 40)?;
+            let bad = || reject(&format!("unknown {field} of {tool}"));
+            let q = match tool {
+                "edit_keys" => Quick::Edit(EditKey::parse(v).ok_or_else(bad)?),
+                "browser" => Quick::Browser(BrowserOp::parse(v).ok_or_else(bad)?),
+                "screen_record" => match v {
+                    "start" => Quick::ScreenRecord { start: true },
+                    "stop" => Quick::ScreenRecord { start: false },
+                    _ => return Err(bad()),
+                },
+                "open_system" => Quick::OpenSystem(SysTarget::parse(v).ok_or_else(bad)?),
+                _ if v == "what_can_you_do" => return Ok(ready(ToolCall::Help, false, "What can you say")),
+                _ => Quick::Talk(Talk::parse(v).ok_or_else(bad)?),
+            };
+            ready(ToolCall::Quick(q), false, format!("{tool}: {v}"))
+        }
+        "brightness" => {
+            use super::quick::{Brightness, Quick};
+            only(args, &["op", "value"])?;
+            let value = match args.get("value") {
+                None | Some(Value::Null) => None,
+                Some(v) => Some(v.as_u64().filter(|n| *n <= 100).ok_or_else(|| reject("value must be 0..100"))? as u8),
+            };
+            let op = match (args.get("op").and_then(Value::as_str).unwrap_or_default(), value) {
+                ("up", None) => Brightness::Up,
+                ("down", None) => Brightness::Down,
+                ("set", Some(v)) => Brightness::Set(v),
+                ("set", None) => return Err(reject("value is missing")),
+                ("up" | "down", Some(_)) => return Err(reject("unexpected field: value")),
+                _ => return Err(reject("unknown brightness op")),
+            };
+            ready(ToolCall::Quick(Quick::Brightness(op)), false, "Brightness")
         }
         _ => reject("unknown tool"),
     })
@@ -1118,6 +1194,74 @@ mod tests {
         }
         assert!(is_reject(call("read_aloud", json!({ "op": "louder" }))) && is_reject(call("read_aloud", json!({ "op": 1 }))));
         assert_eq!(ready_of(call("mode_run", json!({ "name": "work" }))).call, ToolCall::ModeRun { name: "work".into() });
+    }
+
+    #[test]
+    fn m50_tools_take_only_values_of_their_lists() {
+        use super::super::quick::{Brightness, BrowserOp, EditKey, PageKey, Quick, SysTarget, Talk};
+        for k in EditKey::ALL {
+            assert_eq!(ready_of(call("edit_keys", json!({ "op": k.name() }))).call, ToolCall::Quick(Quick::Edit(*k)));
+        }
+        for op in BrowserOp::ALL {
+            assert_eq!(ready_of(call("browser", json!({ "op": op.name() }))).call, ToolCall::Quick(Quick::Browser(*op)));
+        }
+        for t in SysTarget::ALL {
+            assert_eq!(ready_of(call("open_system", json!({ "target": t.name() }))).call, ToolCall::Quick(Quick::OpenSystem(*t)));
+        }
+        for k in PageKey::ALL {
+            assert_eq!(ready_of(call("ui_act", json!({ "action": k.name() }))).call, ToolCall::Quick(Quick::Page(*k)));
+        }
+        for t in Talk::ALL {
+            assert_eq!(ready_of(call("smalltalk", json!({ "op": t.name() }))).call, ToolCall::Quick(Quick::Talk(*t)));
+        }
+        assert_eq!(ready_of(call("smalltalk", json!({ "op": "what_can_you_do" }))).call, ToolCall::Help);
+        assert_eq!(ready_of(call("brightness", json!({ "op": "set", "value": 40 }))).call, ToolCall::Quick(Quick::Brightness(Brightness::Set(40))));
+        assert_eq!(ready_of(call("brightness", json!({ "op": "up" }))).call, ToolCall::Quick(Quick::Brightness(Brightness::Up)));
+        assert_eq!(ready_of(call("screen_record", json!({ "op": "start" }))).call, ToolCall::Quick(Quick::ScreenRecord { start: true }));
+        assert_eq!(ready_of(call("window", json!({ "op": "switch" }))).call, ToolCall::Quick(Quick::WindowSwitch));
+        assert_eq!(ready_of(call("window", json!({ "op": "show_desktop" }))).call, ToolCall::ShowDesktop);
+        assert_eq!(ready_of(call("window", json!({ "op": "restore" }))).call, ToolCall::Window(crate::voice::winops::WindowOp::Restore));
+        assert_eq!(ready_of(call("media", json!({ "op": "stop" }))).call, ToolCall::Quick(Quick::MediaStop));
+        assert_eq!(ready_of(call("timer", json!({ "op": "list" }))).call, ToolCall::Quick(Quick::TimerList));
+        assert_eq!(ready_of(call("timer", json!({ "op": "cancel" }))).call, ToolCall::Quick(Quick::TimerCancel));
+        assert!(matches!(ready_of(call("ui_act", json!({ "action": "right_click", "target": "file" }))).call, ToolCall::UiAct { action: crate::voice::screenhelp::UiAction::RightClick, .. }));
+        // An unknown op, a key or a path instead of a value, a stray field: refused.
+        for (tool, bad) in [
+            ("edit_keys", json!({ "op": "format_disk" })),
+            ("edit_keys", json!({ "op": "copy", "keys": ["ctrl", "c"] })),
+            ("browser", json!({ "op": "open", "url": "http://x" })),
+            ("browser", json!({})),
+            ("open_system", json!({ "target": "C:\\Windows\\System32\\cmd.exe" })),
+            ("open_system", json!({ "target": "regedit" })),
+            ("smalltalk", json!({ "op": "tell_a_secret" })),
+            ("screen_record", json!({ "op": "pause" })),
+            ("brightness", json!({ "op": "set", "value": 101 })),
+            ("brightness", json!({ "op": "set" })),
+            ("brightness", json!({ "op": "up", "value": 5 })),
+            ("timer", json!({ "op": "list", "minutes": 5 })),
+            ("timer", json!({ "op": "pause" })),
+            ("window", json!({ "op": "explode" })),
+            ("system", json!({ "op": "format" })),
+            ("system", json!({ "op": "shutdown_in", "minutes": 0 })),
+            ("system", json!({ "op": "shutdown_in", "minutes": 241 })),
+            ("system", json!({ "op": "shutdown", "minutes": 5 })),
+        ] {
+            assert!(is_reject(call(tool, bad.clone())), "{tool} {bad}");
+        }
+    }
+
+    #[test]
+    fn switching_the_pc_off_always_waits_for_a_yes() {
+        use super::super::quick::Quick;
+        for (op, want) in [("shutdown", ToolCall::System(SystemOp::Shutdown)), ("restart", ToolCall::System(SystemOp::Restart)), ("empty_recycle_bin", ToolCall::System(SystemOp::EmptyRecycleBin))] {
+            let v = ready_of(call("system", json!({ "op": op })));
+            assert_eq!((v.call, v.confirm), (want, true), "{op}");
+            assert!(v.key.is_some());
+        }
+        let v = ready_of(call("system", json!({ "op": "shutdown_in", "minutes": 30 })));
+        assert_eq!((v.call, v.confirm, v.args.get("minutes").map(String::as_str)), (ToolCall::Quick(Quick::ShutdownIn(30)), true, Some("30")));
+        let v = ready_of(call("system", json!({ "op": "cancel_shutdown" })));
+        assert_eq!((v.call, v.confirm), (ToolCall::Quick(Quick::CancelShutdown), false));
     }
 
     #[test]
@@ -1370,13 +1514,14 @@ mod tests {
     }
 
     #[test]
-    fn system_needs_a_confirmation_and_offers_only_lock_and_sleep() {
+    fn system_needs_a_confirmation_and_offers_only_its_list() {
         let lock = ready_of(call("system", json!({ "op": "lock" })));
         assert!(lock.confirm);
         assert_eq!(lock.call, ToolCall::System(SystemOp::Lock));
         assert_eq!(lock.summary, "Lock the computer");
         assert!(ready_of(call("system", json!({ "op": "sleep" }))).confirm);
-        for op in ["shutdown", "restart", "signout", "hibernate", "display_off", ""] {
+        // M50: shutdown and restart are voice tools now, always after a "yes"; the rest of the system actions are not.
+        for op in ["signout", "hibernate", "display_off", ""] {
             assert!(is_reject(call("system", json!({ "op": op }))), "{op}");
         }
     }

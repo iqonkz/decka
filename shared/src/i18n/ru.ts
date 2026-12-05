@@ -1648,6 +1648,72 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.did.window": "окно",
   "voice.did.mic": "микрофон",
   "voice.reply.mic_off": "Микрофон выключен",
+
+  "voice.confirm.shutdown": "Выключить компьютер?",
+
+  "voice.confirm.restart": "Перезагрузить компьютер?",
+
+  "voice.confirm.shutdown_in": "Выключить компьютер через {minutes} мин?",
+
+  "voice.confirm.empty_bin": "Очистить корзину?",
+
+  "voice.did.keys": "нажать клавиши",
+
+  "voice.did.browser": "браузер",
+
+  "voice.did.brightness": "яркость",
+
+  "voice.did.record": "запись экрана",
+
+  "voice.did.open_system": "открыть настройки Windows",
+
+  "voice.did.timers": "таймеры",
+
+  "voice.did.power": "питание компьютера",
+
+  "voice.reply.open_browser": "Сначала откройте браузер",
+
+  "voice.reply.no_brightness": "Этот экран не меняет яркость из Windows",
+
+  "voice.reply.brightness": "Яркость {value}%",
+
+  "voice.reply.no_game_bar": "Чтобы записывать экран, включите Xbox Game Bar в настройках Windows",
+
+  "voice.reply.record_start": "Идёт запись экрана",
+
+  "voice.reply.record_stop": "Запись остановлена",
+
+  "voice.reply.timers_none": "Таймеров нет",
+
+  "voice.reply.timers": "Таймеров: {count}. Ближайший закончится через {minutes} мин",
+
+  "voice.reply.timer_cancelled": "Таймер отменён",
+
+  "voice.reply.shutdown_in": "Компьютер выключится через {minutes} мин",
+
+  "voice.reply.shutdown_cancelled": "Выключение отменено",
+
+  "voice.reply.talk_hello_1": "Привет! Что сделать?",
+
+  "voice.reply.talk_hello_2": "Здравствуйте! Слушаю",
+
+  "voice.reply.talk_hello_3": "Привет-привет!",
+
+  "voice.reply.talk_how_1": "Всё хорошо, готов работать",
+
+  "voice.reply.talk_how_2": "Отлично, спасибо! Что сделать?",
+
+  "voice.reply.talk_how_3": "Прекрасно, компьютер спокоен",
+
+  "voice.reply.talk_thanks_1": "Пожалуйста",
+
+  "voice.reply.talk_thanks_2": "Рад помочь",
+
+  "voice.reply.talk_thanks_3": "Обращайтесь",
+
+  "voice.reply.talk_who_1": "Я Декка, голос вашей настольной панели",
+
+  "voice.reply.talk_who_2": "Декка: открываю программы, управляю звуком и окнами, отвечаю на вопросы",
   "voice.reply.mic_on": "Микрофон включён",
   "voice.reply.help": "Можно открывать программы, менять звук, ставить таймеры и задавать вопросы. Весь список на экране",
   "voice.reply.no_seek": "Этот плеер не умеет перематывать",

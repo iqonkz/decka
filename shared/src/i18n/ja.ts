@@ -1613,6 +1613,72 @@ export const ja: Dictionary = {
   "voice.did.window": "ウィンドウ",
   "voice.did.mic": "マイク",
   "voice.reply.mic_off": "マイクをオフにしました",
+
+  "voice.confirm.shutdown": "コンピューターをシャットダウンしますか？",
+
+  "voice.confirm.restart": "コンピューターを再起動しますか？",
+
+  "voice.confirm.shutdown_in": "{minutes} 分後にシャットダウンしますか？",
+
+  "voice.confirm.empty_bin": "ごみ箱を空にしますか？",
+
+  "voice.did.keys": "キーを押す",
+
+  "voice.did.browser": "ブラウザー",
+
+  "voice.did.brightness": "明るさ",
+
+  "voice.did.record": "画面の録画",
+
+  "voice.did.open_system": "Windows の設定を開く",
+
+  "voice.did.timers": "タイマー",
+
+  "voice.did.power": "コンピューターの電源",
+
+  "voice.reply.open_browser": "まずブラウザーを開いてください",
+
+  "voice.reply.no_brightness": "この画面は Windows から明るさを変更できません",
+
+  "voice.reply.brightness": "明るさ {value}%",
+
+  "voice.reply.no_game_bar": "画面を録画するには、Windows の設定で Xbox Game Bar をオンにしてください",
+
+  "voice.reply.record_start": "画面を録画しています",
+
+  "voice.reply.record_stop": "録画を停止しました",
+
+  "voice.reply.timers_none": "動いているタイマーはありません",
+
+  "voice.reply.timers": "タイマー: {count} 件。次は {minutes} 分後に終わります",
+
+  "voice.reply.timer_cancelled": "タイマーを取り消しました",
+
+  "voice.reply.shutdown_in": "{minutes} 分後にシャットダウンします",
+
+  "voice.reply.shutdown_cancelled": "シャットダウンを取り消しました",
+
+  "voice.reply.talk_hello_1": "こんにちは！何をしましょう？",
+
+  "voice.reply.talk_hello_2": "はい、聞いています",
+
+  "voice.reply.talk_hello_3": "やあ！",
+
+  "voice.reply.talk_how_1": "元気です、いつでもどうぞ",
+
+  "voice.reply.talk_how_2": "元気です、ありがとう！何をしましょう？",
+
+  "voice.reply.talk_how_3": "絶好調、PC も落ち着いています",
+
+  "voice.reply.talk_thanks_1": "どういたしまして",
+
+  "voice.reply.talk_thanks_2": "お役に立ててうれしいです",
+
+  "voice.reply.talk_thanks_3": "いつでもどうぞ",
+
+  "voice.reply.talk_who_1": "Decka です。デスクパネルの声です",
+
+  "voice.reply.talk_who_2": "Decka: アプリを開き、音とウィンドウを操作し、質問に答えます",
   "voice.reply.mic_on": "マイクをオンにしました",
   "voice.reply.help": "アプリを開く、音量を変える、タイマーをかける、質問するなどができます。一覧は画面にあります",
   "voice.reply.no_seek": "このプレーヤーは早送りできません",

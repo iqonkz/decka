@@ -1624,6 +1624,72 @@ export const en = {
   "voice.did.window": "window",
   "voice.did.mic": "microphone",
   "voice.reply.mic_off": "Microphone off",
+
+  "voice.confirm.shutdown": "Shut down the computer?",
+
+  "voice.confirm.restart": "Restart the computer?",
+
+  "voice.confirm.shutdown_in": "Shut down the computer in {minutes} min?",
+
+  "voice.confirm.empty_bin": "Empty the Recycle Bin?",
+
+  "voice.did.keys": "press keys",
+
+  "voice.did.browser": "browser",
+
+  "voice.did.brightness": "brightness",
+
+  "voice.did.record": "screen recording",
+
+  "voice.did.open_system": "open Windows settings",
+
+  "voice.did.timers": "timers",
+
+  "voice.did.power": "computer power",
+
+  "voice.reply.open_browser": "Open a browser first",
+
+  "voice.reply.no_brightness": "This screen doesn't support brightness control",
+
+  "voice.reply.brightness": "Brightness {value}%",
+
+  "voice.reply.no_game_bar": "Turn on the Xbox Game Bar in Windows settings to record the screen",
+
+  "voice.reply.record_start": "Recording the screen",
+
+  "voice.reply.record_stop": "Recording stopped",
+
+  "voice.reply.timers_none": "No timers are running",
+
+  "voice.reply.timers": "Timers: {count}. The nearest ends in {minutes} min",
+
+  "voice.reply.timer_cancelled": "Timer cancelled",
+
+  "voice.reply.shutdown_in": "The computer will shut down in {minutes} min",
+
+  "voice.reply.shutdown_cancelled": "Shutdown cancelled",
+
+  "voice.reply.talk_hello_1": "Hi! What shall I do?",
+
+  "voice.reply.talk_hello_2": "Hello! I'm listening",
+
+  "voice.reply.talk_hello_3": "Hi there!",
+
+  "voice.reply.talk_how_1": "All good, ready to work",
+
+  "voice.reply.talk_how_2": "Fine, thanks! What shall I do?",
+
+  "voice.reply.talk_how_3": "Great, the PC is calm",
+
+  "voice.reply.talk_thanks_1": "You're welcome",
+
+  "voice.reply.talk_thanks_2": "Glad to help",
+
+  "voice.reply.talk_thanks_3": "Any time",
+
+  "voice.reply.talk_who_1": "I'm Decka, the voice of your desk panel",
+
+  "voice.reply.talk_who_2": "Decka: I open programs, control sound and windows, and answer questions",
   "voice.reply.mic_on": "Microphone on",
   "voice.reply.help": "You can open programs, change the sound, set timers and ask questions. The full list is on the screen",
   "voice.reply.no_seek": "This player cannot wind the track",

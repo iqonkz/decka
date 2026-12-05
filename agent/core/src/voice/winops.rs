@@ -9,6 +9,8 @@ pub enum WindowOp {
     Maximize,
     Minimize,
     Close,
+    /// M50: back to its size before maximizing or minimizing.
+    Restore,
 }
 
 impl WindowOp {
@@ -17,6 +19,7 @@ impl WindowOp {
             WindowOp::Maximize => "maximize",
             WindowOp::Minimize => "minimize",
             WindowOp::Close => "close",
+            WindowOp::Restore => "restore",
         }
     }
 }
@@ -339,6 +342,9 @@ mod win {
                     let _ = ShowWindow(hwnd, SW_MINIMIZE);
                 }
                 super::WindowOp::Close => PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0)).map_err(|e| e.message())?,
+                super::WindowOp::Restore => {
+                    let _ = ShowWindow(hwnd, SW_RESTORE);
+                }
             }
         }
         Ok(())

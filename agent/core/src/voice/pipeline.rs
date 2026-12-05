@@ -150,6 +150,20 @@ pub fn understood(v: &Validated) -> ConfirmInfo {
         ToolCall::Guide { .. } | ToolCall::GuideRecord { .. } | ToolCall::GuideControl { .. } => plain("voice.did.guide"),
         ToolCall::Ask { .. } | ToolCall::Calc { .. } | ToolCall::Status { .. } | ToolCall::Calendar { .. } => plain("voice.did.question"),
         ToolCall::TextTransform { .. } | ToolCall::ReplyAction { .. } => plain("voice.did.text"),
+        ToolCall::Quick(q) => {
+            use crate::voice::quick::Quick;
+            match q {
+                Quick::Edit(_) | Quick::Page(_) | Quick::WindowSwitch => plain("voice.did.keys"),
+                Quick::Browser(_) => plain("voice.did.browser"),
+                Quick::MediaStop => plain("voice.did.media"),
+                Quick::Brightness(_) => plain("voice.did.brightness"),
+                Quick::ScreenRecord { .. } => plain("voice.did.record"),
+                Quick::OpenSystem(_) => plain("voice.did.open_system"),
+                Quick::TimerList | Quick::TimerCancel => plain("voice.did.timers"),
+                Quick::ShutdownIn(_) | Quick::CancelShutdown => plain("voice.did.power"),
+                Quick::Talk(_) => plain("voice.did.question"),
+            }
+        }
         _ => (None, BTreeMap::new()),
     };
     ConfirmInfo { text: cut(&v.summary), key, args }

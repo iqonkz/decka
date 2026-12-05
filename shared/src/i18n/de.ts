@@ -1613,6 +1613,72 @@ export const de: Dictionary = {
   "voice.did.window": "Fenster",
   "voice.did.mic": "Mikrofon",
   "voice.reply.mic_off": "Mikrofon aus",
+
+  "voice.confirm.shutdown": "Computer herunterfahren?",
+
+  "voice.confirm.restart": "Computer neu starten?",
+
+  "voice.confirm.shutdown_in": "Computer in {minutes} Min. herunterfahren?",
+
+  "voice.confirm.empty_bin": "Papierkorb leeren?",
+
+  "voice.did.keys": "Tasten drücken",
+
+  "voice.did.browser": "Browser",
+
+  "voice.did.brightness": "Helligkeit",
+
+  "voice.did.record": "Bildschirmaufnahme",
+
+  "voice.did.open_system": "Windows-Einstellungen öffnen",
+
+  "voice.did.timers": "Timer",
+
+  "voice.did.power": "Energie des Computers",
+
+  "voice.reply.open_browser": "Öffne zuerst einen Browser",
+
+  "voice.reply.no_brightness": "Dieser Bildschirm unterstützt keine Helligkeitssteuerung",
+
+  "voice.reply.brightness": "Helligkeit {value} %",
+
+  "voice.reply.no_game_bar": "Aktiviere die Xbox Game Bar in den Windows-Einstellungen, um den Bildschirm aufzunehmen",
+
+  "voice.reply.record_start": "Bildschirm wird aufgenommen",
+
+  "voice.reply.record_stop": "Aufnahme beendet",
+
+  "voice.reply.timers_none": "Keine Timer aktiv",
+
+  "voice.reply.timers": "Timer: {count}. Der nächste endet in {minutes} Min.",
+
+  "voice.reply.timer_cancelled": "Timer abgebrochen",
+
+  "voice.reply.shutdown_in": "Der Computer fährt in {minutes} Min. herunter",
+
+  "voice.reply.shutdown_cancelled": "Herunterfahren abgebrochen",
+
+  "voice.reply.talk_hello_1": "Hallo! Was soll ich tun?",
+
+  "voice.reply.talk_hello_2": "Hallo! Ich höre",
+
+  "voice.reply.talk_hello_3": "Hi!",
+
+  "voice.reply.talk_how_1": "Alles gut, bereit zur Arbeit",
+
+  "voice.reply.talk_how_2": "Gut, danke! Was soll ich tun?",
+
+  "voice.reply.talk_how_3": "Bestens, der PC ist ruhig",
+
+  "voice.reply.talk_thanks_1": "Gern geschehen",
+
+  "voice.reply.talk_thanks_2": "Freut mich zu helfen",
+
+  "voice.reply.talk_thanks_3": "Jederzeit",
+
+  "voice.reply.talk_who_1": "Ich bin Decka, die Stimme deines Desk-Panels",
+
+  "voice.reply.talk_who_2": "Decka: Ich öffne Programme, steuere Ton und Fenster und beantworte Fragen",
   "voice.reply.mic_on": "Mikrofon an",
   "voice.reply.help": "Du kannst Programme öffnen, den Ton ändern, Timer stellen und Fragen stellen. Die ganze Liste steht auf dem Bildschirm",
   "voice.reply.no_seek": "Dieser Player kann nicht spulen",

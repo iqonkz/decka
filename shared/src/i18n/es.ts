@@ -1613,6 +1613,72 @@ export const es: Dictionary = {
   "voice.did.window": "ventana",
   "voice.did.mic": "micrófono",
   "voice.reply.mic_off": "Micrófono apagado",
+
+  "voice.confirm.shutdown": "¿Apagar el equipo?",
+
+  "voice.confirm.restart": "¿Reiniciar el equipo?",
+
+  "voice.confirm.shutdown_in": "¿Apagar el equipo en {minutes} min?",
+
+  "voice.confirm.empty_bin": "¿Vaciar la papelera?",
+
+  "voice.did.keys": "pulsar teclas",
+
+  "voice.did.browser": "navegador",
+
+  "voice.did.brightness": "brillo",
+
+  "voice.did.record": "grabación de pantalla",
+
+  "voice.did.open_system": "abrir la configuración de Windows",
+
+  "voice.did.timers": "temporizadores",
+
+  "voice.did.power": "energía del equipo",
+
+  "voice.reply.open_browser": "Abre primero un navegador",
+
+  "voice.reply.no_brightness": "Esta pantalla no permite cambiar el brillo",
+
+  "voice.reply.brightness": "Brillo {value} %",
+
+  "voice.reply.no_game_bar": "Activa Xbox Game Bar en la configuración de Windows para grabar la pantalla",
+
+  "voice.reply.record_start": "Grabando la pantalla",
+
+  "voice.reply.record_stop": "Grabación detenida",
+
+  "voice.reply.timers_none": "No hay temporizadores",
+
+  "voice.reply.timers": "Temporizadores: {count}. El más cercano termina en {minutes} min",
+
+  "voice.reply.timer_cancelled": "Temporizador cancelado",
+
+  "voice.reply.shutdown_in": "El equipo se apagará en {minutes} min",
+
+  "voice.reply.shutdown_cancelled": "Apagado cancelado",
+
+  "voice.reply.talk_hello_1": "¡Hola! ¿Qué hago?",
+
+  "voice.reply.talk_hello_2": "¡Hola! Te escucho",
+
+  "voice.reply.talk_hello_3": "¡Hola, hola!",
+
+  "voice.reply.talk_how_1": "Todo bien, listo para trabajar",
+
+  "voice.reply.talk_how_2": "Bien, ¡gracias! ¿Qué hago?",
+
+  "voice.reply.talk_how_3": "Genial, el PC está tranquilo",
+
+  "voice.reply.talk_thanks_1": "De nada",
+
+  "voice.reply.talk_thanks_2": "Encantado de ayudar",
+
+  "voice.reply.talk_thanks_3": "Cuando quieras",
+
+  "voice.reply.talk_who_1": "Soy Decka, la voz de tu panel de escritorio",
+
+  "voice.reply.talk_who_2": "Decka: abro programas, controlo el sonido y las ventanas y respondo preguntas",
   "voice.reply.mic_on": "Micrófono activado",
   "voice.reply.help": "Puedes abrir programas, cambiar el sonido, poner temporizadores y hacer preguntas. La lista completa está en la pantalla",
   "voice.reply.no_seek": "Este reproductor no puede adelantar la pista",

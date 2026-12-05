@@ -73,6 +73,13 @@ export const WHITELISTED_VOICE_TOOLS = [
   "window",
   "mic",
   "help",
+  // M50 (DATA_MODEL.md 12.5a)
+  "edit_keys",
+  "browser",
+  "brightness",
+  "screen_record",
+  "open_system",
+  "smalltalk",
 ] as const;
 
 export const VOICE_COMMAND_GROUPS: CommandGroup[] = [
@@ -103,6 +110,8 @@ export const VOICE_COMMAND_GROUPS: CommandGroup[] = [
       { tool: "which_monitor", ru: "На каком мониторе это окно?", en: "Which monitor is this window on?", badges: ["no_ai"] },
       { tool: "window", ru: "Разверни окно", en: "Maximize the window", key: "m38.cmd_window_max", badges: ["no_ai"] },
       { tool: "window", ru: "Закрой окно", en: "Close this window", key: "m38.cmd_window_close", badges: ["no_ai"] },
+      { tool: "edit_keys", ru: "Копируй", en: "Copy", badges: ["no_ai"] },
+      { tool: "browser", ru: "Новая вкладка", en: "New tab", badges: ["no_ai"] },
     ],
   },
   {
@@ -185,6 +194,9 @@ export const VOICE_COMMAND_GROUPS: CommandGroup[] = [
       { tool: "memory_top", ru: "Что ест память?", en: "What is eating the memory?", badges: ["no_ai"] },
       { tool: "ha", ru: "Включи свет в спальне", en: "Turn on the bedroom light", badges: ["no_ai"] },
       { tool: "system", ru: "Заблокируй компьютер", en: "Lock the computer", badges: ["no_ai", "confirm"] },
+      { tool: "open_system", ru: "Открой настройки звука", en: "Open sound settings", badges: ["no_ai"] },
+      { tool: "brightness", ru: "Сделай ярче", en: "Make the screen brighter", badges: ["no_ai"] },
+      { tool: "screen_record", ru: "Начни запись экрана", en: "Start screen recording", badges: ["no_ai"] },
     ],
   },
   {
@@ -209,6 +221,7 @@ export const VOICE_COMMAND_GROUPS: CommandGroup[] = [
       { tool: "add_button", ru: "Добавь кнопку «Калькулятор»", en: "Add button Calculator", badges: ["no_ai"] },
       { tool: "run_action", ru: "Запусти вебхук", en: "Run the webhook", badges: ["no_ai"] },
       { tool: "help", ru: "Что ты умеешь?", en: "What can you do?", key: "m38.cmd_help", badges: ["no_ai"] },
+      { tool: "smalltalk", ru: "Спасибо", en: "Thank you", badges: ["no_ai"] },
     ],
   },
   {

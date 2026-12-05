@@ -261,6 +261,26 @@ fn mouse_click((x, y): (i32, i32)) {
     }
 }
 
+/// M50: a right click (the menu opens there, so the cursor stays) or a double click in the centre of `rect`.
+#[cfg(windows)]
+fn mouse_other((x, y): (i32, i32), right: bool) {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{mouse_event, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP};
+    use windows::Win32::UI::WindowsAndMessaging::SetCursorPos;
+    // SAFETY: plain input calls of this process.
+    unsafe {
+        let _ = SetCursorPos(x, y);
+        if right {
+            mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, 0);
+            mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0, 0, 0);
+        } else {
+            for _ in 0..2 {
+                mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0);
+                mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0);
+            }
+        }
+    }
+}
+
 /// Acts on the element at `rect` (T27.4): a click is the `Invoke` of the element when it has one, else a mouse click in the centre
 /// of the rectangle; a scroll is the mouse wheel over it; closing a tab is Ctrl+W of the active program. Blocking, short.
 pub fn perform(rect: Rect, action: super::screenhelp::UiAction) -> Result<String, String> {
@@ -303,6 +323,10 @@ fn win_perform(rect: Rect, action: super::screenhelp::UiAction) -> Result<String
                 mouse_event(MOUSEEVENTF_WHEEL, 0, 0, delta, 0);
                 let _ = SetCursorPos(before.x, before.y);
                 Ok("Scrolled".into())
+            }
+            UiAction::RightClick | UiAction::DoubleClick => {
+                mouse_other((cx, cy), action == UiAction::RightClick);
+                Ok("Pressed".into())
             }
             UiAction::Click => {
                 let initialised = CoInitializeEx(None, COINIT_MULTITHREADED).is_ok();

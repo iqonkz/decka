@@ -196,7 +196,8 @@ pub fn label(call: &ToolCall) -> String {
             }
         ),
         ToolCall::FindOnScreen { .. } => "find_on_screen".into(),
-        ToolCall::UiAct { action, .. } => format!("ui_act:{}", match action { super::screenhelp::UiAction::Click => "click", super::screenhelp::UiAction::ScrollDown => "scroll_down", super::screenhelp::UiAction::ScrollUp => "scroll_up", super::screenhelp::UiAction::CloseTab => "close_tab" }),
+        ToolCall::UiAct { action, .. } => format!("ui_act:{}", action.name()),
+        ToolCall::Quick(q) => q.label(),
         ToolCall::Guide { .. } => "guide".into(),
         ToolCall::GuideRecord { .. } => "guide_record".into(),
         ToolCall::GuideControl { .. } => "guide_control".into(),
@@ -251,7 +252,8 @@ pub fn dangerous(call: &ToolCall, ctx: &Context) -> bool {
     match call {
         ToolCall::System(_) | ToolCall::NotesRecord { .. } | ToolCall::ModeRun { .. } | ToolCall::ModeSave { .. } => true,
         ToolCall::CloseApp { .. } | ToolCall::CloseHeavy { .. } | ToolCall::MemoryRemove { .. } | ToolCall::ListRemove { .. } | ToolCall::Window(super::winops::WindowOp::Close) => true,
-        ToolCall::UiAct { action, .. } => matches!(action, super::screenhelp::UiAction::Click | super::screenhelp::UiAction::CloseTab),
+        ToolCall::UiAct { action, .. } => action.presses() || *action == super::screenhelp::UiAction::CloseTab,
+        ToolCall::Quick(q) => q.is_power(),
         ToolCall::RunAction { action_id } => ctx.guarded.iter().any(|(id, _)| id == action_id),
         _ => false,
     }
@@ -291,6 +293,7 @@ pub fn raw_of(call: &ToolCall) -> (&'static str, Value) {
         ToolCall::Status { .. } => ("status", json!({ "topic": tail })),
         ToolCall::FindOnScreen { query } => ("find_on_screen", query.as_ref().map_or_else(|| json!({ "next": true }), |q| json!({ "query": q }))),
         ToolCall::UiAct { target, .. } => ("ui_act", json!({ "action": tail, "target": target })),
+        ToolCall::Quick(q) => q.raw(),
         ToolCall::Guide { goal } => ("guide", json!({ "goal": goal })),
         ToolCall::GuideRecord { goal } => ("guide_record", json!({ "goal": goal })),
         ToolCall::GuideControl { kind } => ("guide_control", json!({ "kind": match kind { GuideCtl::Next => "next", GuideCtl::Back => "back", GuideCtl::Stop => "stop", GuideCtl::Done => "done" } })),

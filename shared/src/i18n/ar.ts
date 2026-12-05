@@ -1657,6 +1657,72 @@ export const ar: Dictionary = {
   "voice.did.window": "النافذة",
   "voice.did.mic": "الميكروفون",
   "voice.reply.mic_off": "تم كتم الميكروفون",
+
+  "voice.confirm.shutdown": "إيقاف تشغيل الكمبيوتر؟",
+
+  "voice.confirm.restart": "إعادة تشغيل الكمبيوتر؟",
+
+  "voice.confirm.shutdown_in": "إيقاف تشغيل الكمبيوتر بعد {minutes} دقيقة؟",
+
+  "voice.confirm.empty_bin": "إفراغ سلة المحذوفات؟",
+
+  "voice.did.keys": "ضغط مفاتيح",
+
+  "voice.did.browser": "المتصفح",
+
+  "voice.did.brightness": "السطوع",
+
+  "voice.did.record": "تسجيل الشاشة",
+
+  "voice.did.open_system": "فتح إعدادات Windows",
+
+  "voice.did.timers": "المؤقتات",
+
+  "voice.did.power": "طاقة الكمبيوتر",
+
+  "voice.reply.open_browser": "افتح متصفحًا أولًا",
+
+  "voice.reply.no_brightness": "هذه الشاشة لا تدعم التحكم في السطوع",
+
+  "voice.reply.brightness": "السطوع {value}%",
+
+  "voice.reply.no_game_bar": "لتسجيل الشاشة فعّل Xbox Game Bar في إعدادات Windows",
+
+  "voice.reply.record_start": "جارٍ تسجيل الشاشة",
+
+  "voice.reply.record_stop": "توقف التسجيل",
+
+  "voice.reply.timers_none": "لا توجد مؤقتات تعمل",
+
+  "voice.reply.timers": "المؤقتات: {count}. الأقرب ينتهي بعد {minutes} دقيقة",
+
+  "voice.reply.timer_cancelled": "تم إلغاء المؤقت",
+
+  "voice.reply.shutdown_in": "سيتوقف الكمبيوتر بعد {minutes} دقيقة",
+
+  "voice.reply.shutdown_cancelled": "تم إلغاء إيقاف التشغيل",
+
+  "voice.reply.talk_hello_1": "مرحبًا! ماذا أفعل؟",
+
+  "voice.reply.talk_hello_2": "أهلًا! أنا أسمعك",
+
+  "voice.reply.talk_hello_3": "أهلًا وسهلًا!",
+
+  "voice.reply.talk_how_1": "كل شيء بخير، جاهز للعمل",
+
+  "voice.reply.talk_how_2": "بخير، شكرًا! ماذا أفعل؟",
+
+  "voice.reply.talk_how_3": "رائع، الكمبيوتر هادئ",
+
+  "voice.reply.talk_thanks_1": "على الرحب والسعة",
+
+  "voice.reply.talk_thanks_2": "سعيد بالمساعدة",
+
+  "voice.reply.talk_thanks_3": "في أي وقت",
+
+  "voice.reply.talk_who_1": "أنا Decka، صوت لوحة مكتبك",
+
+  "voice.reply.talk_who_2": "Decka: أفتح البرامج وأتحكم في الصوت والنوافذ وأجيب عن الأسئلة",
   "voice.reply.mic_on": "تم تشغيل الميكروفون",
   "voice.reply.help": "يمكنك فتح البرامج وتغيير الصوت وضبط المؤقتات وطرح الأسئلة. القائمة الكاملة على الشاشة",
   "voice.reply.no_seek": "لا يستطيع هذا المشغل تقديم المقطع",

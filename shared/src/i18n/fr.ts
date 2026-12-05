@@ -1613,6 +1613,72 @@ export const fr: Dictionary = {
   "voice.did.window": "fenêtre",
   "voice.did.mic": "micro",
   "voice.reply.mic_off": "Micro coupé",
+
+  "voice.confirm.shutdown": "Éteindre l’ordinateur ?",
+
+  "voice.confirm.restart": "Redémarrer l’ordinateur ?",
+
+  "voice.confirm.shutdown_in": "Éteindre l’ordinateur dans {minutes} min ?",
+
+  "voice.confirm.empty_bin": "Vider la corbeille ?",
+
+  "voice.did.keys": "appuyer sur des touches",
+
+  "voice.did.browser": "navigateur",
+
+  "voice.did.brightness": "luminosité",
+
+  "voice.did.record": "enregistrement de l’écran",
+
+  "voice.did.open_system": "ouvrir les paramètres Windows",
+
+  "voice.did.timers": "minuteurs",
+
+  "voice.did.power": "alimentation de l’ordinateur",
+
+  "voice.reply.open_browser": "Ouvrez d’abord un navigateur",
+
+  "voice.reply.no_brightness": "Cet écran ne permet pas de régler la luminosité",
+
+  "voice.reply.brightness": "Luminosité {value} %",
+
+  "voice.reply.no_game_bar": "Activez la Xbox Game Bar dans les paramètres Windows pour enregistrer l’écran",
+
+  "voice.reply.record_start": "Enregistrement de l’écran",
+
+  "voice.reply.record_stop": "Enregistrement arrêté",
+
+  "voice.reply.timers_none": "Aucun minuteur en cours",
+
+  "voice.reply.timers": "Minuteurs : {count}. Le plus proche se termine dans {minutes} min",
+
+  "voice.reply.timer_cancelled": "Minuteur annulé",
+
+  "voice.reply.shutdown_in": "L’ordinateur s’éteindra dans {minutes} min",
+
+  "voice.reply.shutdown_cancelled": "Arrêt annulé",
+
+  "voice.reply.talk_hello_1": "Salut ! Que dois-je faire ?",
+
+  "voice.reply.talk_hello_2": "Bonjour ! Je vous écoute",
+
+  "voice.reply.talk_hello_3": "Coucou !",
+
+  "voice.reply.talk_how_1": "Tout va bien, prêt à travailler",
+
+  "voice.reply.talk_how_2": "Bien, merci ! Que dois-je faire ?",
+
+  "voice.reply.talk_how_3": "Super, le PC est calme",
+
+  "voice.reply.talk_thanks_1": "De rien",
+
+  "voice.reply.talk_thanks_2": "Ravi d’aider",
+
+  "voice.reply.talk_thanks_3": "Quand vous voulez",
+
+  "voice.reply.talk_who_1": "Je suis Decka, la voix de votre panneau de bureau",
+
+  "voice.reply.talk_who_2": "Decka : j’ouvre des programmes, je gère le son et les fenêtres et je réponds aux questions",
   "voice.reply.mic_on": "Micro activé",
   "voice.reply.help": "Vous pouvez ouvrir des programmes, régler le son, lancer des minuteurs et poser des questions. La liste complète est à l'écran",
   "voice.reply.no_seek": "Ce lecteur ne permet pas d'avancer dans le morceau",

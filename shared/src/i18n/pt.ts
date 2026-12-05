@@ -1613,6 +1613,72 @@ export const pt: Dictionary = {
   "voice.did.window": "janela",
   "voice.did.mic": "microfone",
   "voice.reply.mic_off": "Microfone desligado",
+
+  "voice.confirm.shutdown": "Desligar o computador?",
+
+  "voice.confirm.restart": "Reiniciar o computador?",
+
+  "voice.confirm.shutdown_in": "Desligar o computador em {minutes} min?",
+
+  "voice.confirm.empty_bin": "Esvaziar a lixeira?",
+
+  "voice.did.keys": "pressionar teclas",
+
+  "voice.did.browser": "navegador",
+
+  "voice.did.brightness": "brilho",
+
+  "voice.did.record": "gravação de tela",
+
+  "voice.did.open_system": "abrir as configurações do Windows",
+
+  "voice.did.timers": "timers",
+
+  "voice.did.power": "energia do computador",
+
+  "voice.reply.open_browser": "Abra um navegador primeiro",
+
+  "voice.reply.no_brightness": "Esta tela não permite ajustar o brilho",
+
+  "voice.reply.brightness": "Brilho {value}%",
+
+  "voice.reply.no_game_bar": "Ative a Xbox Game Bar nas configurações do Windows para gravar a tela",
+
+  "voice.reply.record_start": "Gravando a tela",
+
+  "voice.reply.record_stop": "Gravação parada",
+
+  "voice.reply.timers_none": "Nenhum timer ativo",
+
+  "voice.reply.timers": "Timers: {count}. O mais próximo termina em {minutes} min",
+
+  "voice.reply.timer_cancelled": "Timer cancelado",
+
+  "voice.reply.shutdown_in": "O computador vai desligar em {minutes} min",
+
+  "voice.reply.shutdown_cancelled": "Desligamento cancelado",
+
+  "voice.reply.talk_hello_1": "Oi! O que eu faço?",
+
+  "voice.reply.talk_hello_2": "Olá! Estou ouvindo",
+
+  "voice.reply.talk_hello_3": "Oi, oi!",
+
+  "voice.reply.talk_how_1": "Tudo bem, pronto para trabalhar",
+
+  "voice.reply.talk_how_2": "Bem, obrigado! O que eu faço?",
+
+  "voice.reply.talk_how_3": "Ótimo, o PC está tranquilo",
+
+  "voice.reply.talk_thanks_1": "De nada",
+
+  "voice.reply.talk_thanks_2": "Fico feliz em ajudar",
+
+  "voice.reply.talk_thanks_3": "Quando precisar",
+
+  "voice.reply.talk_who_1": "Sou o Decka, a voz do seu painel de mesa",
+
+  "voice.reply.talk_who_2": "Decka: abro programas, controlo o som e as janelas e respondo perguntas",
   "voice.reply.mic_on": "Microfone ligado",
   "voice.reply.help": "Você pode abrir programas, mudar o som, criar temporizadores e fazer perguntas. A lista completa está na tela",
   "voice.reply.no_seek": "Este player não consegue avançar a faixa",

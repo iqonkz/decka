@@ -1613,6 +1613,72 @@ export const hi: Dictionary = {
   "voice.did.window": "विंडो",
   "voice.did.mic": "माइक्रोफ़ोन",
   "voice.reply.mic_off": "माइक्रोफ़ोन बंद",
+
+  "voice.confirm.shutdown": "कंप्यूटर बंद करें?",
+
+  "voice.confirm.restart": "कंप्यूटर रीस्टार्ट करें?",
+
+  "voice.confirm.shutdown_in": "{minutes} मिनट में कंप्यूटर बंद करें?",
+
+  "voice.confirm.empty_bin": "रीसायकल बिन खाली करें?",
+
+  "voice.did.keys": "कुंजियाँ दबाना",
+
+  "voice.did.browser": "ब्राउज़र",
+
+  "voice.did.brightness": "चमक",
+
+  "voice.did.record": "स्क्रीन रिकॉर्डिंग",
+
+  "voice.did.open_system": "Windows सेटिंग्स खोलना",
+
+  "voice.did.timers": "टाइमर",
+
+  "voice.did.power": "कंप्यूटर की पावर",
+
+  "voice.reply.open_browser": "पहले ब्राउज़र खोलें",
+
+  "voice.reply.no_brightness": "यह स्क्रीन Windows से चमक बदलने की सुविधा नहीं देती",
+
+  "voice.reply.brightness": "चमक {value}%",
+
+  "voice.reply.no_game_bar": "स्क्रीन रिकॉर्ड करने के लिए Windows सेटिंग्स में Xbox Game Bar चालू करें",
+
+  "voice.reply.record_start": "स्क्रीन रिकॉर्ड हो रही है",
+
+  "voice.reply.record_stop": "रिकॉर्डिंग रुकी",
+
+  "voice.reply.timers_none": "कोई टाइमर नहीं चल रहा",
+
+  "voice.reply.timers": "टाइमर: {count}. सबसे नज़दीकी {minutes} मिनट में खत्म होगा",
+
+  "voice.reply.timer_cancelled": "टाइमर रद्द किया",
+
+  "voice.reply.shutdown_in": "कंप्यूटर {minutes} मिनट में बंद होगा",
+
+  "voice.reply.shutdown_cancelled": "शटडाउन रद्द किया",
+
+  "voice.reply.talk_hello_1": "नमस्ते! क्या करूँ?",
+
+  "voice.reply.talk_hello_2": "नमस्ते! सुन रहा हूँ",
+
+  "voice.reply.talk_hello_3": "हाय!",
+
+  "voice.reply.talk_how_1": "सब ठीक है, काम के लिए तैयार",
+
+  "voice.reply.talk_how_2": "ठीक हूँ, धन्यवाद! क्या करूँ?",
+
+  "voice.reply.talk_how_3": "बढ़िया, पीसी शांत है",
+
+  "voice.reply.talk_thanks_1": "आपका स्वागत है",
+
+  "voice.reply.talk_thanks_2": "मदद करके खुशी हुई",
+
+  "voice.reply.talk_thanks_3": "कभी भी",
+
+  "voice.reply.talk_who_1": "मैं Decka हूँ, आपके डेस्क पैनल की आवाज़",
+
+  "voice.reply.talk_who_2": "Decka: मैं प्रोग्राम खोलता हूँ, आवाज़ और विंडो संभालता हूँ और सवालों के जवाब देता हूँ",
   "voice.reply.mic_on": "माइक्रोफ़ोन चालू",
   "voice.reply.help": "आप प्रोग्राम खोल सकते हैं, आवाज़ बदल सकते हैं, टाइमर लगा सकते हैं और सवाल पूछ सकते हैं। पूरी सूची स्क्रीन पर है",
   "voice.reply.no_seek": "यह प्लेयर ट्रैक आगे-पीछे नहीं कर सकता",
