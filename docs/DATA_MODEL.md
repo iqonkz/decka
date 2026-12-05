@@ -888,6 +888,29 @@ export interface CatalogSet {
 
 Позже, отдельными этапами: `write` (черновик от ИИ в поле), заметки и списки, экранная помощь (UI Automation и `Windows.Media.Ocr`), поиск файлов (Windows Search), календарь (ICS), цепочки команд и сохранение как ярлык.
 
+### 12.5a Команды без ИИ, расширение (M50, 0.79.0)
+Цель — частые команды ПК работают быстрым путём на всех 11 языках, в том числе в режиме «Только команды» (§12.2). Идеи списка — из обзора чужой программы (NOTICE.md); фразы и код пишем сами. Все аргументы — значения из перечня; что нажать или открыть, решает таблица на ПК. Если операция уже есть в существующем инструменте (`ui_act`, `window`, `screenshot`, `system`, `media`), её добавляют туда, новый инструмент не заводят.
+
+| Инструмент | `op` / `target` (перечень) | Исполнение на ПК |
+|---|---|---|
+| `edit_keys` | `copy`, `paste`, `cut`, `select_all`, `undo`, `redo`, `save`, `save_as`, `find`, `print`, `new`, `enter`, `escape`, `delete_word`, `switch_input_lang` | Фиксированные сочетания (`Ctrl+C` … `Ctrl+Backspace`, `Win+Space`) в окно в фокусе |
+| `browser` | `new_tab`, `close_tab`, `reopen_tab`, `next_tab`, `prev_tab`, `refresh`, `back`, `forward`, `new_window`, `private_window`, `history`, `downloads`, `bookmark`, `address_bar`, `zoom_in`, `zoom_out`, `zoom_reset` | Фиксированные сочетания; только если в фокусе браузер из списка exe (Chrome, Edge, Firefox, Opera, Brave, Яндекс), иначе ответ `Open a browser first` / `Сначала откройте браузер` |
+| `ui_act` (дополнить) | `right_click`, `double_click`, `page_up`, `page_down`, `scroll_top`, `scroll_bottom` | Как существующие `click` и `scroll_*` |
+| `window` (дополнить) | `switch` (`Alt+Tab`), `show_desktop` (`Win+D`), `restore` | — |
+| `media` (дополнить) | `stop` | — |
+| `brightness` | `up`, `down`, `set` + `value` 0..100 | WMI `WmiMonitorBrightnessMethods` (ноутбук). Нет поддержки → `This screen doesn't support brightness control` / `Этот экран не меняет яркость из Windows` |
+| `screen_record` | `start`, `stop` | Игровая панель Windows `Win+Alt+R`; нет панели → ответ-подсказка |
+| `system` ⚠ (дополнить) | `shutdown`, `restart`, `shutdown_in` + `minutes` 1..240, `cancel_shutdown`, `empty_recycle_bin` | Всегда подтверждение «Да/Нет» (§12.4 п. 5); `cancel_shutdown` — без подтверждения |
+| `open_system` | см. ниже | Только по таблице ПК: `target` → URI `ms-settings:` или известная папка (`SHGetKnownFolderPath`) или системная программа по полному пути из `System32` |
+| `timer` (дополнить) | `list`, `cancel` | Ответ — список таймеров / «Таймер отменён» |
+| `smalltalk` | `hello`, `how_are_you`, `thanks`, `who_are_you`, `what_can_you_do` | Готовые ответы из словаря, 2–3 варианта по очереди; `what_can_you_do` = `help`. Ничего не выполняет |
+
+**`open_system`, перечень `target`:** настройки — `settings`, `sound`, `display`, `night_light`, `focus`, `bluetooth`, `wifi`, `apps`, `startup_apps`, `storage`, `windows_update`, `about`; программы — `explorer`, `calculator`, `task_manager`, `notepad`, `paint`, `terminal`, `snipping`, `magnifier`, `clock`, `calendar`, `photos`, `camera`, `run_dialog`, `emoji_panel` (`Win+.`), `clipboard_history` (`Win+V`); папки — `downloads`, `documents`, `desktop`, `pictures`, `screenshots`, `recycle_bin`.
+
+**Сайты по имени.** В `shared/voice/sites.json` (общий для всех языков) — таблица «имя → домен», не меньше 40 популярных: YouTube, Gmail, Google Maps, Google Drive, Telegram Web, WhatsApp Web, Discord, ChatGPT, Claude, Gemini, GitHub, Twitch, TikTok, Instagram, Netflix, Spotify, Pinterest, Википедия, Яндекс, Кинопоиск, Wildberries, Ozon, Avito и др. Имена — на всех языках, где у сайта есть местное название. Фраза «открой {name}»: сначала установленная программа (`open_app`), иначе сайт из таблицы (`open_site`).
+
+**Фразы.** Для каждого intent в каждом из 11 языков — не меньше 6 шаблонов: прямая форма, вежливая, разговорная, короткая («копируй», «назад»). Тесты `shared/voice/tests/<lang>.json` — не меньше 3 фраз на каждый новый intent, не совпадающих дословно. Короткие однословные шаблоны («назад», «вперёд», «стоп») срабатывают только как целая фраза, не как часть длинной.
+
 ### 12.6 Точки входа
 - **ПК, горячая клавиша:** по умолчанию `Ctrl+Alt+Space`, меняется в окне через `ChordField` (§10.3). Регистрация — `RegisterHotKey`. Первое нажатие — слушать, второе — закончить, `Esc` — отмена.
 - **ПК, плашка (как «пилюля» Nixi):**
