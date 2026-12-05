@@ -1613,6 +1613,72 @@ export const zh: Dictionary = {
   "voice.did.window": "窗口",
   "voice.did.mic": "麦克风",
   "voice.reply.mic_off": "麦克风已关闭",
+
+  "voice.confirm.shutdown": "关闭计算机？",
+
+  "voice.confirm.restart": "重启计算机？",
+
+  "voice.confirm.shutdown_in": "{minutes} 分钟后关闭计算机？",
+
+  "voice.confirm.empty_bin": "清空回收站？",
+
+  "voice.did.keys": "按键",
+
+  "voice.did.browser": "浏览器",
+
+  "voice.did.brightness": "亮度",
+
+  "voice.did.record": "屏幕录制",
+
+  "voice.did.open_system": "打开 Windows 设置",
+
+  "voice.did.timers": "计时器",
+
+  "voice.did.power": "计算机电源",
+
+  "voice.reply.open_browser": "请先打开浏览器",
+
+  "voice.reply.no_brightness": "此屏幕不支持调节亮度",
+
+  "voice.reply.brightness": "亮度 {value}%",
+
+  "voice.reply.no_game_bar": "要录制屏幕，请在 Windows 设置中打开 Xbox Game Bar",
+
+  "voice.reply.record_start": "正在录制屏幕",
+
+  "voice.reply.record_stop": "录制已停止",
+
+  "voice.reply.timers_none": "没有正在运行的计时器",
+
+  "voice.reply.timers": "计时器：{count} 个。最近的一个在 {minutes} 分钟后结束",
+
+  "voice.reply.timer_cancelled": "计时器已取消",
+
+  "voice.reply.shutdown_in": "计算机将在 {minutes} 分钟后关闭",
+
+  "voice.reply.shutdown_cancelled": "已取消关机",
+
+  "voice.reply.talk_hello_1": "你好！要我做什么？",
+
+  "voice.reply.talk_hello_2": "你好！我在听",
+
+  "voice.reply.talk_hello_3": "嗨！",
+
+  "voice.reply.talk_how_1": "一切都好，随时可以工作",
+
+  "voice.reply.talk_how_2": "很好，谢谢！要我做什么？",
+
+  "voice.reply.talk_how_3": "很棒，电脑很平静",
+
+  "voice.reply.talk_thanks_1": "不客气",
+
+  "voice.reply.talk_thanks_2": "很高兴能帮忙",
+
+  "voice.reply.talk_thanks_3": "随时为你效劳",
+
+  "voice.reply.talk_who_1": "我是 Decka，你的桌面面板的声音",
+
+  "voice.reply.talk_who_2": "Decka：我能打开程序、控制声音和窗口，还能回答问题",
   "voice.reply.mic_on": "麦克风已打开",
   "voice.reply.help": "你可以打开程序、调节声音、设置计时器和提问。完整列表在屏幕上",
   "voice.reply.no_seek": "此播放器无法快进",

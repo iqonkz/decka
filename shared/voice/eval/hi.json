@@ -1204,17 +1204,17 @@
   },
   {
     "say": "कैलकुलेटर खोलो",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
   {
     "say": "decka कैलकुलेटर चालू करो",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1260,9 +1260,9 @@
   },
   {
     "say": "फ़ाइल एक्सप्लोरर खोलो",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
     "kind": "positive"
   },
@@ -1284,9 +1284,9 @@
   },
   {
     "say": "नोटपैड खोलो",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -1300,9 +1300,9 @@
   },
   {
     "say": "नोटपैड चलाओ",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -1324,17 +1324,17 @@
   },
   {
     "say": "सेटिंग्स खोलो",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },
   {
     "say": "टास्क मैनेजर खोलो",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },
@@ -1348,9 +1348,9 @@
   },
   {
     "say": "टास्क मैनेजर चलाओ",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },

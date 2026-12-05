@@ -70,17 +70,27 @@ fn args_schema(tool: &str, ctx: &Context) -> Value {
         "open_app" | "switch_app" | "close_app" | "go_page" => obj(json!({ "name": s }), &["name"]),
         "volume" => obj(json!({ "op": { "enum": ["up", "down", "mute", "set"] }, "value": { "type": "integer", "minimum": 0, "maximum": 100 } }), &["op"]),
         "media" => obj(
-            json!({ "op": { "enum": ["play", "play_pause", "next", "prev", "shuffle", "repeat", "seek"] }, "seconds": { "type": "integer", "minimum": -super::tools::MAX_SEEK_SEC, "maximum": super::tools::MAX_SEEK_SEC } }),
+            json!({ "op": { "enum": ["play", "play_pause", "next", "prev", "shuffle", "repeat", "seek", "stop"] }, "seconds": { "type": "integer", "minimum": -super::tools::MAX_SEEK_SEC, "maximum": super::tools::MAX_SEEK_SEC } }),
             &["op"],
         ),
-        "window" => obj(json!({ "op": { "enum": ["maximize", "minimize", "close"] } }), &["op"]),
+        "window" => obj(json!({ "op": { "enum": ["maximize", "minimize", "close", "restore", "switch", "show_desktop"] } }), &["op"]),
+        // M50 (12.5a): values of fixed lists only; the keys and the places are in `quick.rs`.
+        "edit_keys" => obj(json!({ "op": { "enum": super::quick::EditKey::NAMES } }), &["op"]),
+        "browser" => obj(json!({ "op": { "enum": super::quick::BrowserOp::NAMES } }), &["op"]),
+        "brightness" => obj(json!({ "op": { "enum": ["up", "down", "set"] }, "value": { "type": "integer", "minimum": 0, "maximum": 100 } }), &["op"]),
+        "screen_record" => obj(json!({ "op": { "enum": ["start", "stop"] } }), &["op"]),
+        "open_system" => obj(json!({ "target": { "enum": super::quick::SysTarget::NAMES } }), &["target"]),
+        "smalltalk" => obj(json!({ "op": { "enum": ["hello", "how_are_you", "thanks", "who_are_you", "what_can_you_do"] } }), &["op"]),
         "mic" => obj(json!({ "op": { "enum": ["mute", "unmute", "toggle"] } }), &["op"]),
         "read_aloud" => obj(json!({ "op": { "enum": ["faster", "slower", "change_voice", "stop"] } }), &[]),
         "web_search" => obj(json!({ "query": { "type": "string", "minLength": 1, "maxLength": MAX_QUERY }, "site": { "enum": ["web", "youtube", "maps"] } }), &["query", "site"]),
         "open_site" => obj(json!({ "domain": { "type": "string", "minLength": 3, "maxLength": 253 } }), &["domain"]),
         "type_text" => obj(json!({ "text": { "type": "string", "minLength": 1, "maxLength": MAX_TEXT } }), &["text"]),
-        "timer" => obj(json!({ "minutes": { "type": "integer", "minimum": 1, "maximum": 180 }, "label": { "type": "string", "maxLength": 40 } }), &["minutes"]),
-        "system" => obj(json!({ "op": { "enum": ["lock", "sleep"] } }), &["op"]),
+        "timer" => obj(json!({ "minutes": { "type": "integer", "minimum": 1, "maximum": 180 }, "label": { "type": "string", "maxLength": 40 }, "op": { "enum": ["list", "cancel"] } }), &[]),
+        "system" => obj(
+            json!({ "op": { "enum": ["lock", "sleep", "shutdown", "restart", "shutdown_in", "cancel_shutdown", "empty_recycle_bin"] }, "minutes": { "type": "integer", "minimum": 1, "maximum": super::quick::MAX_SHUTDOWN_MINUTES } }),
+            &["op"],
+        ),
         "remind" => obj(
             json!({
                 "text": { "type": "string", "minLength": 1, "maxLength": 200 },
@@ -111,7 +121,7 @@ fn args_schema(tool: &str, ctx: &Context) -> Value {
             &["op"],
         ),
         "find_on_screen" => obj(json!({ "query": { "type": "string", "minLength": 1, "maxLength": 100 }, "next": { "type": "boolean" } }), &[]),
-        "ui_act" => obj(json!({ "target": { "type": "string", "minLength": 1, "maxLength": 100 }, "action": { "enum": ["click", "scroll_down", "scroll_up", "close_tab"] } }), &["action"]),
+        "ui_act" => obj(json!({ "target": { "type": "string", "minLength": 1, "maxLength": 100 }, "action": { "enum": ["click", "scroll_down", "scroll_up", "close_tab", "right_click", "double_click", "page_up", "page_down", "scroll_top", "scroll_bottom"] } }), &["action"]),
         "guide" | "guide_record" => obj(json!({ "goal": { "type": "string", "minLength": 1, "maxLength": 200 } }), &["goal"]),
         "guide_control" => obj(json!({ "kind": { "enum": ["next", "back", "stop", "done"] } }), &["kind"]),
         "system_theme" => obj(json!({ "mode": { "enum": ["light", "dark", "toggle"] }, "target": { "enum": ["windows", "decka"] } }), &["mode"]),
@@ -307,18 +317,18 @@ const INSTRUCTIONS: &str = "You control a Windows PC by voice. The user's phrase
 Choose exactly one tool that does what the user wants done and fill in its arguments. Decide by the whole meaning, not by one word.\n\
 A question (what, why, how, что такое, как) never runs a command, even if it names one: it is ask, unless a line below fits it exactly.\n\
 Dangerous tools - system, notes_record, mode_run, ui_act, close_app, window close, list_remove, memory_remove - ONLY when the phrase orders exactly that.\n\
-No tool for it (brightness, Wi-Fi, Bluetooth, shutting down or restarting the PC, blocking notifications or calls, closing a menu or a hint) -> ask(question) with the phrase; never a tool that only sounds alike.\n\
+No tool for it (switching Wi-Fi or Bluetooth on or off, blocking notifications or calls, closing a menu or a hint) -> ask(question) with the phrase; never a tool that only sounds alike.\n\
 Tools:\n\
 - window_other_monitor(): the phrase moves a window to another monitor or screen (перекинь, перенеси, перемести окно на монитор / экран); it presses nothing.\n\
 - ha(entity, service turn_on|turn_off|toggle|scene): every light or lamp (свет, лампа, люстра) and other device under Home devices: turn_on включи / зажги, turn_off выключи / погаси / потуши.\n\
 - read_aloud(op): without op reads the selected text aloud (\"прочти это вслух\", \"озвучь на колонках\"); stop = stop reading (\"хватит читать\"); faster, slower, change_voice = the reading voice; it is not media.\n\
-- window(op maximize|minimize|close): ONE window in front (\"разверни окно\", \"сверни это окно\", \"закрой окно\"); all windows = show_desktop; a program called by its name = close_app.\n\
+- window(op maximize|minimize|close|restore|switch|show_desktop): ONE window in front; switch = Alt+Tab (\"разверни окно\", \"сверни это окно\", \"закрой окно\"); all windows = show_desktop; a program called by its name = close_app.\n\
 - mic(op mute|unmute|toggle): the microphone of the PC (\"выключи микрофон\").\n\
 - help(): what the user can say, what you can do (\"что ты умеешь\").\n\
 - show_desktop(): minimizes all windows (\"сверни всё\", \"убери окна с экрана\").\n\
 - which_monitor(): which monitor is this.\n\
 - volume(op up|down|mute|set, value 0-100 only for set): loudness of the PC; mute = sound off.\n\
-- media(op): play = resume paused music (\"верни музыку\"; not when a song must start over); play_pause = pause or stop it (\"хватит музыки\", \"выруби музыку\"); next = next track; prev = previous track, also this song again from its beginning (\"сначала\", \"с самого начала\" = prev, never next); shuffle; repeat = switch repeat mode on, play the track or the list over and over (loop); seek with seconds = wind the track inside it (+ forward, - back; \"на минуту вперёд\" = 60, no number = 10).\n\
+- media(op): play = resume paused music (\"верни музыку\"; not when a song must start over); play_pause = pause or stop it (\"хватит музыки\", \"выруби музыку\"); next = next track; prev = previous track, also this song again from its beginning (\"сначала\", \"с самого начала\" = prev, never next); shuffle; repeat = switch repeat mode on, play the track or the list over and over (loop); seek with seconds = wind the track inside it (+ forward, - back; \"на минуту вперёд\" = 60, no number = 10); stop = the media key stop.\n\
 - lyrics_window(show true|false): ONLY for the words of a song (\"текст песни\", \"слова песни\").\n\
 - open_app(name), switch_app(name), close_app(name): programs.\n\
 - press_button(label): a button named in Buttons; run_action(id): an action named in Actions; go_page(name): a page of the deck.\n\
@@ -326,7 +336,7 @@ Tools:\n\
 - memory_top(): only \"which programs use the most RAM\" (\"что жрёт оперативку\").\n\
 - day_brief(): tells the summary of the day (\"расскажи сводку\", \"дела на сегодня\", \"расписание\") - it records nothing; calendar(when today|tomorrow|next): meetings of the calendar, next = when the next one is.\n\
 - remind(text, inMinutes | day today|tomorrow|mon..sun with time HH:MM; repeat daily|weekdays|weekly with time, weekly also day): a reminder, whatever its text says; reminders_show(): lists reminders.\n\
-- timer(minutes 1-180, label): a countdown (\"засеки\").\n\
+- timer(minutes 1-180, label): a countdown (\"засеки\"); timer(op list|cancel): which timers run, cancel the last one.\n\
 - list_add(list, item), list_show(list), list_remove(list, item; without item deletes the list): lists; \"запиши X в список\" is list_add.\n\
 - memory_add(text) remembers a fact - ONLY when the user says remember / запомни / есіңде сақта or the like, never by yourself; memory_remove(text) forgets one.\n\
 - web_search(query, site web|youtube|maps): ONLY when told to find, search, google (\"найди\", \"поищи\"), or for weather of another city. open_site(domain like example.com).\n\
@@ -335,8 +345,13 @@ Tools:\n\
 - text_transform(op polite|shorter|fix|translate|formal|casual|summarize|explain|reply, lang only for translate, text only when said in the phrase): works on the selected text; reply drafts an answer to it.\n\
 - reply_action(kind copy|insert|speak|again): the answer the assistant has just shown.\n\
 - screen_ask(question): only about what is on the screen (\"что за ошибка на экране\"); screenshot(area screen|window|region): a picture of the screen.\n\
-- find_on_screen(query): shows where an element is (\"где тут сохранить\"); ui_act(action click|scroll_down|scroll_up|close_tab, target): ONLY when the phrase says нажми / кликни, прокрути or закрой вкладку (\"нажми далее\" = click далее; перекинь, перенеси and переключи are never a click); guide(goal): step by step how to do it in the program.\n\
-- system(op lock|sleep): ONLY an order to lock or put the computer to sleep now.\n\
+- find_on_screen(query): shows where an element is (\"где тут сохранить\"); ui_act(action click|right_click|double_click|scroll_down|scroll_up|page_up|page_down|scroll_top|scroll_bottom|close_tab, target): ONLY when the phrase says нажми / кликни, прокрути or закрой вкладку (\"нажми далее\" = click далее; перекинь, перенеси and переключи are never a click); guide(goal): step by step how to do it in the program.\n\
+- system(op lock|sleep|shutdown|restart|shutdown_in with minutes|cancel_shutdown|empty_recycle_bin): ONLY an order to do exactly that.\n\
+- edit_keys(op copy|paste|cut|select_all|undo|redo|save|save_as|find|print|new|enter|escape|delete_word|switch_input_lang): a shortcut in the window in front.\n\
+- browser(op new_tab|close_tab|reopen_tab|next_tab|prev_tab|refresh|back|forward|new_window|private_window|history|downloads|bookmark|address_bar|zoom_in|zoom_out|zoom_reset): the browser in front.\n\
+- brightness(op up|down|set, value 0-100 only for set): the brightness of the screen; screen_record(op start|stop): a video of the screen.\n\
+- open_system(target): a page of the Windows settings (sound, display, wifi, bluetooth ...), a program of Windows (calculator, task_manager, notepad ...) or a folder (downloads, documents, recycle_bin ...).\n\
+- smalltalk(op hello|how_are_you|thanks|who_are_you|what_can_you_do): a greeting or thanks, not a question to answer.\n\
 - notes_record(op start|stop): starts or stops the SOUND RECORDING of a meeting, only when the phrase says to record (запиши встречу, заметка); never for lights, music, summaries or dictation.\n\
 - mode_run(name): ONLY \"режим ...\", a saved work mode; mode_save(name): save the windows as they are now under a name, only when told to save them; add_button(catalogId, page): only to add a button to the deck.\n\
 - system_theme(mode light|dark|toggle): theme of Windows (target decka only when Decka is named); dark or light as said.\n\

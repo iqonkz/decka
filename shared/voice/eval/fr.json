@@ -58,9 +58,9 @@
   },
   {
     "say": "ouvre la calculatrice",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1204,9 +1204,9 @@
   },
   {
     "say": "calculatrice s'il te plaît",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1244,9 +1244,9 @@
   },
   {
     "say": "ouvre l'explorateur",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
     "kind": "positive"
   },
@@ -1268,9 +1268,9 @@
   },
   {
     "say": "ouvre le bloc notes",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -1292,17 +1292,17 @@
   },
   {
     "say": "ouvre les paramètres",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },
   {
     "say": "decka réglages windows",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },
@@ -1316,9 +1316,9 @@
   },
   {
     "say": "ouvre le gestionnaire des tâches",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },
@@ -1594,14 +1594,18 @@
   },
   {
     "say": "augmente la luminosité",
-    "tool": "none",
-    "args": {},
+    "tool": "brightness",
+    "args": {
+      "op": "up"
+    },
     "kind": "positive"
   },
   {
     "say": "decka baisse la luminosité",
-    "tool": "none",
-    "args": {},
+    "tool": "brightness",
+    "args": {
+      "op": "down"
+    },
     "kind": "positive"
   },
   {

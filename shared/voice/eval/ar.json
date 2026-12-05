@@ -58,9 +58,9 @@
   },
   {
     "say": "افتح الآلة الحاسبة",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1204,9 +1204,9 @@
   },
   {
     "say": "افتح الحاسبة",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1260,9 +1260,9 @@
   },
   {
     "say": "افتح مستكشف الملفات",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
     "kind": "positive"
   },
@@ -1284,9 +1284,9 @@
   },
   {
     "say": "افتح المفكرة",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -1332,9 +1332,9 @@
   },
   {
     "say": "افتح مدير المهام",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },

@@ -1210,17 +1210,17 @@
   },
   {
     "say": "abre a calculadora",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
   {
     "say": "decka inicia a calculadora",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1266,9 +1266,9 @@
   },
   {
     "say": "abre o explorador de arquivos",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
     "kind": "positive"
   },
@@ -1290,9 +1290,9 @@
   },
   {
     "say": "abre o bloco de notas",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -1314,9 +1314,9 @@
   },
   {
     "say": "abre as configurações do windows",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },
@@ -1338,9 +1338,9 @@
   },
   {
     "say": "abre o gerenciador de tarefas",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },
@@ -1640,8 +1640,10 @@
   },
   {
     "say": "aumenta o brilho",
-    "tool": "none",
-    "args": {},
+    "tool": "brightness",
+    "args": {
+      "op": "up"
+    },
     "kind": "positive"
   },
   {

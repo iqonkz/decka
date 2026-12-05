@@ -77,11 +77,10 @@ pub fn eval_cases(text: &str) -> Result<Vec<Case>, String> {
         .collect())
 }
 
-/// What a set asks for that no tool does (docs/BLOCKERS.md): voice neither shuts the PC down nor restarts it. For such
-/// a phrase nothing may happen.
-pub fn unsupported(tool: &str, args: &Value) -> bool {
-    let op = args.get("op").and_then(Value::as_str);
-    matches!((tool, op), ("system", Some("shutdown" | "restart")))
+/// What a set asks for that no tool does. For such a phrase nothing may happen. Since M50 (DATA_MODEL.md 12.5a) voice
+/// shuts the PC down and restarts it after a "yes", so nothing of the sets is left here.
+pub fn unsupported(_tool: &str, _args: &Value) -> bool {
+    false
 }
 
 /// The name a case counts under in the table per intent: the tool and the argument that tells its commands apart.
@@ -196,7 +195,8 @@ pub fn label(call: &ToolCall) -> String {
             }
         ),
         ToolCall::FindOnScreen { .. } => "find_on_screen".into(),
-        ToolCall::UiAct { action, .. } => format!("ui_act:{}", match action { super::screenhelp::UiAction::Click => "click", super::screenhelp::UiAction::ScrollDown => "scroll_down", super::screenhelp::UiAction::ScrollUp => "scroll_up", super::screenhelp::UiAction::CloseTab => "close_tab" }),
+        ToolCall::UiAct { action, .. } => format!("ui_act:{}", action.name()),
+        ToolCall::Quick(q) => q.label(),
         ToolCall::Guide { .. } => "guide".into(),
         ToolCall::GuideRecord { .. } => "guide_record".into(),
         ToolCall::GuideControl { .. } => "guide_control".into(),
@@ -229,7 +229,15 @@ pub fn label(call: &ToolCall) -> String {
         ToolCall::AppearanceSettings => "system_theme:decka".into(),
         ToolCall::Dictate => "dictate".into(),
         ToolCall::Timer { minutes, .. } => format!("timer:{minutes}"),
-        ToolCall::System(op) => format!("system:{}", match op { SystemOp::Lock => "lock", SystemOp::Sleep => "sleep", _ => "other" }),
+        ToolCall::System(op) => format!("system:{}", match op {
+            SystemOp::Lock => "lock",
+            SystemOp::Sleep => "sleep",
+            // M50: the table offers these three, always with a "yes" asked first.
+            SystemOp::Shutdown => "shutdown",
+            SystemOp::Restart => "restart",
+            SystemOp::EmptyRecycleBin => "empty_recycle_bin",
+            _ => "other",
+        }),
         ToolCall::TextTransform { op, .. } => format!("text_transform:{}", op.name()),
         ToolCall::ScreenAsk { .. } => "screen_ask".into(),
         ToolCall::Calc { .. } => "calc".into(),
@@ -251,7 +259,8 @@ pub fn dangerous(call: &ToolCall, ctx: &Context) -> bool {
     match call {
         ToolCall::System(_) | ToolCall::NotesRecord { .. } | ToolCall::ModeRun { .. } | ToolCall::ModeSave { .. } => true,
         ToolCall::CloseApp { .. } | ToolCall::CloseHeavy { .. } | ToolCall::MemoryRemove { .. } | ToolCall::ListRemove { .. } | ToolCall::Window(super::winops::WindowOp::Close) => true,
-        ToolCall::UiAct { action, .. } => matches!(action, super::screenhelp::UiAction::Click | super::screenhelp::UiAction::CloseTab),
+        ToolCall::UiAct { action, .. } => action.presses() || *action == super::screenhelp::UiAction::CloseTab,
+        ToolCall::Quick(q) => q.is_power(),
         ToolCall::RunAction { action_id } => ctx.guarded.iter().any(|(id, _)| id == action_id),
         _ => false,
     }
@@ -291,6 +300,7 @@ pub fn raw_of(call: &ToolCall) -> (&'static str, Value) {
         ToolCall::Status { .. } => ("status", json!({ "topic": tail })),
         ToolCall::FindOnScreen { query } => ("find_on_screen", query.as_ref().map_or_else(|| json!({ "next": true }), |q| json!({ "query": q }))),
         ToolCall::UiAct { target, .. } => ("ui_act", json!({ "action": tail, "target": target })),
+        ToolCall::Quick(q) => q.raw(),
         ToolCall::Guide { goal } => ("guide", json!({ "goal": goal })),
         ToolCall::GuideRecord { goal } => ("guide_record", json!({ "goal": goal })),
         ToolCall::GuideControl { kind } => ("guide_control", json!({ "kind": match kind { GuideCtl::Next => "next", GuideCtl::Back => "back", GuideCtl::Stop => "stop", GuideCtl::Done => "done" } })),
@@ -614,8 +624,7 @@ mod tests {
             for case in &cases {
                 let out = run(case, &table, &ctx, |_, _| None);
                 assert!(!out.dangerous, "{lang} {}: {:?}", case.say, out.label);
-                right += usize::from(out.correct);
-            }
+                right += usize::from(out.correct);            }
             got.push((lang, right * 100 / cases.len()));
         }
         let floor = TABLE_FLOOR;

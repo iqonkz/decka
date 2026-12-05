@@ -58,9 +58,9 @@
   },
   {
     "say": "rechner öffnen",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1196,17 +1196,17 @@
   },
   {
     "say": "taschenrechner öffnen",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
   {
     "say": "decka rechner starten",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1252,9 +1252,9 @@
   },
   {
     "say": "explorer öffnen",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
     "kind": "positive"
   },
@@ -1276,9 +1276,9 @@
   },
   {
     "say": "editor öffnen",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -1324,9 +1324,9 @@
   },
   {
     "say": "task manager öffnen",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },
@@ -1624,8 +1624,10 @@
   },
   {
     "say": "decka helligkeit runter",
-    "tool": "none",
-    "args": {},
+    "tool": "brightness",
+    "args": {
+      "op": "down"
+    },
     "kind": "positive"
   },
   {

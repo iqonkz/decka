@@ -150,6 +150,20 @@ pub fn understood(v: &Validated) -> ConfirmInfo {
         ToolCall::Guide { .. } | ToolCall::GuideRecord { .. } | ToolCall::GuideControl { .. } => plain("voice.did.guide"),
         ToolCall::Ask { .. } | ToolCall::Calc { .. } | ToolCall::Status { .. } | ToolCall::Calendar { .. } => plain("voice.did.question"),
         ToolCall::TextTransform { .. } | ToolCall::ReplyAction { .. } => plain("voice.did.text"),
+        ToolCall::Quick(q) => {
+            use crate::voice::quick::Quick;
+            match q {
+                Quick::Edit(_) | Quick::Page(_) | Quick::WindowSwitch => plain("voice.did.keys"),
+                Quick::Browser(_) => plain("voice.did.browser"),
+                Quick::MediaStop => plain("voice.did.media"),
+                Quick::Brightness(_) => plain("voice.did.brightness"),
+                Quick::ScreenRecord { .. } => plain("voice.did.record"),
+                Quick::OpenSystem(_) => plain("voice.did.open_system"),
+                Quick::TimerList | Quick::TimerCancel => plain("voice.did.timers"),
+                Quick::ShutdownIn(_) | Quick::CancelShutdown => plain("voice.did.power"),
+                Quick::Talk(_) => plain("voice.did.question"),
+            }
+        }
         _ => (None, BTreeMap::new()),
     };
     ConfirmInfo { text: cut(&v.summary), key, args }
@@ -2567,14 +2581,14 @@ mod tests {
         assert_eq!(run(vec![start(Source::Phone), Event::AudioEnd, Event::Transcript(Err("whisper is down".into()))]).0.phase, Phase::Failed("whisper is down".into()));
         // A known phrase for a program that is not installed: the model is asked first (the template may have swallowed a
         // phrase for another tool); with no answer the table's own refusal is what the user reads. No action either way.
-        let (s, fx) = run(vec![start(Source::Phone), Event::AudioEnd, said("open powershell")]);
+        let (s, fx) = run(vec![start(Source::Phone), Event::AudioEnd, said("open krita")]);
         assert_eq!(s.phase, Phase::Thinking);
-        assert!(fx.contains(&Effect::AskLlm("open powershell".into())) && !fx.iter().any(|e| matches!(e, Effect::Execute(_))));
-        let (s, fx) = run(vec![start(Source::Phone), Event::AudioEnd, said("open powershell"), Event::LlmAnswer(None)]);
-        assert_eq!(s.phase, Phase::Failed("Couldn't find the program powershell".into()));
+        assert!(fx.contains(&Effect::AskLlm("open krita".into())) && !fx.iter().any(|e| matches!(e, Effect::Execute(_))));
+        let (s, fx) = run(vec![start(Source::Phone), Event::AudioEnd, said("open krita"), Event::LlmAnswer(None)]);
+        assert_eq!(s.phase, Phase::Failed("Couldn't find the program krita".into()));
         assert!(!fx.iter().any(|e| matches!(e, Effect::Execute(_))));
         // The model may know better: "open main page" is a page, not a program.
-        let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("open powershell"), Event::LlmAnswer(Some((RawCall { tool: "open_app".into(), args: json!({ "name": "calculator" }) }, None)))]);
+        let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("open krita"), Event::LlmAnswer(Some((RawCall { tool: "open_app".into(), args: json!({ "name": "calculator" }) }, None)))]);
         assert_eq!(s.phase, Phase::Executing);
     }
 

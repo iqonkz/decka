@@ -294,6 +294,65 @@ pub fn run_control(runner: &dyn ActionRunner, call: &ToolCall, muted: impl FnOnc
     })
 }
 
+/// M50 (DATA_MODEL.md 12.5a): keys, the browser, settings, folders and programs of Windows, the brightness, the timers and
+/// small talk. Every key and place comes from `quick.rs`; whatever changes something goes through the runner. `front`: the
+/// file of the program in focus (asked only for a browser command).
+pub fn run_quick(runner: &dyn ActionRunner, q: super::quick::Quick, timers: &super::quick::TimerBook, front: Option<&str>) -> Result<String, String> {
+    use super::quick::{self as qk, answer, Open, Quick};
+    let hotkey = |keys: &[&str]| runner.run("voice", &Action::Hotkey { name: "voice".into(), toggle_var: None, keys: keys.iter().map(|k| k.to_string()).collect() });
+    let launch = |program: String, args: Option<Vec<String>>, hidden: bool| {
+        runner.run("voice", &Action::Launch { name: "voice".into(), toggle_var: None, program, args, cwd: None, hidden: hidden.then_some(true) })
+    };
+    let system32 = |file: &str| qk::system32(file).ok_or_else(|| "The system folder of Windows was not found".to_string());
+    if let Quick::ScreenRecord { start } = q {
+        if qk::game_bar_off() {
+            return Ok(answer("voice.reply.no_game_bar", qk::NO_GAME_BAR, &[]));
+        }
+        hotkey(&["win", "alt", "r"])?;
+        return Ok(if start { answer("voice.reply.record_start", "Recording the screen", &[]) } else { answer("voice.reply.record_stop", "Recording stopped", &[]) });
+    }
+    if let Some(keys) = q.keys() {
+        return hotkey(keys).map(|_| String::new());
+    }
+    match q {
+        Quick::Browser(op) => match front.and_then(qk::browser_of) {
+            Some(b) => hotkey(qk::browser_keys(op, b)).map(|_| String::new()),
+            None => Ok(answer("voice.reply.open_browser", qk::OPEN_BROWSER, &[])),
+        },
+        Quick::MediaStop => {
+            qk::media_stop();
+            Ok(String::new())
+        }
+        Quick::Brightness(op) => Ok(match qk::brightness(op) {
+            Ok(v) => answer("voice.reply.brightness", &format!("Brightness {v}%"), &[("value", v.to_string())]),
+            Err(_) => answer("voice.reply.no_brightness", qk::NO_BRIGHTNESS, &[]),
+        }),
+        Quick::OpenSystem(t) => match qk::open_of(t) {
+            Open::Uri(uri) => launch(crate::installed::explorer(), Some(vec![uri.to_string()]), false),
+            Open::System32(file) => launch(system32(file)?, None, false),
+            Open::Folder(f) => launch(crate::installed::explorer(), Some(vec![qk::folder_path(f).ok_or("That folder is not on this PC")?]), false),
+            Open::Keys(keys) => hotkey(keys),
+            Open::Terminal => match qk::terminal_alias() {
+                Some(wt) => launch(wt, None, false),
+                None => launch(system32("WindowsPowerShell\\v1.0\\powershell.exe")?, None, false),
+            },
+        }
+        .map(|_| String::new()),
+        Quick::TimerList => Ok(qk::timers_answer(timers, Instant::now())),
+        Quick::TimerCancel => Ok(if timers.cancel_last() { answer("voice.reply.timer_cancelled", "Timer cancelled", &[]) } else { qk::timers_answer(timers, Instant::now()) }),
+        Quick::ShutdownIn(m) => {
+            launch(system32("shutdown.exe")?, Some(qk::shutdown_args(Some(m))), true)?;
+            Ok(answer("voice.reply.shutdown_in", &format!("The computer will shut down in {m} min"), &[("minutes", m.to_string())]))
+        }
+        Quick::CancelShutdown => {
+            launch(system32("shutdown.exe")?, Some(qk::shutdown_args(None)), true)?;
+            Ok(answer("voice.reply.shutdown_cancelled", "Shutdown cancelled", &[]))
+        }
+        Quick::Talk(t) => Ok(qk::talk_answer(t)),
+        Quick::Edit(_) | Quick::Page(_) | Quick::WindowSwitch | Quick::ScreenRecord { .. } => Err("not an action of its own".into()),
+    }
+}
+
 /// How long "dictate" waits for the phrase to type; later the next phrase is an ordinary command again.
 pub const DICTATE_WINDOW: Duration = Duration::from_secs(60);
 
@@ -798,7 +857,7 @@ struct Inner {
     slow: Arc<Mutex<super::slowpath::Tracker>>,
     slow_since: Arc<Mutex<Option<Instant>>>,
     /// Timers that are running now (at most `winops::MAX_TIMERS`).
-    timers: Arc<AtomicUsize>,
+    timers: Arc<super::quick::TimerBook>,
     goto_seq: Arc<AtomicU64>,
     agent: Agent,
     service: VoiceService,
@@ -906,7 +965,7 @@ impl Host {
             chips:Arc::new(Mutex::new(Vec::new())),
             slow: Arc::new(Mutex::new(super::slowpath::Tracker::load(&config_dir))),
             slow_since: Arc::new(Mutex::new(None)),
-            timers: Arc::new(AtomicUsize::new(0)),
+            timers: Arc::new(super::quick::TimerBook::default()),
             goto_seq: Arc::new(AtomicU64::new(0)),
             agent,
             service,
@@ -2546,18 +2605,29 @@ impl Ports for Inner {
                     return Ok("Say the text to type".into());
                 }
                 ToolCall::Timer { minutes, label } => {
-                    if timers.fetch_add(1, Ordering::SeqCst) >= winops::MAX_TIMERS {
-                        timers.fetch_sub(1, Ordering::SeqCst);
+                    let Some(id) = timers.add(*minutes, winops::MAX_TIMERS, Instant::now()) else {
                         return Err("Too many timers are running".into());
-                    }
+                    };
                     let (minutes, label) = (*minutes, label.clone());
                     handle.spawn(async move {
                         tokio::time::sleep(Duration::from_secs(u64::from(minutes) * 60)).await;
-                        let (title, body) = winops::timer_notice(minutes, label.as_deref());
-                        agent.push_notification(crate::proto::NotifyReq { title, body: Some(body), level: Some(crate::model::NotifLevel::Info), source: Some("voice".into()) });
-                        timers.fetch_sub(1, Ordering::SeqCst);
+                        // M50: a cancelled timer ends in silence.
+                        if timers.finish(id) {
+                            let (title, body) = winops::timer_notice(minutes, label.as_deref());
+                            agent.push_notification(crate::proto::NotifyReq { title, body: Some(body), level: Some(crate::model::NotifLevel::Info), source: Some("voice".into()) });
+                        }
                     });
                     return Ok(winops::timer_set_text(minutes));
+                }
+                ToolCall::Quick(q) => {
+                    let (runner, q) = (agent.runner().clone(), *q);
+                    return tokio::task::spawn_blocking(move || {
+                        // The program in front decides whether a browser command may be sent; read only for those.
+                        let front = if matches!(q, super::quick::Quick::Browser(_)) { crate::collectors::focus::foreground_app() } else { None };
+                        run_quick(runner.as_ref(), q, &timers, front.as_deref())
+                    })
+                    .await
+                    .map_err(|e| format!("The action did not finish: {e}"))?;
                 }
                 ToolCall::AddButton { catalog_id, page_id } => {
                     let (new_actions, new_layout) = super::addbutton::build(lang, catalog_id, page_id, &agent.actions(), &agent.layout())?;
@@ -2874,6 +2944,69 @@ mod tests {
     use crate::actions::DryRunner;
     use crate::model::SystemOp;
     use crate::voice::winops::WindowOp;
+
+    /// Keeps the actions a quick command asked for.
+    #[derive(Default)]
+    struct Kept(std::sync::Mutex<Vec<Action>>);
+
+    impl crate::actions::ActionRunner for Kept {
+        fn run(&self, _: &str, action: &Action) -> Result<(), String> {
+            self.0.lock().unwrap().push(action.clone());
+            Ok(())
+        }
+        fn window(&self, _: WindowOp) -> Result<(), String> {
+            Ok(())
+        }
+        fn seek(&self, _: i32) -> Result<(), String> {
+            Ok(())
+        }
+        fn media(&self, _: &crate::voice::play::Step) -> bool {
+            true
+        }
+    }
+
+    fn quick_ran(q: crate::voice::quick::Quick, front: Option<&str>) -> (Vec<Action>, String) {
+        let runner = Kept::default();
+        let said = run_quick(&runner, q, &crate::voice::quick::TimerBook::default(), front).unwrap();
+        (runner.0.into_inner().unwrap(), said)
+    }
+
+    /// M50: every key command presses its own shortcut; a browser command needs a browser in front.
+    #[test]
+    fn quick_commands_press_their_keys_and_open_their_places() {
+        use crate::voice::quick::{BrowserOp, EditKey, Quick, SysTarget};
+        let keys = |a: &[Action]| match a {
+            [Action::Hotkey { keys, .. }] => keys.join("+"),
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(keys(&quick_ran(Quick::Edit(EditKey::Copy), None).0), "ctrl+c");
+        assert_eq!(keys(&quick_ran(Quick::Edit(EditKey::SaveAs), None).0), "ctrl+shift+s");
+        assert_eq!(keys(&quick_ran(Quick::WindowSwitch, None).0), "alt+tab");
+        assert_eq!(keys(&quick_ran(Quick::Browser(BrowserOp::NewTab), Some("chrome.exe")).0), "ctrl+t");
+        assert_eq!(keys(&quick_ran(Quick::Browser(BrowserOp::PrivateWindow), Some("firefox.exe")).0), "ctrl+shift+p");
+        let (ran, said) = quick_ran(Quick::Browser(BrowserOp::NewTab), Some("notepad.exe"));
+        assert!(ran.is_empty() && said.contains("voice.reply.open_browser"), "{said}");
+        assert!(quick_ran(Quick::Browser(BrowserOp::Refresh), None).0.is_empty());
+        assert_eq!(keys(&quick_ran(Quick::OpenSystem(SysTarget::EmojiPanel), None).0), "win+period");
+        match quick_ran(Quick::OpenSystem(SysTarget::Sound), None).0.as_slice() {
+            [Action::Launch { args: Some(args), .. }] => assert_eq!(args, &["ms-settings:sound"]),
+            other => panic!("{other:?}"),
+        }
+        #[cfg(windows)]
+        match quick_ran(Quick::OpenSystem(SysTarget::Calculator), None).0.as_slice() {
+            [Action::Launch { program, args: None, .. }] => assert!(program.to_lowercase().ends_with("\\system32\\calc.exe"), "{program}"),
+            other => panic!("{other:?}"),
+        }
+        #[cfg(windows)]
+        match quick_ran(Quick::ShutdownIn(30), None) {
+            (ran, said) => {
+                assert!(matches!(ran.as_slice(), [Action::Launch { args: Some(a), hidden: Some(true), .. }] if a == &["/s", "/t", "1800"]), "{ran:?}");
+                assert!(said.contains("voice.reply.shutdown_in"));
+            }
+        }
+        let (ran, said) = quick_ran(Quick::TimerList, None);
+        assert!(ran.is_empty() && said.contains("voice.reply.timers_none"));
+    }
 
     /// T38.2: the window, the microphone and the winding of a track go through the runner: a copy with `--dry-run`
     /// touches nothing.

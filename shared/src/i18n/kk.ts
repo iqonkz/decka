@@ -1620,6 +1620,72 @@ export const kk: Dictionary = {
   "voice.did.window": "терезе",
   "voice.did.mic": "микрофон",
   "voice.reply.mic_off": "Микрофон өшірілді",
+
+  "voice.confirm.shutdown": "Компьютерді өшіру керек пе?",
+
+  "voice.confirm.restart": "Компьютерді қайта іске қосу керек пе?",
+
+  "voice.confirm.shutdown_in": "Компьютерді {minutes} минуттан кейін өшіру керек пе?",
+
+  "voice.confirm.empty_bin": "Себетті тазарту керек пе?",
+
+  "voice.did.keys": "пернелерді басу",
+
+  "voice.did.browser": "браузер",
+
+  "voice.did.brightness": "жарықтық",
+
+  "voice.did.record": "экранды жазу",
+
+  "voice.did.open_system": "Windows параметрлерін ашу",
+
+  "voice.did.timers": "таймерлер",
+
+  "voice.did.power": "компьютердің қуаты",
+
+  "voice.reply.open_browser": "Алдымен браузерді ашыңыз",
+
+  "voice.reply.no_brightness": "Бұл экранның жарықтығы Windows арқылы өзгермейді",
+
+  "voice.reply.brightness": "Жарықтық {value}%",
+
+  "voice.reply.no_game_bar": "Экранды жазу үшін Windows параметрлерінде Xbox Game Bar-ды қосыңыз",
+
+  "voice.reply.record_start": "Экран жазылып жатыр",
+
+  "voice.reply.record_stop": "Жазу тоқтатылды",
+
+  "voice.reply.timers_none": "Таймер жоқ",
+
+  "voice.reply.timers": "Таймерлер: {count}. Ең жақыны {minutes} минуттан кейін бітеді",
+
+  "voice.reply.timer_cancelled": "Таймер тоқтатылды",
+
+  "voice.reply.shutdown_in": "Компьютер {minutes} минуттан кейін өшеді",
+
+  "voice.reply.shutdown_cancelled": "Өшіру тоқтатылды",
+
+  "voice.reply.talk_hello_1": "Сәлем! Не істейін?",
+
+  "voice.reply.talk_hello_2": "Сәлеметсіз бе! Тыңдап тұрмын",
+
+  "voice.reply.talk_hello_3": "Сәлем-сәлем!",
+
+  "voice.reply.talk_how_1": "Бәрі жақсы, жұмысқа дайынмын",
+
+  "voice.reply.talk_how_2": "Жақсы, рақмет! Не істейін?",
+
+  "voice.reply.talk_how_3": "Керемет, компьютер тыныш",
+
+  "voice.reply.talk_thanks_1": "Оқасы жоқ",
+
+  "voice.reply.talk_thanks_2": "Көмектескеніме қуаныштымын",
+
+  "voice.reply.talk_thanks_3": "Әрқашан көмектесемін",
+
+  "voice.reply.talk_who_1": "Мен Декка, үстел панеліңіздің дауысымын",
+
+  "voice.reply.talk_who_2": "Декка: бағдарламаларды ашамын, дыбыс пен терезелерді басқарамын, сұрақтарға жауап беремін",
   "voice.reply.mic_on": "Микрофон қосылды",
   "voice.reply.help": "Бағдарламаларды ашуға, дыбысты өзгертуге, таймер қоюға және сұрақ қоюға болады. Толық тізім экранда",
   "voice.reply.no_seek": "Бұл ойнатқыш тректі айналдыра алмайды",

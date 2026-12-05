@@ -58,9 +58,9 @@
   },
   {
     "say": "打开计算器",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "计算器"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1178,9 +1178,9 @@
   },
   {
     "say": "decka 启动计算器",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Calculator"
+      "target": "calculator"
     },
     "kind": "positive"
   },
@@ -1226,9 +1226,9 @@
   },
   {
     "say": "打开文件资源管理器",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Explorer"
+      "target": "explorer"
     },
     "kind": "positive"
   },
@@ -1250,9 +1250,9 @@
   },
   {
     "say": "打开记事本",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Notepad"
+      "target": "notepad"
     },
     "kind": "positive"
   },
@@ -1274,17 +1274,17 @@
   },
   {
     "say": "打开windows设置",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },
   {
     "say": "decka 打开系统设置",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "settings"
     },
     "kind": "positive"
   },
@@ -1298,9 +1298,9 @@
   },
   {
     "say": "打开任务管理器",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },
@@ -1314,9 +1314,9 @@
   },
   {
     "say": "启动任务管理器",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Task Manager"
+      "target": "task_manager"
     },
     "kind": "positive"
   },
@@ -1606,8 +1606,10 @@
   },
   {
     "say": "decka 降低亮度",
-    "tool": "none",
-    "args": {},
+    "tool": "brightness",
+    "args": {
+      "op": "down"
+    },
     "kind": "positive"
   },
   {

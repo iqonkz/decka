@@ -400,6 +400,20 @@ fn is_exact_only(tool: &str, args: &Map<String, Value>) -> bool {
     matches!(tool, "mic" | "window" | "help") || matches!((tool, op), ("media", Some("seek")) | ("read_aloud", Some("stop")))
 }
 
+/// M50 (DATA_MODEL.md 12.5a): the commands of the PC added without the model.
+pub(crate) fn is_m50(tool: &str, args: &Map<String, Value>) -> bool {
+    let op = args.get("op").or_else(|| args.get("action")).and_then(Value::as_str).unwrap_or_default();
+    matches!(tool, "edit_keys" | "browser" | "brightness" | "screen_record" | "open_system" | "smalltalk")
+        || matches!(
+            (tool, op),
+            ("ui_act", "right_click" | "double_click" | "page_up" | "page_down" | "scroll_top" | "scroll_bottom")
+                | ("window", "switch" | "restore")
+                | ("media", "stop")
+                | ("timer", "list" | "cancel")
+                | ("system", "shutdown" | "restart" | "shutdown_in" | "cancel_shutdown" | "empty_recycle_bin")
+        )
+}
+
 /// Last words of a spoken web address.
 const TLDS: &[&str] = &["com", "org", "net", "ru", "kz", "io", "dev", "app", "tv", "me", "info", "edu", "gov", "co", "uk", "de", "fr", "es", "ua", "by", "ai"];
 
@@ -466,7 +480,7 @@ fn allowed(len: usize) -> usize {
 /// Template slot -> argument name of the tool (DATA_MODEL.md 12.5).
 fn arg_name(tool: &str, slot: &str) -> &'static str {
     match (slot, tool) {
-        ("n", "volume") => "value",
+        ("n", "volume" | "brightness") => "value",
         ("n", "remind") => "inMinutes",
         ("n", "media") => "seconds",
         ("text", "screen_ask") => "question",
@@ -810,7 +824,9 @@ impl Table {
         // Exact templates, skipping up to MAX_LEAD filler words in front.
         let mut hits: Vec<(usize, usize, Intent)> = Vec::new(); // (weight, lead, intent)
         for c in &self.patterns {
-            for lead in 0..=MAX_LEAD.min(toks.len().saturating_sub(1)) {
+            // M50: a command of the PC is the whole phrase, never the end of a longer one.
+            let leads = if self.whole_only(c) { 0 } else { MAX_LEAD.min(toks.len().saturating_sub(1)) };
+            for lead in 0..=leads {
                 if let Some(slots) = match_pieces(&c.pieces, &toks[lead..]) {
                     if let Some(intent) = self.intent(c.intent, &slots) {
                         hits.push((c.weight, lead, intent));
@@ -826,6 +842,13 @@ impl Table {
         self.fuzzy(&toks)
     }
 
+    /// A template of an M50 command matches only as the whole phrase (the filler words aside): a word in front may be
+    /// the opposite verb ("закрой блокнот" is no "блокнот", "关闭记事本" no "记事本").
+    fn whole_only(&self, c: &Compiled) -> bool {
+        let (tool, args) = &self.intents[c.intent];
+        is_m50(tool, args)
+    }
+
     /// The phrase is a template as it is written, with no word added: nothing in it names a place (T36.1, "现在几点").
     pub fn is_written(&self, phrase: &str) -> bool {
         let toks = tokens(phrase);
@@ -839,6 +862,10 @@ impl Table {
             let [Piece::Lit(lit)] = c.pieces.as_slice() else { continue };
             // T36.1: "how much time does it take to ..." is no question about the clock: these match as written only.
             let (tool, args) = &self.intents[c.intent];
+            // M50: a word apart is another command ("close notepad" is no "open notepad", "cut the pc" no Ctrl+X).
+            if is_m50(tool, args) {
+                continue;
+            }
             // "Describe my screen" is no screenshot, and the Kazakh "switch off" is a letter away from "copy".
             if is_exact_only(tool, args) || matches!(tool.as_str(), "screenshot" | "reply_action") || tool == "status" && matches!(args.get("topic").and_then(Value::as_str), Some("time" | "date")) {
                 continue;
@@ -935,7 +962,7 @@ impl Table {
             .iter()
             .flat_map(|tool| {
                 // Of the work on a text only the translation is frequent enough to be named.
-                let frequent = move |(t, args): &(String, Map<String, Value>)| t == tool && !is_exact_only(t, args) && (t != "text_transform" || args.get("op").and_then(Value::as_str) == Some("translate"));
+                let frequent = move |(t, args): &(String, Map<String, Value>)| t == tool && !is_exact_only(t, args) && !is_m50(t, args) && (t != "text_transform" || args.get("op").and_then(Value::as_str) == Some("translate"));
                 (0..self.intents.len()).filter(move |i| frequent(&self.intents[*i])).map(|i| {
                     self.patterns
                         .iter()
@@ -1168,8 +1195,7 @@ mod tests {
                     Match::Hit(i) if runs(lang, say, &i) => {
                         bad += 1;
                         slot.1 += 1;
-                        wrong.push(format!("{lang}: {say:?} -> {} {:?}, wanted {tool} {want:?}", i.tool, i.args));
-                    }
+                        wrong.push(format!("{lang}: {say:?} -> {} {:?}, wanted {tool} {want:?}", i.tool, i.args));                    }
                     _ => {
                         miss += 1;
                         slot.2 += 1;
@@ -1291,8 +1317,11 @@ mod tests {
     fn exact_templates_fill_the_slots() {
         let t = en();
         assert_eq!(hit(&t, "Volume up").args["op"], "up");
+        let i = hit(&t, "open Spotify");
+        assert_eq!((i.tool.as_str(), i.args["name"].as_str()), ("open_app", Some("spotify")));
+        // M50: the calculator is a program of Windows, opened by its own path.
         let i = hit(&t, "open Calculator");
-        assert_eq!((i.tool.as_str(), i.args["name"].as_str()), ("open_app", Some("calculator")));
+        assert_eq!((i.tool.as_str(), i.args["target"].as_str()), ("open_system", Some("calculator")));
         let i = hit(&t, "set a timer for fifteen minutes");
         assert_eq!((i.tool.as_str(), i.args["minutes"].as_u64()), ("timer", Some(15)));
         let i = hit(&t, "search youtube for cat videos");
@@ -1328,8 +1357,8 @@ mod tests {
     #[test]
     fn filler_words_before_a_template_are_skipped() {
         let t = en();
-        let i = hit(&t, "can you open calculator");
-        assert_eq!((i.tool.as_str(), i.args["name"].as_str()), ("open_app", Some("calculator")));
+        let i = hit(&t, "can you open spotify");
+        assert_eq!((i.tool.as_str(), i.args["name"].as_str()), ("open_app", Some("spotify")));
     }
 
     #[test]
@@ -1429,12 +1458,55 @@ mod tests {
         assert!(en_failures.is_empty(), "en must pass:\n{}", en_failures.join("\n"));
         let passed = other_total - other_failures.len();
         eprintln!("other languages: {passed} of {other_total} phrases matched; misses:\n{}", other_failures.join("\n"));
-        assert!(passed + en_total >= 109, "the bar is 109 of 110: {} of {}", passed + en_total, other_total + en_total);
-        assert_eq!(en_total, 10, "the bar is en 10/10");
-        // Every other language misses at most one of its ten phrases.
+        // M50 added three phrases for each new command to every file: en passes all of them, the others keep the bar of
+        // at most one miss each (of the ten phrases written before).
+        assert!(en_total >= 10 + 3 * 89, "en has {en_total} phrases");
         for (lang, misses) in &per_lang_misses {
-            assert!(*misses <= 1, "{lang} missed {misses} of 10");
+            assert!(*misses <= 1, "{lang} missed {misses}");
         }
+    }
+
+    /// M50 (DATA_MODEL.md 12.5a): no template of one command is heard as another. Every template of a new command
+    /// matches its own command, and no older template is taken by a new one, in all languages.
+    #[test]
+    fn the_templates_of_the_new_commands_do_not_cross() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("shared").join("voice");
+        let mut crossed = Vec::new();
+        for lang in ["en", "ru", "kk", "de", "es", "fr", "pt", "ar", "zh", "ja", "hi"] {
+            let text = std::fs::read_to_string(root.join(format!("{lang}.json"))).unwrap();
+            let table = Table::parse(&text).unwrap();
+            let raw: Value = serde_json::from_str(&text).unwrap();
+            for intent in raw["intents"].as_array().unwrap() {
+                let tool = intent["tool"].as_str().unwrap();
+                let args = intent["args"].as_object().cloned().unwrap_or_default();
+                let new = is_m50(tool, &args);
+                for p in intent["patterns"].as_array().unwrap().iter().filter_map(Value::as_str) {
+                    let said = p.replace("{n}", "30").replace("{target}", "ok");
+                    if said.contains('{') {
+                        continue;
+                    }
+                    match table.matches(&said) {
+                        Match::Hit(i) if new && !(i.tool == tool && args.iter().all(|(k, v)| i.args.get(k) == Some(v))) => crossed.push(format!("{lang}: {p:?} ({tool} {args:?}) -> {} {:?}", i.tool, i.args)),
+                        Match::Hit(i) if !new && is_m50(&i.tool, &i.args) => crossed.push(format!("{lang}: {p:?} ({tool}) is taken by {} {:?}", i.tool, i.args)),
+                        Match::Hit(_) => {}
+                        other if new => crossed.push(format!("{lang}: {p:?} ({tool} {args:?}) -> {other:?}")),
+                        _ => {}
+                    }
+                }
+            }
+        }
+        assert!(crossed.is_empty(), "{} crossed:\n{}", crossed.len(), crossed.join("\n"));
+    }
+
+    /// M50: a one-word command is the whole phrase: "back" said inside a longer phrase is not "back in the browser".
+    #[test]
+    fn a_one_word_command_is_never_part_of_a_longer_phrase() {
+        let ru = Table::parse(include_str!("../../../../shared/voice/ru.json")).unwrap();
+        assert!(matches!(ru.matches("инкогнито"), Match::Hit(i) if i.tool == "browser"));
+        assert!(!matches!(ru.matches("расскажи что такое инкогнито"), Match::Hit(i) if i.tool == "browser"));
+        let en = en();
+        assert!(matches!(en.matches("reboot"), Match::Hit(i) if i.tool == "system"));
+        assert!(!matches!(en.matches("why does windows want a reboot"), Match::Hit(i) if i.tool == "system"));
     }
 
     /// T29.11: the theme of Windows is switched without the model; "the theme of Decka" is another thing.

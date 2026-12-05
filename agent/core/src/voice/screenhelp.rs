@@ -100,6 +100,9 @@ pub enum UiAction {
     ScrollDown,
     ScrollUp,
     CloseTab,
+    /// M50 (DATA_MODEL.md 12.5a): as a click, with the other button or twice.
+    RightClick,
+    DoubleClick,
 }
 
 impl UiAction {
@@ -109,8 +112,26 @@ impl UiAction {
             "scroll_down" => UiAction::ScrollDown,
             "scroll_up" => UiAction::ScrollUp,
             "close_tab" => UiAction::CloseTab,
+            "right_click" => UiAction::RightClick,
+            "double_click" => UiAction::DoubleClick,
             _ => return None,
         })
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            UiAction::Click => "click",
+            UiAction::ScrollDown => "scroll_down",
+            UiAction::ScrollUp => "scroll_up",
+            UiAction::CloseTab => "close_tab",
+            UiAction::RightClick => "right_click",
+            UiAction::DoubleClick => "double_click",
+        }
+    }
+
+    /// The press of an element: a dangerous name waits for a "yes".
+    pub fn presses(self) -> bool {
+        matches!(self, UiAction::Click | UiAction::DoubleClick)
     }
 }
 

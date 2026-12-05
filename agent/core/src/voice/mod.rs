@@ -55,6 +55,8 @@ pub mod speak;
 pub mod spoken;
 pub mod status;
 pub mod target;
+pub mod quick;
+pub mod sites;
 pub mod appnames;
 pub mod timephrase;
 pub mod tools;

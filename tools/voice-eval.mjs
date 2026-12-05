@@ -81,6 +81,13 @@ export const VALID_TOOLS = new Set([
   "youtube_play",
   // M44: also made by the tables only.
   "save_button",
+  // M50 (DATA_MODEL.md 12.5a): commands of the PC without the model.
+  "edit_keys",
+  "browser",
+  "brightness",
+  "screen_record",
+  "open_system",
+  "smalltalk",
 ]);
 
 // An expected answer, not a tool: the phrase must end in no command (`agent/core/src/voice/intent_eval.rs`).
