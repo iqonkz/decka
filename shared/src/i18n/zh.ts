@@ -1701,4 +1701,8 @@ export const zh: Dictionary = {
   "look.face_glow_off": "无发光",
   "look.face_glow_hint": "防止手机屏幕烧屏",
   "look.face_glow_night_hint": "夜间发光强度不超过“柔和”",
+  "voice.hw_summary_commands_only": "此电脑：{details} — 仅命令（更快）",
+  "voice.smart_answers": "智能回答（在此电脑上较慢，最多约一分钟）",
+  "voice.smart_answers_desc": "在处理器上运行轻量级 AI 模型以回答自由问题",
+  "voice.check.open_sound_settings": "打开声音设置",
 };

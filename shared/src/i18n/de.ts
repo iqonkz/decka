@@ -1701,4 +1701,8 @@ export const de: Dictionary = {
   "look.face_glow_off": "Ohne Leuchten",
   "look.face_glow_hint": "Schützt den OLED-Bildschirm vor Einbrennen",
   "look.face_glow_night_hint": "Nachts höchstens „Sanft“",
+  "voice.hw_summary_commands_only": "Dieser PC: {details} — nur Befehle (schneller)",
+  "voice.smart_answers": "Kluge Antworten (auf diesem PC langsam, bis zu einer Minute)",
+  "voice.smart_answers_desc": "Startet das leichte KI-Modell auf dem Prozessor für freie Fragen",
+  "voice.check.open_sound_settings": "Toneinstellungen öffnen",
 };

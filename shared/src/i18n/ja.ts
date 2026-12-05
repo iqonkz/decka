@@ -1701,4 +1701,8 @@ export const ja: Dictionary = {
   "look.face_glow_off": "発光なし",
   "look.face_glow_hint": "スマホの焼き付き防止",
   "look.face_glow_night_hint": "夜間は「ソフト」以下になります",
+  "voice.hw_summary_commands_only": "この PC：{details} — コマンドのみ（高速）",
+  "voice.smart_answers": "スマート応答（この PC では低速・最大 1 分）",
+  "voice.smart_answers_desc": "自由な質問に答えるため、CPU 上で軽量 AI モデルを動かします",
+  "voice.check.open_sound_settings": "サウンド設定を開く",
 };

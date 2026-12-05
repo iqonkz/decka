@@ -1712,4 +1712,8 @@ export const en = {
   "look.face_glow_off": "No glow",
   "look.face_glow_hint": "Protects phone OLED screen from burn-in",
   "look.face_glow_night_hint": "At night, glow never exceeds “Soft”",
+  "voice.hw_summary_commands_only": "This PC: {details} — commands only (faster)",
+  "voice.smart_answers": "Smart answers (slow on this PC, up to a minute)",
+  "voice.smart_answers_desc": "Runs the light AI model on the processor for open-ended questions",
+  "voice.check.open_sound_settings": "Open sound settings",
 } as const;

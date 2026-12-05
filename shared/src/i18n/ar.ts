@@ -1745,4 +1745,8 @@ export const ar: Dictionary = {
   "look.face_glow_off": "بدون توهّج",
   "look.face_glow_hint": "يحمي شاشة الهاتف من الاحتراق",
   "look.face_glow_night_hint": "ليلاً لا يتجاوز التوهّج «ناعم»",
+  "voice.hw_summary_commands_only": "هذا الكمبيوتر: {details} — أوامر فقط (أسرع)",
+  "voice.smart_answers": "إجابات ذكية (بطيء على هذا الكمبيوتر، حتى دقيقة)",
+  "voice.smart_answers_desc": "يشغّل نموذج الذكاء الاصطناعي الخفيف على المعالج للأسئلة الحرة",
+  "voice.check.open_sound_settings": "فتح إعدادات الصوت",
 };

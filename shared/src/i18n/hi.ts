@@ -1701,4 +1701,8 @@ export const hi: Dictionary = {
   "look.face_glow_off": "बिना चमक",
   "look.face_glow_hint": "फ़ोन स्क्रीन को बर्न-इन से बचाता है",
   "look.face_glow_night_hint": "रात में चमक “हल्की” से अधिक नहीं होगी",
+  "voice.hw_summary_commands_only": "यह पीसी: {details} — केवल कमांड (तेज़)",
+  "voice.smart_answers": "स्मार्ट जवाब (इस पीसी पर धीमा, एक मिनट तक)",
+  "voice.smart_answers_desc": "खुले प्रश्नों के लिए प्रोसेसर पर हल्का AI मॉडल चलाता है",
+  "voice.check.open_sound_settings": "ध्वनि सेटिंग्स खोलें",
 };

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { t, type IslandSettings, type VoiceStatus, type VoiceTrainStatus, type WakeStatus } from "@decka/shared";
+import { t, type IslandSettings, type VoiceSetArgs, type VoiceStatus, type VoiceTrainStatus, type WakeStatus } from "@decka/shared";
 import type { SavedGuide, VoiceModelTier, WorkMode } from "@decka/ui";
 import { call, onVoiceStatus } from "../ipc";
 import Button from "../ui/Button";
@@ -43,13 +43,20 @@ export function supports9bModel(hw: { vramGb?: number; ramGb: number }): boolean
   return hw.ramGb >= 16 || (hw.vramGb ?? 0) >= 8;
 }
 
-export function formatHardware(hw: { gpu?: string; vramGb?: number; ramGb: number }, model: VoiceModelTier): string {
+export function formatHardware(
+  hw: { gpu?: string; vramGb?: number; ramGb: number },
+  model: VoiceModelTier,
+  commandsOnly = false,
+): string {
   const parts: string[] = [];
   if (hw.gpu) {
     if (hw.vramGb != null) parts.push(`${hw.gpu} (${Math.round(hw.vramGb)} GB)`);
     else parts.push(hw.gpu);
   }
   parts.push(`${hw.ramGb.toFixed(1)} GB RAM`);
+  if (commandsOnly) {
+    return t("voice.hw_summary_commands_only", { details: parts.join(", ") });
+  }
   const modelName = t(
     model === "light"
       ? "voice.model_light_short"
@@ -185,20 +192,7 @@ export default function VoiceSection({
     }
   }
 
-  async function setConfig(args: {
-    model?: "standard" | "light";
-    hotkey?: string[];
-    keepLoaded?: boolean;
-    unloadAfterMin?: number;
-    speak?: boolean;
-    followUpSec?: number;
-    startSound?: boolean;
-    speechPercent?: number;
-    phoneButton?: boolean;
-    mic?: string;
-    lightStt?: boolean;
-    accurateStt?: boolean;
-  }) {
+  async function setConfig(args: VoiceSetArgs) {
     setError(null);
     try {
       const next = await call("voice_set", args);
@@ -249,7 +243,7 @@ export default function VoiceSection({
         <Group>
           <div style={{ padding: "14px 0" }}>
             <p>{t("voice.desc")}</p>
-            <p className="muted">{formatHardware(status.hardware, status.model)}</p>
+            <p className="muted">{formatHardware(status.hardware, status.model, status.commandsOnly === true)}</p>
             <div style={{ marginTop: 12 }}>
               <Button variant="primary" disabled={busy} onClick={() => void run("voice_enable")}>
                 {enableLabel(status, sizeGb)}
@@ -391,7 +385,23 @@ export default function VoiceSection({
       {status.state === "ready" && (
         <>
           <Group>
-            <Row id="section-voice-hotkey" className="row-hotkey" title={t("voice.hotkey")} description={t("voice.ready", { hotkey: formatChord(status.hotkey) })}>
+            <Row
+              id="section-voice-hotkey"
+              className="row-hotkey"
+              title={t("voice.hotkey")}
+              description={
+                status.commandsOnly ? (
+                  <>
+                    <span>{t("voice.ready", { hotkey: formatChord(status.hotkey) })}</span>
+                    <span style={{ display: "block", marginTop: 4 }}>
+                      {formatHardware(status.hardware, status.model, true)}
+                    </span>
+                  </>
+                ) : (
+                  t("voice.ready", { hotkey: formatChord(status.hotkey) })
+                )
+              }
+            >
               <ChordField compact keys={status.hotkey}onChange={(keys) => void setConfig({ hotkey: keys })} />
             </Row>
 
@@ -522,35 +532,50 @@ export default function VoiceSection({
 
           <Disclosure title={t("voice.advanced")} defaultOpen={openAdvanced} style={{ marginTop: 16 }}>
             <Group>
-              <Row
-                title={t("voice.model")}
-                description={
-                  supports9bModel(status.hardware)
-                    ? t("voice.models_info", {
-                        llm: modelTier === "light" ? "Qwen3.5 2B" : modelTier === "9b" ? "Qwen3.5 9B" : "Qwen3.5 4B",
-                      })
-                    : t("m27.model_9b_req")
-                }
-              >
-                <Select
-                  aria-label={t("voice.model")}
-                  value={modelTier}
-                  options={[
-                    { value: "standard", label: t("voice.model_standard") },
-                    { value: "light", label: t("voice.model_light") },
-                    ...(supports9bModel(status.hardware) ? [{ value: "9b", label: t("m27.model_9b") }] : []),
-                  ]}
-                  onChange={(val) => {
-                    const tier = val as VoiceModelTier;
-                    if (tier === "9b") {
-                      setConfirm9bOpen(true);
-                      return;
-                    }
-                    setModelTier(tier);
-                    void setConfig({ model: tier });
-                  }}
-                />
-              </Row>
+              {status.weakPc && (
+                <Row
+                  id="section-voice-smart-answers"
+                  title={t("voice.smart_answers")}
+                  description={t("voice.smart_answers_desc")}
+                >
+                  <Switch
+                    checked={status.smartAnswers === true}
+                    disabled={busy}
+                    onChange={(val) => void setConfig({ smartAnswers: val })}
+                  />
+                </Row>
+              )}
+              {!status.commandsOnly && !status.weakPc && (
+                <Row
+                  title={t("voice.model")}
+                  description={
+                    supports9bModel(status.hardware)
+                      ? t("voice.models_info", {
+                          llm: modelTier === "light" ? "Qwen3.5 2B" : modelTier === "9b" ? "Qwen3.5 9B" : "Qwen3.5 4B",
+                        })
+                      : t("m27.model_9b_req")
+                  }
+                >
+                  <Select
+                    aria-label={t("voice.model")}
+                    value={modelTier}
+                    options={[
+                      { value: "standard", label: t("voice.model_standard") },
+                      { value: "light", label: t("voice.model_light") },
+                      ...(supports9bModel(status.hardware) ? [{ value: "9b", label: t("m27.model_9b") }] : []),
+                    ]}
+                    onChange={(val) => {
+                      const tier = val as VoiceModelTier;
+                      if (tier === "9b") {
+                        setConfirm9bOpen(true);
+                        return;
+                      }
+                      setModelTier(tier);
+                      void setConfig({ model: tier });
+                    }}
+                  />
+                </Row>
+              )}
               <Row title={t("voice.remove")}>
                 <Button variant="danger" disabled={busy} onClick={() => void run("voice_remove")}>
                   {t("voice.remove")}

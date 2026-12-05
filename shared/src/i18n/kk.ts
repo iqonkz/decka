@@ -1708,4 +1708,8 @@ export const kk: Dictionary = {
   "look.face_glow_off": "Жарқылсыз",
   "look.face_glow_hint": "Телефон экранын күйіп кетуден қорғайды",
   "look.face_glow_night_hint": "Түнде жарқыл «Жұмсақ» деңгейінен аспайды",
+  "voice.hw_summary_commands_only": "Бұл ДК: {details} — тек пәрмендер (жылдамырақ)",
+  "voice.smart_answers": "Ақылды жауаптар (бұл ДК-де баяу, бір минутқа дейін)",
+  "voice.smart_answers_desc": "Еркін сұрақтар үшін процессорда жеңіл ЖИ моделін қосады",
+  "voice.check.open_sound_settings": "Дыбыс параметрлерін ашу",
 };

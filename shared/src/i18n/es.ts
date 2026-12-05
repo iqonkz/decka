@@ -1701,4 +1701,8 @@ export const es: Dictionary = {
   "look.face_glow_off": "Sin brillo",
   "look.face_glow_hint": "Protege la pantalla OLED contra quemados",
   "look.face_glow_night_hint": "De noche nunca supera «Suave»",
+  "voice.hw_summary_commands_only": "Este PC: {details} — solo comandos (más rápido)",
+  "voice.smart_answers": "Respuestas inteligentes (lento en este PC, hasta un minuto)",
+  "voice.smart_answers_desc": "Ejecuta el modelo ligero de IA en el procesador para preguntas abiertas",
+  "voice.check.open_sound_settings": "Abrir configuración de sonido",
 };

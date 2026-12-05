@@ -1736,4 +1736,8 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "look.face_glow_off": "Без свечения",
   "look.face_glow_hint": "Защита экрана телефона от выгорания",
   "look.face_glow_night_hint": "Ночью свечение не выше «Мягкого»",
+  "voice.hw_summary_commands_only": "Этот ПК: {details} — только команды (быстрее)",
+  "voice.smart_answers": "Умные ответы (медленно на этом ПК, до минуты)",
+  "voice.smart_answers_desc": "Запускает лёгкую модель ИИ на процессоре для свободных вопросов",
+  "voice.check.open_sound_settings": "Открыть настройки звука",
 };

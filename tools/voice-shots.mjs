@@ -451,6 +451,10 @@ const SHOTS = {
   ...m31Shots(),
   ...m32Shots(),
   ...editorShots(),
+  "m49-voice-weak-off-light": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=voice&weakPc=1&voiceState=off"],
+  "m49-voice-weak-off-dark": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&weakPc=1&voiceState=off"],
+  "m49-voice-weak-light": [{ w: 1100, h: 2580, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=voice&weakPc=1&wakeDemo=1", ".disclosure-trigger::0|#voice-check button.btn-primary::0"],
+  "m49-voice-weak-dark": [{ w: 1100, h: 2580, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&weakPc=1&wakeDemo=1", ".disclosure-trigger::0|#voice-check button.btn-primary::0"],
   "phone-idle": [PHONE, "scene=phone&state=idle"],
   "phone-listening": [PHONE, "scene=phone&state=listening"],
   "phone-done": [PHONE, "scene=phone&state=done&heard=turn+the+volume+up&reply=Done"],
@@ -460,7 +464,7 @@ const only = process.env.ONLY?.split(",");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The screens kept as baselines: the settings pages and the island in both schemes, the phone, its themes and the M31 screens.
-const BASELINE = /^(a2-|m31-|m32-|m33-|t44b-|t47b-|t48b-|t48w-|editor-|theme-|phone-)/;
+const BASELINE = /^(a2-|m31-|m32-|m33-|m49-|t44b-|t47b-|t48b-|t48w-|editor-|theme-|phone-)/;
 
 // Two runs must give the same picture: a fixed clock and random numbers, and animation frames that stop
 // after a second and a half of virtual time.

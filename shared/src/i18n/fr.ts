@@ -1701,4 +1701,8 @@ export const fr: Dictionary = {
   "look.face_glow_off": "Sans lueur",
   "look.face_glow_hint": "Protège l’écran OLED du téléphone contre le marquage",
   "look.face_glow_night_hint": "La nuit, la lueur ne dépasse pas « Douce »",
+  "voice.hw_summary_commands_only": "Ce PC : {details} — commandes uniquement (plus rapide)",
+  "voice.smart_answers": "Réponses intelligentes (lent sur ce PC, jusqu’à une minute)",
+  "voice.smart_answers_desc": "Lance le modèle d’IA léger sur le processeur pour les questions libres",
+  "voice.check.open_sound_settings": "Ouvrir les paramètres audio",
 };
