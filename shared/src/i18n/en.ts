@@ -1782,4 +1782,12 @@ export const en = {
   "voice.smart_answers": "Smart answers (slow on this PC, up to a minute)",
   "voice.smart_answers_desc": "Runs the light AI model on the processor for open-ended questions",
   "voice.check.open_sound_settings": "Open sound settings",
+  "voice.what_i_can_do": "What I can do",
+  "voice.help_cat_edit": "Edit",
+  "voice.help_cat_browser": "Browser",
+  "voice.help_cat_windows": "Windows",
+  "voice.help_cat_system": "System",
+  "voice.help_cat_settings": "Settings",
+  "voice.help_cat_sites": "Sites",
+  "voice.help_cat_media": "Media",
 } as const;

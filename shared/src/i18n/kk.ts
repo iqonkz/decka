@@ -1778,4 +1778,12 @@ export const kk: Dictionary = {
   "voice.smart_answers": "Ақылды жауаптар (бұл ДК-де баяу, бір минутқа дейін)",
   "voice.smart_answers_desc": "Еркін сұрақтар үшін процессорда жеңіл ЖИ моделін қосады",
   "voice.check.open_sound_settings": "Дыбыс параметрлерін ашу",
+  "voice.what_i_can_do": "Не істей аламын",
+  "voice.help_cat_edit": "Өңдеу",
+  "voice.help_cat_browser": "Браузер",
+  "voice.help_cat_windows": "Терезелер",
+  "voice.help_cat_system": "Жүйе",
+  "voice.help_cat_settings": "Баптаулар",
+  "voice.help_cat_sites": "Сайттар",
+  "voice.help_cat_media": "Медиа",
 };

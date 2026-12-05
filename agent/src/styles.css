@@ -1211,6 +1211,11 @@ select.settings-select,
 .stack { display: flex; flex-direction: column; gap: 14px; }
 .card { padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
 .card p { margin: 0 0 8px; }
+.voice-help-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.voice-help-card { display: flex; flex-direction: column; gap: 8px; border-radius: var(--r-card); background: var(--surface); }
+.voice-help-card h4 { margin: 0; font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.voice-examples-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.voice-limit { margin: 10px 0 0; font-size: var(--fs-xs); }
 .muted { color: var(--muted); }
 .ok-text { color: var(--ok); font-weight: 600; }
 .warn-text { color: var(--warn); }

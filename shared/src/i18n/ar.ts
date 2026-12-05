@@ -1815,4 +1815,12 @@ export const ar: Dictionary = {
   "voice.smart_answers": "إجابات ذكية (بطيء على هذا الكمبيوتر، حتى دقيقة)",
   "voice.smart_answers_desc": "يشغّل نموذج الذكاء الاصطناعي الخفيف على المعالج للأسئلة الحرة",
   "voice.check.open_sound_settings": "فتح إعدادات الصوت",
+  "voice.what_i_can_do": "ما الذي يمكنني فعله",
+  "voice.help_cat_edit": "تحرير",
+  "voice.help_cat_browser": "المتصفح",
+  "voice.help_cat_windows": "النوافذ",
+  "voice.help_cat_system": "النظام",
+  "voice.help_cat_settings": "الإعدادات",
+  "voice.help_cat_sites": "المواقع",
+  "voice.help_cat_media": "الوسائط",
 };

@@ -1771,4 +1771,12 @@ export const pt: Dictionary = {
   "voice.smart_answers": "Respostas inteligentes (lento neste PC, até um minuto)",
   "voice.smart_answers_desc": "Executa o modelo leve de IA no processador para perguntas livres",
   "voice.check.open_sound_settings": "Abrir definições de som",
+  "voice.what_i_can_do": "O que eu sei fazer",
+  "voice.help_cat_edit": "Edição",
+  "voice.help_cat_browser": "Navegador",
+  "voice.help_cat_windows": "Janelas",
+  "voice.help_cat_system": "Sistema",
+  "voice.help_cat_settings": "Definições",
+  "voice.help_cat_sites": "Sites",
+  "voice.help_cat_media": "Mídia",
 };

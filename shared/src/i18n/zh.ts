@@ -1771,4 +1771,12 @@ export const zh: Dictionary = {
   "voice.smart_answers": "智能回答（在此电脑上较慢，最多约一分钟）",
   "voice.smart_answers_desc": "在处理器上运行轻量级 AI 模型以回答自由问题",
   "voice.check.open_sound_settings": "打开声音设置",
+  "voice.what_i_can_do": "我能做什么",
+  "voice.help_cat_edit": "编辑",
+  "voice.help_cat_browser": "浏览器",
+  "voice.help_cat_windows": "窗口",
+  "voice.help_cat_system": "系统",
+  "voice.help_cat_settings": "设置",
+  "voice.help_cat_sites": "网站",
+  "voice.help_cat_media": "媒体",
 };

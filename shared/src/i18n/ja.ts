@@ -1771,4 +1771,12 @@ export const ja: Dictionary = {
   "voice.smart_answers": "スマート応答（この PC では低速・最大 1 分）",
   "voice.smart_answers_desc": "自由な質問に答えるため、CPU 上で軽量 AI モデルを動かします",
   "voice.check.open_sound_settings": "サウンド設定を開く",
+  "voice.what_i_can_do": "できること",
+  "voice.help_cat_edit": "編集",
+  "voice.help_cat_browser": "ブラウザー",
+  "voice.help_cat_windows": "ウィンドウ",
+  "voice.help_cat_system": "システム",
+  "voice.help_cat_settings": "設定",
+  "voice.help_cat_sites": "サイト",
+  "voice.help_cat_media": "メディア",
 };

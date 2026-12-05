@@ -1771,4 +1771,12 @@ export const hi: Dictionary = {
   "voice.smart_answers": "स्मार्ट जवाब (इस पीसी पर धीमा, एक मिनट तक)",
   "voice.smart_answers_desc": "खुले प्रश्नों के लिए प्रोसेसर पर हल्का AI मॉडल चलाता है",
   "voice.check.open_sound_settings": "ध्वनि सेटिंग्स खोलें",
+  "voice.what_i_can_do": "मैं क्या कर सकती हूँ",
+  "voice.help_cat_edit": "संपादन",
+  "voice.help_cat_browser": "ब्राउज़र",
+  "voice.help_cat_windows": "विंडो",
+  "voice.help_cat_system": "सिस्टम",
+  "voice.help_cat_settings": "सेटिंग्स",
+  "voice.help_cat_sites": "साइटें",
+  "voice.help_cat_media": "मीडिया",
 };

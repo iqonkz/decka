@@ -8,6 +8,7 @@ import Modal from "../ui/Modal";
 import ChordField from "../editor/ChordField";
 import { formatChord } from "../editor/addButton";
 import VoiceCommands from "./VoiceCommands";
+import VoiceHelp from "./VoiceHelp";
 import { loadVoiceExtras, saveDuckMusic, saveIsland } from "./voiceExtras";
 import DictationBlock from "./DictationBlock";
 import MemoryBlock from "./MemoryBlock";
@@ -660,6 +661,7 @@ export default function VoiceSection({
       </div>
       <div id="voice-help" style={{ marginTop: 24 }}>
         <VoiceCommands />
+        <VoiceHelp />
       </div>
     </div>
   );

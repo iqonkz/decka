@@ -1771,4 +1771,12 @@ export const fr: Dictionary = {
   "voice.smart_answers": "Réponses intelligentes (lent sur ce PC, jusqu’à une minute)",
   "voice.smart_answers_desc": "Lance le modèle d’IA léger sur le processeur pour les questions libres",
   "voice.check.open_sound_settings": "Ouvrir les paramètres audio",
+  "voice.what_i_can_do": "Ce que je sais faire",
+  "voice.help_cat_edit": "Édition",
+  "voice.help_cat_browser": "Navigateur",
+  "voice.help_cat_windows": "Fenêtres",
+  "voice.help_cat_system": "Système",
+  "voice.help_cat_settings": "Paramètres",
+  "voice.help_cat_sites": "Sites",
+  "voice.help_cat_media": "Médias",
 };

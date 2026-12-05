@@ -1806,4 +1806,12 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.smart_answers": "Умные ответы (медленно на этом ПК, до минуты)",
   "voice.smart_answers_desc": "Запускает лёгкую модель ИИ на процессоре для свободных вопросов",
   "voice.check.open_sound_settings": "Открыть настройки звука",
+  "voice.what_i_can_do": "Что я умею",
+  "voice.help_cat_edit": "Правка",
+  "voice.help_cat_browser": "Браузер",
+  "voice.help_cat_windows": "Окна",
+  "voice.help_cat_system": "Система",
+  "voice.help_cat_settings": "Настройки",
+  "voice.help_cat_sites": "Сайты",
+  "voice.help_cat_media": "Медиа",
 };
