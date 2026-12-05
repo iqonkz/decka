@@ -912,6 +912,9 @@ struct Inner {
     /// T29.8: the request whose answer was spoken, and whether this request cut a spoken answer short.
     spoken: Mutex<Option<String>>,
     interrupted: AtomicBool,
+    /// M51 (DATA_MODEL.md 12.4b): the language the phrase of this request was understood in (one of the languages of
+    /// speech); `None` before the first one.
+    speech_lang: Arc<Mutex<Option<String>>>,
     /// T29.6: the page the voice went to last, for when no phone has said which page it shows.
     current_page: Arc<Mutex<Option<String>>>,
     /// T30.2: the last answer to "what uses the memory".
@@ -1002,6 +1005,7 @@ impl Host {
             orb: Arc::default(),
             spoken: Mutex::new(None),
             interrupted: AtomicBool::new(false),
+            speech_lang: Arc::new(Mutex::new(None)),
             current_page: Arc::default(),
             heavy: Arc::default(),
             focus_timer: Arc::default(),
@@ -1795,6 +1799,20 @@ impl Inner {
         crate::tray_text::agent_language(self.agent.layout().display.language.as_deref())
     }
 
+    /// M51: the main language of speech (the language of the interface unless chosen) and the second one, if any.
+    fn speech_langs(&self) -> (String, Option<String>) {
+        let langs = self.service.settings().speech_langs;
+        let main = langs.first().cloned().unwrap_or_else(|| self.language().to_string());
+        (main.clone(), langs.get(1).filter(|l| **l != main).cloned())
+    }
+
+    /// M51: the language of the phrase of this request: the one it was recognised in, while it is one of the languages
+    /// of speech; else the main one.
+    fn speech_language(&self) -> String {
+        let (main, extra) = self.speech_langs();
+        self.speech_lang.lock().unwrap().clone().filter(|l| *l == main || extra.as_ref() == Some(l)).unwrap_or(main)
+    }
+
     fn table(&self, lang: &str) -> Arc<Table> {
         let mut tables = self.tables.lock().unwrap();
         tables
@@ -1812,6 +1830,18 @@ impl Inner {
             apps,
             labels,
             meant: self.service.settings().profile.map(|p| p.corrections.into_iter().filter(|c| c.lang == lang).map(|c| c.meant).collect()).unwrap_or_default(),
+        };
+        self.stt_prompt.lock().unwrap().get(&parts)
+    }
+
+    /// M51: the prompt of a speaker of two languages: the command words of both tables in turn, within the same length.
+    fn command_prompt_two(&self, main: &str, extra: &str) -> String {
+        let (apps, labels) = self.programs_and_captions();
+        let parts = super::sttprompt::Parts {
+            commands: super::matcher::joined_prompt(&self.table(main).stt_prompt(), &self.table(extra).stt_prompt()),
+            apps,
+            labels,
+            meant: self.service.settings().profile.map(|p| p.corrections.into_iter().filter(|c| c.lang == main || c.lang == extra).map(|c| c.meant).collect()).unwrap_or_default(),
         };
         self.stt_prompt.lock().unwrap().get(&parts)
     }
@@ -2209,9 +2239,24 @@ impl CheckPorts for HostCheck {
     }
 }
 
+/// M51 (DATA_MODEL.md 12.4b): the language a phrase is understood in: the one whisper found when its table knows the
+/// phrase, else the other language of speech when that table knows it, else the one found (for the model).
+fn pick_language(heard: &str, found: &str, other: Option<&str>, table: impl Fn(&str) -> Option<Arc<Table>>) -> String {
+    let knows = |l: &str| table(l).is_some_and(|t| matches!(t.matches(heard), super::matcher::Match::Hit(_)));
+    if knows(found) {
+        return found.to_string();
+    }
+    match other {
+        Some(o) if knows(o) => o.to_string(),
+        _ => found.to_string(),
+    }
+}
+
 impl Ports for Inner {
     fn env(&self) -> (Arc<Table>, Context) {
-        let lang = self.language();
+        // M51: the table of the language the phrase was understood in.
+        let speech = self.speech_language();
+        let lang = speech.as_str();
         let mut ctx = build_context(lang, &self.agent.actions(), &self.agent.layout(), &self.installed.lock().unwrap());
         let (installed, on) = (self.service.vision_installed(), self.agent.voice_context_enabled());
         ctx.vision_ready = installed && on;
@@ -2235,15 +2280,24 @@ impl Ports for Inner {
     }
 
     fn transcribe(&self, pcm: Vec<u8>) -> BoxFut<Result<String, String>> {
-        let (sup, lang, driver) = (self.service.supervisor().clone(), self.language(), self.driver().clone());
+        let (sup, driver) = (self.service.supervisor().clone(), self.driver().clone());
+        // M51 (DATA_MODEL.md 12.4b): the languages of speech; a dictation is in the main one.
+        let (main, extra) = self.speech_langs();
+        let lang = main.clone();
         // A dictation spells the words of the dictionary and, in `clean` mode, goes through the model (13.1).
         let dictating = self.dictating();
         let settings = self.dictation.lock().unwrap().clone();
-        // T32.H.2: a command is recognised with the words of frequent commands to expect.
-        let words = self.command_prompt(self.language());
+        // T32.H.2: a command is recognised with the words of frequent commands to expect (of both languages, M51).
+        let words = match &extra {
+            Some(x) => self.command_prompt_two(&main, x),
+            None => self.command_prompt(&main),
+        };
+        let (main_table, extra_table) = (self.table(&main), extra.as_ref().map(|x| self.table(x)));
+        let chosen = self.speech_lang.clone();
         // M47 (T47.2): what this voice is steadily heard as is put right (a command only, never a dictation).
         let corrections = self.service.settings().profile.map(|p| p.corrections).unwrap_or_default();
         Box::pin(async move {
+            let lang = lang.as_str();
             // Less than a tenth of a second is a key click, not speech.
             if pcm.len() < super::MAX_CHUNK_BYTES / 2 {
                 return Ok(String::new());
@@ -2257,9 +2311,19 @@ impl Ports for Inner {
             let reason = |e: String| sup.failure_of(Server::Stt).map_or(e, |f| super::pipeline::failure_msg(f.reason).to_string());
             // T29.2: a phrase that the recognition repeats is kept once.
             if !dictating {
-                let heard = sup.transcribe_prompted(&pcm, lang, Some(&words)).await.map(|t| super::transcript::collapse_command(&t)).map_err(reason)?;
-                return Ok(if super::transcript::echoes_prompt(&heard, &words) { String::new() } else { super::training::apply(&corrections, lang, &heard) });
+                let (heard, found) = sup.transcribe_two(&pcm, &main, extra.as_deref(), Some(&words)).await.map_err(reason)?;
+                let heard = super::transcript::collapse_command(&heard);
+                if super::transcript::echoes_prompt(&heard, &words) {
+                    return Ok(String::new());
+                }
+                // M51: the fast path tries the table of the language found first, then the other one.
+                let of = |l: &str| if l == main { Some(main_table.clone()) } else { extra_table.clone() };
+                let other = if found == main { extra.clone() } else { Some(main.clone()) };
+                let spoken = pick_language(&heard, &found, other.as_deref(), of);
+                *chosen.lock().unwrap() = Some(spoken.clone());
+                return Ok(super::training::apply(&corrections, &spoken, &heard));
             }
+            *chosen.lock().unwrap() = Some(main.clone());
             let prompt = dictation::whisper_prompt(&settings.dictionary);
             let raw = sup.transcribe_prompted(&pcm, lang, prompt.as_deref()).await.map(|t| super::transcript::collapse_repeats(&t)).map_err(reason)?;
             if settings.mode == Mode::Clean && !raw.is_empty() {
@@ -2271,7 +2335,8 @@ impl Ports for Inner {
     }
 
     fn ask_llm(&self, text: String, mut ctx: Context) -> BoxFut<Option<(RawCall, Option<String>)>> {
-        let (sup, lang) = (self.service.supervisor().clone(), self.language());
+        // M51: the model is asked in the language the phrase was said in.
+        let (sup, speech) = (self.service.supervisor().clone(), self.speech_language());
         // Up to 20 facts that fit the phrase go with it (13.6); the phrase itself is not stored.
         ctx.memory = self.agent.memory().for_phrase(&text);
         let driver = self.driver().clone();
@@ -2281,7 +2346,7 @@ impl Ports for Inner {
                 return None;
             }
             await_model(&sup, &driver).await;
-            super::llm::ask(&sup, lang, &text, &ctx).await
+            super::llm::ask(&sup, &speech, &text, &ctx).await
         })
     }
 
@@ -2940,6 +3005,27 @@ impl Ports for Inner {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// M51 (DATA_MODEL.md 12.4b): with Russian first and English second, an English phrase goes by the English table,
+    /// also when whisper took it for Russian; a phrase neither table knows stays in the language found.
+    #[test]
+    fn an_english_phrase_of_a_russian_speaker_goes_by_the_english_table() {
+        let (ru, en) = (Arc::new(Table::parse(table_text("ru")).unwrap()), Arc::new(Table::parse(table_text("en")).unwrap()));
+        let of = |l: &str| match l {
+            "ru" => Some(ru.clone()),
+            "en" => Some(en.clone()),
+            _ => None,
+        };
+        assert_eq!(pick_language("open notepad", "en", Some("ru"), of), "en");
+        assert_eq!(pick_language("open notepad", "ru", Some("en"), of), "en");
+        assert_eq!(pick_language("открой блокнот", "ru", Some("en"), of), "ru");
+        assert_eq!(pick_language("как дела у тебя сегодня утром", "ru", Some("en"), of), "ru");
+        assert_eq!(pick_language("open notepad", "ru", None, of), "ru");
+        // The prompt of the two: words of both tables, no longer than the prompt of one.
+        let two = super::super::matcher::joined_prompt(&ru.stt_prompt(), &en.stt_prompt());
+        assert!(two.contains("Открой") && two.contains("Open"), "{two}");
+        assert!(two.chars().count() <= ru.stt_prompt().chars().count().max(en.stt_prompt().chars().count()) + 2, "{two}");
+    }
     use crate::actions::testing::RecordingRunner;
     use crate::actions::DryRunner;
     use crate::model::SystemOp;

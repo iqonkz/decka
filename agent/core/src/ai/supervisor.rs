@@ -959,7 +959,8 @@ pub fn whisper_multipart_prompted(boundary: &str, wav: &[u8], language: &str, au
     body.extend_from_slice(wav);
     body.extend_from_slice(b"\r\n");
     field(&mut body, "language", language);
-    field(&mut body, "response_format", "json");
+    // M51 (DATA_MODEL.md 12.4b): a language found by whisper itself comes with its name and probability.
+    field(&mut body, "response_format", if language == "auto" { "verbose_json" } else { "json" });
     field(&mut body, "temperature", "0");
     // Short phrases: greedy decoding, no timestamps, only the part of the window that holds the recording.
     field(&mut body, "beam_size", "1");
@@ -984,6 +985,21 @@ pub fn parse_whisper_response(body: &str) -> Result<String, String> {
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let marker = (text.starts_with('[') && text.ends_with(']')) || (text.starts_with('(') && text.ends_with(')'));
     Ok(if marker { String::new() } else { text })
+}
+
+/// M51: the text of a `verbose_json` answer, the language whisper found (as one of the 11 codes; another language
+/// is `None`) and how sure it was, when it says so.
+pub fn parse_whisper_detected(body: &str) -> Result<(String, Option<String>, Option<f64>), String> {
+    const NAMES: [(&str, &str); 11] = [
+        ("english", "en"), ("chinese", "zh"), ("hindi", "hi"), ("spanish", "es"), ("arabic", "ar"), ("french", "fr"),
+        ("portuguese", "pt"), ("russian", "ru"), ("german", "de"), ("japanese", "ja"), ("kazakh", "kk"),
+    ];
+    let text = parse_whisper_response(body)?;
+    let v: serde_json::Value = serde_json::from_str(body).map_err(|_| "Speech recognition answered something unreadable".to_string())?;
+    let said = v.get("detected_language").or_else(|| v.get("language")).and_then(|l| l.as_str()).unwrap_or_default().trim().to_lowercase();
+    let lang = NAMES.iter().find(|(name, code)| said == *name || said == *code).map(|(_, code)| code.to_string());
+    let probability = v.get("detected_language_probability").or_else(|| v.get("language_probability")).and_then(|p| p.as_f64());
+    Ok((text, lang, probability))
 }
 
 /// One answer of one token; failures are ignored (a real request reports its own).
@@ -1028,7 +1044,26 @@ impl Supervisor {
         self.recognise(pcm, language, None, Some(Duration::from_secs(300))).await
     }
 
+    /// M51 (DATA_MODEL.md 12.4b): a phrase of a speaker of two languages: `language=auto`; a language found that is
+    /// not one of the two, or found with a probability under one half, is recognised again in the main language.
+    /// Returns the text and the language it was recognised in. One language: as `transcribe_prompted`.
+    pub async fn transcribe_two(&self, pcm: &[u8], main: &str, extra: Option<&str>, prompt: Option<&str>) -> Result<(String, String), String> {
+        let Some(extra) = extra.filter(|e| *e != main) else {
+            return Ok((self.transcribe_prompted(pcm, main, prompt).await?, main.to_string()));
+        };
+        let body = self.recognise_raw(pcm, "auto", prompt, None).await?;
+        let (text, found, probability) = parse_whisper_detected(&body)?;
+        match found {
+            Some(lang) if (lang == main || lang == extra) && probability.is_none_or(|p| p >= 0.5) => Ok((text, lang)),
+            _ => Ok((self.transcribe_prompted(pcm, main, prompt).await?, main.to_string())),
+        }
+    }
+
     async fn recognise(&self, pcm: &[u8], language: &str, prompt: Option<&str>, limit: Option<Duration>) -> Result<String, String> {
+        parse_whisper_response(&self.recognise_raw(pcm, language, prompt, limit).await?)
+    }
+
+    async fn recognise_raw(&self, pcm: &[u8], language: &str, prompt: Option<&str>, limit: Option<Duration>) -> Result<String, String> {
         // The log has the line of the server (`Slot::fail`); the screens get the phrase of the reason.
         let (port, gpu) = self.ensure_stt().await.map_err(|f| crate::voice::pipeline::failure_msg(f.reason).to_string())?;
         let samples: Vec<i16> = pcm.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes([b[0], b[1]])).collect();
@@ -1049,7 +1084,7 @@ impl Supervisor {
         }
         let text = answer.text().await.map_err(|e| e.to_string())?;
         self.touch();
-        parse_whisper_response(&text)
+        Ok(text)
     }
 }
 
@@ -1159,6 +1194,22 @@ pub(crate) mod stand_in {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// M51: two languages of speech: whisper finds the language itself and says how sure it is.
+    #[test]
+    fn a_language_found_by_whisper_is_read_from_its_answer() {
+        let auto = String::from_utf8_lossy(&whisper_multipart("B", b"W", "auto", 400)).to_string();
+        assert!(auto.contains("name=\"response_format\"\r\n\r\nverbose_json\r\n"), "{auto}");
+        let one = String::from_utf8_lossy(&whisper_multipart("B", b"W", "ru", 400)).to_string();
+        assert!(one.contains("name=\"response_format\"\r\n\r\njson\r\n"));
+        let body = r#"{"task":"transcribe","language":"english","text":" open notepad","detected_language":"english","detected_language_probability":0.93}"#;
+        assert_eq!(parse_whisper_detected(body).unwrap(), ("open notepad".to_string(), Some("en".to_string()), Some(0.93)));
+        let unsure = r#"{"text":"привет","language":"ru","language_probability":0.4}"#;
+        assert_eq!(parse_whisper_detected(unsure).unwrap(), ("привет".to_string(), Some("ru".to_string()), Some(0.4)));
+        let other = r#"{"text":"hola","detected_language":"italian"}"#;
+        assert_eq!(parse_whisper_detected(other).unwrap(), ("hola".to_string(), None, None));
+        assert!(parse_whisper_detected("{}").is_err());
+    }
 
     #[test]
     fn the_multipart_body_has_the_file_and_the_fixed_fields_in_order() {

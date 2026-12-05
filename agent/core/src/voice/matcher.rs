@@ -514,6 +514,25 @@ fn allowed(len: usize) -> usize {
     (len / 3).min(2)
 }
 
+/// M51 (DATA_MODEL.md 12.4b): the recognition prompt of two languages: the sentences of both prompts in turn, the
+/// name of the assistant once, within the length of one prompt.
+pub fn joined_prompt(a: &str, b: &str) -> String {
+    let parts = |p: &str| p.trim_end_matches('.').split(". ").map(str::to_string).collect::<Vec<_>>();
+    let (a, b) = (parts(a), parts(b));
+    let mut words: Vec<String> = Vec::new();
+    let mut length = 0;
+    for i in 0..a.len().max(b.len()) {
+        for w in [a.get(i), b.get(i)].into_iter().flatten() {
+            let more = w.chars().count() + 2;
+            if !w.is_empty() && !words.contains(w) && length + more < PROMPT_CHARS {
+                length += more;
+                words.push(w.clone());
+            }
+        }
+    }
+    format!("{}.", words.join(". "))
+}
+
 /// Template slot -> argument name of the tool (DATA_MODEL.md 12.5).
 fn arg_name(tool: &str, slot: &str) -> &'static str {
     match (slot, tool) {
