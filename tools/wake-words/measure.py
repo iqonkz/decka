@@ -50,6 +50,35 @@ WORDS = {
     "nixi": ("Nixi", "Никси", ["никси", "никсы", "нэкси"]),
     "heynixi": ("Hey Nixi", "Хей Никси", ["хей никси", "хэй никси", "эй никси"]),
 }
+WORDS.update(
+    {
+        # T45.3: the third round (the same rule; the stress of Sanila falls on -ni-, of Sanela on -ne-, of Tenza on Ten-).
+        "sanila": ("Sanila", "Санила", ["санила", "сонила", "сэнила"]),
+        "sanela": ("Sanela", "Санела", ["санела", "сонела", "сэнела"]),
+        "tenza": ("Tenza", "Тенза", ["тенза", "тинза", "тэнза"]),
+        "heytenza": ("Hey Tenza", "Эй, Тенза", ["эй тенза", "хей тенза", "эй тинза"]),
+        # The samples of T45.2 again, said by the same voices and speeds as the new words (the old files stay).
+        "decka3": ("Decka", "Декка", ["декка", "дэка", "дэкка"]),
+        "palira3": ("Palira", "Палира", ["палира", "полира", "пэлира"]),
+    }
+)
+# T45.3: these have the new voices (Windows ones too) and the speeds 0.9 / 1.0 / 1.2; the last two are samples whose
+# negatives are those of `decka` and `palira` (the same keywords).
+T3 = ["sanila", "sanela", "tenza", "heytenza", "decka3", "palira3"]
+SAMPLES3 = {"decka3": "decka", "palira3": "palira"}
+SPEEDS3 = [0.9, 1.0, 1.2]
+# The Windows voices of this PC, said through System.Speech: (id, rate of SAPI for 0.9 / 1.0 / 1.2).
+SAPI = {"ru_SAPI-irina": ("Microsoft Irina Desktop", [-1, 0, 3]), "en_SAPI-zira": ("Microsoft Zira Desktop", [-1, 0, 3])}
+# T45.3: phrases that sound like a part of the new words (10 per group). The Russian ones are said by the Russian
+# voices, the English ones by the English voices.
+TRAPS3 = {
+    "sani": ["сани едут по снегу", "вызови санитара", "сам на лыжах пошёл", "санитарный день", "санитар в больнице", "сани с лошадью", "санитарная зона", "он сам на лыжах", "санки во дворе", "санитарная служба"],
+    "sandra": ["Сандра пришла", "Анела дома", "Санёк звонил", "позови Санька", "Сандра, привет", "Анела пишет", "Санёк опять опоздал", "знакомая Сандра", "Анела и Сандра", "Санёк идёт"],
+    "tenzor": ["тензор в математике", "курс тенге", "отпуск на Тенерифе", "датчик сенсор", "тензорное исчисление", "деньги в тенге", "рейс на Тенерифе", "сенсорный экран", "тензор напряжений", "цена в тенге"],
+    "siniy": ["синий цвет", "большая сила", "она села", "синий телефон", "сила воли", "села на стул", "синий автомобиль", "сила тяжести", "пока она села", "синий свет"],
+    "vanilla": ["vanilla ice cream", "Sinéad sings", "sunny la la", "a vanilla latte", "Sinéad O'Connor", "it is sunny la", "vanilla extract", "Sinead came", "sunny la la song", "vanilla cake"],
+    "tense": ["I am tense", "Tenzing Norgay", "ten za", "a tense moment", "Tenzing climbs", "ten za ten", "tense muscles", "Tenzing and Hillary", "ten za ten za", "the tense scene"],
+}
 # T45.1 measured these at every level; later words only at `medium`.
 ALL_LEVELS = {"decka", "kevixa", "zevona", "karixa", "tekiva"}
 # T45.2: Russian phrases that sound like a part of a candidate (10 per group), said by the Russian voices.
@@ -167,6 +196,26 @@ def keywords(work):
             ladder.write_text(text + stops, encoding="utf-8", newline="\n")
 
 
+def sapi_say(work, jobs):
+    """T45.3: the phrases of the Windows voices (System.Speech), one WAV each, where `say` expects them."""
+    todo = []
+    for word, voice, name, text, speed in jobs:
+        raw = work / "tts" / word / f"{name}.wav"
+        if not raw.exists():
+            raw.parent.mkdir(parents=True, exist_ok=True)
+            name_of, rates = SAPI[voice]
+            todo.append({"voice": name_of, "rate": rates[SPEEDS3.index(speed)], "text": text, "out": str(raw)})
+    if not todo:
+        return
+    file = work / "sapi-jobs.json"
+    file.write_text(json.dumps(todo, ensure_ascii=False), encoding="utf-8")
+    script = Path(__file__).with_name("sapi-say.ps1")
+    done = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), str(file)], capture_output=True)
+    if done.returncode != 0:
+        raise RuntimeError(done.stderr.decode(errors="replace")[-400:])
+    print(f"{len(todo)} phrases by the voices of Windows")
+
+
 def say(work, piper):
     piper = Path(piper)
     exe = REPO / "target" / "release" / "examples" / "piper_say.exe"
@@ -177,12 +226,15 @@ def say(work, piper):
         # Measured already: the same files stay.
         if (work / "pos" / word).exists():
             continue
-        for voice in voices:
+        for voice in [*voices, *(SAPI if word in T3 else [])]:
             lang = voice[:2]
             written = cyrillic if lang in ("ru", "kk") else latin
             for p, phrase in enumerate(PHRASES[lang]):
-                for s, speed in enumerate(SPEEDS):
+                for s, speed in enumerate(SPEEDS3 if word in T3 else SPEEDS):
                     jobs.append((word, voice, f"{voice}-{p}-{s}", phrase.format(w=written), speed))
+    sapi_say(work, [j for j in jobs if j[1] in SAPI])
+    jobs_all = jobs
+    jobs = [j for j in jobs if j[1] not in SAPI]
 
     def one(job):
         word, voice, name, text, speed = job
@@ -195,6 +247,7 @@ def say(work, piper):
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(one, jobs))
+    jobs = jobs_all
     for word, voice, name, _, _ in jobs:
         samples, rate = soundfile.read(work / "tts" / word / f"{name}.wav", dtype="float64", always_2d=True)
         x = resample(samples.mean(axis=1), rate)
@@ -215,16 +268,25 @@ def say(work, piper):
     print(f"{len(jobs)} phrases by {len(voices)} voices, {len(NOISE)} noise levels")
 
 
-def traps(work, piper):
-    """T45.2: every trap phrase by the Russian voices at two speeds, normalized as the phrases with the word."""
+def traps(work, piper, groups=None, folder="traps"):
+    """T45.2: every trap phrase by the Russian voices at two speeds, normalized as the phrases with the word.
+    T45.3 (`traps3`): the groups of `TRAPS3` into `traps3`; the English ones by the English voices."""
     piper = Path(piper)
     exe = REPO / "target" / "release" / "examples" / "piper_say.exe"
-    voices = sorted(p.name for p in (piper / "ai" / "tts" / "voices").iterdir() if p.name.startswith("ru_"))
-    jobs = [(f"{group}-{n:02d}-{voice}-{s}", voice, text, speed) for group, texts in TRAPS.items() for n, text in enumerate(texts) for voice in voices for s, speed in enumerate([0.9, 1.05])]
+    groups = groups or TRAPS
+    names = sorted(p.name for p in (piper / "ai" / "tts" / "voices").iterdir())
+    jobs = [
+        (f"{group}-{n:02d}-{voice}-{s}", voice, text, speed)
+        for group, texts in groups.items()
+        for n, text in enumerate(texts)
+        for voice in names
+        if voice.startswith("en_" if group in ("vanilla", "tense") else "ru_")
+        for s, speed in enumerate([0.9, 1.05])
+    ]
 
     def one(job):
         name, voice, text, speed = job
-        raw = work / "tts" / "traps" / f"{name}.wav"
+        raw = work / "tts" / folder / f"{name}.wav"
         if not raw.exists():
             raw.parent.mkdir(parents=True, exist_ok=True)
             done = subprocess.run([str(exe), str(piper), "wav", voice, str(raw), text, str(speed)], capture_output=True)
@@ -234,11 +296,11 @@ def traps(work, piper):
         x = resample(samples.mean(axis=1), rate)
         loud = x[np.abs(x) > 0.02]
         x = x * (0.05 / max(np.sqrt(np.mean(loud**2)) if len(loud) else 1e-6, 1e-6))
-        write(work / "traps" / f"{name}.wav", x)
+        write(work / folder / f"{name}.wav", x)
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(one, jobs))
-    print(f"{len(jobs)} trap files by {len(voices)} voices")
+    print(f"{len(jobs)} trap files")
 
 
 def live(work, owner):
@@ -295,6 +357,14 @@ def run(work, workers, seconds):
     jobs = []
     for file in sorted((work / "keywords").glob("*.txt")):
         word = file.stem.rsplit("-", 1)[0]
+        # T45.3: only the words of the round have the new traps, and a sample has the negatives of its original.
+        if word in T3:
+            if (work / "traps3").exists():
+                jobs.append((file, f"{file.stem}__trap3__all", empty, work / "traps3"))
+            if word in SAMPLES3:
+                for noise in NOISE:
+                    jobs.append((file, f"{file.stem}__pos__{noise}", work / "pos" / word / noise, empty))
+                continue
         for part in sorted((work / "neg").iterdir()):
             jobs.append((file, f"{file.stem}__neg__{part.name}", empty, part))
         for noise in NOISE:
@@ -348,19 +418,80 @@ def by_voices(work, summary):
         print(f"| {config} | " + " | ".join(cells) + " |")
 
 
+def read_missed(work, config, noise):
+    text = (work / "results" / f"{config}__pos__{noise}.txt").read_text(encoding="utf-8", errors="replace")
+    return {Path(line[len("missed: "):].strip()).name for line in text.splitlines() if line.startswith("missed: ")}
+
+
+def table3(work):
+    """T45.3: the table of the round, in the format of T45.2 plus the accents (the owner has no live voice this time)."""
+    results = work / "results"
+    names = [("Декка (образец)", "decka3"), ("Palira (образец)", "palira3"), ("Sanila", "sanila"), ("Sanela", "sanela"), ("Tenza", "tenza"), ("Эй, Тенза / Hey Tenza", "heytenza")]
+
+    def negatives(base):
+        total = {"speech": [0.0, 0], "music": [0.0, 0]}
+        for out in results.glob(f"{base}-medium__neg__*.txt"):
+            part = out.stem.split("__")[2]
+            minutes, hits = re.search(r"negatives: ([\d.]+) min, false alarms: decka (\d+)", out.read_text(encoding="utf-8", errors="replace")).groups()
+            key = "music" if part.startswith("music") else "speech"
+            total[key][0] += float(minutes)
+            total[key][1] += int(hits)
+        rate = lambda v: f"{v[1] * 60 / v[0]:.2f}".replace(".", ",") if v[0] else "-"
+        return rate(total["speech"]), rate(total["music"]), total["speech"][0] / 60
+
+    def heard(config, kind):
+        out = results / f"{config}__{kind}__all.txt"
+        if not out.exists():
+            return None
+        found = {}
+        for line in out.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = re.match(r"false alarm decka x(\d+) stop x\d+: (.+)$", line)
+            if m and int(m.group(1)) > 0:
+                found[Path(m.group(2).strip()).name.split("-")[0]] = found.get(Path(m.group(2).strip()).name.split("-")[0], 0) + 1
+        return found
+
+    def caught(word, config, noises, langs=None, voices=None):
+        files = sorted(p.name for p in (work / "pos" / word / "clean").glob("*.wav"))
+        mine = [f for f in files if (langs is None or f[:2] in langs) and (voices is None or any(v in f for v in voices))]
+        total = caught_n = 0
+        for noise in noises:
+            missed = read_missed(work, config, noise)
+            total += len(mine)
+            caught_n += sum(f not in missed for f in mine)
+        return f"{100 * caught_n / total:.0f}" if total else "-"
+
+    print("| Слово | Ложных в час: речь / музыка | Ловушки (новые из N3 / старые из N2) | Синтетика тихо / шум, % | ru / kk / остальные (тихо), % | Акценты (тихо, %): en / fr / de·es·pt / ru-женский (Windows) | Живой голос |")
+    print("|---|---|---|---|---|---|---|")
+    n3 = len(list((work / "traps3").glob("*.wav"))) if (work / "traps3").exists() else 0
+    n2 = len(list((work / "traps").glob("*.wav"))) if (work / "traps").exists() else 0
+    for title, word in names:
+        base = SAMPLES3.get(word, word)
+        config = f"{word}-medium"
+        speech, music, hours = negatives(base)
+        new = heard(config, "trap3")
+        old = heard(f"{base}-medium", "trap")
+        traps_cell = f"{sum((new or {}).values())} из {n3} {dict(new) if new else ''} / {sum((old or {}).values())} из {n2} {dict(old) if old else ''}".replace("{}", "").strip()
+        quiet, noisy = ("clean", "snr20"), ("snr10", "snr0")
+        groups = [caught(word, config, quiet, langs=g) for g in (("ru",), ("kk",), ("de", "en", "es", "fr", "pt"))]
+        accents = [caught(word, config, quiet, langs=("en",)), caught(word, config, quiet, langs=("fr",)), caught(word, config, quiet, langs=("de", "es", "pt")), caught(word, config, quiet, voices=("SAPI-irina",))]
+        print(f"| {title} | {speech} / {music} | {traps_cell} | {caught(word, config, quiet)} / {caught(word, config, noisy)} | {' / '.join(groups)} | {' / '.join(accents)} | нет |")
+    print(f"\nчасов речи без слова: {hours:.1f}; файлов ловушек: новых {n3}, старых {n2}; японский, китайский и арабский голос — нет ни в Piper набора, ни в Windows этого ПК")
+
+
 def table(work):
     rows = {}
     for out in sorted((work / "results").glob("*.txt")):
         config, kind, rest = out.stem.split("__")
         text = out.read_text(encoding="utf-8", errors="replace")
-        row = rows.setdefault(config, {"neg": {}, "pos": {}, "trap": {}})
-        if kind == "trap":
+        row = rows.setdefault(config, {"neg": {}, "pos": {}, "trap": {}, "trap3": {}})
+        if kind in ("trap", "trap3"):
+            kind_key = kind
             # A trap file counts once, whatever times the word was heard in it.
             for line in text.splitlines():
                 found = re.match(r"false alarm decka x(\d+) stop x\d+: (.+)$", line)
                 if found and int(found.group(1)) > 0:
                     group = Path(found.group(2).strip()).name.split("-")[0]
-                    row["trap"][group] = row["trap"].get(group, 0) + 1
+                    row[kind_key][group] = row[kind_key].get(group, 0) + 1
             continue
         if kind == "neg":
             minutes, hits = re.search(r"negatives: ([\d.]+) min, false alarms: decka (\d+)", text).groups()
@@ -409,6 +540,10 @@ if __name__ == "__main__":
         table(work)
     elif command == "traps":
         traps(work, rest[0])
+    elif command == "traps3":
+        traps(work, rest[0], TRAPS3, "traps3")
+    elif command == "table3":
+        table3(work)
     elif command == "live":
         live(work, rest[0])
     else:

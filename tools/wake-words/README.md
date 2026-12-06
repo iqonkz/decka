@@ -47,3 +47,14 @@ powershell -ExecutionPolicy Bypass -File tools\wake-words\record.ps1 -Part 1   #
 & $py -I tools\wake-words\measure.py .tmp\t45 live .tmp\t45\live
 Remove-Item -Recurse -Force .tmp\t45\live, .tmp\t45\live-one        # the recordings go after the measurement
 ```
+
+
+## T45.3: Sanila, Sanela, Tenza
+
+```powershell
+& $py -I tools\wake-words\measure.py .tmp\t45 keywords
+& $py -I tools\wake-words\measure.py .tmp\t45 say <voices folder>      # + the Windows voices (sapi-say.ps1), speeds 0.9 / 1.0 / 1.2
+& $py -I tools\wake-words\measure.py .tmp\t45 traps3 <voices folder>
+& $py -I tools\wake-words\measure.py .tmp\t45 run 8
+& $py -I tools\wake-words\measure.py .tmp\t45 table3
+```
