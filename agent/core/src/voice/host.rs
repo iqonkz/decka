@@ -915,6 +915,8 @@ struct Inner {
     /// M51 (DATA_MODEL.md 12.4b): the language the phrase of this request was understood in (one of the languages of
     /// speech); `None` before the first one.
     speech_lang: Arc<Mutex<Option<String>>>,
+    /// M51: the request on its way for the phrase journal, and the last phrases that nothing understood.
+    phrases: Arc<super::phrases::Session>,
     /// T29.6: the page the voice went to last, for when no phone has said which page it shows.
     current_page: Arc<Mutex<Option<String>>>,
     /// T30.2: the last answer to "what uses the memory".
@@ -1006,6 +1008,7 @@ impl Host {
             spoken: Mutex::new(None),
             interrupted: AtomicBool::new(false),
             speech_lang: Arc::new(Mutex::new(None)),
+            phrases: Arc::default(),
             current_page: Arc::default(),
             heavy: Arc::default(),
             focus_timer: Arc::default(),
@@ -1468,6 +1471,62 @@ impl Host {
         inner.service.set_profile(Some(VoiceProfile { trained_at: training::trained_at(now), noise_floor, end_silence_ms, kws_threshold, corrections, keep_recordings }));
         mic::log_line(&format!("voice training: {of} phrases, understood {before} -> {after}, floor={noise_floor:.4} end={end_silence_ms} kws={kws_threshold:.2}"));
         Ok(TrainResult { before, after, of })
+    }
+
+    /// M51 (12.4b): the last 10 phrases that nothing understood. While the journal is on they come from its file.
+    pub fn unheard(&self) -> Vec<super::phrases::Unheard> {
+        if self.inner.service.settings().keep_phrases {
+            let found = super::phrases::recent_from_file(&super::phrases::dir(self.inner.agent.config_dir()));
+            if !found.is_empty() {
+                return found;
+            }
+        }
+        self.inner.phrases.recent.lock().unwrap().list()
+    }
+
+    /// M51: "this was the command...": the phrase heard at `at` becomes a correction of the voice profile (as the
+    /// training makes them). `meant` is a phrase that the tables of its language understand; nothing else is accepted,
+    /// and a phrase that the tables know is never replaced.
+    pub fn teach(&self, at: &str, meant: &str) -> Result<(), String> {
+        let item = self.unheard().into_iter().find(|u| u.at == at).ok_or("Unknown phrase")?;
+        let lang = super::training::LANGUAGES.iter().copied().find(|l| *l == item.lang).ok_or("Unknown language")?;
+        if !matches!(self.inner.table(lang).matches(meant), super::matcher::Match::Hit(_)) {
+            return Err("That is not a command".into());
+        }
+        if !super::training::safe(&item.heard) {
+            return Err("That phrase is a command already".into());
+        }
+        let mut profile = self.inner.service.settings().profile.unwrap_or_else(|| VoiceProfile {
+            trained_at: String::new(),
+            noise_floor: 0.0,
+            end_silence_ms: super::endpoint::END_SILENCE_MS,
+            kws_threshold: self.inner.wake.default_threshold(),
+            corrections: Vec::new(),
+            keep_recordings: false,
+        });
+        profile.corrections.retain(|c| !(c.lang == item.lang && c.heard == item.heard));
+        profile.corrections.push(Correction { heard: item.heard.clone(), meant: meant.to_string(), lang: item.lang.clone() });
+        self.inner.service.set_profile(Some(profile));
+        self.inner.phrases.recent.lock().unwrap().take(at);
+        let dir = super::phrases::dir(self.inner.agent.config_dir());
+        if self.inner.service.settings().keep_phrases {
+            let _ = super::phrases::teach(&dir, at, meant);
+        }
+        Ok(())
+    }
+
+    /// M51: the folder of the phrase journal, what it holds (files, bytes) and "Clear".
+    pub fn phrases_dir(&self) -> std::path::PathBuf {
+        super::phrases::dir(self.inner.agent.config_dir())
+    }
+
+    pub fn phrases_usage(&self) -> (usize, u64) {
+        super::phrases::usage(&self.phrases_dir())
+    }
+
+    pub fn phrases_clear(&self) {
+        super::phrases::clear(&self.phrases_dir());
+        self.inner.phrases.recent.lock().unwrap().clear();
     }
 
     /// Ends the session at once and removes its recordings.
@@ -2294,6 +2353,8 @@ impl Ports for Inner {
         };
         let (main_table, extra_table) = (self.table(&main), extra.as_ref().map(|x| self.table(x)));
         let chosen = self.speech_lang.clone();
+        // M51: the journal keeps the recording only while it is on.
+        let (phrases, keep) = (self.phrases.clone(), self.service.settings().keep_phrases);
         // M47 (T47.2): what this voice is steadily heard as is put right (a command only, never a dictation).
         let corrections = self.service.settings().profile.map(|p| p.corrections).unwrap_or_default();
         Box::pin(async move {
@@ -2321,7 +2382,17 @@ impl Ports for Inner {
                 let other = if found == main { extra.clone() } else { Some(main.clone()) };
                 let spoken = pick_language(&heard, &found, other.as_deref(), of);
                 *chosen.lock().unwrap() = Some(spoken.clone());
-                return Ok(super::training::apply(&corrections, &spoken, &heard));
+                let fixed = super::training::apply(&corrections, &spoken, &heard);
+                phrases.heard(super::phrases::Pending {
+                    at: super::training::trained_at(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)),
+                    lang: spoken,
+                    heard: heard.clone(),
+                    fixed: (fixed != heard).then(|| fixed.clone()),
+                    began: Instant::now(),
+                    ai: false,
+                    pcm: keep.then(|| pcm.clone()),
+                });
+                return Ok(fixed);
             }
             *chosen.lock().unwrap() = Some(main.clone());
             let prompt = dictation::whisper_prompt(&settings.dictionary);
@@ -2337,6 +2408,7 @@ impl Ports for Inner {
     fn ask_llm(&self, text: String, mut ctx: Context) -> BoxFut<Option<(RawCall, Option<String>)>> {
         // M51: the model is asked in the language the phrase was said in.
         let (sup, speech) = (self.service.supervisor().clone(), self.speech_language());
+        self.phrases.asked_model();
         // Up to 20 facts that fit the phrase go with it (13.6); the phrase itself is not stored.
         ctx.memory = self.agent.memory().for_phrase(&text);
         let driver = self.driver().clone();
@@ -2877,6 +2949,14 @@ impl Ports for Inner {
         let state = self.driver().state();
         let was_listening = self.last.lock().unwrap().as_ref().is_some_and(|i| i.state == "listening");
         *self.last.lock().unwrap() = Some(info.clone());
+        // M51: the request is over: what was heard goes to the unheard list and, when asked, to the journal.
+        if matches!(state.phase, Phase::Done(_) | Phase::Failed(_)) {
+            let key = state.reply_key.as_ref().map(|k| k.key);
+            let outcome = super::phrases::outcome_of(matches!(state.phase, Phase::Failed(_)), key);
+            let intent = state.done.first().or(state.doing.as_ref()).and_then(|c| format!("{c:?}").split([' ', '(', '{']).next().map(str::to_string));
+            let journal = self.service.settings().keep_phrases.then(|| super::phrases::dir(self.agent.config_dir()));
+            self.phrases.finish(outcome, intent, journal.as_deref());
+        }
         // T29.1: where the user is as the request begins: text is read from and typed into this place.
         if info.state == "listening" && !was_listening {
             self.focus.remember();

@@ -521,6 +521,43 @@ mod tests {
     /// question to the model (written by `cargo run -p decka-core --example intent_eval -- ... --record`).
     const RECORDED: &str = include_str!("../../../../tools/intent-eval/recorded.json");
 
+    /// M51 (12.4b): how many commands said the way people say them (synonyms, mishearings) the tables alone carry out.
+    /// `{ "say", "as" }`: `say` must end in the same command as the clean phrase `as`. The `accuracy` lines are what
+    /// the report of the task quotes (before -> after).
+    #[test]
+    fn synonyms_and_mishearings_end_in_the_command_of_the_clean_phrase() {
+        let sets: Value = serde_json::from_str(include_str!("../../../../tools/intent-eval/accuracy.json")).unwrap();
+        let mut failed = Vec::new();
+        for lang in ["ru", "en"] {
+            let (table, ctx) = (table_for(lang), eval_context(lang));
+            let rows = sets[lang].as_array().unwrap();
+            assert!(rows.len() >= 40, "{lang}: {} phrases", rows.len());
+            let (mut understood, mut executed) = (0, 0);
+            for row in rows {
+                let (say, clean) = (row["say"].as_str().unwrap(), row["as"].as_str().unwrap());
+                let want = run_chain(clean, &table, &ctx, |_, _| None);
+                let got = run_chain(say, &table, &ctx, |_, _| None);
+                // A phrase that only the model can take ("find the keys", a light) must reach the model as it is: the
+                // tables may not turn it into another command.
+                let left = want.0.is_empty() && want.1 > 0;
+                understood += usize::from(!got.0.is_empty() || left && got.1 > 0);
+                if left && got.0.is_empty() && got.1 > 0 || !left && got.0 == want.0 && !want.0.is_empty() {
+                    executed += 1;
+                } else {
+                    failed.push(format!("{lang}: {say:?} -> {:?}, wanted {:?}", got.0, want.0));
+                }
+            }
+            println!("accuracy {lang}: {} phrases, understood {understood}, executed right {executed}", rows.len());
+        }
+        for f in &failed {
+            println!("MISSED {f}");
+        }
+        if std::env::var_os("DECKA_ACCURACY_REPORT_ONLY").is_none() {
+            // What is missed is listed above (a word the table knows as another word is left alone, by design).
+            assert!(failed.len() <= 4, "{failed:#?}");
+        }
+    }
+
     #[test]
     fn the_set_has_80_phrases_and_20_traps_and_every_expected_command_has_a_known_name() {
         let cases = cases(PHRASES).unwrap();

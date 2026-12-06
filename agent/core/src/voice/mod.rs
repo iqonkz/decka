@@ -35,6 +35,7 @@ pub mod orb;
 pub mod piper;
 pub mod piper_engine;
 pub mod piper_host;
+pub mod phrases;
 pub mod pipeline;
 pub mod screen;
 pub mod textops;
