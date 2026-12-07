@@ -451,6 +451,18 @@ const SHOTS = {
   ...m31Shots(),
   ...m32Shots(),
   ...editorShots(),
+  "m49-voice-weak-off-light": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=voice&weakPc=1&voiceState=off"],
+  "m49-voice-weak-off-dark": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&weakPc=1&voiceState=off"],
+  "m49-voice-weak-light": [{ w: 1100, h: 2580, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=voice&weakPc=1&wakeDemo=1", ".disclosure-trigger::0|#voice-check button.btn-primary::0"],
+  "m49-voice-weak-dark": [{ w: 1100, h: 2580, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&weakPc=1&wakeDemo=1", ".disclosure-trigger::0|#voice-check button.btn-primary::0"],
+  "t50-voice-help-ru-light": [{ w: 1100, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=voice&scrollTo=%23voice-help-cards"],
+  "t50-voice-help-ru-dark": [{ w: 1100, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&scrollTo=%23voice-help-cards"],
+  "t50-voice-help-en-light": [{ w: 1100, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=en&scheme=light&go=voice&scrollTo=%23voice-help-cards"],
+  "t50-voice-help-en-dark": [{ w: 1100, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=en&scheme=dark&go=voice&scrollTo=%23voice-help-cards"],
+  "t51-voice-langs-light": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=voice&scrollTo=%23section-voice-mic"],
+  "t51-voice-langs-dark": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&scrollTo=%23section-voice-mic"],
+  "t51-voice-unheard-light": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=voice&unheardDemo=1&scrollTo=%23section-voice-unheard"],
+  "t51-voice-unheard-dark": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&unheardDemo=1&scrollTo=%23section-voice-unheard"],
   "phone-idle": [PHONE, "scene=phone&state=idle"],
   "phone-listening": [PHONE, "scene=phone&state=listening"],
   "phone-done": [PHONE, "scene=phone&state=done&heard=turn+the+volume+up&reply=Done"],
@@ -460,7 +472,7 @@ const only = process.env.ONLY?.split(",");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The screens kept as baselines: the settings pages and the island in both schemes, the phone, its themes and the M31 screens.
-const BASELINE = /^(a2-|m31-|m32-|m33-|t44b-|t47b-|t48b-|t48w-|editor-|theme-|phone-)/;
+const BASELINE = /^(a2-|m31-|m32-|m33-|m49-|t44b-|t47b-|t48b-|t48w-|t50-|t51-|editor-|theme-|phone-)/;
 
 // Two runs must give the same picture: a fixed clock and random numbers, and animation frames that stop
 // after a second and a half of virtual time.
@@ -584,6 +596,14 @@ async function shoot(name, [size, query, click]) {
         await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
         await sleep(500);
       }
+    }
+    const scrollSel = new URLSearchParams(query).get("scrollTo");
+    if (scrollSel) {
+      await send("Runtime.evaluate", {
+        expression: `(() => { const e = document.querySelector(${JSON.stringify(scrollSel)}); if (e) e.scrollIntoView({ block: "start" }); return !!e; })()`,
+        returnByValue: true,
+      });
+      await sleep(300);
     }
     const focusSel = new URLSearchParams(query).get("focus");
     if (focusSel) {
