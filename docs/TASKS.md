@@ -354,7 +354,7 @@ DESIGN §9 «Светлый фон» в `RingFace` (`@decka/ui`): светлая
 #### Владелец
 1. Один раз: `git credential-manager github login --username iqonkz` (агенты не могут запушить).
 2. **Сделано 2026-12-07:** репозиторий перенесён и переименован — `madiseit/aisana`; старые адреса `iqonkz/decka` перенаправляются. Новый `iqonkz/decka` или `madiseit/decka` не создавать никогда. Секретов Actions у проекта нет (подпись — при локальной сборке). 0.79.0 публикуется уже из `madiseit/aisana`; T48.3a п. 4 (адреса обновлений и ссылки) — делается в 0.79.0, в main, до T49.R. Пуш работает обычным `git push` (учётная запись madiseit).
-3. **Сделано 2026-12-07:** сайт отвечает по HTTPS (пока через GitHub Pages). Переезд на Cloudflare Pages: проект `aisana` создан и выложен; осталось владельцу — Cloudflare → Workers & Pages → `aisana` → Custom domains → `aisana.madiseit.com` (запись DNS Cloudflare поменяет сам). После этого Claude выключает GitHub Pages и делает `aisana-site` приватным. Условие слияния `ag-site-075` выполнено.
+3. **Сделано 2026-12-07:** `aisana.madiseit.com` обслуживает Cloudflare Pages (проект `aisana`, свой домен подключён); GitHub Pages выключен, `aisana-site` приватный. Условие слияния `ag-site-075` выполнено.
 
 ### T47.R — объединён с T48.R (архитектор 2026-12-04)
 T47.1, T47.3–T47.5 и T48.1 вышли в черновике 0.76.0. Экран тренировки (`ag-m47`, T47.2b) идёт в один выпуск с персонажем — T48.R, версия 0.77.0.
