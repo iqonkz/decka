@@ -43,11 +43,11 @@ describe("M32 settings (wake word, calendar, tray favorites, voice help)", () =>
   it("shows the privacy notice, three sensitivity levels and a detection of the test", () => {
     setLanguage("ru");
     const html = renderToStaticMarkup(<WakeWordBlock initialStatus={wake} initialTestFrom={2} />);
-    for (const text of ["Слово-пробуждение «Декка»", "звук не сохраняется", "Низкая", "Средняя", "Высокая", "Скажите «Декка»", "Сработало: «Декка»"]) expect(html).toContain(text);
+    for (const text of ["Слово-пробуждение «Айсана»", "звук не сохраняется", "Низкая", "Средняя", "Высокая", "Скажите «Айсана»", "Сработало: «Айсана»"]) expect(html).toContain(text);
     const waiting = renderToStaticMarkup(<WakeWordBlock initialStatus={{ ...wake, state: "paused" }} />);
     expect(waiting).not.toContain("Сработало");
     expect(waiting).toContain("Пауза");
-    expect(html).toContain("Слушает: скажите «Декка»");
+    expect(html).toContain("Слушает: скажите «Айсана»");
     expect(renderToStaticMarkup(<WakeWordBlock initialStatus={{ ...wake, silent: true }} />)).toContain("микрофон передаёт тишину");
     expect(renderToStaticMarkup(<WakeWordBlock initialStatus={{ ...wake, state: "error", reason: "No microphone found" }} />)).toContain("Не запущено: No microphone found");
   });
@@ -110,7 +110,7 @@ describe("M32 settings (wake word, calendar, tray favorites, voice help)", () =>
   it("includes the calendar phrases and the hint of the wake word in the voice help", () => {
     setLanguage("ru");
     const html = renderToStaticMarkup(<VoiceCommands initialQuery="встреча" />);
-    expect(html).toContain("Скажите «Декка, …»");
+    expect(html).toContain("Скажите «Айсана, …»");
     expect(html).toContain("Когда следующая встреча?");
     setLanguage("en");
   });

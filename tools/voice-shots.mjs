@@ -421,6 +421,8 @@ const SHOTS = {
   "t48b-light-phone-think": [{ w: 390, h: 844, scale: 1 }, "scene=ring-light&view=phone&ringState=think&lang=ru"],
   "t48b-light-phone-error": [{ w: 390, h: 844, scale: 1 }, "scene=ring-light&view=phone&ringState=error&lang=ru"],
   "t48b-light-phone-muted": [{ w: 390, h: 844, scale: 1 }, "scene=ring-light&view=phone&ringState=muted&lang=ru"],
+  "t48r-ring-10-dark": [{ w: 1020, h: 420, scale: 1 }, "scene=ring-10&theme=dark"],
+  "t48r-ring-10-light": [{ w: 1020, h: 420, scale: 1 }, "scene=ring-10&theme=light"],
   "t29-tab-notch-light": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=light"],
   "t29-tab-notch-dark": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=dark"],
   "t29-dictation-orb-light": [{ w: 320, h: 120, scale: 2 }, "scene=island&dictation=1&state=error&error=1&lang=ru&theme=light"],
@@ -460,7 +462,7 @@ const only = process.env.ONLY?.split(",");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The screens kept as baselines: the settings pages and the island in both schemes, the phone, its themes and the M31 screens.
-const BASELINE = /^(a2-|m31-|m32-|m33-|t44b-|t47b-|t48b-|t48w-|editor-|theme-|phone-)/;
+const BASELINE = /^(a2-|m31-|m32-|m33-|t44b-|t47b-|t48b-|t48r-|t48w-|editor-|theme-|phone-)/;
 
 // Two runs must give the same picture: a fixed clock and random numbers, and animation frames that stop
 // after a second and a half of virtual time.

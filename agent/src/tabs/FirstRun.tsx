@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { t, type LanguageSetting, type LayoutFile, type VoiceStatus } from "@decka/shared";
-import logoUrl from "../../../docs/assets/decka-logo.svg";
+import { RingFace } from "@decka/ui";
 import { call, onVoiceStatus } from "../ipc";
 import { saveLanguage } from "../language";
 import { languageSelectOptions } from "./LanguageOptions";
@@ -174,7 +174,7 @@ export default function FirstRun({
 
         {step === 0 && (
           <div className="wizard-hero">
-            <img className="logo-wizard" src={logoUrl} width={72} height={72} alt="Decka" />
+            <RingFace state="idle" variant="mini" size={72} theme="dark" staticFrame freezeAtSec={0.8} />
             <PageHeader title={t("wizard.welcome")} />
           </div>
         )}

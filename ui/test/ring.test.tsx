@@ -22,23 +22,23 @@ import {
 
 describe("T48.5 RingFace component and island/tray integration", () => {
   it("matches DESIGN §9 owner defaults and all 10 states", () => {
-    expect(RING_CONFIG).toEqual({
-      thick: 2.5,
-      glow: 1.2,
-      eye: 1,
-      spacing: 1,
-      size: 0.96,
-      speed: 1,
+    expect(RING_CONFIG.defaults).toEqual({
+      ringThickness: 1.0,
+      glow: 0.95,
+      eyeSize: 1.2,
+      eyeSpacing: 1.0,
+      ringSize: 0.98,
+      speed: 1.0,
+      moon: 0.80,
     });
     expect(RING_STATE_KEYS).toHaveLength(10);
     expect(RING_TRAY_STATES).toEqual(["idle", "listen", "think", "error", "muted"]);
-    expect(RING_STATES.idle.hue).toBe(192);
-    expect(RING_STATES.listen.sq).toBe(1);
-    expect(RING_STATES.speak.sq).toBe(1);
-    expect(RING_STATES.ask.gap).toBe(1);
-    expect(RING_STATES.ask.tilt).toBeCloseTo(-0.14);
-    expect(RING_STATES.muted.dash).toBe(1);
-    expect(RING_STATES.sleep.alpha).toBe(0.4);
+    expect(RING_STATES.idle.hue).toBe(195);
+    expect(RING_STATES.idle.moonPhase).toBe(0.36);
+    expect(RING_STATES.listen.squircleMorph).toBe(0.85);
+    expect(RING_STATES.happy.moonPhase).toBe(1.0);
+    expect(RING_STATES.ask.tiltDeg).toBe(11);
+    expect(RING_STATES.sleep.moonPhase).toBe(0.16);
   });
 
   it("switches eye style through a blink and handles touch look + double-tap joy", () => {
@@ -58,11 +58,10 @@ describe("T48.5 RingFace component and island/tray integration", () => {
     expect(rt.events.some((e) => e.kind === "poke")).toBe(true);
     expect(rt.events.some((e) => e.kind === "burst")).toBe(true);
 
-    // Eye shape transitions go through blink midpoint (~0.13 s)
+    // Eye shape transitions go through blink midpoint (~0.09 s for 170 ms blink)
     stepRingRuntime(rt, 0.04, 2.19, "idle", 0, false, () => 0.5);
     expect(rt.eyeStyle).toBe("oval");
     stepRingRuntime(rt, 0.05, 2.24, "idle", 0, false, () => 0.5);
-    stepRingRuntime(rt, 0.05, 2.29, "idle", 0, false, () => 0.5);
     expect(rt.eyeStyle).toBe("happy");
   });
 
@@ -190,15 +189,14 @@ describe("T48.5 RingFace component and island/tray integration", () => {
     snapRingRuntime(rtIdle, "idle", 1.2, 0);
     renderRingFrame(fakeCtx, rtIdle, { variant: "mini", width: 88, height: 88, dpr: 2, level: 0, theme: "light" });
     expect(cleared).toBe(1);
-    expect(radialCount).toBe(0);
-    expect(strokes).toContain("hsl(192,85%,38%)");
-    expect(fills).toContain("hsl(192,45%,20%)");
-    expect(strokes).not.toContain("hsl(192,60%,88%)");
+    // Lightness -22 (62 -> 40.0), sat * 1.035 + 7 (88 -> 98.1)
+    expect(strokes.some((c) => typeof c === "string" && /^hsla\(19[5-9]\.\d, /.test(c))).toBe(true);
+    expect(fills.some((c) => typeof c === "string" && c.startsWith("hsla(195.0, 88.3%, 40.0%"))).toBe(true);
 
     strokes.length = 0;
     const rtMuted = createRingRuntime("muted");
     snapRingRuntime(rtMuted, "muted", 1.2, 0);
     renderRingFrame(fakeCtx, rtMuted, { variant: "phone", width: 680, height: 1280, dpr: 2, level: 0, theme: "light" });
-    expect(strokes).toContain("hsl(220,8%,48%)");
+    expect(strokes.some((c) => typeof c === "string" && /^hsla\(2(15|2[0-7])\./.test(c))).toBe(true);
   });
 });

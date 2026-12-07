@@ -23,7 +23,7 @@ import { applyWindowTheme } from "../windowTheme";
 /** A sample key for the style cards (the label is in the language of the window). */
 const sampleKey = () => ({ id: "sample", kind: "button", x: 0, y: 0, w: 1, h: 1, label: t("look.sample_key"), icon: "lucide:music", actionId: "sample" }) as const;
 
-export const ACCENTS = ["#7c5cff", "#3b82f6", "#06b6d4", "#16a34a", "#eab308", "#f97316", "#ef4444", "#ec4899"];
+export const ACCENTS = ["#49C9F4", "#7c5cff", "#3b82f6", "#06b6d4", "#16a34a", "#eab308", "#f97316", "#ef4444", "#ec4899"];
 const WALLPAPERS = ["aurora", "sunset", "ocean", "graphite", "album"] as const;
 
 /** Look of the deck: theme, accent, wallpaper, context pages and the display (dimming, screen saver). */
@@ -81,7 +81,7 @@ export default function AppearanceTab() {
     setIssues([]);
   };
   const preset = screenPreset(display);
-  const accent = display.accent ?? "#7c5cff";
+  const accent = display.accent ?? "#49C9F4";
 
   const screenPresets: ScreenPreset[] = ["off", "balanced", "maximum", "custom"];
   const assistantOn = display.assistant !== false;

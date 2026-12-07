@@ -26,7 +26,7 @@ describe("Material scheme (DESIGN.md 1.3)", () => {
 
   test("schemes are cached by colour and an invalid colour falls back to the default accent", () => {
     expect(materialRoles("#16a34a")).toBe(materialRoles("#16A34A"));
-    expect(materialRoles("nonsense")).toBe(materialRoles("#7c5cff"));
+    expect(materialRoles("nonsense")).toBe(materialRoles("#49C9F4"));
   });
 
   test("a different accent gives a different primary container", () => {

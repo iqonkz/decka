@@ -24,7 +24,7 @@ describe("T31.4b 3-step PC first-run wizard (Phone -> Voice -> Done)", () => {
     const step0 = renderToString(createElement(FirstRun, { onClose: () => {}, startStep: 0, initialVoiceStatus: mockVoice }));
     expect(step0).toContain("wizard-topbar");
     expect(step0).toContain("wizard-step-pill active");
-    expect(step0).toContain("Добро пожаловать в Decka");
+    expect(step0).toContain("Добро пожаловать в Айсану");
     expect(step0).toContain("Пропустить");
 
     const step1 = renderToString(

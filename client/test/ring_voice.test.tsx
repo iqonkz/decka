@@ -29,7 +29,7 @@ describe("T48.5 / T48.4 Phone VoiceScreen & Screensaver with RingFace", () => {
     setLanguage("ru");
     expect(ringStateFromVoice(null, { recording: false })).toEqual({
       ringState: "idle",
-      caption: "Скажи «Декка»",
+      caption: "Скажи «Айсана»",
       isListening: false,
       isConfirm: false,
     });

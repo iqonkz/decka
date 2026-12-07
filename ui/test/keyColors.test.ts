@@ -38,12 +38,12 @@ describe("colorVars", () => {
 describe("resolveTheme", () => {
   test("a missing theme is amoled, the accent and wallpaper have defaults", () => {
     expect(resolveTheme(undefined)).toEqual({ theme: "amoled", accent: DEFAULT_ACCENT, wallpaper: "aurora" });
-    expect(resolveTheme({})).toEqual({ theme: "amoled", accent: "#7c5cff", wallpaper: "aurora" });
+    expect(resolveTheme({})).toEqual({ theme: "amoled", accent: "#49C9F4", wallpaper: "aurora" });
   });
 
   test("known values are kept, unknown ones fall back", () => {
     expect(resolveTheme({ theme: "glass", accent: "#16a34a", wallpaper: "album" })).toEqual({ theme: "glass", accent: "#16a34a", wallpaper: "album" });
-    expect(resolveTheme({ theme: "neon" as never, accent: "green", wallpaper: "forest" as never })).toEqual({ theme: "amoled", accent: "#7c5cff", wallpaper: "aurora" });
+    expect(resolveTheme({ theme: "neon" as never, accent: "green", wallpaper: "forest" as never })).toEqual({ theme: "amoled", accent: "#49C9F4", wallpaper: "aurora" });
   });
 
   test("applyTheme writes data attributes and the accent variable", () => {
