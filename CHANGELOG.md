@@ -4,6 +4,8 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.79.0 — 2026-12-07
+
 ### Added
 - **Many more commands without AI**, in all 11 languages: copy, paste, undo, save and other keys; browser tabs; brightness; screen recording; Windows settings pages and folders; timers; sites by name; a bit of small talk. Shutting down and restarting always ask first.
 - **Weak PCs get "commands only"**: Decka no longer downloads or starts the language model there. "Smart answers" in the advanced voice settings turns it back on.
