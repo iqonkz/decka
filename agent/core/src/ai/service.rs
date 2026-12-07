@@ -105,6 +105,8 @@ pub struct VoiceStatus {
     pub speech_langs: Vec<String>,
     /// M51: "Keep phrases to improve recognition" (off by default).
     pub keep_phrases: bool,
+    /// T48.3b: the second check of the name by the recognised text.
+    pub name_check: bool,
 }
 
 /// Arguments of `voice_set`; every field is optional.
@@ -127,6 +129,7 @@ pub struct VoiceSetArgs {
     /// M51: one or two codes of the 11 languages, the main one first; an empty list: the language of the interface.
     pub speech_langs: Option<Vec<String>>,
     pub keep_phrases: Option<bool>,
+    pub name_check: Option<bool>,
 }
 
 /// Persisted in `<config dir>/voice.json`. `model: None` = the recommendation for this PC.
@@ -166,6 +169,8 @@ pub struct VoiceSettings {
     pub speech_langs: Vec<String>,
     /// M51: `keepPhrases`: the phrase journal of this PC, off by default.
     pub keep_phrases: bool,
+    /// T48.3b: `nameCheck`, on by default.
+    pub name_check: bool,
 }
 
 /// DATA_MODEL "Профиль голоса": what "Teach Decka your voice" found.
@@ -266,6 +271,7 @@ impl Default for VoiceSettings {
             smart_answers: false,
             speech_langs: Vec::new(),
             keep_phrases: false,
+            name_check: true,
         }
     }
 }
@@ -900,6 +906,7 @@ impl VoiceService {
             commands_only,
             speech_langs: st.settings.speech_langs.clone(),
             keep_phrases: st.settings.keep_phrases,
+            name_check: st.settings.name_check,
             state,
             progress,
             hardware: hw,
@@ -1177,6 +1184,9 @@ impl VoiceService {
                 return Err("At most two languages of speech".into());
             }
             self.inner.state.lock().unwrap().settings.speech_langs = clean;
+        }
+        if let Some(on) = args.name_check {
+            self.inner.state.lock().unwrap().settings.name_check = on;
         }
         if let Some(keep) = args.keep_phrases {
             self.inner.state.lock().unwrap().settings.keep_phrases = keep;

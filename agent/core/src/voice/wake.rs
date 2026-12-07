@@ -1,8 +1,10 @@
 //! T32.1: the wake word "Aisana". This file is the policy: the settings (off by default), the sensitivity, the keywords, when
 //! the microphone may listen, the energy gate in front of the model and the lines the worker prints. The model itself runs
-//! in a process of its own (`wake_engine`). Audio is never written anywhere: the gate keeps 0.3 s in memory and that is all.
+//! in a process of its own (`wake_engine`). Audio is never written anywhere: the worker keeps the last 1.5 s in memory (`PreRoll`) and hands them to the agent with the `wake` line.
 
 use std::collections::VecDeque;
+
+use base64::Engine as _;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -295,7 +297,8 @@ pub fn microphone_trouble(reason: &str) -> bool {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Line {
     Ready,
-    Wake,
+    /// T48.3b: with the sound just before the detection (PCM16 16 kHz mono); empty if the line carried none.
+    Wake(Vec<u8>),
     Stop,
     Enough,
     Level(Meter),
@@ -305,13 +308,39 @@ pub enum Line {
 pub fn parse_line(line: &str) -> Option<Line> {
     match line.trim() {
         "ready" => Some(Line::Ready),
-        "wake" => Some(Line::Wake),
+        "wake" => Some(Line::Wake(Vec::new())),
         "stop" => Some(Line::Stop),
         "enough" => Some(Line::Enough),
+        other if other.starts_with("wake ") => {
+            let sound = base64::engine::general_purpose::STANDARD.decode(&other[5..]).ok()?;
+            (sound.len() <= PreRoll::CHUNKS * 3200 && sound.len() % 2 == 0).then_some(Line::Wake(sound))
+        }
         other => match other.strip_prefix("level ") {
             Some(numbers) => Meter::parse(numbers).map(Line::Level),
             None => other.strip_prefix("error ").map(|e| Line::Failed(e.to_string())),
         },
+    }
+}
+
+/// T48.3b: the last 1.5 s of the microphone, in memory only, so that the agent can check the name by its text.
+#[derive(Debug, Default)]
+pub struct PreRoll(VecDeque<Vec<i16>>);
+
+impl PreRoll {
+    /// Chunks of 100 ms.
+    pub const CHUNKS: usize = 15;
+
+    pub fn push(&mut self, chunk: &[i16]) {
+        self.0.push_back(chunk.to_vec());
+        while self.0.len() > Self::CHUNKS {
+            self.0.pop_front();
+        }
+    }
+
+    /// The line `wake` with the sound.
+    pub fn line(&self) -> String {
+        let bytes: Vec<u8> = self.0.iter().flatten().flat_map(|s| s.to_le_bytes()).collect();
+        format!("wake {}", base64::engine::general_purpose::STANDARD.encode(bytes))
     }
 }
 
@@ -490,7 +519,14 @@ mod tests {
     #[test]
     fn the_worker_lines_and_the_cooldown() {
         assert_eq!(parse_line("ready\r"), Some(Line::Ready));
-        assert_eq!(parse_line("wake"), Some(Line::Wake));
+        assert_eq!(parse_line("wake"), Some(Line::Wake(Vec::new())));
+        let mut roll = PreRoll::default();
+        for i in 0..20 {
+            roll.push(&[i; 1600]);
+        }
+        let Some(Line::Wake(sound)) = parse_line(&roll.line()) else { panic!("no wake line") };
+        assert_eq!((sound.len(), i16::from_le_bytes([sound[0], sound[1]])), (48_000, 5), "the last 1.5 s");
+        assert_eq!(parse_line("wake ???"), None);
         assert_eq!(parse_line("stop"), Some(Line::Stop));
         assert_eq!(parse_line("enough"), Some(Line::Enough));
         assert_eq!(parse_line("error no library"), Some(Line::Failed("no library".into())));

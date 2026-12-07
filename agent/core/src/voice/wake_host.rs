@@ -73,7 +73,7 @@ pub struct WakeDeps {
 }
 
 type Listener = Arc<dyn Fn(&WakeStatus) + Send + Sync>;
-type OnWake = Arc<dyn Fn() + Send + Sync>;
+type OnWake = Arc<dyn Fn(Vec<u8>) + Send + Sync>;
 
 struct Worker {
     child: Child,
@@ -469,7 +469,7 @@ impl Inner {
     /// `own_voice` finds in what Decka is saying is its own voice from the speakers and does nothing.
     fn line_at(&self, id: u64, line: Line, speaking: bool, own_voice: &dyn Fn(Keyword) -> bool) -> bool {
         let word = match line {
-            Line::Wake => Some(Keyword::Name),
+            Line::Wake(_) => Some(Keyword::Name),
             Line::Stop => Some(Keyword::Stop),
             Line::Enough => Some(Keyword::Enough),
             _ => None,
@@ -480,6 +480,7 @@ impl Inner {
         }
         let enabled = self.settings.lock().unwrap().enabled;
         let mut ends_reading = false;
+        let mut sound = Vec::new();
         let wake_now = {
             let mut live = self.live.lock().unwrap();
             if live.worker.as_ref().is_none_or(|w| w.id != id) {
@@ -512,7 +513,8 @@ impl Inner {
                     live.reason = Some(e);
                     false
                 }
-                Line::Wake => {
+                Line::Wake(before) => {
+                    sound = before;
                     let now = Instant::now();
                     let new = live.cooldown.accept(now);
                     if new {
@@ -527,7 +529,7 @@ impl Inner {
         if wake_now {
             let on_wake = self.on_wake.lock().unwrap().clone();
             if let Some(f) = on_wake {
-                f();
+                f(sound);
             }
         }
         ends_reading
@@ -610,7 +612,7 @@ mod tests {
         let wake = wake_in(dir.path(), true);
         let started = Arc::new(AtomicUsize::new(0));
         let count = started.clone();
-        wake.on_wake(Arc::new(move || {
+        wake.on_wake(Arc::new(move |_| {
             count.fetch_add(1, Ordering::SeqCst);
         }));
         wake.set(true, Sensitivity::Medium).unwrap();
@@ -619,15 +621,15 @@ mod tests {
         let args = WorkerArgs { library: "x".into(), model: "y".into(), sensitivity: Sensitivity::Medium, mic: None, threshold: None };
         wake.inner.live.lock().unwrap().worker = Some(Worker { child, _job: None, args, id: 7 });
         wake.test(true);
-        wake.inner.line(7, Line::Wake);
+        wake.inner.line(7, Line::Wake(Vec::new()));
         assert_eq!((wake.status().heard, started.load(Ordering::SeqCst)), (1, 0));
         wake.test(false);
         wake.inner.live.lock().unwrap().cooldown = Cooldown::default();
-        wake.inner.line(7, Line::Wake);
-        wake.inner.line(7, Line::Wake);
+        wake.inner.line(7, Line::Wake(Vec::new()));
+        wake.inner.line(7, Line::Wake(Vec::new()));
         assert_eq!((wake.status().heard, started.load(Ordering::SeqCst)), (2, 1));
         // A line of an older worker is ignored.
-        wake.inner.line(6, Line::Wake);
+        wake.inner.line(6, Line::Wake(Vec::new()));
         assert_eq!(wake.status().heard, 2);
         wake.stop();
     }
@@ -708,7 +710,7 @@ mod tests {
         let wake = wake_in(dir.path(), true);
         let started = Arc::new(AtomicUsize::new(0));
         let count = started.clone();
-        wake.on_wake(Arc::new(move || {
+        wake.on_wake(Arc::new(move |_| {
             count.fetch_add(1, Ordering::SeqCst);
         }));
         let child = Command::new("cmd.exe").args(["/c", "pause"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
@@ -717,13 +719,13 @@ mod tests {
         // The word is off: a worker that runs for a reading only ends it.
         assert!(wake.hears_stop());
         assert!(wake.inner.line_at(1, Line::Stop, true, &|_| false));
-        assert!(wake.inner.line_at(1, Line::Wake, true, &|_| false));
+        assert!(wake.inner.line_at(1, Line::Wake(Vec::new()), true, &|_| false));
         assert!(!wake.inner.line_at(1, Line::Stop, false, &|_| false), "nothing is read: nothing to end");
         // T35.2: a word that Decka is saying itself neither ends the reading nor starts a request; the others work.
         let own = |word: Keyword| word != Keyword::Enough;
         assert!(!wake.inner.line_at(1, Line::Stop, true, &own));
-        assert!(!wake.inner.line_at(1, Line::Wake, true, &own));
-        assert!(!wake.inner.line_at(1, Line::Wake, false, &own), "the last word of the reading");
+        assert!(!wake.inner.line_at(1, Line::Wake(Vec::new()), true, &own));
+        assert!(!wake.inner.line_at(1, Line::Wake(Vec::new()), false, &own), "the last word of the reading");
         assert!(wake.inner.line_at(1, Line::Enough, true, &own));
         assert_eq!(started.load(Ordering::SeqCst), 0);
         wake.stop();

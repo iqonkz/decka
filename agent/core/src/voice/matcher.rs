@@ -39,6 +39,9 @@ pub enum Match {
 #[derive(Deserialize)]
 struct RawTable {
     lang: String,
+    /// T48.3b: how the recognition writes the name of the assistant.
+    #[serde(default, rename = "wakeForms")]
+    wake_forms: Vec<String>,
     #[serde(default)]
     yes: Vec<String>,
     #[serde(default)]
@@ -153,6 +156,7 @@ struct Compiled {
 #[derive(Debug, Clone)]
 pub struct Table {
     pub lang: String,
+    wake_forms: Vec<String>,
     yes: Vec<Vec<String>>,
     no: Vec<Vec<String>>,
     intents: Vec<(String, Map<String, Value>)>,
@@ -190,12 +194,12 @@ pub struct Table {
 
 // ---- Normalisation ----------------------------------------------------------------------------------------------
 
-fn is_cjk(c: char) -> bool {
+pub(super) fn is_cjk(c: char) -> bool {
     matches!(c, '\u{3040}'..='\u{30ff}' | '\u{3400}'..='\u{4dbf}' | '\u{4e00}'..='\u{9fff}' | '\u{ff66}'..='\u{ff9f}')
 }
 
 /// Combining marks (vowel signs, diacritics) belong to the word they sit in.
-fn is_mark(c: char) -> bool {
+pub(super) fn is_mark(c: char) -> bool {
     matches!(c, '\u{0300}'..='\u{036f}' | '\u{064b}'..='\u{065f}' | '\u{0670}' | '\u{0900}'..='\u{0903}' | '\u{093a}'..='\u{094f}' | '\u{0951}'..='\u{0957}' | '\u{0962}'..='\u{0963}' | '\u{3099}' | '\u{309a}')
 }
 
@@ -577,6 +581,10 @@ pub(crate) fn lang_code(name: &str) -> Option<&'static str> {
 }
 
 impl Table {
+    pub fn wake_forms(&self) -> &[String] {
+        &self.wake_forms
+    }
+
     pub fn parse(text: &str) -> Result<Table, String> {
         let raw: RawTable = serde_json::from_str(text).map_err(|e| e.to_string())?;
         let mut patterns = Vec::new();
@@ -641,6 +649,7 @@ impl Table {
             known,
             cues,
             lang: raw.lang,
+            wake_forms: raw.wake_forms,
             yes: words(raw.yes),
             no: words(raw.no),
             intents,

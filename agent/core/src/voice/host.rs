@@ -173,6 +173,15 @@ fn is_active(p: &Phase) -> bool {
     matches!(p, Phase::Listening | Phase::Transcribing | Phase::Loading | Phase::Thinking | Phase::Executing)
 }
 
+/// T48.3b: a detection of the wake word whose text does not start with the name: it only goes to the journal.
+fn rejected(phrases: &super::phrases::Session, lang: &str, heard: String, journal: Option<&std::path::Path>) -> String {
+    let at = super::training::trained_at(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64));
+    phrases.heard(super::phrases::Pending { at, lang: lang.to_string(), heard, fixed: None, began: Instant::now(), ai: false, pcm: None });
+    phrases.finish(super::phrases::Outcome::WakeRejected, None, journal);
+    mic::log_line("wake rejected: the text does not start with the name");
+    super::pipeline::WAKE_REJECTED.to_string()
+}
+
 /// The hotkey: start, or end the recording, or cancel what is thinking. `id` is used for a new request.
 pub fn press_event(state: &State, id: String) -> Option<Event> {
     // T43.2: the key while a continuation is waited for starts a request of its own.
@@ -874,6 +883,8 @@ struct Inner {
     /// Dictation (DATA_MODEL.md 13.1): the settings and whether the running request is a dictation.
     dictation: Mutex<DictationSettings>,
     dictation_request: AtomicBool,
+    /// T48.3b: the request that began with the wake word, and how many bytes of its sound are from before the recording.
+    named: Mutex<Option<(String, usize)>>,
     /// The chord of dictation that is registered now.
     dictation_chord: Mutex<Option<hotkey::Chord>>,
     #[cfg(windows)]
@@ -984,6 +995,7 @@ impl Host {
             tracker: Mutex::new(Tracker::default()),
             dictation: Mutex::new(dictation),
             dictation_request: AtomicBool::new(false),
+            named: Mutex::new(None),
             dictation_chord: Mutex::new(None),
             #[cfg(windows)]
             ctrl_hook: Mutex::new(None),
@@ -1690,7 +1702,7 @@ impl Host {
     /// wake word hears what is going on (a note, a full-screen game, "Check voice").
     fn start_wake(&self) {
         let weak = Arc::downgrade(&self.inner);
-        self.inner.wake.on_wake(Arc::new(move || {
+        self.inner.wake.on_wake(Arc::new(move |sound| {
             let Some(inner) = weak.upgrade() else { return };
             // T43.2: while a continuation is waited for the name is part of what is being recorded: starting again
             // would cut off the beginning of the command.
@@ -1698,6 +1710,10 @@ impl Host {
                 mic::log_line("wake word");
                 inner.dictation_request.store(false, Ordering::SeqCst);
                 inner.pressed(Pressed::Main);
+                // T48.3b: the sound with the name goes in front of the command and is recognised with it.
+                if inner.service.settings().name_check && !sound.is_empty() && inner.driver().prepend(&sound) {
+                    *inner.named.lock().unwrap() = inner.driver().state().id.map(|id| (id, sound.len()));
+                }
             }
         }));
         let weak = Arc::downgrade(&self.inner);
@@ -2357,6 +2373,10 @@ impl Ports for Inner {
         let chosen = self.speech_lang.clone();
         // M51: the journal keeps the recording only while it is on.
         let (phrases, keep) = (self.phrases.clone(), self.service.settings().keep_phrases);
+        // T48.3b: only the first recording of a request of the wake word begins with the name (not the answer to a question).
+        let named = self.named.lock().unwrap().take().filter(|(id, _)| driver.state().id.as_ref() == Some(id)).map(|(_, len)| len);
+        let forms: Vec<String> = main_table.wake_forms().iter().chain(extra_table.iter().flat_map(|t| t.wake_forms())).cloned().collect();
+        let journal = keep.then(|| super::phrases::dir(self.agent.config_dir()));
         // M47 (T47.2): what this voice is steadily heard as is put right (a command only, never a dictation).
         let corrections = self.service.settings().profile.map(|p| p.corrections).unwrap_or_default();
         Box::pin(async move {
@@ -2376,9 +2396,15 @@ impl Ports for Inner {
             if !dictating {
                 let (heard, found) = sup.transcribe_two(&pcm, &main, extra.as_deref(), Some(&words)).await.map_err(reason)?;
                 let heard = super::transcript::collapse_command(&heard);
-                if super::transcript::echoes_prompt(&heard, &words) {
-                    return Ok(String::new());
-                }
+                let echo = super::transcript::echoes_prompt(&heard, &words);
+                let heard = match named {
+                    Some(_) => match super::namecheck::strip(&heard, &forms).filter(|_| !echo) {
+                        Some(command) => command,
+                        None => return Err(rejected(&phrases, &main, heard, journal.as_deref())),
+                    },
+                    None if echo => return Ok(String::new()),
+                    None => heard,
+                };
                 // M51: the fast path tries the table of the language found first, then the other one.
                 let of = |l: &str| if l == main { Some(main_table.clone()) } else { extra_table.clone() };
                 let other = if found == main { extra.clone() } else { Some(main.clone()) };
@@ -2392,13 +2418,18 @@ impl Ports for Inner {
                     fixed: (fixed != heard).then(|| fixed.clone()),
                     began: Instant::now(),
                     ai: false,
-                    pcm: keep.then(|| pcm.clone()),
+                    // T48.3b: what was heard before the recording began never reaches the disk.
+                    pcm: keep.then(|| pcm[named.unwrap_or(0).min(pcm.len())..].to_vec()),
                 });
                 return Ok(fixed);
             }
             *chosen.lock().unwrap() = Some(main.clone());
             let prompt = dictation::whisper_prompt(&settings.dictionary);
             let raw = sup.transcribe_prompted(&pcm, lang, prompt.as_deref()).await.map(|t| super::transcript::collapse_repeats(&t)).map_err(reason)?;
+            let raw = match named {
+                Some(_) => super::namecheck::strip(&raw, &forms).ok_or_else(|| rejected(&phrases, &main, raw.clone(), journal.as_deref()))?,
+                None => raw,
+            };
             if settings.mode == Mode::Clean && !raw.is_empty() {
                 Ok(super::assist::clean_dictation(&sup, lang, &raw, &settings.dictionary).await)
             } else {

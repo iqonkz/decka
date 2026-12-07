@@ -5,13 +5,17 @@
 //! `positives`: one wake word per WAV file (16-bit PCM) - a file without a detection is a miss. `negatives`: any speech and
 //! music without the word - every detection is a false alarm. `stop words` (T34.2): one "stop" or "enough" per file. The model folder is the one the agent downloads
 //! (`%LOCALAPPDATA%\Decka\ai\wake\model-...`).
+//!
+//! T48.3b, the second check of the name: `DECKA_WAKE_CLIPS=<folder>` writes for every detection what the agent would
+//! recognise (the 1.5 s before it and up to 5 s after). `wake_eval check <tsv>` (lines `language<TAB>text`) prints 1 for a
+//! text that passes the check and 0 for one that does not; `wake_eval prompts` prints the prompt of the recognition.
 
 #[cfg(windows)]
 fn main() -> Result<(), String> {
     use std::path::Path;
 
     use decka_core::voice::audio::{calculate_rms, resample_to_16k};
-    use decka_core::voice::wake::{keywords, Cooldown, Gate, Gated, Keyword, Sensitivity, GATE_MIN};
+    use decka_core::voice::wake::{keywords, Cooldown, Gate, Gated, Keyword, PreRoll, Sensitivity, GATE_MIN};
     use decka_core::voice::wake_engine::Spotter;
 
     /// Mono 16 kHz samples of a 16-bit PCM WAV file.
@@ -41,6 +45,26 @@ fn main() -> Result<(), String> {
     }
 
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let table = |lang: &str| {
+        let text = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../shared/voice/{lang}.json"))).map_err(|e| e.to_string())?;
+        decka_core::voice::matcher::Table::parse(&text)
+    };
+    if args.first().is_some_and(|a| a == "prompts") {
+        for lang in ["ru", "kk", "en", "de", "es", "fr", "pt"] {
+            let parts = decka_core::voice::sttprompt::Parts { commands: table(lang)?.stt_prompt(), ..Default::default() };
+            println!("{lang}\t{}", decka_core::voice::sttprompt::build(&parts));
+        }
+        return Ok(());
+    }
+    if let [mode, file] = args.as_slice() {
+        if mode == "check" {
+            for line in std::fs::read_to_string(file).map_err(|e| e.to_string())?.lines() {
+                let (lang, text) = line.split_once('\t').ok_or("a line without a tab")?;
+                println!("{}", u8::from(decka_core::voice::namecheck::strip(text, table(lang)?.wake_forms()).is_some()));
+            }
+            return Ok(());
+        }
+    }
     let [library, model, level, positives, negatives, rest @ ..] = args.as_slice() else {
         return Err("usage: wake_eval <dll> <model folder> <low|medium|high> <positives> <negatives> [stop words]".into());
     };
@@ -93,6 +117,13 @@ fn main() -> Result<(), String> {
                         }
                         if found.contains(&Keyword::Name) && cooldown.accept(start + std::time::Duration::from_millis(i as u64 * 100)) {
                             here += 1;
+                            if let Ok(folder) = std::env::var("DECKA_WAKE_CLIPS") {
+                                let from = (i + 1).saturating_sub(PreRoll::CHUNKS) * 1600;
+                                let to = ((i + 51) * 1600).min(padded.len());
+                                let stem = file.file_stem().unwrap_or_default().to_string_lossy();
+                                let wav = decka_core::voice::audio::encode_wav_pcm16(&padded[from..to], 16_000);
+                                std::fs::write(Path::new(&folder).join(format!("{stem}__{here}.wav")), wav).map_err(|e| e.to_string())?;
+                            }
                         }
                     }
                 }

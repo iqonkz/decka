@@ -1,5 +1,6 @@
 {
   "lang": "pt",
+  "wakeForms": ["aisana","isana","айсана","айсаны","айсане","айсану","айсаной","ай сана"],
   "then_words": ["e depois","e então","e em seguida","em seguida","depois","então","e"],
   "fold_words": ["tira","tira isso","oculta","ocultar","esconde","esconde isso","recolhe","minimiza"],
   "end_words": ["obrigado","obrigada","muito obrigado","é só isso","é tudo","chega","basta","pare","para","só isso"],

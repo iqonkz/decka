@@ -1,5 +1,6 @@
 {
   "lang": "fr",
+  "wakeForms": ["aisana","isana","айсана","айсаны","айсане","айсану","айсаной","ай сана"],
   "then_words": ["et ensuite","et puis","et après","ensuite","puis","et"],
   "fold_words": ["enlève","enlève ça","masque","masque le","cache","cache le","cache ça","réduis","replie"],
   "end_words": ["merci","merci beaucoup","cest tout","ça suffit","stop","arrête","terminé","rien dautre"],

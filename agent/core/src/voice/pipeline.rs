@@ -23,6 +23,9 @@ pub const GUESS_SLACK: usize = 1;
 pub const GUESS_WAIT_MS: u64 = 4_000;
 
 /// Texts the user sees (PROTOCOL.md 3, DATA_MODEL.md 12.4).
+/// T48.3b: what the recognition answers when a request of the wake word does not start with the name.
+pub const WAKE_REJECTED: &str = "wake_rejected";
+
 pub mod msg {
     pub const DIDNT_CATCH: &str = "Didn't catch that";
     pub const DIDNT_GET: &str = "Didn't get that — try again";
@@ -1017,6 +1020,8 @@ fn advance(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<E
         (Phase::Executing, Event::ModelReady) => (State { model_wait: false, ..s }, Vec::new()),
         // T35.6: the model is there: the request waits for its answer with the usual limit again.
         (Phase::Loading, Event::ModelReady) => finish(s, Phase::Thinking),
+        // T48.3b: the text after the wake word did not begin with the name: nothing happens, without a word.
+        (Phase::Transcribing | Phase::Loading, Event::Transcript(Err(e))) if e == WAKE_REJECTED => (State::idle(), Vec::new()),
         (Phase::Transcribing | Phase::Loading, Event::Transcript(Err(e))) => match executor_key(&e) {
             Some(k) => finish_key(s, Phase::Failed(e), ReplyKey::plain(k)),
             None => finish(s, Phase::Failed(e)),
@@ -1356,6 +1361,16 @@ impl Driver {
                 None => sh.audio.extend_from_slice(pcm),
             }
         }
+    }
+
+    /// T48.3b: the sound from before the recording began (the name of the assistant) goes in front of it.
+    pub fn prepend(&self, pcm: &[u8]) -> bool {
+        let mut sh = self.shared.lock().unwrap();
+        let hearing = sh.state.is_hearing();
+        if hearing {
+            sh.audio.splice(0..0, pcm.iter().copied());
+        }
+        hearing
     }
 
     /// T43.3: the start signal sounds now: it is taken out of the sound that comes next.
