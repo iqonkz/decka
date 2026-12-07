@@ -459,6 +459,10 @@ const SHOTS = {
   "t50-voice-help-ru-dark": [{ w: 1100, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&scrollTo=%23voice-help-cards"],
   "t50-voice-help-en-light": [{ w: 1100, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=en&scheme=light&go=voice&scrollTo=%23voice-help-cards"],
   "t50-voice-help-en-dark": [{ w: 1100, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=en&scheme=dark&go=voice&scrollTo=%23voice-help-cards"],
+  "t51-voice-langs-light": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=voice&scrollTo=%23section-voice-mic"],
+  "t51-voice-langs-dark": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&scrollTo=%23section-voice-mic"],
+  "t51-voice-unheard-light": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=voice&unheardDemo=1&scrollTo=%23section-voice-unheard"],
+  "t51-voice-unheard-dark": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&unheardDemo=1&scrollTo=%23section-voice-unheard"],
   "phone-idle": [PHONE, "scene=phone&state=idle"],
   "phone-listening": [PHONE, "scene=phone&state=listening"],
   "phone-done": [PHONE, "scene=phone&state=done&heard=turn+the+volume+up&reply=Done"],
@@ -468,7 +472,7 @@ const only = process.env.ONLY?.split(",");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The screens kept as baselines: the settings pages and the island in both schemes, the phone, its themes and the M31 screens.
-const BASELINE = /^(a2-|m31-|m32-|m33-|m49-|t44b-|t47b-|t48b-|t48w-|t50-|editor-|theme-|phone-)/;
+const BASELINE = /^(a2-|m31-|m32-|m33-|m49-|t44b-|t47b-|t48b-|t48w-|t50-|t51-|editor-|theme-|phone-)/;
 
 // Two runs must give the same picture: a fixed clock and random numbers, and animation frames that stop
 // after a second and a half of virtual time.

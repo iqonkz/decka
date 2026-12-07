@@ -436,6 +436,20 @@ if (scene === "deck" || scene === "settings") {
           ? { state: "error", reason: q.get("voiceError"), hardware: { gpu: "GTX 1050", vramGb: 2, ramGb: 8 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] }
           : { state: "ready", hardware: { ramGb: 32 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] },
       voice_train_status: { trained: false, at: null, keptRecordings: 0 },
+      voice_unheard: q.get("unheardDemo")
+        ? [
+            { at: "2026-12-07T10:00:00Z", lang: "ru", heard: "ключи свет" },
+            { at: "2026-12-07T10:02:00Z", lang: "ru", heard: "открой калькулятор пожалуйста" },
+          ]
+        : [],
+      voice_phrases_info: q.get("unheardDemo") ? { on: true, files: 14, bytes: 2621440 } : { on: false, files: 0, bytes: 0 },
+      voice_commands: [
+        { text: "включи свет", group: "Дом" },
+        { text: "открой калькулятор", group: "Окна" },
+      ],
+      voice_teach: null,
+      voice_phrases_open: null,
+      voice_phrases_clear: null,
       reply_voice_get: {
         engine: "piper",
         espeakInstalled: false,

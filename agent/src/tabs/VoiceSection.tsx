@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { t, type IslandSettings, type VoiceSetArgs, type VoiceStatus, type VoiceTrainStatus, type WakeStatus } from "@decka/shared";
+import { getLanguage, LANGUAGE_NAMES, languageOrder, t, type IslandSettings, type VoiceSetArgs, type VoiceStatus, type VoiceTrainStatus, type WakeStatus } from "@decka/shared";
 import type { SavedGuide, VoiceModelTier, WorkMode } from "@decka/ui";
 import { call, onVoiceStatus } from "../ipc";
 import Button from "../ui/Button";
@@ -9,6 +9,8 @@ import ChordField from "../editor/ChordField";
 import { formatChord } from "../editor/addButton";
 import VoiceCommands from "./VoiceCommands";
 import VoiceHelp from "./VoiceHelp";
+import UnheardBlock from "./UnheardBlock";
+import type { PhrasesInfo, UnheardPhrase, VoiceCommandChoice } from "./voicePhrasesIpc";
 import { loadVoiceExtras, saveDuckMusic, saveIsland } from "./voiceExtras";
 import DictationBlock from "./DictationBlock";
 import MemoryBlock from "./MemoryBlock";
@@ -99,6 +101,9 @@ export interface VoiceSectionProps {
   initialWakeWord?: WakeStatus;
   initialTrainStatus?: VoiceTrainStatus;
   initialTrainOpen?: boolean;
+  initialUnheardPhrases?: UnheardPhrase[];
+  initialTeachCommands?: VoiceCommandChoice[];
+  initialPhrasesInfo?: PhrasesInfo;
 }
 
 /** Settings window: More → Voice (DATA_MODEL.md 12.7 + M27/M28 UI). */
@@ -117,6 +122,9 @@ export default function VoiceSection({
   initialWakeWord,
   initialTrainStatus,
   initialTrainOpen = false,
+  initialUnheardPhrases,
+  initialTeachCommands,
+  initialPhrasesInfo,
 }: VoiceSectionProps = {}) {
   const [status, setStatus] = useState<VoiceStatus>(initialStatus ?? DEFAULT_STATUS);
   const [modelTier, setModelTier] = useState<VoiceModelTier>(initialModelTier ?? (initialStatus?.model ?? "standard"));
@@ -418,6 +426,41 @@ export default function VoiceSection({
               />
             </Row>
 
+            <Row id="section-voice-speech-langs" title={t("voice.speech_langs_title")} description={t("voice.speech_langs_desc")}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {(() => {
+                  const primary = status.speechLangs?.[0] || getLanguage();
+                  const secondary = status.speechLangs?.[1] && status.speechLangs[1] !== primary ? status.speechLangs[1] : "";
+                  const ordered = languageOrder(getLanguage());
+                  return (
+                    <>
+                      <Select
+                        aria-label={`${t("voice.speech_langs_title")} (1)`}
+                        value={primary}
+                        options={ordered.map((code) => ({ value: code, label: LANGUAGE_NAMES[code] }))}
+                        onChange={(nextPrimary) =>
+                          void setConfig({
+                            speechLangs: secondary && secondary !== nextPrimary ? [nextPrimary, secondary] : [nextPrimary],
+                          })
+                        }
+                      />
+                      <Select
+                        aria-label={`${t("voice.speech_langs_title")} (2)`}
+                        value={secondary}
+                        options={[
+                          { value: "", label: t("voice.speech_lang_none") },
+                          ...ordered.filter((code) => code !== primary).map((code) => ({ value: code, label: LANGUAGE_NAMES[code] })),
+                        ]}
+                        onChange={(nextSecondary) =>
+                          void setConfig({ speechLangs: nextSecondary ? [primary, nextSecondary] : [primary] })
+                        }
+                      />
+                    </>
+                  );
+                })()}
+              </div>
+            </Row>
+
             <Row id="section-voice-unload" title={t("voice.unload_after")} description={t("voice.unload_after_hint")}>
               <Select
                 aria-label={t("voice.unload_after")}
@@ -651,6 +694,14 @@ export default function VoiceSection({
       )}
 
       {status.state !== "off" && status.state !== "downloading" && <VoiceCheckPanel initialSteps={initialCheckSteps} />}
+      <UnheardBlock
+        keepPhrases={status.keepPhrases === true}
+        busy={busy}
+        onKeepPhrasesChange={(keepPhrases) => void setConfig({ keepPhrases })}
+        initialPhrases={initialUnheardPhrases}
+        initialCommands={initialTeachCommands}
+        initialPhrasesInfo={initialPhrasesInfo}
+      />
       <ReplyVoiceBlock percent={status.speechPercent} speak={status.speak} onChange={(speechPercent) => void setConfig({ speechPercent })} />
       <WakeWordBlock initialStatus={initialWakeWord} />
       <DictationBlock />

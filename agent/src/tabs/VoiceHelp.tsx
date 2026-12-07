@@ -166,6 +166,7 @@ export default function VoiceHelp() {
         })}
       </div>
       <p className="muted voice-limit">{t("voice.help_limit")}</p>
+      <p className="muted voice-limit">{t("voice.help_phrases_note")}</p>
     </div>
   );
 }
