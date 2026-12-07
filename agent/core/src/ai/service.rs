@@ -169,7 +169,7 @@ pub struct VoiceSettings {
     pub speech_langs: Vec<String>,
     /// M51: `keepPhrases`: the phrase journal of this PC, off by default.
     pub keep_phrases: bool,
-    /// T48.3b: `nameCheck`, on by default.
+    /// T48.3b: `nameCheck`, off by default (docs/BLOCKERS.md).
     pub name_check: bool,
 }
 
@@ -271,7 +271,8 @@ impl Default for VoiceSettings {
             smart_answers: false,
             speech_langs: Vec::new(),
             keep_phrases: false,
-            name_check: true,
+            // The measurement of T48.3b lost 4.2 points of catches, over the 3 the task allows: off until it is better.
+            name_check: false,
         }
     }
 }

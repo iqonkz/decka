@@ -29,6 +29,11 @@ named!(
         Copy = "copy", Paste = "paste", Cut = "cut", SelectAll = "select_all", Undo = "undo", Redo = "redo", Save = "save",
         SaveAs = "save_as", Find = "find", Print = "print", New = "new", Enter = "enter", Escape = "escape",
         DeleteWord = "delete_word", SwitchInputLang = "switch_input_lang",
+        // M52 (12.5b).
+        Bold = "bold", Italic = "italic", Underline = "underline", Home = "home", End = "end", DocStart = "doc_start",
+        DocEnd = "doc_end", SelectWordLeft = "select_word_left", SelectLine = "select_line", Tab = "tab",
+        ShiftTab = "shift_tab", CloseWindowTab = "close_window_tab", ZoomIn = "zoom_in", ZoomOut = "zoom_out",
+        ZoomReset = "zoom_reset", NewFolder = "new_folder",
     }
 );
 
@@ -64,6 +69,10 @@ named!(
         ClipboardHistory = "clipboard_history",
         Downloads = "downloads", Documents = "documents", Desktop = "desktop", Pictures = "pictures",
         Screenshots = "screenshots", RecycleBin = "recycle_bin",
+        // M52 (12.5b).
+        ControlPanel = "control_panel", DeviceManager = "device_manager", Printers = "printers", Network = "network",
+        Power = "power", Mouse = "mouse", Keyboard = "keyboard", Language = "language", DateTime = "date_time",
+        Accounts = "accounts", Privacy = "privacy",
     }
 );
 
@@ -87,6 +96,8 @@ pub enum Quick {
     Page(PageKey),
     /// `window {op: "switch"}`: Alt+Tab.
     WindowSwitch,
+    /// M52: `window` `snap_left` / `snap_right`.
+    Snap { left: bool },
     MediaStop,
     Brightness(Brightness),
     ScreenRecord { start: bool },
@@ -106,6 +117,7 @@ impl Quick {
             Quick::Browser(op) => ("browser", json!({ "op": op.name() })),
             Quick::Page(k) => ("ui_act", json!({ "action": k.name() })),
             Quick::WindowSwitch => ("window", json!({ "op": "switch" })),
+            Quick::Snap { left } => ("window", json!({ "op": if *left { "snap_left" } else { "snap_right" } })),
             Quick::MediaStop => ("media", json!({ "op": "stop" })),
             Quick::Brightness(Brightness::Up) => ("brightness", json!({ "op": "up" })),
             Quick::Brightness(Brightness::Down) => ("brightness", json!({ "op": "down" })),
@@ -142,6 +154,8 @@ impl Quick {
             Quick::Edit(k) => edit_keys(*k),
             Quick::Page(k) => page_keys(*k),
             Quick::WindowSwitch => &["alt", "tab"],
+            Quick::Snap { left: true } => &["win", "left"],
+            Quick::Snap { left: false } => &["win", "right"],
             Quick::ScreenRecord { .. } => &["win", "alt", "r"],
             _ => return None,
         })
@@ -165,6 +179,24 @@ pub fn edit_keys(k: EditKey) -> &'static [&'static str] {
         EditKey::Escape => &["esc"],
         EditKey::DeleteWord => &["ctrl", "backspace"],
         EditKey::SwitchInputLang => &["win", "space"],
+        EditKey::Bold => &["ctrl", "b"],
+        EditKey::Italic => &["ctrl", "i"],
+        EditKey::Underline => &["ctrl", "u"],
+        EditKey::Home => &["home"],
+        EditKey::End => &["end"],
+        EditKey::DocStart => &["ctrl", "home"],
+        EditKey::DocEnd => &["ctrl", "end"],
+        EditKey::SelectWordLeft => &["ctrl", "shift", "left"],
+        // Two presses: the start of the line, then a selection to its end (`run_quick`).
+        EditKey::SelectLine => &["shift", "end"],
+        EditKey::Tab => &["tab"],
+        EditKey::ShiftTab => &["shift", "tab"],
+        EditKey::CloseWindowTab => &["ctrl", "w"],
+        EditKey::ZoomIn => &["ctrl", "equal"],
+        EditKey::ZoomOut => &["ctrl", "minus"],
+        EditKey::ZoomReset => &["ctrl", "0"],
+        // Only in Explorer (`run_quick`).
+        EditKey::NewFolder => &["ctrl", "shift", "n"],
     }
 }
 
@@ -276,6 +308,17 @@ pub fn open_of(t: SysTarget) -> Open {
         T::Pictures => Open::Folder(Folder::Pictures),
         T::Screenshots => Open::Folder(Folder::Screenshots),
         T::RecycleBin => Open::Uri("shell:RecycleBinFolder"),
+        T::ControlPanel => Open::System32("control.exe"),
+        T::DeviceManager => Open::Uri("shell:::{74246bfc-4c96-11d0-abef-0020af6b0b7a}"),
+        T::Printers => Open::Uri("ms-settings:printers"),
+        T::Network => Open::Uri("ms-settings:network"),
+        T::Power => Open::Uri("ms-settings:powersleep"),
+        T::Mouse => Open::Uri("ms-settings:mousetouchpad"),
+        T::Keyboard => Open::Uri("ms-settings:typing"),
+        T::Language => Open::Uri("ms-settings:regionlanguage"),
+        T::DateTime => Open::Uri("ms-settings:dateandtime"),
+        T::Accounts => Open::Uri("ms-settings:yourinfo"),
+        T::Privacy => Open::Uri("ms-settings:privacy"),
     }
 }
 
@@ -547,7 +590,7 @@ mod tests {
         for t in SysTarget::ALL {
             assert_eq!(SysTarget::parse(t.name()), Some(*t));
         }
-        assert_eq!((EditKey::ALL.len(), BrowserOp::ALL.len(), SysTarget::ALL.len(), PageKey::ALL.len(), Talk::ALL.len()), (15, 17, 33, 4, 4));
+        assert_eq!((EditKey::ALL.len(), BrowserOp::ALL.len(), SysTarget::ALL.len(), PageKey::ALL.len(), Talk::ALL.len()), (31, 17, 44, 4, 4));
         assert_eq!(EditKey::parse("format_disk"), None);
     }
 

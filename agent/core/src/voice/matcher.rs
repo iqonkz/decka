@@ -445,6 +445,12 @@ fn is_exact_only(tool: &str, args: &Map<String, Value>) -> bool {
 pub(crate) fn is_m50(tool: &str, args: &Map<String, Value>) -> bool {
     let op = args.get("op").or_else(|| args.get("action")).and_then(Value::as_str).unwrap_or_default();
     matches!(tool, "edit_keys" | "browser" | "brightness" | "screen_record" | "open_system" | "smalltalk")
+        // M52 (12.5b).
+        || matches!(tool, "desktop" | "info" | "audio_device" | "app_volume" | "radio" | "alarm" | "stopwatch" | "convert" | "random")
+        || matches!(
+            (tool, op),
+            ("window", "snap_left" | "snap_right") | ("system", "sign_out")
+        )
         || matches!(
             (tool, op),
             ("ui_act", "right_click" | "double_click" | "page_up" | "page_down" | "scroll_top" | "scroll_bottom")
@@ -540,7 +546,12 @@ pub fn joined_prompt(a: &str, b: &str) -> String {
 /// Template slot -> argument name of the tool (DATA_MODEL.md 12.5).
 fn arg_name(tool: &str, slot: &str) -> &'static str {
     match (slot, tool) {
-        ("n", "volume" | "brightness") => "value",
+        ("n", "volume" | "brightness" | "app_volume" | "convert") => "value",
+        ("n", "random") => "max",
+        ("from", _) => "from",
+        ("to", _) => "to",
+        ("at", _) => "at",
+        ("letter", _) => "letter",
         ("n", "remind") => "inMinutes",
         ("n", "media") => "seconds",
         ("text", "screen_ask") => "question",
@@ -771,7 +782,7 @@ impl Table {
                 // T38.2: the template says the unit and the direction (`-60`: minutes back), the slot how many.
                 let unit = base.get("seconds").and_then(Value::as_i64).unwrap_or(1);
                 args.insert(name.into(), json!(i64::from(toks.first()?.parse::<u32>().ok()?).checked_mul(unit)?));
-            } else if name == "minutes" || name == "value" || name == "inMinutes" {
+            } else if name == "minutes" || name == "value" || name == "inMinutes" || name == "max" {
                 args.insert(name.into(), json!(toks.first()?.parse::<u32>().ok()?));
             } else {
                 args.insert(name.into(), json!(join(toks)));

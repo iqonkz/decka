@@ -320,6 +320,13 @@ pub fn run_quick(runner: &dyn ActionRunner, q: super::quick::Quick, timers: &sup
         hotkey(&["win", "alt", "r"])?;
         return Ok(if start { answer("voice.reply.record_start", "Recording the screen", &[]) } else { answer("voice.reply.record_stop", "Recording stopped", &[]) });
     }
+    // M52: a new folder only where Explorer is in front; a line is selected from its start to its end.
+    if q == Quick::Edit(qk::EditKey::NewFolder) && !front.is_some_and(|f| f.to_ascii_lowercase().ends_with("explorer.exe")) {
+        return Ok(answer("voice.reply.open_explorer", "Open a folder in Explorer first", &[]));
+    }
+    if q == Quick::Edit(qk::EditKey::SelectLine) {
+        hotkey(&["home"])?;
+    }
     if let Some(keys) = q.keys() {
         return hotkey(keys).map(|_| String::new());
     }
@@ -358,8 +365,60 @@ pub fn run_quick(runner: &dyn ActionRunner, q: super::quick::Quick, timers: &sup
             Ok(answer("voice.reply.shutdown_cancelled", "Shutdown cancelled", &[]))
         }
         Quick::Talk(t) => Ok(qk::talk_answer(t)),
-        Quick::Edit(_) | Quick::Page(_) | Quick::WindowSwitch | Quick::ScreenRecord { .. } => Err("not an action of its own".into()),
+        Quick::Edit(_) | Quick::Page(_) | Quick::WindowSwitch | Quick::Snap { .. } | Quick::ScreenRecord { .. } => Err("not an action of its own".into()),
     }
+}
+
+/// M52 (DATA_MODEL.md 12.5b): what the third wave of commands does on this PC.
+pub fn run_extra(runner: &dyn ActionRunner, call: &super::extra::Extra, alarms: &super::extra::Alarms, watch: &super::extra::Stopwatch) -> Result<String, String> {
+    use super::extra::{self, AlarmOp, Extra};
+    use super::quick::answer;
+    let hotkey = |keys: &[&str]| runner.run("voice", &Action::Hotkey { name: "voice".into(), toggle_var: None, keys: keys.iter().map(|s| (*s).to_string()).collect() });
+    let explorer = |what: String| runner.run("voice", &Action::Launch { name: "voice".into(), toggle_var: None, program: crate::installed::explorer(), args: Some(vec![what]), cwd: None, hidden: None });
+    match call {
+        Extra::Desktop(op) => hotkey(op.keys()).map(|_| String::new()),
+        Extra::Info(what) => Ok(extra::info(*what)),
+        Extra::AudioList => {
+            let names = extra::output_names().join(", ");
+            Ok(if names.is_empty() { extra::unavailable() } else { answer("voice.reply.audio_list", &format!("Sound outputs: {names}"), &[("names", names.clone())]) })
+        }
+        Extra::AudioOutput => {
+            explorer("ms-settings:sound".into())?;
+            Ok(answer("voice.reply.audio_settings", "Choose the sound output in the settings that opened", &[]))
+        }
+        Extra::AppVolume { name, program, op } => Ok(match extra::app_volume(name, program, *op)? {
+            Some(v) => answer("voice.reply.app_volume", &format!("{name}: {v}%"), &[("name", name.clone()), ("value", v.to_string())]),
+            None => answer("voice.reply.app_silent", &format!("{name} is not playing any sound"), &[("name", name.clone())]),
+        }),
+        Extra::Radio(op) => {
+            if extra::set_radio(op.wifi(), op.on()) {
+                return Ok(String::new());
+            }
+            explorer(if op.wifi() { "ms-settings:network-wifi" } else { "ms-settings:bluetooth" }.into()).map(|_| String::new())
+        }
+        Extra::Alarm(AlarmOp::At { hour, minute, label }) => {
+            let now_ms = unix_ms();
+            let alarm = extra::Alarm { at: extra::alarm_at(&crate::assistant::Local::now(), now_ms, *hour, *minute), hour: *hour, minute: *minute, label: label.clone() };
+            let time = alarm.clock();
+            Ok(if alarms.add(alarm) { answer("voice.reply.alarm_set", &format!("Alarm set for {time}"), &[("time", time.clone())]) } else { answer("voice.reply.alarms_full", "Too many alarms are set", &[]) })
+        }
+        Extra::Alarm(AlarmOp::List) => {
+            let times = alarms.list().iter().map(extra::Alarm::clock).collect::<Vec<_>>().join(", ");
+            Ok(if times.is_empty() { answer("voice.reply.alarms_none", "No alarms are set", &[]) } else { answer("voice.reply.alarms", &format!("Alarms: {times}"), &[("times", times.clone())]) })
+        }
+        Extra::Alarm(AlarmOp::Cancel) => Ok(match alarms.cancel_next() {
+            Some(a) => answer("voice.reply.alarm_cancelled", &format!("Alarm for {} cancelled", a.clock()), &[("time", a.clock())]),
+            None => answer("voice.reply.alarms_none", "No alarms are set", &[]),
+        }),
+        Extra::Stopwatch(op) => Ok(watch.run(*op, Instant::now())),
+        Extra::Convert { value, from, to } => Ok(extra::converted(*value, from, to)),
+        Extra::Chance(c) => Ok(extra::chance(*c, rand::random())),
+        Extra::Drive(letter) => explorer(format!("{letter}:\\")).map(|_| String::new()),
+    }
+}
+
+fn unix_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
 
 /// How long "dictate" waits for the phrase to type; later the next phrase is an ordinary command again.
@@ -867,6 +926,9 @@ struct Inner {
     slow_since: Arc<Mutex<Option<Instant>>>,
     /// Timers that are running now (at most `winops::MAX_TIMERS`).
     timers: Arc<super::quick::TimerBook>,
+    /// M52: alarms (kept on the disk) and the stopwatch.
+    alarms: Arc<super::extra::Alarms>,
+    stopwatch: Arc<super::extra::Stopwatch>,
     goto_seq: Arc<AtomicU64>,
     agent: Agent,
     service: VoiceService,
@@ -982,6 +1044,8 @@ impl Host {
             slow: Arc::new(Mutex::new(super::slowpath::Tracker::load(&config_dir))),
             slow_since: Arc::new(Mutex::new(None)),
             timers: Arc::new(super::quick::TimerBook::default()),
+            alarms: Arc::new(super::extra::Alarms::load(&config_dir)),
+            stopwatch: Arc::default(),
             goto_seq: Arc::new(AtomicU64::new(0)),
             agent,
             service,
@@ -1701,6 +1765,18 @@ impl Host {
     /// A detection is the same request as the voice key, but it never ends a recording that runs. Twice a second the
     /// wake word hears what is going on (a note, a full-screen game, "Check voice").
     fn start_wake(&self) {
+        // M52: the alarms of this PC ring, also one that came while the agent was starting.
+        let weak = Arc::downgrade(&self.inner);
+        self.inner.handle.spawn(async move {
+            loop {
+                tokio::time::sleep(Duration::from_secs(2)).await;
+                let Some(inner) = weak.upgrade() else { break };
+                for alarm in inner.alarms.due(unix_ms()) {
+                    let body = alarm.label.clone().unwrap_or_else(|| alarm.clock());
+                    inner.agent.push_notification(crate::proto::NotifyReq { title: "Alarm".into(), body: Some(body), level: Some(crate::model::NotifLevel::Info), source: Some("voice".into()) });
+                }
+            }
+        });
         let weak = Arc::downgrade(&self.inner);
         self.inner.wake.on_wake(Arc::new(move |sound| {
             let Some(inner) = weak.upgrade() else { return };
@@ -2474,6 +2550,7 @@ impl Ports for Inner {
         }
         let agent = self.agent.clone();
         let (dictate, timers, goto_seq) = (self.dictate_until.clone(), self.timers.clone(), self.goto_seq.clone());
+        let (alarms, stopwatch) = (self.alarms.clone(), self.stopwatch.clone());
         let answers = self.answers.clone();
         let (slow, slow_since, slow_dir) = (self.slow.clone(), self.slow_since.clone(), self.agent.config_dir().to_path_buf());
         let handle = self.handle.clone();
@@ -2789,11 +2866,17 @@ impl Ports for Inner {
                     });
                     return Ok(winops::timer_set_text(minutes));
                 }
+                ToolCall::Extra(extra) => {
+                    let (runner, extra) = (agent.runner().clone(), extra.clone());
+                    return tokio::task::spawn_blocking(move || run_extra(runner.as_ref(), &extra, &alarms, &stopwatch))
+                        .await
+                        .map_err(|e| format!("The action did not finish: {e}"))?;
+                }
                 ToolCall::Quick(q) => {
                     let (runner, q) = (agent.runner().clone(), *q);
                     return tokio::task::spawn_blocking(move || {
                         // The program in front decides whether a browser command may be sent; read only for those.
-                        let front = if matches!(q, super::quick::Quick::Browser(_)) { crate::collectors::focus::foreground_app() } else { None };
+                        let front = if matches!(q, super::quick::Quick::Browser(_) | super::quick::Quick::Edit(super::quick::EditKey::NewFolder)) { crate::collectors::focus::foreground_app() } else { None };
                         run_quick(runner.as_ref(), q, &timers, front.as_deref())
                     })
                     .await

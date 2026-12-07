@@ -135,7 +135,7 @@ export interface VoiceStatus {
   commandsOnly?: boolean;          // M49: the model is neither downloaded nor started, phrases go to the tables
   speechLangs?: string[];          // M51: the main language of speech, then at most one more; empty: the interface language
   keepPhrases?: boolean;           // M51: the phrase journal of this PC (off by default)
-  nameCheck?: boolean;             // T48.3b: the second check of the wake word by the text (on by default)
+  nameCheck?: boolean;             // T48.3b: the second check of the wake word by the text (off by default)
 }
 /** T28.2: the reason of a failure of voice control. */
 export type VoiceErrorReason = "vram" | "ram" | "model_file" | "port" | "crash" | "mic" | "stt";

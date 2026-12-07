@@ -156,7 +156,7 @@ pub fn understood(v: &Validated) -> ConfirmInfo {
         ToolCall::Quick(q) => {
             use crate::voice::quick::Quick;
             match q {
-                Quick::Edit(_) | Quick::Page(_) | Quick::WindowSwitch => plain("voice.did.keys"),
+                Quick::Edit(_) | Quick::Page(_) | Quick::WindowSwitch | Quick::Snap { .. } => plain("voice.did.keys"),
                 Quick::Browser(_) => plain("voice.did.browser"),
                 Quick::MediaStop => plain("voice.did.media"),
                 Quick::Brightness(_) => plain("voice.did.brightness"),
@@ -165,6 +165,16 @@ pub fn understood(v: &Validated) -> ConfirmInfo {
                 Quick::TimerList | Quick::TimerCancel => plain("voice.did.timers"),
                 Quick::ShutdownIn(_) | Quick::CancelShutdown => plain("voice.did.power"),
                 Quick::Talk(_) => plain("voice.did.question"),
+            }
+        }
+        ToolCall::Extra(e) => {
+            use crate::voice::extra::Extra;
+            match e {
+                Extra::Desktop(_) => plain("voice.did.keys"),
+                Extra::Info(_) | Extra::Convert { .. } | Extra::Chance(_) => plain("voice.did.question"),
+                Extra::AudioList | Extra::AudioOutput | Extra::AppVolume { .. } => plain("voice.did.media"),
+                Extra::Radio(_) | Extra::Drive(_) => plain("voice.did.open_system"),
+                Extra::Alarm(_) | Extra::Stopwatch(_) => plain("voice.did.timers"),
             }
         }
         _ => (None, BTreeMap::new()),
@@ -1874,8 +1884,8 @@ mod tests {
         assert!(not.iter().all(|s| !follow_up_after(s)));
         let no_app = State { phase: Phase::Failed("x".into()), reply_key: Some(ReplyKey::with(key::NO_APP, "name", "x")), ..answered };
         assert!(follow_up_after(&no_app), "an unknown program may be said again");
-        let (locked, _) = chain(&ru, &ctx, "заблокируй компьютер");
-        assert!(locked.is_empty(), "a lock asks first: {locked:?}");
+        let (locked, _) = chain(&ru, &ctx, "усыпи компьютер");
+        assert!(locked.is_empty(), "sleep asks first: {locked:?}");
     }
 
     /// T43.2: "thanks", "that is all", "stop" end the conversation at once, in each of the 11 languages.
@@ -1986,7 +1996,7 @@ mod tests {
         let (failed, effects) = step(&first, Event::Executed(Err("no".into())), 0, &env);
         assert!(effects.is_empty() && failed.rest.is_empty() && matches!(failed.phase, Phase::Failed(_)));
         // The second command is dangerous: it waits for its "yes".
-        let (calls, state) = chain(&ru, &ctx, "открой discord и заблокируй компьютер");
+        let (calls, state) = chain(&ru, &ctx, "открой discord и усыпи компьютер");
         assert_eq!(calls, ["open_app:Discord"]);
         assert!(matches!(state.phase, Phase::Confirming { .. }), "{:?}", state.phase);
     }
@@ -2430,21 +2440,21 @@ mod tests {
 
     #[test]
     fn a_risky_tool_waits_for_confirmation_and_runs_only_after_yes() {
-        let (s, fx) = run(vec![start(Source::Phone), Event::AudioEnd, said("lock computer")]);
+        let (s, fx) = run(vec![start(Source::Phone), Event::AudioEnd, said("sleep computer")]);
         assert!(matches!(s.phase, Phase::Confirming { .. }));
         assert!(!fx.iter().any(|e| matches!(e, Effect::Execute(_))), "nothing runs before the answer");
         assert!(fx.contains(&Effect::ScheduleTick(CONFIRM_TIMEOUT_MS)));
         let info = s.info();
-        assert_eq!((info.state, info.confirm.map(|c| c.text)), ("confirm", Some("Lock the computer".to_string())));
+        assert_eq!((info.state, info.confirm.map(|c| c.text)), ("confirm", Some("Put the computer to sleep".to_string())));
 
-        let (s, fx) = run(vec![start(Source::Phone), Event::AudioEnd, said("lock computer"), Event::Confirm { id: "00112233aabbccdd".into(), yes: true }]);
+        let (s, fx) = run(vec![start(Source::Phone), Event::AudioEnd, said("sleep computer"), Event::Confirm { id: "00112233aabbccdd".into(), yes: true }]);
         assert_eq!(s.phase, Phase::Executing);
         assert!(fx.iter().any(|e| matches!(e, Effect::Execute(ToolCall::System(_)))));
     }
 
     #[test]
     fn no_or_a_timeout_cancels_without_running() {
-        let go = || vec![start(Source::Phone), Event::AudioEnd, said("lock computer")];
+        let go = || vec![start(Source::Phone), Event::AudioEnd, said("sleep computer")];
         let mut no = go();
         no.push(Event::Confirm { id: "00112233aabbccdd".into(), yes: false });
         let (s, fx) = run(no);
@@ -2465,7 +2475,7 @@ mod tests {
 
     #[test]
     fn a_confirm_for_another_request_is_ignored_and_a_spoken_answer_works() {
-        let go = || vec![start(Source::Phone), Event::AudioEnd, said("lock computer")];
+        let go = || vec![start(Source::Phone), Event::AudioEnd, said("sleep computer")];
         let mut wrong = go();
         wrong.push(Event::Confirm { id: "ffffffffffffffff".into(), yes: true });
         assert!(matches!(run(wrong).0.phase, Phase::Confirming { .. }));
@@ -2483,7 +2493,7 @@ mod tests {
     /// T29.2: the PC listens for the answer; "yes" runs the call, silence and other words keep the question open.
     #[test]
     fn the_pc_hears_a_spoken_yes() {
-        let ask = vec![start(Source::Pc), Event::AudioEnd, said("lock computer")];
+        let ask = vec![start(Source::Pc), Event::AudioEnd, said("sleep computer")];
         let (s, fx) = run(ask.clone());
         assert!(matches!(s.phase, Phase::Confirming { ear: Ear::Open, .. }) && s.is_hearing());
         assert!(fx.ends_with(&[Effect::StartCapture, Effect::ScheduleTick(CONFIRM_TIMEOUT_MS * 3 / 2)]), "{fx:?}");
@@ -2492,7 +2502,7 @@ mod tests {
         yes.extend([Event::AudioEnd, said("yes")]);
         let (s, fx) = run(yes);
         assert_eq!(s.phase, Phase::Executing);
-        assert!(fx.ends_with(&[Effect::StopCapture, Effect::Execute(ToolCall::System(crate::model::SystemOp::Lock))]), "{fx:?}");
+        assert!(fx.ends_with(&[Effect::StopCapture, Effect::Execute(ToolCall::System(crate::model::SystemOp::Sleep))]), "{fx:?}");
 
         let mut other = ask.clone();
         other.extend([Event::AudioEnd, said("what was that again")]);
@@ -2651,7 +2661,7 @@ mod tests {
         let (s, fx) = run(vec![start(Source::Pc), Event::Cancel]);
         assert_eq!(s.phase, Phase::Idle);
         assert!(fx.contains(&Effect::StopCapture));
-        let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("lock computer"), Event::Cancel]);
+        let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("sleep computer"), Event::Cancel]);
         assert_eq!(s.phase, Phase::Idle);
         let (s, _) = run(vec![start(Source::Phone), Event::Start { id: "ffffffffffffffff".into(), source: Source::Pc }]);
         assert_eq!((s.phase, s.id.as_deref()), (Phase::Listening, Some("00112233aabbccdd")));
@@ -2661,11 +2671,11 @@ mod tests {
 
     #[test]
     fn the_section_follows_the_protocol_shape() {
-        let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("lock computer")]);
+        let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("sleep computer")]);
         let v = serde_json::to_value(s.info()).unwrap();
         assert_eq!(v["state"], "confirm");
-        assert_eq!((v["id"].as_str(), v["source"].as_str(), v["heard"].as_str()), (Some("00112233aabbccdd"), Some("phone"), Some("lock computer")));
-        assert_eq!(v["confirm"]["text"], "Lock the computer");
+        assert_eq!((v["id"].as_str(), v["source"].as_str(), v["heard"].as_str()), (Some("00112233aabbccdd"), Some("phone"), Some("sleep computer")));
+        assert_eq!(v["confirm"]["text"], "Put the computer to sleep");
         assert!(v.get("reply").is_none());
         assert_eq!(serde_json::to_value(State::idle().info()).unwrap(), json!({ "state": "idle" }));
         // Long texts are cut to 300 characters.
@@ -2735,8 +2745,8 @@ mod tests {
         let (done, _) = run(vec![start(Source::Pc), Event::AudioEnd, said("volume up"), Event::Executed(Ok(String::new()))]);
         assert_eq!((done.info().understood.is_some(), done.info().executing), (true, false));
         // After a "yes" the confirmed call is named by its own key.
-        let (s, _) = run(vec![start(Source::Pc), Event::AudioEnd, said("lock computer"), Event::Confirm { id: "00112233aabbccdd".into(), yes: true }]);
-        assert_eq!(s.info().understood.and_then(|u| u.key), Some("voice.confirm.lock"));
+        let (s, _) = run(vec![start(Source::Pc), Event::AudioEnd, said("sleep computer"), Event::Confirm { id: "00112233aabbccdd".into(), yes: true }]);
+        assert_eq!(s.info().understood.and_then(|u| u.key), Some("voice.confirm.sleep"));
     }
 
     // ---- Driver on fakes ----
@@ -2876,7 +2886,7 @@ mod tests {
     #[tokio::test]
     async fn the_driver_cancels_an_unanswered_confirmation_and_never_executes() {
         let fake = Arc::new(Fake::default());
-        *fake.transcript.lock().unwrap() = "lock computer".into();
+        *fake.transcript.lock().unwrap() = "sleep computer".into();
         let d = Driver::with_confirm_timeout(tokio::runtime::Handle::current(), fake.clone(), 60);
         d.handle_event(start(Source::Phone));
         d.push_audio(&[1u8; 3200]);
@@ -2890,7 +2900,7 @@ mod tests {
     #[tokio::test]
     async fn the_driver_runs_a_confirmed_call_once() {
         let fake = Arc::new(Fake::default());
-        *fake.transcript.lock().unwrap() = "lock computer".into();
+        *fake.transcript.lock().unwrap() = "sleep computer".into();
         let d = Driver::new(tokio::runtime::Handle::current(), fake.clone());
         d.handle_event(start(Source::Phone));
         d.push_audio(&[1u8; 3200]);
@@ -2907,10 +2917,10 @@ mod tests {
         let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("   ")]);
         let i = s.info();
         assert_eq!((i.reply_key, i.reply.as_deref()), (Some("voice.reply.didnt_catch"), Some(msg::DIDNT_CATCH)));
-        let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("please lock my pc")]);
+        let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("sleep pc")]);
         let c = s.info().confirm.unwrap();
-        assert_eq!((c.key, c.text.as_str()), (Some("voice.confirm.lock"), "Lock the computer"));
-        let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("please lock my pc"), Event::Confirm { id: "00112233aabbccdd".into(), yes: false }]);
+        assert_eq!((c.key, c.text.as_str()), (Some("voice.confirm.sleep"), "Put the computer to sleep"));
+        let (s, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("sleep pc"), Event::Confirm { id: "00112233aabbccdd".into(), yes: false }]);
         assert_eq!(s.info().reply_key, Some("voice.reply.cancelled"));
         // The model's own answer is free text: no key.
         let (done, _) = run(vec![start(Source::Phone), Event::AudioEnd, said("what a lovely day"), Event::LlmAnswer(Some((RawCall { tool: "open_app".into(), args: json!({ "name": "calculator" }) }, Some("Opening it".into())))), Event::Executed(Ok(String::new()))]);

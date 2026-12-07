@@ -73,13 +73,17 @@ fn args_schema(tool: &str, ctx: &Context) -> Value {
             json!({ "op": { "enum": ["play", "play_pause", "next", "prev", "shuffle", "repeat", "seek", "stop"] }, "seconds": { "type": "integer", "minimum": -super::tools::MAX_SEEK_SEC, "maximum": super::tools::MAX_SEEK_SEC } }),
             &["op"],
         ),
-        "window" => obj(json!({ "op": { "enum": ["maximize", "minimize", "close", "restore", "switch", "show_desktop"] } }), &["op"]),
+        "window" => obj(json!({ "op": { "enum": ["maximize", "minimize", "close", "restore", "switch", "show_desktop", "snap_left", "snap_right"] } }), &["op"]),
         // M50 (12.5a): values of fixed lists only; the keys and the places are in `quick.rs`.
         "edit_keys" => obj(json!({ "op": { "enum": super::quick::EditKey::NAMES } }), &["op"]),
         "browser" => obj(json!({ "op": { "enum": super::quick::BrowserOp::NAMES } }), &["op"]),
         "brightness" => obj(json!({ "op": { "enum": ["up", "down", "set"] }, "value": { "type": "integer", "minimum": 0, "maximum": 100 } }), &["op"]),
         "screen_record" => obj(json!({ "op": { "enum": ["start", "stop"] } }), &["op"]),
-        "open_system" => obj(json!({ "target": { "enum": super::quick::SysTarget::NAMES } }), &["target"]),
+        "open_system" => {
+            let mut targets: Vec<&str> = super::quick::SysTarget::NAMES.to_vec();
+            targets.push("drive");
+            obj(json!({ "target": { "enum": targets }, "letter": { "type": "string", "maxLength": 1 } }), &["target"])
+        }
         "smalltalk" => obj(json!({ "op": { "enum": ["hello", "how_are_you", "thanks", "who_are_you", "what_can_you_do"] } }), &["op"]),
         "mic" => obj(json!({ "op": { "enum": ["mute", "unmute", "toggle"] } }), &["op"]),
         "read_aloud" => obj(json!({ "op": { "enum": ["faster", "slower", "change_voice", "stop"] } }), &[]),
@@ -88,7 +92,7 @@ fn args_schema(tool: &str, ctx: &Context) -> Value {
         "type_text" => obj(json!({ "text": { "type": "string", "minLength": 1, "maxLength": MAX_TEXT } }), &["text"]),
         "timer" => obj(json!({ "minutes": { "type": "integer", "minimum": 1, "maximum": 180 }, "label": { "type": "string", "maxLength": 40 }, "op": { "enum": ["list", "cancel"] } }), &[]),
         "system" => obj(
-            json!({ "op": { "enum": ["lock", "sleep", "shutdown", "restart", "shutdown_in", "cancel_shutdown", "empty_recycle_bin"] }, "minutes": { "type": "integer", "minimum": 1, "maximum": super::quick::MAX_SHUTDOWN_MINUTES } }),
+            json!({ "op": { "enum": ["lock", "sleep", "sign_out", "shutdown", "restart", "shutdown_in", "cancel_shutdown", "empty_recycle_bin"] }, "minutes": { "type": "integer", "minimum": 1, "maximum": super::quick::MAX_SHUTDOWN_MINUTES } }),
             &["op"],
         ),
         "remind" => obj(
