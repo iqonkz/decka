@@ -351,7 +351,7 @@ DESIGN §9 «Светлый фон» в `RingFace` (`@decka/ui`): светлая
 
 #### Владелец
 1. Один раз: `git credential-manager github login --username iqonkz` (агенты не могут запушить).
-2. С ≈ 2026-12-11: GitHub → `iqonkz/decka` → Settings → Transfer в `madiseit`, затем Rename в `aisana`. Новый `iqonkz/decka` или `madiseit/decka` не создавать никогда.
+2. Сейчас, до выпуска 0.79.0 (владелец 2026-12-07: публиковать сразу из `madiseit`), если все свои копии уже 0.78.0 (их проверка адреса понимает `madiseit/<repo>`, T48.1): GitHub → `iqonkz/decka` → Settings → Transfer в `madiseit`, затем Rename в `aisana`; проверить, что секреты Actions на месте. Новый `iqonkz/decka` или `madiseit/decka` не создавать никогда. После переноса 0.79.0 публикуется уже из `madiseit/aisana`, а T48.3a п. 4 делается в 0.79.0.
 3. У регистратора `madiseit.com`: запись `CNAME` `aisana` → `madiseit.github.io`.
 
 ### T47.R — объединён с T48.R (архитектор 2026-12-04)
