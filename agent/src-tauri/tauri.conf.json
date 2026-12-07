@@ -1,7 +1,7 @@
 {
   "$schema": "../../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Aisana",
-  "version": "0.78.0",
+  "version": "0.79.0",
   "identifier": "app.decka.agent",
   "build": {
     "devUrl": "http://localhost:5174",
@@ -34,7 +34,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc4NEZENkQ1NUUxMEYwOTgKUldTWThCQmUxZFpQZUdGS2RXdG9PZStUSXNwNlpZVGFrM0NGaHNDejVxYUFKMktZd0FFNzFWK1cK",
-      "endpoints": ["https://github.com/iqonkz/decka/releases/latest/download/latest.json"],
+      "endpoints": ["https://github.com/madiseit/aisana/releases/latest/download/latest.json", "https://github.com/iqonkz/decka/releases/latest/download/latest.json"],
       "windows": { "installMode": "passive" }
     }
   },

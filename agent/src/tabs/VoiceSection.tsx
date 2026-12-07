@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { t, type IslandSettings, type VoiceStatus, type VoiceTrainStatus, type WakeStatus } from "@decka/shared";
+import { getLanguage, LANGUAGE_NAMES, languageOrder, t, type IslandSettings, type VoiceSetArgs, type VoiceStatus, type VoiceTrainStatus, type WakeStatus } from "@decka/shared";
 import type { SavedGuide, VoiceModelTier, WorkMode } from "@decka/ui";
 import { call, onVoiceStatus } from "../ipc";
 import Button from "../ui/Button";
@@ -8,6 +8,9 @@ import Modal from "../ui/Modal";
 import ChordField from "../editor/ChordField";
 import { formatChord } from "../editor/addButton";
 import VoiceCommands from "./VoiceCommands";
+import VoiceHelp from "./VoiceHelp";
+import UnheardBlock from "./UnheardBlock";
+import type { PhrasesInfo, UnheardPhrase, VoiceCommandChoice } from "./voicePhrasesIpc";
 import { loadVoiceExtras, saveDuckMusic, saveIsland } from "./voiceExtras";
 import DictationBlock from "./DictationBlock";
 import MemoryBlock from "./MemoryBlock";
@@ -43,13 +46,20 @@ export function supports9bModel(hw: { vramGb?: number; ramGb: number }): boolean
   return hw.ramGb >= 16 || (hw.vramGb ?? 0) >= 8;
 }
 
-export function formatHardware(hw: { gpu?: string; vramGb?: number; ramGb: number }, model: VoiceModelTier): string {
+export function formatHardware(
+  hw: { gpu?: string; vramGb?: number; ramGb: number },
+  model: VoiceModelTier,
+  commandsOnly = false,
+): string {
   const parts: string[] = [];
   if (hw.gpu) {
     if (hw.vramGb != null) parts.push(`${hw.gpu} (${Math.round(hw.vramGb)} GB)`);
     else parts.push(hw.gpu);
   }
   parts.push(`${hw.ramGb.toFixed(1)} GB RAM`);
+  if (commandsOnly) {
+    return t("voice.hw_summary_commands_only", { details: parts.join(", ") });
+  }
   const modelName = t(
     model === "light"
       ? "voice.model_light_short"
@@ -91,6 +101,9 @@ export interface VoiceSectionProps {
   initialWakeWord?: WakeStatus;
   initialTrainStatus?: VoiceTrainStatus;
   initialTrainOpen?: boolean;
+  initialUnheardPhrases?: UnheardPhrase[];
+  initialTeachCommands?: VoiceCommandChoice[];
+  initialPhrasesInfo?: PhrasesInfo;
 }
 
 /** Settings window: More → Voice (DATA_MODEL.md 12.7 + M27/M28 UI). */
@@ -109,6 +122,9 @@ export default function VoiceSection({
   initialWakeWord,
   initialTrainStatus,
   initialTrainOpen = false,
+  initialUnheardPhrases,
+  initialTeachCommands,
+  initialPhrasesInfo,
 }: VoiceSectionProps = {}) {
   const [status, setStatus] = useState<VoiceStatus>(initialStatus ?? DEFAULT_STATUS);
   const [modelTier, setModelTier] = useState<VoiceModelTier>(initialModelTier ?? (initialStatus?.model ?? "standard"));
@@ -185,20 +201,7 @@ export default function VoiceSection({
     }
   }
 
-  async function setConfig(args: {
-    model?: "standard" | "light";
-    hotkey?: string[];
-    keepLoaded?: boolean;
-    unloadAfterMin?: number;
-    speak?: boolean;
-    followUpSec?: number;
-    startSound?: boolean;
-    speechPercent?: number;
-    phoneButton?: boolean;
-    mic?: string;
-    lightStt?: boolean;
-    accurateStt?: boolean;
-  }) {
+  async function setConfig(args: VoiceSetArgs) {
     setError(null);
     try {
       const next = await call("voice_set", args);
@@ -249,7 +252,7 @@ export default function VoiceSection({
         <Group>
           <div style={{ padding: "14px 0" }}>
             <p>{t("voice.desc")}</p>
-            <p className="muted">{formatHardware(status.hardware, status.model)}</p>
+            <p className="muted">{formatHardware(status.hardware, status.model, status.commandsOnly === true)}</p>
             <div style={{ marginTop: 12 }}>
               <Button variant="primary" disabled={busy} onClick={() => void run("voice_enable")}>
                 {enableLabel(status, sizeGb)}
@@ -391,7 +394,23 @@ export default function VoiceSection({
       {status.state === "ready" && (
         <>
           <Group>
-            <Row id="section-voice-hotkey" className="row-hotkey" title={t("voice.hotkey")} description={t("voice.ready", { hotkey: formatChord(status.hotkey) })}>
+            <Row
+              id="section-voice-hotkey"
+              className="row-hotkey"
+              title={t("voice.hotkey")}
+              description={
+                status.commandsOnly ? (
+                  <>
+                    <span>{t("voice.ready", { hotkey: formatChord(status.hotkey) })}</span>
+                    <span style={{ display: "block", marginTop: 4 }}>
+                      {formatHardware(status.hardware, status.model, true)}
+                    </span>
+                  </>
+                ) : (
+                  t("voice.ready", { hotkey: formatChord(status.hotkey) })
+                )
+              }
+            >
               <ChordField compact keys={status.hotkey}onChange={(keys) => void setConfig({ hotkey: keys })} />
             </Row>
 
@@ -405,6 +424,41 @@ export default function VoiceSection({
                 ]}
                 onChange={(mic) => void setConfig({ mic })}
               />
+            </Row>
+
+            <Row id="section-voice-speech-langs" title={t("voice.speech_langs_title")} description={t("voice.speech_langs_desc")}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {(() => {
+                  const primary = status.speechLangs?.[0] || getLanguage();
+                  const secondary = status.speechLangs?.[1] && status.speechLangs[1] !== primary ? status.speechLangs[1] : "";
+                  const ordered = languageOrder(getLanguage());
+                  return (
+                    <>
+                      <Select
+                        aria-label={`${t("voice.speech_langs_title")} (1)`}
+                        value={primary}
+                        options={ordered.map((code) => ({ value: code, label: LANGUAGE_NAMES[code] }))}
+                        onChange={(nextPrimary) =>
+                          void setConfig({
+                            speechLangs: secondary && secondary !== nextPrimary ? [nextPrimary, secondary] : [nextPrimary],
+                          })
+                        }
+                      />
+                      <Select
+                        aria-label={`${t("voice.speech_langs_title")} (2)`}
+                        value={secondary}
+                        options={[
+                          { value: "", label: t("voice.speech_lang_none") },
+                          ...ordered.filter((code) => code !== primary).map((code) => ({ value: code, label: LANGUAGE_NAMES[code] })),
+                        ]}
+                        onChange={(nextSecondary) =>
+                          void setConfig({ speechLangs: nextSecondary ? [primary, nextSecondary] : [primary] })
+                        }
+                      />
+                    </>
+                  );
+                })()}
+              </div>
             </Row>
 
             <Row id="section-voice-unload" title={t("voice.unload_after")} description={t("voice.unload_after_hint")}>
@@ -522,35 +576,50 @@ export default function VoiceSection({
 
           <Disclosure title={t("voice.advanced")} defaultOpen={openAdvanced} style={{ marginTop: 16 }}>
             <Group>
-              <Row
-                title={t("voice.model")}
-                description={
-                  supports9bModel(status.hardware)
-                    ? t("voice.models_info", {
-                        llm: modelTier === "light" ? "Qwen3.5 2B" : modelTier === "9b" ? "Qwen3.5 9B" : "Qwen3.5 4B",
-                      })
-                    : t("m27.model_9b_req")
-                }
-              >
-                <Select
-                  aria-label={t("voice.model")}
-                  value={modelTier}
-                  options={[
-                    { value: "standard", label: t("voice.model_standard") },
-                    { value: "light", label: t("voice.model_light") },
-                    ...(supports9bModel(status.hardware) ? [{ value: "9b", label: t("m27.model_9b") }] : []),
-                  ]}
-                  onChange={(val) => {
-                    const tier = val as VoiceModelTier;
-                    if (tier === "9b") {
-                      setConfirm9bOpen(true);
-                      return;
-                    }
-                    setModelTier(tier);
-                    void setConfig({ model: tier });
-                  }}
-                />
-              </Row>
+              {status.weakPc && (
+                <Row
+                  id="section-voice-smart-answers"
+                  title={t("voice.smart_answers")}
+                  description={t("voice.smart_answers_desc")}
+                >
+                  <Switch
+                    checked={status.smartAnswers === true}
+                    disabled={busy}
+                    onChange={(val) => void setConfig({ smartAnswers: val })}
+                  />
+                </Row>
+              )}
+              {!status.commandsOnly && !status.weakPc && (
+                <Row
+                  title={t("voice.model")}
+                  description={
+                    supports9bModel(status.hardware)
+                      ? t("voice.models_info", {
+                          llm: modelTier === "light" ? "Qwen3.5 2B" : modelTier === "9b" ? "Qwen3.5 9B" : "Qwen3.5 4B",
+                        })
+                      : t("m27.model_9b_req")
+                  }
+                >
+                  <Select
+                    aria-label={t("voice.model")}
+                    value={modelTier}
+                    options={[
+                      { value: "standard", label: t("voice.model_standard") },
+                      { value: "light", label: t("voice.model_light") },
+                      ...(supports9bModel(status.hardware) ? [{ value: "9b", label: t("m27.model_9b") }] : []),
+                    ]}
+                    onChange={(val) => {
+                      const tier = val as VoiceModelTier;
+                      if (tier === "9b") {
+                        setConfirm9bOpen(true);
+                        return;
+                      }
+                      setModelTier(tier);
+                      void setConfig({ model: tier });
+                    }}
+                  />
+                </Row>
+              )}
               <Row title={t("voice.remove")}>
                 <Button variant="danger" disabled={busy} onClick={() => void run("voice_remove")}>
                   {t("voice.remove")}
@@ -631,6 +700,14 @@ export default function VoiceSection({
       )}
 
       {status.state !== "off" && status.state !== "downloading" && <VoiceCheckPanel initialSteps={initialCheckSteps} />}
+      <UnheardBlock
+        keepPhrases={status.keepPhrases === true}
+        busy={busy}
+        onKeepPhrasesChange={(keepPhrases) => void setConfig({ keepPhrases })}
+        initialPhrases={initialUnheardPhrases}
+        initialCommands={initialTeachCommands}
+        initialPhrasesInfo={initialPhrasesInfo}
+      />
       <ReplyVoiceBlock percent={status.speechPercent} speak={status.speak} onChange={(speechPercent) => void setConfig({ speechPercent })} />
       <WakeWordBlock initialStatus={initialWakeWord} />
       <DictationBlock />
@@ -641,6 +718,7 @@ export default function VoiceSection({
       </div>
       <div id="voice-help" style={{ marginTop: 24 }}>
         <VoiceCommands />
+        <VoiceHelp />
       </div>
     </div>
   );

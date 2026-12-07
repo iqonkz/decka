@@ -9,13 +9,13 @@ test("latest.json has what tauri-plugin-updater reads", () => {
   assert.equal(json.version, "0.11.0");
   assert.equal(json.pub_date, "2026-11-21T12:00:00Z");
   assert.equal(json.notes, "Rings, one-click update.");
-  assert.equal(json.platforms["windows-x86_64"].url, "https://github.com/iqonkz/decka/releases/download/v0.11.0/Decka-Setup-0.11.0.exe");
+  assert.equal(json.platforms["windows-x86_64"].url, "https://github.com/madiseit/aisana/releases/download/v0.11.0/Decka-Setup-0.11.0.exe");
   assert.equal(json.platforms["windows-x86_64"].signature, "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZQo=");
 });
 
 test("a manifest is read back; a broken one is refused", () => {
   const text = JSON.stringify(latestJson(input));
-  assert.deepEqual(parseLatest(text), { version: "0.11.0", notes: "Rings, one-click update.", signature: "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZQo=", url: "https://github.com/iqonkz/decka/releases/download/v0.11.0/Decka-Setup-0.11.0.exe" });
+  assert.deepEqual(parseLatest(text), { version: "0.11.0", notes: "Rings, one-click update.", signature: "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZQo=", url: "https://github.com/madiseit/aisana/releases/download/v0.11.0/Decka-Setup-0.11.0.exe" });
   assert.equal(parseLatest("not json"), null);
   assert.equal(parseLatest(JSON.stringify({ version: "0.11.0", platforms: {} })), null);
   const foreign = latestJson(input);

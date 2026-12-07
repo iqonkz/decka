@@ -29,6 +29,7 @@ export function wakeStateText(status: WakeStatus): string | null {
     case "starting":
       return t("m34.wake_starting");
     case "listening":
+      if (status.micSilent) return t("voice.status.mic_silent");
       return status.silent ? t("m34.wake_silent") : t("m34.wake_listening");
   }
 }
@@ -91,7 +92,11 @@ export default function WakeWordBlock({ initialStatus, initialTestFrom }: WakeWo
           description={
             <>
               {t("m32.wake_desc")}
-              {extra && <span style={{ display: "block", marginTop: 4 }}>{extra}</span>}
+              {extra && (
+                <span style={{ display: "block", marginTop: 4, color: status?.micSilent ? "var(--warn)" : undefined }}>
+                  {extra}
+                </span>
+              )}
             </>
           }
           icon="waveform"

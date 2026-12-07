@@ -4,7 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { call } from "./ipc";
 
 /** The page of the releases of the project (the only place `open_release` opens besides a release's own page). */
-export const RELEASES_URL = "https://github.com/iqonkz/decka/releases/";
+export const RELEASES_URL = "https://github.com/madiseit/aisana/releases/";
 
 /** The release page of one version: its notes are the CHANGELOG of that release. */
 export const releasePageOf = (version: string): string => `${RELEASES_URL}tag/v${version}`;
