@@ -615,6 +615,12 @@ export default function VoiceSection({
         </Group>
       )}
 
+      {trainStatus?.retrainAsk && (
+        <p className="muted" role="status">
+          {t("train.old_name")}
+        </p>
+      )}
+
       {trainOpen && (
         <VoiceTrainModal
           onClose={() => setTrainOpen(false)}

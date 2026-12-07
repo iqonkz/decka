@@ -1,4 +1,4 @@
-//! T32.1: the wake word "Decka". This file is the policy: the settings (off by default), the sensitivity, the keywords, when
+//! T32.1: the wake word "Aisana". This file is the policy: the settings (off by default), the sensitivity, the keywords, when
 //! the microphone may listen, the energy gate in front of the model and the lines the worker prints. The model itself runs
 //! in a process of its own (`wake_engine`). Audio is never written anywhere: the gate keeps 0.3 s in memory and that is all.
 
@@ -18,7 +18,7 @@ pub const MODEL_FILES: [&str; 4] = ["encoder.onnx", "decoder.onnx", "joiner.onnx
 pub const RUNTIME_DONE: &str = ".done";
 /// A detection this soon after the last one is the same word.
 pub const COOLDOWN: Duration = Duration::from_millis(2500);
-/// "Say Decka" in the settings: detections are only counted for this long.
+/// "Say Aisana" in the settings: detections are only counted for this long.
 pub const TEST_FOR: Duration = Duration::from_secs(15);
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -31,14 +31,13 @@ pub enum Sensitivity {
 }
 
 impl Sensitivity {
-    /// The spellings of the word in the pieces of the model, each with the bonus of the search and the threshold it must
-    /// reach (larger is more careful). Measured on synthetic speech (T32.F, BLOCKERS 2026-11-28). The last one, "deka",
-    /// is also an ordinary Russian word and has to be clearer.
+    /// The spellings of the word in the pieces of the model ("айсана", "айсона", "эйсана"), each with the bonus of the
+    /// search and the threshold it must reach (larger is more careful). Measured on synthetic speech (T45.3, BLOCKERS).
     pub fn spellings(self) -> &'static [(&'static str, f32, f32)] {
         match self {
-            Sensitivity::Low => &[("▁де к ка", 2.0, 0.20), ("▁д э ка", 2.0, 0.25), ("▁д э к ка", 2.0, 0.20), ("▁де ка", 1.5, 0.50)],
-            Sensitivity::Medium => &[("▁де к ка", 3.0, 0.08), ("▁д э ка", 2.0, 0.12), ("▁д э к ка", 3.0, 0.08), ("▁де ка", 2.0, 0.35)],
-            Sensitivity::High => &[("▁де к ка", 2.0, 0.12), ("▁д э ка", 2.0, 0.12), ("▁д э к ка", 2.0, 0.12), ("▁де ка", 2.0, 0.27)],
+            Sensitivity::Low => &[("▁а й са на", 2.0, 0.20), ("▁а й со на", 2.0, 0.20), ("▁э й са на", 2.0, 0.20)],
+            Sensitivity::Medium => &[("▁а й са на", 2.0, 0.12), ("▁а й со на", 2.0, 0.12), ("▁э й са на", 2.0, 0.12)],
+            Sensitivity::High => &[("▁а й са на", 3.0, 0.08), ("▁а й со на", 3.0, 0.08), ("▁э й са на", 3.0, 0.08)],
         }
     }
 
@@ -94,12 +93,12 @@ const STOP_SPELLINGS: [(&str, f32, f32); 4] = [("▁сто п", 2.0, 0.15), ("�
 const ENOUGH_SPELLINGS: [(&str, f32, f32); 2] = [("▁х ва ти т", 2.0, 0.15), ("▁х ва т и т", 2.0, 0.15)];
 
 /// The keywords in the form of the spotter: the pieces of the model (its SentencePiece vocabulary), then the score, the
-/// threshold and the name. The word is "Decka" alone: nothing in the interface asks for a greeting before it (T34.5).
+/// threshold and the name. The word is "Aisana" alone: nothing in the interface asks for a greeting before it (T34.5).
 pub fn keywords(s: Sensitivity) -> String {
     keywords_tuned(s, None)
 }
 
-/// M47 (T47.2): `keywords` with the threshold the training of the voice found for the first spelling of "Decka"; the
+/// M47 (T47.2): `keywords` with the threshold the training of the voice found for the first spelling of "Aisana"; the
 /// other spellings keep their distance to it (a riskier spelling stays stricter).
 pub fn keywords_tuned(s: Sensitivity, threshold: Option<f32>) -> String {
     let lines = |words: &[(&str, f32, f32)], name: &str| -> String { words.iter().enumerate().map(|(i, (pieces, score, threshold))| format!("{pieces} :{score:.2} #{threshold:.2} @{name}{i}\n")).collect() };
@@ -110,14 +109,14 @@ pub fn keywords_tuned(s: Sensitivity, threshold: Option<f32>) -> String {
         }
         None => s.spellings().to_vec(),
     };
-    lines(&spellings, "decka") + &lines(&STOP_SPELLINGS, "stop") + &lines(&ENOUGH_SPELLINGS, "enough")
+    lines(&spellings, "name") + &lines(&STOP_SPELLINGS, "stop") + &lines(&ENOUGH_SPELLINGS, "enough")
 }
 
 /// Which word the model heard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Keyword {
-    /// "Decka".
-    Decka,
+    /// "Aisana".
+    Name,
     /// "Stop".
     Stop,
     /// "Enough".
@@ -125,21 +124,21 @@ pub enum Keyword {
 }
 
 impl Keyword {
-    /// By the name of the keyword line (`@decka0`, `@stop3`, `@enough1`).
+    /// By the name of the keyword line (`@name0`, `@stop3`, `@enough1`).
     pub fn of(name: &str) -> Keyword {
         if name.starts_with("stop") {
             Keyword::Stop
         } else if name.starts_with("enough") {
             Keyword::Enough
         } else {
-            Keyword::Decka
+            Keyword::Name
         }
     }
 
     /// The line of the worker for this word.
     pub fn line(self) -> &'static str {
         match self {
-            Keyword::Decka => "wake",
+            Keyword::Name => "wake",
             Keyword::Stop => "stop",
             Keyword::Enough => "enough",
         }
@@ -148,7 +147,7 @@ impl Keyword {
     /// T35.2: how a text contains what the spotter takes for this word, in lower case.
     pub fn written(self) -> &'static [&'static str] {
         match self {
-            Keyword::Decka => &["decka", "dekka", "дека", "декка", "дэка", "дэкка"],
+            Keyword::Name => &["aisana", "isana", "айсана", "айсаны", "айсане", "айсану", "айсаной", "ай сана", "アイサナ", "艾萨娜", "آيسانا", "आइसाना"],
             Keyword::Stop => &["стоп", "stop"],
             Keyword::Enough => &["хватит"],
         }
@@ -432,18 +431,16 @@ mod tests {
     #[test]
     fn a_higher_sensitivity_lowers_the_threshold_of_every_spelling() {
         let (low, high) = (Sensitivity::Low, Sensitivity::High);
-        // The ordinary word is the careful spelling at every level, and the low level asks more of it than the high one.
-        for s in [low, Sensitivity::Medium, high] {
-            let spellings = s.spellings();
-            assert!(spellings[..3].iter().all(|x| x.2 < spellings[3].2), "{}", s.name());
+        for (a, b) in [(low, Sensitivity::Medium), (Sensitivity::Medium, high)] {
+            assert!(a.spellings().iter().zip(b.spellings()).all(|(x, y)| x.2 > y.2), "{}", a.name());
         }
-        assert!(low.spellings()[3].2 > high.spellings()[3].2 && low.active_paths() < high.active_paths());
+        assert!(low.active_paths() < high.active_paths());
         let lines: Vec<String> = keywords(Sensitivity::Medium).lines().map(str::to_string).collect();
-        assert_eq!(lines.len(), 10);
-        assert_eq!((lines[8].as_str(), Keyword::of("enough0")), ("▁х ва ти т :2.00 #0.15 @enough0", Keyword::Enough));
-        assert_eq!(lines[0], "▁де к ка :3.00 #0.08 @decka0");
-        assert_eq!(lines[4], "▁сто п :2.00 #0.15 @stop0");
-        assert_eq!((Keyword::of("decka3"), Keyword::of("stop5")), (Keyword::Decka, Keyword::Stop));
+        assert_eq!(lines.len(), 9);
+        assert_eq!((lines[7].as_str(), Keyword::of("enough0")), ("▁х ва ти т :2.00 #0.15 @enough0", Keyword::Enough));
+        assert_eq!(lines[0], "▁а й са на :2.00 #0.12 @name0");
+        assert_eq!(lines[3], "▁сто п :2.00 #0.15 @stop0");
+        assert_eq!((Keyword::of("name2"), Keyword::of("stop5")), (Keyword::Name, Keyword::Stop));
         assert_eq!(Sensitivity::parse("high"), Some(high));
         assert_eq!(Sensitivity::parse("max"), None);
     }
@@ -451,10 +448,9 @@ mod tests {
     #[test]
     fn the_trained_threshold_moves_every_spelling_of_the_name_and_leaves_stop_alone() {
         let lines: Vec<String> = keywords_tuned(Sensitivity::Medium, Some(0.20)).lines().map(str::to_string).collect();
-        assert_eq!(lines[0], "▁де к ка :3.00 #0.20 @decka0");
-        assert_eq!(lines[1], "▁д э ка :2.00 #0.30 @decka1");
-        assert_eq!(lines[3], "▁де ка :2.00 #0.60 @decka3", "the riskiest spelling stays the strictest, within the cap");
-        assert_eq!(lines[4], "▁сто п :2.00 #0.15 @stop0");
+        assert_eq!(lines[0], "▁а й са на :2.00 #0.20 @name0");
+        assert_eq!(lines[2], "▁э й са на :2.00 #0.20 @name2");
+        assert_eq!(lines[3], "▁сто п :2.00 #0.15 @stop0");
         assert_eq!(keywords_tuned(Sensitivity::High, None), keywords(Sensitivity::High));
     }
 

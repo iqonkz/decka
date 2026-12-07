@@ -69,14 +69,16 @@ pub struct TrainStatus {
     pub trained: bool,
     pub at: Option<u64>,
     pub kept_recordings: usize,
+    /// T48.3b: the profile was trained on the old name; true once.
+    pub retrain_ask: bool,
 }
 
 /// The name said before a command: the spelling of the recognition prompt.
 pub fn wake_name(lang: &str) -> &'static str {
     if matches!(lang, "ru" | "kk") {
-        "Декка"
+        "Айсана"
     } else {
-        "Decka"
+        "Aisana"
     }
 }
 

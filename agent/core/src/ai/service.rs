@@ -178,9 +178,30 @@ pub struct VoiceProfile {
     pub kws_threshold: f32,
     pub corrections: Vec<Correction>,
     pub keep_recordings: bool,
+    /// T48.3b: the name `kws_threshold` was found for; empty in a profile of the old name.
+    #[serde(default)]
+    pub wake_name: String,
+    /// T48.3b: "train again?" is still to be shown, once.
+    #[serde(default)]
+    pub retrain_ask: bool,
 }
 
+/// The name of the wake word a profile of this version is trained on.
+pub const WAKE_NAME: &str = "aisana";
+
 impl VoiceProfile {
+    /// T48.3b: the threshold found for the old name says nothing about the new one; the corrections stay.
+    /// `true` when the profile changed.
+    pub fn move_to_new_name(&mut self, default_threshold: f32) -> bool {
+        if self.wake_name == WAKE_NAME {
+            return false;
+        }
+        self.wake_name = WAKE_NAME.into();
+        self.kws_threshold = default_threshold;
+        self.retrain_ask = true;
+        true
+    }
+
     /// What the recording of a command takes from the profile.
     pub fn tuning(&self) -> crate::voice::endpoint::Tuning {
         crate::voice::endpoint::Tuning { noise_floor: self.noise_floor, end_silence_ms: self.end_silence_ms }
@@ -461,8 +482,11 @@ pub type ScreenHelp = Arc<dyn Fn() -> bool + Send + Sync>;
 
 impl VoiceService {
     pub fn new(handle: tokio::runtime::Handle, deps: VoiceDeps) -> std::io::Result<VoiceService> {
-        let settings: VoiceSettings =
+        let mut settings: VoiceSettings =
             std::fs::read_to_string(&deps.settings_path).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+        let config_dir = deps.settings_path.parent().map(Path::to_path_buf).unwrap_or_default();
+        let threshold = crate::voice::wake::WakeSettings::load(&config_dir).sensitivity.spellings()[0].2;
+        let moved = settings.profile.as_mut().is_some_and(|p| p.move_to_new_name(threshold));
         let supervisor = Supervisor::new(handle.clone())?;
         let svc = VoiceService {
             inner: Arc::new(Inner {
@@ -489,6 +513,9 @@ impl VoiceService {
             let hw = inner.hardware_cache.get_or_init(|| inner.hardware.probe());
             inner.layers.save(Some(GpuLayers { model: file_name(model), gpu: gpu_key(hw), layers: 0 }));
         }));
+        if moved {
+            svc.save_settings();
+        }
         svc.configure_supervisor();
         // Every supervisor state change reaches the window.
         let watcher = svc.clone();
@@ -812,6 +839,15 @@ impl VoiceService {
     /// seconds: nothing that stands between the user and an open microphone asks for it.
     pub fn settings(&self) -> VoiceSettings {
         self.inner.state.lock().unwrap().settings.clone()
+    }
+
+    /// T48.3b: whether to ask for a new training; asking clears it.
+    pub fn take_retrain_ask(&self) -> bool {
+        let asked = self.inner.state.lock().unwrap().settings.profile.as_mut().is_some_and(|p| std::mem::take(&mut p.retrain_ask));
+        if asked {
+            self.save_settings();
+        }
+        asked
     }
 
     /// M47 (T47.2): keeps what the training of the voice found.
@@ -1177,6 +1213,16 @@ impl VoiceService {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn a_profile_of_the_old_name_loses_its_threshold_once_and_keeps_its_corrections() {
+        let old = r#"{"trainedAt":"2026-12-01T00:00:00Z","noiseFloor":0.002,"endSilenceMs":1200,"kwsThreshold":0.3,"corrections":[{"heard":"a","meant":"b","lang":"en"}],"keepRecordings":false}"#;
+        let mut profile: VoiceProfile = serde_json::from_str(old).unwrap();
+        assert!(profile.move_to_new_name(0.12));
+        assert_eq!((profile.kws_threshold, profile.retrain_ask, profile.corrections.len()), (0.12, true, 1));
+        assert!(!profile.move_to_new_name(0.20), "only once");
+        assert_eq!(profile.kws_threshold, 0.12);
+    }
     #[test]
     fn the_extended_model_is_in_the_manifest_with_its_projector_and_needs_a_strong_pc() {
         let manifest = crate::ai::download::parse_manifest(&std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shared/ai/manifest.json")).unwrap()).unwrap();

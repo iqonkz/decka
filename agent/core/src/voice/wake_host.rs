@@ -31,7 +31,7 @@ pub struct WakeStatus {
     pub reason: Option<String>,
     /// Of the download, while it runs.
     pub percent: Option<u8>,
-    /// Detections since the start of the agent: the indicator of "Say Decka".
+    /// Detections since the start of the agent: the indicator of "Say Aisana".
     pub heard: u32,
     pub testing: bool,
     /// Bytes the download takes.
@@ -190,7 +190,7 @@ impl Wake {
         self.inner.files().is_some_and(|f| f.installed()) && !self.inner.live.lock().unwrap().gave_up
     }
 
-    /// "Say Decka": for a short while a detection is only counted, it starts nothing.
+    /// "Say Aisana": for a short while a detection is only counted, it starts nothing.
     pub fn test(&self, on: bool) -> WakeStatus {
         self.inner.live.lock().unwrap().test_until = on.then(|| Instant::now() + wake::TEST_FOR);
         self.inner.publish();
@@ -465,11 +465,11 @@ impl Inner {
     }
 
     /// Takes a line of the worker; `speaking` = Decka reads aloud now. True when the reading is to end: both "stop" and
-    /// "Decka" end it. "Decka" also starts a request, if the wake word itself is on; "stop" never does. T35.2: a word that
+    /// "Aisana" end it. "Aisana" also starts a request, if the wake word itself is on; "stop" never does. T35.2: a word that
     /// `own_voice` finds in what Decka is saying is its own voice from the speakers and does nothing.
     fn line_at(&self, id: u64, line: Line, speaking: bool, own_voice: &dyn Fn(Keyword) -> bool) -> bool {
         let word = match line {
-            Line::Wake => Some(Keyword::Decka),
+            Line::Wake => Some(Keyword::Name),
             Line::Stop => Some(Keyword::Stop),
             Line::Enough => Some(Keyword::Enough),
             _ => None,

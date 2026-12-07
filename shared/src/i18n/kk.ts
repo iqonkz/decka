@@ -1733,6 +1733,7 @@ export const kk: Dictionary = {
   "train.status_done": "Бапталды: {date}",
   "train.status_kept": "ДК-де сақталған жазбалар: {count}",
   "train.start_btn": "Баптау",
+  "train.old_name": "Дауыс ескі атауға бапталған. Жаттығуды қайта өтесіз бе?",
   "train.repeat_btn": "Қайталау",
   "train.progress": "{n} / {total}",
   "train.kind_command": "Осы пәрменді айтыңыз",

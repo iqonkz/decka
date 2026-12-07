@@ -26,7 +26,7 @@ use super::tools::{ActionRef, AppRef, ButtonRef, Context, MicOp, PageRef, RawCal
 use crate::actions::ActionRunner;
 use crate::agent::Agent;
 use crate::ai::failure::{Reason, Server};
-use crate::ai::service::{Correction, VoiceProfile, VoiceService, VoiceSetArgs, VoiceState, VoiceStatus};
+use crate::ai::service::{Correction, VoiceProfile, VoiceService, VoiceSetArgs, VoiceState, VoiceStatus, WAKE_NAME};
 use crate::ai::supervisor::SupState;
 use crate::installed::InstalledApp;
 use crate::model::{Action, ActionsFile, LayoutFile, LayoutItem, MediaOp, VarValue};
@@ -1350,7 +1350,7 @@ impl Host {
     pub fn train_status(&self) -> TrainStatus {
         let profile = self.inner.service.settings().profile;
         let dir = training::recordings_dir(self.inner.agent.config_dir());
-        TrainStatus { trained: profile.is_some(), at: profile.and_then(|p| training::trained_ms(&p.trained_at)), kept_recordings: training::kept_recordings(&dir) }
+        TrainStatus { trained: profile.is_some(), at: profile.and_then(|p| training::trained_ms(&p.trained_at)), kept_recordings: training::kept_recordings(&dir), retrain_ask: self.inner.service.take_retrain_ask() }
     }
 
     /// A new session (one at a time: an older one is cancelled). The wake word and the voice commands wait until it ends.
@@ -1468,7 +1468,7 @@ impl Host {
         let scores = tokio::task::spawn_blocking(move || wake.score(wake_files)).await.ok().flatten().unwrap_or_default();
         let kws_threshold = training::kws_threshold(&scores, if scores.is_empty() { 0 } else { total }, default);
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
-        inner.service.set_profile(Some(VoiceProfile { trained_at: training::trained_at(now), noise_floor, end_silence_ms, kws_threshold, corrections, keep_recordings }));
+        inner.service.set_profile(Some(VoiceProfile { trained_at: training::trained_at(now), noise_floor, end_silence_ms, kws_threshold, corrections, keep_recordings, wake_name: WAKE_NAME.into(), retrain_ask: false }));
         mic::log_line(&format!("voice training: {of} phrases, understood {before} -> {after}, floor={noise_floor:.4} end={end_silence_ms} kws={kws_threshold:.2}"));
         Ok(TrainResult { before, after, of })
     }
@@ -1501,6 +1501,8 @@ impl Host {
             noise_floor: 0.0,
             end_silence_ms: super::endpoint::END_SILENCE_MS,
             kws_threshold: self.inner.wake.default_threshold(),
+            wake_name: WAKE_NAME.into(),
+            retrain_ask: false,
             corrections: Vec::new(),
             keep_recordings: false,
         });

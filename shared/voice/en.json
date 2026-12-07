@@ -55,7 +55,7 @@
   ],
   "hedges": ["monitor", "guide", "dont", "do not", "never", "how", "what", "why", "can i", "should i", "is it", "does", "where", "when", "which", "without"],
   "negations": ["dont","do not","never","doesnt"],
-  "fillers": ["decka", "deca", "hey decka", "please", "could you", "can you", "would you"],
+  "fillers": ["aisana", "isana", "ai sana", "hey aisana", "please", "could you", "can you", "would you"],
   "microphone_words": ["microphone", "mic"],
   "seek_words": ["rewind", "skip ahead", "seek", "forward a", "back a", "seconds", "minute", "minutes"],
   "model_examples": [
@@ -492,9 +492,9 @@
         "target": "decka"
       },
       "patterns": [
-        "decka theme",
-        "{v:set} the decka theme",
-        "{v:open} the decka theme"
+        "aisana theme",
+        "{v:set} the aisana theme",
+        "{v:open} the aisana theme"
       ]
     },
     {
@@ -1496,9 +1496,9 @@
     {"tool":"open_system","args":{"target":"recycle_bin"},"patterns":["{v:open} recycle bin","recycle bin","{v:open} the recycle bin","{v:show} the recycle bin","{v:open} the trash","{v:show} the trash"]},
     {"tool":"timer","args":{"op":"list"},"patterns":["what timers are running","{v:show} timers","list timers","how much time is left on the timer","my timers","timer status"]},
     {"tool":"timer","args":{"op":"cancel"},"patterns":["cancel the timer","cancel timer","stop the timer","delete the timer","remove the timer","{v:turn_off} the timer"]},
-    {"tool":"smalltalk","args":{"op":"hello"},"patterns":["hello","hi","hey there","good evening","hello decka","good afternoon","hey decka"]},
+    {"tool":"smalltalk","args":{"op":"hello"},"patterns":["hello","hi","hey there","good evening","hello aisana","good afternoon","hey aisana"]},
     {"tool":"smalltalk","args":{"op":"how_are_you"},"patterns":["how are you","how are you doing","how is it going","what's up","how do you do","how are things"]},
-    {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["thank you very much","thanks a lot","great thanks","many thanks","thanks decka","thank you decka","cheers"]},
+    {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["thank you very much","thanks a lot","great thanks","many thanks","thanks aisana","thank you aisana","cheers"]},
     {"tool":"smalltalk","args":{"op":"who_are_you"},"patterns":["who are you","what are you","what is your name","introduce yourself","tell me about yourself","what's your name"]}
   ],
   "guide_controls": {
@@ -1541,7 +1541,7 @@
     "confirm"
   ],
   "cues": {
-    "free": ["a", "an", "the", "please", "can", "could", "would", "will", "you", "me", "my", "for", "to", "now", "just", "hey", "ok", "okay", "decka", "deck", "so", "then", "bit", "little", "some", "kind", "of", "right", "quickly", "real", "quick", "i", "want", "need", "lets", "let", "us", "it", "this", "that", "on", "in", "and", "up", "go", "ahead", "mind", "do", "one", "thanks", "thank"],
+    "free": ["a", "an", "the", "please", "can", "could", "would", "will", "you", "me", "my", "for", "to", "now", "just", "hey", "ok", "okay", "aisana", "isana", "so", "then", "bit", "little", "some", "kind", "of", "right", "quickly", "real", "quick", "i", "want", "need", "lets", "let", "us", "it", "this", "that", "on", "in", "and", "up", "go", "ahead", "mind", "do", "one", "thanks", "thank"],
     "rules": [
       {"tool": "volume", "args": {"op": "up"}, "need": ["louder|raise|increase|boost|turn up|crank", "volume|sound|audio|it"]},
       {"tool": "volume", "args": {"op": "up"}, "need": ["louder"]},

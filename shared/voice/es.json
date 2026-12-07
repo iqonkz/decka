@@ -48,7 +48,7 @@
   ],
   "hedges": ["no", "nunca", "cómo", "como", "qué", "que es", "por qué", "dónde", "cuándo", "cuál"],
   "negations": ["no","nunca"],
-  "fillers": ["decka", "oye decka", "por favor", "puedes", "podrías"],
+  "fillers": ["aisana", "oye aisana", "por favor", "puedes", "podrías"],
   "microphone_words": ["micrófono", "microfono", "micro"],
   "seek_words": ["adelanta", "rebobina", "segundos", "minuto", "minutos"],
   "model_examples": [
@@ -1343,9 +1343,9 @@
     {"tool":"open_system","args":{"target":"recycle_bin"},"patterns":["{v:open} la papelera","papelera","{v:show} la papelera","{v:open} papelera","qué hay en la papelera","papelera de reciclaje"]},
     {"tool":"timer","args":{"op":"list"},"patterns":["qué temporizadores hay","{v:show} los temporizadores","cuánto queda del temporizador","mis temporizadores","lista de temporizadores","estado del temporizador"]},
     {"tool":"timer","args":{"op":"cancel"},"patterns":["cancela el temporizador","cancelar temporizador","{v:turn_off} el temporizador","borra el temporizador","quita el temporizador"]},
-    {"tool":"smalltalk","args":{"op":"hello"},"patterns":["hola","buenas tardes","buenas noches","qué tal","hola decka","buenas","hola qué tal"]},
+    {"tool":"smalltalk","args":{"op":"hello"},"patterns":["hola","buenas tardes","buenas noches","qué tal","hola aisana","buenas","hola qué tal"]},
     {"tool":"smalltalk","args":{"op":"how_are_you"},"patterns":["cómo estás","cómo te va","qué tal estás","cómo andas","cómo va todo","todo bien"]},
-    {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["mil gracias","te lo agradezco","gracias de verdad","muy amable","gracias decka","gracias amigo","te agradezco mucho"]},
+    {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["mil gracias","te lo agradezco","gracias de verdad","muy amable","gracias aisana","gracias amigo","te agradezco mucho"]},
     {"tool":"smalltalk","args":{"op":"who_are_you"},"patterns":["quién eres","qué eres","cómo te llamas","preséntate","háblame de ti","cuál es tu nombre"]}
   ],
   "guide_controls": {
@@ -1382,7 +1382,7 @@
     "transferir"
   ],
   "cues": {
-    "free": ["por favor", "porfa", "puedes", "podrias", "podrías", "me", "ya", "ahora", "un", "una", "el", "la", "los", "las", "lo", "poco", "poquito", "oye", "decka", "vale", "entonces", "y", "a", "en", "de", "al", "del", "quiero", "necesito", "haz", "pon", "ponme", "mi", "mis", "esto", "esta", "este", "rapido", "rápido", "gracias", "que", "se"],
+    "free": ["por favor", "porfa", "puedes", "podrias", "podrías", "me", "ya", "ahora", "un", "una", "el", "la", "los", "las", "lo", "poco", "poquito", "oye", "aisana", "vale", "entonces", "y", "a", "en", "de", "al", "del", "quiero", "necesito", "haz", "pon", "ponme", "mi", "mis", "esto", "esta", "este", "rapido", "rápido", "gracias", "que", "se"],
     "rules": [
       {"tool": "volume", "args": {"op": "up"}, "need": ["sube|subir|aumenta|alto|fuerte", "volumen|sonido|audio|musica|música"]},
       {"tool": "volume", "args": {"op": "up"}, "need": ["más alto|más fuerte"]},

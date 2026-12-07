@@ -272,6 +272,8 @@ export interface VoiceTrainStatus {
   trained: boolean;
   at: number | null;
   keptRecordings: number;
+  /** T48.3b: tuned for the old name; true once. */
+  retrainAsk?: boolean;
 }
 export interface VoiceTrainStartResult {
   session: string;
@@ -284,7 +286,7 @@ export interface VoiceTrainResult {
 }
 
 export interface IpcCommands {
-  voice_train_status(): { trained: boolean; at: number | null; keptRecordings: number };
+  voice_train_status(): { trained: boolean; at: number | null; keptRecordings: number; retrainAsk?: boolean };
   voice_train_start(): { session: string; phrases: TrainPhrase[] };   // an error string when voice control is not installed
   voice_train_record(args: { session: string; id: number }): void;   // one phrase until the end of speech, at most 8 s
   voice_train_finish(args: { session: string; keepRecordings: boolean }): { before: number; after: number; of: number };

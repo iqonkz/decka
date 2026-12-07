@@ -1770,6 +1770,7 @@ export const ar: Dictionary = {
   "train.status_done": "آخر ضبط في {date}",
   "train.status_kept": "التسجيلات المحفوظة محليًا: {count}",
   "train.start_btn": "بدء الضبط",
+  "train.old_name": "ضُبط الصوت على الاسم القديم. هل تعيد التدريب؟",
   "train.repeat_btn": "إعادة الضبط",
   "train.progress": "{n} من {total}",
   "train.kind_command": "انطق هذا الأمر",

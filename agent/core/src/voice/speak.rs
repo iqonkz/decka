@@ -207,8 +207,8 @@ pub fn preview(piper: &super::piper_host::Piper, id: &str, style: Style) -> Resu
 /// What "Listen" says, in the language of the voice.
 fn sample(lang: &str) -> &'static str {
     match lang {
-        "ru" => "Привет! Это голос Декки. Так будут звучать ответы.",
-        "kk" => "Сәлем! Бұл Декканың дауысы. Жауаптар осылай естіледі.",
+        "ru" => "Привет! Это голос Айсаны. Так будут звучать ответы.",
+        "kk" => "Сәлем! Бұл Айсананың дауысы. Жауаптар осылай естіледі.",
         "de" => "Hallo! Das ist die Stimme von Decka. So klingen die Antworten.",
         "fr" => "Bonjour ! Voici la voix de Decka. Les réponses sonneront ainsi.",
         "es" => "¡Hola! Esta es la voz de Decka. Así sonarán las respuestas.",

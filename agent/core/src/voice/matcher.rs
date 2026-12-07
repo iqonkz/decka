@@ -1127,7 +1127,7 @@ impl Table {
     /// Each is a sentence of its own: given a list with commas, the recognition wrote commands with commas and said parts
     /// of the list back on silence.
     pub fn stt_prompt(&self) -> String {
-        let mut words: Vec<String> = vec![if matches!(self.lang.as_str(), "ru" | "kk") { "Декка" } else { "Decka" }.to_string()];
+        let mut words: Vec<String> = vec![if matches!(self.lang.as_str(), "ru" | "kk") { "Айсана" } else { "Aisana" }.to_string()];
         let mut length = words[0].chars().count();
         let leads: Vec<Vec<String>> = PROMPT_TOOLS
             .iter()
@@ -1464,7 +1464,7 @@ mod tests {
             assert!(prompt.chars().count() <= PROMPT_CHARS && prompt.split(". ").count() >= 8, "{lang}: {prompt}");
         }
         let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap().stt_prompt();
-        for word in ["Декка.", "Открой.", "Закрой.", "Громче.", "Тише.", "Переведи"] {
+        for word in ["Айсана.", "Открой.", "Закрой.", "Громче.", "Тише.", "Переведи"] {
             assert!(ru.contains(word), "{word}: {ru}");
         }
     }
@@ -1778,8 +1778,8 @@ mod tests {
         for (say, mode) in [("Dark mode", "dark"), ("switch to light theme", "light"), ("toggle theme", "toggle")] {
             assert_eq!(theme(&en, say), (mode.to_string(), None), "{say}");
         }
-        assert_eq!(theme(&ru, "смени тему декки").1.as_deref(), Some("decka"));
-        assert_eq!(theme(&en, "decka theme").1.as_deref(), Some("decka"));
+        assert_eq!(theme(&ru, "смени тему айсаны").1.as_deref(), Some("decka"));
+        assert_eq!(theme(&en, "aisana theme").1.as_deref(), Some("decka"));
     }
 
     #[test]

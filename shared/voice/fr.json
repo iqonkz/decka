@@ -49,7 +49,7 @@
   ],
   "hedges": ["ne", "pas", "jamais", "comment", "pourquoi", "quoi", "qu est", "où", "quand", "quel", "quelle", "est ce que"],
   "negations": ["ne","pas","jamais"],
-  "fillers": ["decka", "hé decka", "s il te plaît", "sil te plaît", "sil vous plaît", "s il vous plaît", "peux tu", "pourrais tu", "stp"],
+  "fillers": ["aisana", "hé aisana", "s il te plaît", "sil te plaît", "sil vous plaît", "s il vous plaît", "peux tu", "pourrais tu", "stp"],
   "microphone_words": ["micro", "microphone"],
   "seek_words": ["avance rapide", "rembobine", "secondes", "minute", "minutes"],
   "model_examples": [
@@ -1256,9 +1256,9 @@
     {"tool":"open_system","args":{"target":"recycle_bin"},"patterns":["{v:open} la corbeille","corbeille","{v:show} la corbeille","qu'y a-t-il dans la corbeille"]},
     {"tool":"timer","args":{"op":"list"},"patterns":["quels minuteurs","{v:show} les minuteurs","combien de temps reste sur le minuteur","mes minuteurs","liste des minuteurs","état du minuteur"]},
     {"tool":"timer","args":{"op":"cancel"},"patterns":["annule le minuteur","annuler le minuteur","{v:turn_off} le minuteur","supprime le minuteur","enlève le minuteur"]},
-    {"tool":"smalltalk","args":{"op":"hello"},"patterns":["salut","bonsoir","coucou","salut decka","bon après-midi","hello"]},
+    {"tool":"smalltalk","args":{"op":"hello"},"patterns":["salut","bonsoir","coucou","salut aisana","bon après-midi","hello"]},
     {"tool":"smalltalk","args":{"op":"how_are_you"},"patterns":["comment ça va","comment vas-tu","ça va","comment tu vas","tout va bien","comment allez-vous"]},
-    {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["merci bien","je te remercie","mille mercis","merci infiniment","merci decka","merci à toi","merci mille fois"]},
+    {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["merci bien","je te remercie","mille mercis","merci infiniment","merci aisana","merci à toi","merci mille fois"]},
     {"tool":"smalltalk","args":{"op":"who_are_you"},"patterns":["qui es-tu","tu es qui","comment tu t'appelles","présente-toi","parle-moi de toi","quel est ton nom"]}
   ],
   "guide_controls": {
@@ -1293,7 +1293,7 @@
     "vider"
   ],
   "cues": {
-    "free": ["s'il te plaît", "s'il vous plaît", "stp", "svp", "peux-tu", "tu peux", "pourrais-tu", "moi", "me", "le", "la", "les", "l", "un", "une", "des", "du", "de", "d", "peu", "maintenant", "hé", "decka", "ok", "alors", "et", "à", "a", "en", "au", "je", "veux", "voudrais", "besoin", "mets", "met", "fais", "mon", "ma", "mes", "ce", "cette", "cet", "vite", "merci", "donc", "bien", "y"],
+    "free": ["s'il te plaît", "s'il vous plaît", "stp", "svp", "peux-tu", "tu peux", "pourrais-tu", "moi", "me", "le", "la", "les", "l", "un", "une", "des", "du", "de", "d", "peu", "maintenant", "hé", "aisana", "ok", "alors", "et", "à", "a", "en", "au", "je", "veux", "voudrais", "besoin", "mets", "met", "fais", "mon", "ma", "mes", "ce", "cette", "cet", "vite", "merci", "donc", "bien", "y"],
     "rules": [
       {"tool": "volume", "args": {"op": "up"}, "need": ["monte|augmente|hausse|plus fort", "volume|son|musique|audio"]},
       {"tool": "volume", "args": {"op": "up"}, "need": ["plus fort"]},

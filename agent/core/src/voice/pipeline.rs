@@ -1868,7 +1868,7 @@ mod tests {
     fn the_words_of_goodbye_end_a_conversation_in_all_11_languages() {
         let rows: [(&str, [&str; 3]); 11] = [
             ("en", ["Thanks.", "That's all", "stop"]),
-            ("ru", ["Спасибо!", "Всё, спасибо", "Декка, отбой"]),
+            ("ru", ["Спасибо!", "Всё, спасибо", "Айсана, отбой"]),
             ("es", ["Gracias", "Eso es todo", "Basta"]),
             ("de", ["Danke", "Das war's", "Stopp"]),
             ("fr", ["Merci", "C'est tout", "Stop"]),
@@ -1901,7 +1901,7 @@ mod tests {
     fn hide_said_alone_folds_open_lyrics_in_all_11_languages() {
         let rows: [(&str, [&str; 4]); 11] = [
             ("en", ["Hide.", "remove it", "collapse", "put it away"]),
-            ("ru", ["Убери.", "скрой", "Декка, спрячь", "сверни"]),
+            ("ru", ["Убери.", "скрой", "Айсана, спрячь", "сверни"]),
             ("es", ["Quita", "ocúltalo", "esconde", "minimiza"]),
             ("de", ["Ausblenden", "weg damit", "Versteck es", "einklappen"]),
             ("fr", ["Enlève", "cache ça", "masque", "réduis"]),

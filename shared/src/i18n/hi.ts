@@ -1726,6 +1726,7 @@ export const hi: Dictionary = {
   "train.status_done": "अंतिम सेटअप: {date}",
   "train.status_kept": "इस पीसी पर सहेजी रिकॉर्डिंग: {count}",
   "train.start_btn": "शुरू करें",
+  "train.old_name": "आवाज़ पुराने नाम के लिए सेट की गई थी। प्रशिक्षण दोबारा करें?",
   "train.repeat_btn": "फिर से करें",
   "train.progress": "{total} में से {n}",
   "train.kind_command": "यह कमांड बोलें",

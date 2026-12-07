@@ -367,7 +367,7 @@ mod engine {
                             // Every chunk goes in, even after a hit.
                             let hits: Vec<Keyword> = chunks.iter().filter_map(|c| spotter.feed(c)).collect();
                             meter.hits += hits.len() as u32;
-                            for word in [Keyword::Stop, Keyword::Enough, Keyword::Decka] {
+                            for word in [Keyword::Stop, Keyword::Enough, Keyword::Name] {
                                 if hits.contains(&word) && !say(word.line()) {
                                     return 0;
                                 }
@@ -413,7 +413,7 @@ mod engine {
             let mut caught = 0;
             for sound in &sounds {
                 spotter.reset();
-                let heard = sound.chunks(1_600).chain(tail.chunks(1_600)).filter_map(|c| spotter.feed(c)).any(|k| k == Keyword::Decka);
+                let heard = sound.chunks(1_600).chain(tail.chunks(1_600)).filter_map(|c| spotter.feed(c)).any(|k| k == Keyword::Name);
                 caught += usize::from(heard);
             }
             if !say(&format!("caught {threshold:.2} {caught}")) {

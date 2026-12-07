@@ -55,7 +55,7 @@
   ],
   "hedges": ["não", "nunca", "como", "por que", "porque", "o que", "onde", "quando", "qual"],
   "negations": ["não","nunca"],
-  "fillers": ["decka", "ei decka", "por favor", "pode", "você pode"],
+  "fillers": ["aisana", "ei aisana", "por favor", "pode", "você pode"],
   "microphone_words": ["microfone", "mic"],
   "seek_words": ["retrocede", "segundos", "minuto", "minutos"],
   "model_examples": [
@@ -1282,9 +1282,9 @@
     {"tool":"open_system","args":{"target":"recycle_bin"},"patterns":["{v:open} a lixeira","lixeira","{v:show} a lixeira","{v:open} lixeira","o que tem na lixeira","lixeira do windows"]},
     {"tool":"timer","args":{"op":"list"},"patterns":["quais temporizadores","{v:show} os temporizadores","quanto falta no temporizador","meus temporizadores","lista de temporizadores","status do temporizador"]},
     {"tool":"timer","args":{"op":"cancel"},"patterns":["cancela o temporizador","cancelar temporizador","{v:turn_off} o temporizador","remove o temporizador"]},
-    {"tool":"smalltalk","args":{"op":"hello"},"patterns":["olá","oi","boa tarde","boa noite","olá decka","olá tudo bem"]},
+    {"tool":"smalltalk","args":{"op":"hello"},"patterns":["olá","oi","boa tarde","boa noite","olá aisana","olá tudo bem"]},
     {"tool":"smalltalk","args":{"op":"how_are_you"},"patterns":["como vai","como você está","tudo bem","como estão as coisas","e aí","como vai você"]},
-    {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["valeu","obrigado mesmo","agradeço","obrigado decka","obrigada decka","muito obrigada","valeu mesmo"]},
+    {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["valeu","obrigado mesmo","agradeço","obrigado aisana","obrigada aisana","muito obrigada","valeu mesmo"]},
     {"tool":"smalltalk","args":{"op":"who_are_you"},"patterns":["quem é você","o que você é","qual é o seu nome","se apresente","fale sobre você","como você se chama"]}
   ],
   "guide_controls": {
@@ -1319,7 +1319,7 @@
     "transferir"
   ],
   "cues": {
-    "free": ["por favor", "pfv", "você", "voce", "pode", "podes", "poderia", "me", "mim", "já", "agora", "um", "uma", "o", "a", "os", "as", "pouco", "pouquinho", "ei", "decka", "ok", "então", "e", "em", "de", "do", "da", "no", "na", "ao", "quero", "preciso", "faz", "faça", "coloca", "põe", "meu", "minha", "isso", "essa", "esse", "esta", "este", "rápido", "obrigado", "que", "aí", "ai", "pra", "para"],
+    "free": ["por favor", "pfv", "você", "voce", "pode", "podes", "poderia", "me", "mim", "já", "agora", "um", "uma", "o", "a", "os", "as", "pouco", "pouquinho", "ei", "aisana", "ok", "então", "e", "em", "de", "do", "da", "no", "na", "ao", "quero", "preciso", "faz", "faça", "coloca", "põe", "meu", "minha", "isso", "essa", "esse", "esta", "este", "rápido", "obrigado", "que", "aí", "ai", "pra", "para"],
     "rules": [
       {"tool": "volume", "args": {"op": "up"}, "need": ["aumenta|aumente|sobe|suba|mais alto", "volume|som|áudio|musica|música"]},
       {"tool": "volume", "args": {"op": "up"}, "need": ["mais alto"]},

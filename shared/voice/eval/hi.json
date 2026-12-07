@@ -769,7 +769,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka संगीत शुरू करो",
+    "say": "aisana संगीत शुरू करो",
     "tool": "media",
     "args": {
       "op": "play"
@@ -793,7 +793,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka पॉज़ करो",
+    "say": "aisana पॉज़ करो",
     "tool": "media",
     "args": {
       "op": "play_pause"
@@ -825,7 +825,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka नेक्स्ट ट्रैक",
+    "say": "aisana नेक्स्ट ट्रैक",
     "tool": "media",
     "args": {
       "op": "next"
@@ -849,7 +849,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka पीछे वाला गाना",
+    "say": "aisana पीछे वाला गाना",
     "tool": "media",
     "args": {
       "op": "prev"
@@ -873,7 +873,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka शफल चालू करो",
+    "say": "aisana शफल चालू करो",
     "tool": "media",
     "args": {
       "op": "shuffle"
@@ -897,7 +897,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka लूप पर लगाओ",
+    "say": "aisana लूप पर लगाओ",
     "tool": "media",
     "args": {
       "op": "repeat"
@@ -921,7 +921,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka थोड़ा तेज़ करो",
+    "say": "aisana थोड़ा तेज़ करो",
     "tool": "volume",
     "args": {
       "op": "up"
@@ -953,7 +953,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka थोड़ा धीमा करो",
+    "say": "aisana थोड़ा धीमा करो",
     "tool": "volume",
     "args": {
       "op": "down"
@@ -977,7 +977,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka म्यूट कर दो",
+    "say": "aisana म्यूट कर दो",
     "tool": "volume",
     "args": {
       "op": "mute"
@@ -1002,7 +1002,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka आवाज़ 40 प्रतिशत करो",
+    "say": "aisana आवाज़ 40 प्रतिशत करो",
     "tool": "volume",
     "args": {
       "op": "set",
@@ -1028,7 +1028,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka लिरिक्स खोलो",
+    "say": "aisana लिरिक्स खोलो",
     "tool": "lyrics_window",
     "args": {
       "show": true
@@ -1053,7 +1053,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ट्रैक पीछे करो",
+    "say": "aisana ट्रैक पीछे करो",
     "tool": "media",
     "args": {
       "op": "seek"
@@ -1075,7 +1075,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka सारी विंडो मिनिमाइज करो",
+    "say": "aisana सारी विंडो मिनिमाइज करो",
     "tool": "show_desktop",
     "args": {},
     "kind": "positive"
@@ -1093,7 +1093,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka दूसरी स्क्रीन पर भेजो",
+    "say": "aisana दूसरी स्क्रीन पर भेजो",
     "tool": "window_other_monitor",
     "args": {},
     "kind": "positive"
@@ -1111,7 +1111,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka विंडो कहाँ खुली है",
+    "say": "aisana विंडो कहाँ खुली है",
     "tool": "which_monitor",
     "args": {},
     "kind": "positive"
@@ -1131,7 +1131,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ब्राउज़र दिखाओ",
+    "say": "aisana ब्राउज़र दिखाओ",
     "tool": "switch_app",
     "args": {
       "name": "Google Chrome"
@@ -1155,7 +1155,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka notepad से बाहर आओ",
+    "say": "aisana notepad से बाहर आओ",
     "tool": "close_app",
     "args": {
       "name": "Notepad"
@@ -1187,7 +1187,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka फुल स्क्रीन कर दो",
+    "say": "aisana फुल स्क्रीन कर दो",
     "tool": "window",
     "args": {
       "op": "maximize"
@@ -1211,7 +1211,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka कैलकुलेटर चालू करो",
+    "say": "aisana कैलकुलेटर चालू करो",
     "tool": "open_system",
     "args": {
       "target": "calculator"
@@ -1243,7 +1243,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka क्रोम चलाओ",
+    "say": "aisana क्रोम चलाओ",
     "tool": "open_app",
     "args": {
       "name": "Google Chrome"
@@ -1267,7 +1267,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka फ़ोल्डर दिखाओ",
+    "say": "aisana फ़ोल्डर दिखाओ",
     "tool": "open_app",
     "args": {
       "name": "Explorer"
@@ -1291,7 +1291,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka टेक्स्ट पैड खोलो",
+    "say": "aisana टेक्स्ट पैड खोलो",
     "tool": "open_app",
     "args": {
       "name": "Notepad"
@@ -1315,7 +1315,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka सिस्टम सेटिंग्स दिखाओ",
+    "say": "aisana सिस्टम सेटिंग्स दिखाओ",
     "tool": "open_app",
     "args": {
       "name": "Settings"
@@ -1339,7 +1339,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka प्रोसेस दिखाओ",
+    "say": "aisana प्रोसेस दिखाओ",
     "tool": "open_app",
     "args": {
       "name": "Task Manager"
@@ -1363,7 +1363,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka telegram चालू करो",
+    "say": "aisana telegram चालू करो",
     "tool": "open_app",
     "args": {
       "name": "Telegram"
@@ -1387,7 +1387,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka spotify चलाओ",
+    "say": "aisana spotify चलाओ",
     "tool": "open_app",
     "args": {
       "name": "Spotify"
@@ -1411,7 +1411,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka youtube पर जाओ",
+    "say": "aisana youtube पर जाओ",
     "tool": "open_site",
     "args": {
       "domain": "youtube.com"
@@ -1436,7 +1436,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka पास्ता रेसिपी गूगल करो",
+    "say": "aisana पास्ता रेसिपी गूगल करो",
     "tool": "web_search",
     "args": {
       "query": "pasta recipe",
@@ -1462,7 +1462,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka स्क्रीन लॉक कर दो",
+    "say": "aisana स्क्रीन लॉक कर दो",
     "tool": "system",
     "args": {
       "op": "lock"
@@ -1486,7 +1486,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka स्लीप मोड लगाओ",
+    "say": "aisana स्लीप मोड लगाओ",
     "tool": "system",
     "args": {
       "op": "sleep"
@@ -1510,7 +1510,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka पीसी शटडाउन करो",
+    "say": "aisana पीसी शटडाउन करो",
     "tool": "system",
     "args": {
       "op": "shutdown"
@@ -1534,7 +1534,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka कंप्यूटर रीबूट करो",
+    "say": "aisana कंप्यूटर रीबूट करो",
     "tool": "system",
     "args": {
       "op": "restart"
@@ -1550,7 +1550,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka स्क्रीन की फोटो लो",
+    "say": "aisana स्क्रीन की फोटो लो",
     "tool": "screenshot",
     "args": {
       "area": "screen"
@@ -1583,7 +1583,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka विंडोज डार्क मोड लगाओ",
+    "say": "aisana विंडोज डार्क मोड लगाओ",
     "tool": "system_theme",
     "args": {
       "mode": "dark",
@@ -1609,7 +1609,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka माइक्रोफ़ोन म्यूट करो",
+    "say": "aisana माइक्रोफ़ोन म्यूट करो",
     "tool": "mic",
     "args": {
       "op": "mute"
@@ -1631,7 +1631,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ब्राइटनेस कम करो",
+    "say": "aisana ब्राइटनेस कम करो",
     "tool": "brightness",
     "args": {
       "op": "down"
@@ -1655,7 +1655,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka समय बताओ",
+    "say": "aisana समय बताओ",
     "tool": "status",
     "args": {
       "topic": "time"
@@ -1679,7 +1679,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka आज कौन सा दिन है",
+    "say": "aisana आज कौन सा दिन है",
     "tool": "status",
     "args": {
       "topic": "date"
@@ -1703,7 +1703,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka बाहर कैसा मौसम है",
+    "say": "aisana बाहर कैसा मौसम है",
     "tool": "status",
     "args": {
       "topic": "weather"
@@ -1727,7 +1727,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka कल का मौसम बताओ",
+    "say": "aisana कल का मौसम बताओ",
     "tool": "status",
     "args": {
       "topic": "weather_tomorrow"
@@ -1751,7 +1751,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka प्रोसेसर उपयोग बताओ",
+    "say": "aisana प्रोसेसर उपयोग बताओ",
     "tool": "status",
     "args": {
       "topic": "cpu"
@@ -1767,7 +1767,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka रैम कौन ले रहा है",
+    "say": "aisana रैम कौन ले रहा है",
     "tool": "memory_top",
     "args": {},
     "kind": "positive"
@@ -1785,7 +1785,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka दिन का ब्रीफ दो",
+    "say": "aisana दिन का ब्रीफ दो",
     "tool": "day_brief",
     "args": {},
     "kind": "positive"
@@ -1805,7 +1805,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka कैलेंडर देखो",
+    "say": "aisana कैलेंडर देखो",
     "tool": "calendar",
     "args": {
       "when": "today"
@@ -1829,7 +1829,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 25 को 4 से गुणा करो",
+    "say": "aisana 25 को 4 से गुणा करो",
     "tool": "calc",
     "args": {
       "expr": "25*4"
@@ -1853,7 +1853,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 10 मिनट गिनो",
+    "say": "aisana 10 मिनट गिनो",
     "tool": "timer",
     "args": {
       "minutes": 10
@@ -1878,7 +1878,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 15 मिनट में रिमाइंडर डॉक्टर कॉल",
+    "say": "aisana 15 मिनट में रिमाइंडर डॉक्टर कॉल",
     "tool": "remind",
     "args": {
       "text": "call doctor",
@@ -1902,7 +1902,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka क्या याद दिलाना है",
+    "say": "aisana क्या याद दिलाना है",
     "tool": "reminders_show",
     "args": {},
     "kind": "positive"
@@ -1923,7 +1923,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka शॉपिंग लिस्ट में दूध लिखो",
+    "say": "aisana शॉपिंग लिस्ट में दूध लिखो",
     "tool": "list_add",
     "args": {
       "list": "groceries",
@@ -1949,7 +1949,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka सेव करो ऑफिस पिन 4821",
+    "say": "aisana सेव करो ऑफिस पिन 4821",
     "tool": "memory_add",
     "args": {
       "text": "office pin is 4821"
@@ -1973,7 +1973,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka नोट रिकॉर्ड करो",
+    "say": "aisana नोट रिकॉर्ड करो",
     "tool": "notes_record",
     "args": {
       "op": "start"
@@ -1995,7 +1995,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka जो बोलूं वो टाइप करो",
+    "say": "aisana जो बोलूं वो टाइप करो",
     "tool": "dictate",
     "args": {},
     "kind": "positive"
@@ -2013,7 +2013,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka यह पढ़कर सुनाओ",
+    "say": "aisana यह पढ़कर सुनाओ",
     "tool": "read_aloud",
     "args": {},
     "kind": "positive"
@@ -2034,7 +2034,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka इसे स्पैनिश में बदलो",
+    "say": "aisana इसे स्पैनिश में बदलो",
     "tool": "text_transform",
     "args": {
       "op": "translate",
@@ -2060,7 +2060,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka स्पेलिंग ठीक करो",
+    "say": "aisana स्पेलिंग ठीक करो",
     "tool": "text_transform",
     "args": {
       "op": "fix"
@@ -2084,7 +2084,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka विंडो के बारे में बताओ",
+    "say": "aisana विंडो के बारे में बताओ",
     "tool": "screen_ask",
     "args": {
       "question": "what is on screen"
@@ -2108,7 +2108,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka पेज नीचे ले जाओ",
+    "say": "aisana पेज नीचे ले जाओ",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
@@ -2132,7 +2132,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka मीडिया टैब खोलो",
+    "say": "aisana मीडिया टैब खोलो",
     "tool": "go_page",
     "args": {
       "name": "Media"
@@ -2157,7 +2157,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka कमरे की बत्ती जलाओ",
+    "say": "aisana कमरे की बत्ती जलाओ",
     "tool": "ha",
     "args": {
       "name": "bedroom light",
@@ -2183,7 +2183,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka बताओ आसमान नीला क्यों दिखता है",
+    "say": "aisana बताओ आसमान नीला क्यों दिखता है",
     "tool": "ask",
     "args": {
       "question": "why is the sky blue"
@@ -2205,7 +2205,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka अपने कमांड बताओ",
+    "say": "aisana अपने कमांड बताओ",
     "tool": "help",
     "args": {},
     "kind": "positive"

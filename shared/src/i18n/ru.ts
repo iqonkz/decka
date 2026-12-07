@@ -1761,6 +1761,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "train.status_done": "Настроено {date}",
   "train.status_kept": "Сохранено записей на ПК: {count}",
   "train.start_btn": "Настроить",
+  "train.old_name": "Голос настроен на старое имя. Пройти тренировку заново?",
   "train.repeat_btn": "Повторить",
   "train.progress": "{n} из {total}",
   "train.kind_command": "Скажите эту команду",

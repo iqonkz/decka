@@ -51,7 +51,7 @@ fn main() -> Result<(), String> {
         Err(_) => keywords(sensitivity),
     };
     let mut spotter = Spotter::open(&std::path::absolute(library).map_err(|e| e.to_string())?, Path::new(model), &words, sensitivity.active_paths())?;
-    let mut sets = vec![(positives, Some(Keyword::Decka)), (negatives, None)];
+    let mut sets = vec![(positives, Some(Keyword::Name)), (negatives, None)];
     sets.extend(rest.first().map(|folder| (folder, Some(Keyword::Stop))));
     for (folder, expected) in sets {
         let mut files: Vec<_> = std::fs::read_dir(folder).map_err(|e| format!("{folder}: {e}"))?.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("wav"))).collect();
@@ -91,7 +91,7 @@ fn main() -> Result<(), String> {
                         if found.contains(&Keyword::Stop) || found.contains(&Keyword::Enough) {
                             stopped += 1;
                         }
-                        if found.contains(&Keyword::Decka) && cooldown.accept(start + std::time::Duration::from_millis(i as u64 * 100)) {
+                        if found.contains(&Keyword::Name) && cooldown.accept(start + std::time::Duration::from_millis(i as u64 * 100)) {
                             here += 1;
                         }
                     }

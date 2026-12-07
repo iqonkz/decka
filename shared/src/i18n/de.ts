@@ -1726,6 +1726,7 @@ export const de: Dictionary = {
   "train.status_done": "Zuletzt angepasst: {date}",
   "train.status_kept": "Lokal behaltene Aufnahmen: {count}",
   "train.start_btn": "Anpassen",
+  "train.old_name": "Die Stimme wurde auf den alten Namen eingestellt. Training wiederholen?",
   "train.repeat_btn": "Wiederholen",
   "train.progress": "{n} von {total}",
   "train.kind_command": "Sprechen Sie diesen Befehl",

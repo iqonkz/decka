@@ -305,7 +305,7 @@ pub fn talk_variants(t: Talk) -> &'static [(&'static str, &'static str)] {
         Talk::Hello => &[("voice.reply.talk_hello_1", "Hi! What shall I do?"), ("voice.reply.talk_hello_2", "Hello! I'm listening"), ("voice.reply.talk_hello_3", "Hi there!")],
         Talk::HowAreYou => &[("voice.reply.talk_how_1", "All good, ready to work"), ("voice.reply.talk_how_2", "Fine, thanks! What shall I do?"), ("voice.reply.talk_how_3", "Great, the PC is calm")],
         Talk::Thanks => &[("voice.reply.talk_thanks_1", "You're welcome"), ("voice.reply.talk_thanks_2", "Glad to help"), ("voice.reply.talk_thanks_3", "Any time")],
-        Talk::WhoAreYou => &[("voice.reply.talk_who_1", "I'm Decka, the voice of your desk panel"), ("voice.reply.talk_who_2", "Decka: I open programs, control sound and windows, and answer questions")],
+        Talk::WhoAreYou => &[("voice.reply.talk_who_1", "I'm Aisana, the voice of your desk panel"), ("voice.reply.talk_who_2", "Aisana: I open programs, control sound and windows, and answer questions")],
     }
 }
 

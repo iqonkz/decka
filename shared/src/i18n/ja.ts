@@ -1726,6 +1726,7 @@ export const ja: Dictionary = {
   "train.status_done": "前回調整：{date}",
   "train.status_kept": "PC に保存された録音：{count} 件",
   "train.start_btn": "調整を始める",
+  "train.old_name": "音声は以前の名前で調整されています。もう一度トレーニングしますか？",
   "train.repeat_btn": "もう一度",
   "train.progress": "{total} 中 {n}",
   "train.kind_command": "このコマンドを話してください",

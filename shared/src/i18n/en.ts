@@ -1737,6 +1737,7 @@ export const en = {
   "train.status_done": "Last tuned on {date}",
   "train.status_kept": "Recordings kept locally: {count}",
   "train.start_btn": "Start tuning",
+  "train.old_name": "Your voice was tuned for the old name. Tune it again?",
   "train.repeat_btn": "Tune again",
   "train.progress": "{n} of {total}",
   "train.kind_command": "Say this command",

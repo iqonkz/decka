@@ -1726,6 +1726,7 @@ export const zh: Dictionary = {
   "train.status_done": "上次校准：{date}",
   "train.status_kept": "本地保留录音数：{count}",
   "train.start_btn": "开始校准",
+  "train.old_name": "语音是按旧名称训练的。要重新训练吗？",
   "train.repeat_btn": "重新校准",
   "train.progress": "第 {n} / {total} 句",
   "train.kind_command": "朗读这条指令",
