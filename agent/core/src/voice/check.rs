@@ -399,7 +399,7 @@ mod tests {
         let steps = run(&f, "en").await;
         assert_eq!(states(&steps)[..3], [StepState::Error, StepState::Pending, StepState::Ok]);
         assert_eq!((steps[0].reason, steps[0].error_key, steps[0].silent), (Some(Reason::Mic), Some("voice.reply.no_sound"), false));
-        let f = Fake { phrase: "lock computer", ..fake() };
+        let f = Fake { phrase: "shut down the computer", ..fake() };
         let steps = run(&f, "en").await;
         assert_eq!((steps[3].state, steps[3].confirm), (StepState::Ok, Some(true)));
         let f = Fake { stt: Err(StepError::reason(Reason::Stt)), ..fake() };

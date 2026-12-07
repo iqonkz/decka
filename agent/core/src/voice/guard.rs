@@ -278,8 +278,10 @@ mod tests {
         let (s, calls, asked) = say("ru", &ctx, phrase, &[lock.clone(), sleep.clone()]);
         assert!(calls.is_empty() && asked.len() == 2, "{asked:?}");
         assert_eq!(s.info().reply_key, Some("voice.reply.didnt_get"));
-        // With the word the choice counts, and still waits for the "yes".
-        for (phrase, call) in [("заблокируй это дело", &lock), ("пора спать компьютеру", &sleep)] {
+        // With the word the choice counts: a lock runs at once (M52), a sleep still waits for the "yes".
+        let (_, calls, _) = say("ru", &ctx, "заблокируй это дело", std::slice::from_ref(&lock));
+        assert_eq!(calls.len(), 1, "{calls:?}");
+        for (phrase, call) in [("пора спать компьютеру", &sleep)] {
             let (s, _, asked) = say("ru", &ctx, phrase, std::slice::from_ref(call));
             assert!(confirming(&s) && asked.len() <= 1, "{phrase}: {s:?}");
         }
@@ -386,7 +388,7 @@ mod tests {
                 let (tool, args) = (intent["tool"].as_str().unwrap(), &intent["args"]);
                 let op = args["op"].as_str();
                 // The commands of M50 (window switch and restore) have their own test in the matcher.
-                let m50 = matches!((tool, op), ("window", Some("switch" | "restore")));
+                let m50 = matches!((tool, op), ("window", Some("switch" | "restore" | "snap_left" | "snap_right")));
                 if m50 || !(matches!(tool, "mic" | "window" | "help") || matches!((tool, op), ("media", Some("seek")) | ("read_aloud", Some("stop")))) {
                     continue;
                 }
