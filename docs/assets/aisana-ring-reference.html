@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Айсана — Эталон анимации голосового помощника</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       ========================================================================= */
+    :root {
+      --bg-page: #0a0c10;
+      --bg-panel: #12151c;
+      --bg-card: #181c26;
+      --bg-card-hover: #202634;
+      --border: #262c3a;
+      --border-active: #475569;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Preview surface tokens (Dark default) */
+      --phone-screen-bg: #000000;
+      --phone-bezel: #1e222b;
+      --phone-caption: rgba(255, 255, 255, 0.72);
+      --pill-bg: #11141b;
+      --pill-border: #2a3142;
+      --pill-text: #e2e8f0;
+      --tray-bg: #0d1016;
+      --tray-border: #232938;
+      --tray-text: #cbd5e1;
+    }
+
+    body.light-theme {
+      --bg-page: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-hover: #edf2f7;
+      --border: #e2e8f0;
+      --border-active: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+
+      /* Preview surface tokens (Light mode) */
+      --phone-screen-bg: #f7f8fa;
+      --phone-bezel: #cbd5e1;
+      --phone-caption: rgba(15, 23, 42, 0.72);
+      --pill-bg: #ffffff;
+      --pill-border: #cbd5e1;
+      --pill-text: #0f172a;
+      --tray-bg: #f8fafc;
+      --tray-border: #cbd5e1;
+      --tray-text: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       LAYOUT
+       ========================================================================= */
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+      display: grid;
+      grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+
+    /* =========================================================================
+       LEFT COLUMN: PREVIEWS (PHONE, 44PX PILL, 24PX TRAY)
+       ========================================================================= */
+    .preview-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      position: sticky;
+      top: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .preview-column {
+        position: static;
+      }
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 9 / 17;
+      background: var(--phone-screen-bg);
+      border-radius: 40px;
+      border: 6px solid var(--phone-bezel);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .phone-notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 84px;
+      height: 22px;
+      background: #0b0d12;
+      border-radius: 14px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    body.light-theme .phone-notch {
+      background: #1e293b;
+    }
+
+    .phone-canvas-wrap {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .phone-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .phone-caption {
+      position: absolute;
+      bottom: 40px;
+      left: 16px;
+      right: 16px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--phone-caption);
+      pointer-events: none;
+      z-index: 2;
+      transition: color 0.25s ease;
+    }
+
+    .phone-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      right: 12px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Desktop 44px Pill */
+    .desktop-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 18px 6px 8px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .pill-canvas-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--phone-screen-bg);
+      transition: background 0.25s ease;
+    }
+
+    .pill-canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .pill-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pill-text);
+      white-space: nowrap;
+    }
+
+    /* Desktop 24px Tray */
+    .tray-bar {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      background: var(--tray-bg);
+      border: 1px solid var(--tray-border);
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--tray-text);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .tray-left {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tray-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tray-canvas-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--phone-screen-bg);
+      flex-shrink: 0;
+      transition: background 0.25s ease;
+    }
+
+    .tray-canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tray-clock {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    /* =========================================================================
+       RIGHT COLUMN: CONTROLS & SPEC PANEL
+       ========================================================================= */
+    .controls-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .scenario-status {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--accent);
+    }
+
+    /* State Buttons Grid */
+    .states-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+    }
+
+    .btn-state, .btn-scenario {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-state:hover, .btn-scenario:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-active);
+    }
+
+    .btn-state:active, .btn-scenario:active {
+      transform: scale(0.98);
+    }
+
+    .btn-state.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .state-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Scenario Buttons */
+    .scenarios-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-scenario.running {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* Sliders */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px 20px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .actions-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      padding: 9px 16px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      padding: 9px 14px;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text-primary);
+      border-color: var(--border-active);
+    }
+
+    .copy-feedback {
+      font-size: 12px;
+      color: #10b981;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .copy-feedback.visible {
+      opacity: 1;
+    }
+
+    /* Legend */
+    .legend-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px 16px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .legend-list strong {
+      color: var(--text-primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .error-banner {
+      display: none;
+      padding: 12px 16px;
+      background: #450a0a;
+      color: #fecaca;
+      border: 1px solid #991b1b;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div id="errorBanner" class="error-banner"></div>
+
+  <main class="app-shell">
+    <!-- =======================================================================
+         LEFT COLUMN: PHONE (9:17), 44PX WIDGET PILL, 24PX SYSTEM TRAY
+         ======================================================================= -->
+    <section class="preview-column" aria-label="Предпросмотр Айсаны">
+      <div class="phone-frame" id="phoneFrame">
+        <div class="phone-notch" aria-hidden="true"></div>
+        <div class="phone-canvas-wrap" id="phoneCanvasWrap" title="Нажмите или сделайте двойной клик">
+          <canvas id="canvasPhone"></canvas>
+        </div>
+        <div class="phone-caption" id="phoneCaption">Ждёт</div>
+        <div class="phone-hint">Касание — взгляд · 2× тап — радость</div>
+      </div>
+
+      <div class="desktop-pill" title="Виджет 44 px">
+        <div class="pill-canvas-box">
+          <canvas id="canvasWidget44"></canvas>
+        </div>
+        <span class="pill-label" id="pillLabel">Скажи «Айсана»</span>
+      </div>
+
+      <div class="tray-bar" title="Значок в системном трее 24 px">
+        <span class="tray-left">Трей 24 px</span>
+        <div class="tray-right">
+          <div class="tray-canvas-box">
+            <canvas id="canvasTray24"></canvas>
+          </div>
+          <span class="tray-clock" id="trayClock">21:43</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         RIGHT COLUMN: CONTROLS, SCENARIOS, SLIDERS, LEGEND
+         ======================================================================= -->
+    <section class="controls-column">
+      <!-- Header & Theme Switcher -->
+      <div class="panel">
+        <div class="header-row">
+          <div>
+            <h1 class="brand-title">Айсана — эталон кольца 2.3</h1>
+            <p class="brand-sub">«Ай» (луна) + «сана» (разум) — серповидная толщина, пепельный свет и чистое лунное гало</p>
+          </div>
+          <div class="theme-toggle" role="group" aria-label="Переключатель темы">
+            <button type="button" class="theme-btn active" id="btnDarkTheme">Тёмный фон</button>
+            <button type="button" class="theme-btn" id="btnLightTheme">Светлый фон</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 States -->
+      <div class="panel">
+        <div class="section-title">
+          <span>Состояния (10)</span>
+          <span class="scenario-status" id="activeStateBadge">Ждёт</span>
+        </div>
+        <div class="states-grid" id="statesGrid"></div>
+      </div>
+
+      <!-- Scenarios -->
+      <div class="panel">
+        <div class="section-title">
+          <span>Сценарии</span>
+          <span class="scenario-status" id="scenarioStatus"></span>
+        </div>
+        <div class="scenarios-grid" id="scenariosGrid"></div>
+      </div>
+
+      <!-- Tuning Sliders -->
+      <div class="panel">
+        <div class="section-title">
+          <span>Параметры рендера</span>
+        </div>
+        <div class="sliders-grid" id="slidersGrid"></div>
+        <div class="actions-row">
+          <button type="button" class="btn-primary" id="btnCopyConfig">Скопировать настройки</button>
+          <button type="button" class="btn-secondary" id="btnResetConfig">Сбросить</button>
+          <label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--text-secondary);cursor:pointer"><input type="checkbox" id="chkReduced"> Меньше движения</label>
+          <span class="copy-feedback" id="copyFeedback">JSON скопирован!</span>
+        </div>
+      </div>
+
+      <!-- State Legend -->
+      <div class="panel">
+        <div class="section-title">
+          <span>Что означает каждое состояние</span>
+        </div>
+        <ul class="legend-list" id="legendList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif';
+
+      /* =======================================================================
+         1. DEVELOPER CONFIG TABLE (SINGLE SOURCE OF TRUTH)
+         All colors (HSL), timings, thicknesses, amplitudes, and moon phases.
+         Developers can port this object directly into native mobile/desktop apps.
+         ======================================================================= */
+      const CONFIG = {
+        meta: {
+          name: "Aisana",
+          version: "2.1.0",
+          maxDpr: 2,
+          lightThemeLightnessDelta: -22, // Lightness shift on white background
+          lightThemeSatMult: 1.035,      // Saturation boost on white so colours do not look washed out (owner: 10 % less than v2.2)
+          lightThemeSatAdd: 7,
+          // Soft coloured glow on white: wide faint passes under the main line
+          lightGlowPasses: [
+            { widthMult: 3.0, alpha: 0.10 },
+            { widthMult: 1.8, alpha: 0.22 },
+            { widthMult: 1.0, alpha: 1.00 }
+          ],
+          lightGlowLightnessLift: 14     // Glow passes are lighter than the line, so they read as light, not shadow
+        },
+
+        // Pure lunar optics parameters (zero craters, zero noise)
+        lunarOptics: {
+          crescentCenterAngle: -Math.PI * 0.72, // Lit lunar limb facing upper-left
+          litWidthBoost: 1.55,                  // Max thickness multiplier on the lit crescent belly
+          shadowWidthMin: 0.28,                 // Graceful thin rim on the shadowed earthshine side
+          trayShadowWidthMin: 0.14,             // Stronger crescent taper at 24px tray scale
+          earthshineAlphaDark: 0.20,            // Subtle cool earthshine rim on AMOLED
+          earthshineAlphaLight: 0.16,           // Subtle rim on light theme
+          earthshineHueShift: 12,               // Slight cool shift toward blue on shadow limb
+          innerWashAlphaDark: 0.24,             // Spotless inner terminator light wash (dark)
+          innerWashAlphaLight: 0.12,            // Subtle tinted inner crescent wash (light)
+          haloOuterRadiusRatio: 1.18,           // Secondary atmospheric diffraction ring radius
+          haloAlphaDark: 0.13,                  // Delicate outer halo opacity on AMOLED
+          haloAlphaLight: 0.10                  // Fainter halo on white
+        },
+
+        // Ring polyline segment counts for 60 fps across surfaces
+        segments: {
+          phone: 200,
+          widget44: 90,
+          tray24: 48
+        },
+
+        // Multi-pass stroke glow (no per-segment shadowBlur)
+        glowPasses: [
+          { widthMult: 3.4, alpha: 0.13 },
+          { widthMult: 1.9, alpha: 0.28 },
+          { widthMult: 1.0, alpha: 1.00 }
+        ],
+
+        // Transition & eye blink timings (milliseconds)
+        timings: {
+          stateTransitionMs: 250,
+          blinkDurationMs: 170,
+          blinkIntervalMinMs: 2600,
+          blinkIntervalMaxMs: 5400,
+          doubleBlinkChance: 0.26,
+          glanceIntervalMinMs: 2400,
+          glanceIntervalMaxMs: 5200,
+          touchLookDurationMs: 2500,
+          touchFlinchDurationMs: 420,
+          doubleTapWindowMs: 320,
+          doubleTapSuccessMs: 1500,
+          workingLoopMs: 6000        // progress loop when "Выполняет" is picked by hand
+        },
+
+        // Burn-in prevention Lissajous figure-8 drift on AMOLED phone screen
+        burnInDrift: {
+          ampX: 0.018,
+          ampY: 0.020,
+          freqX: 0.032,
+          freqY: 0.064
+        },
+
+        // Tunable defaults (bound to UI sliders)
+        defaults: {
+          // Owner's settings, 2026-12-07
+          ringThickness: 1.0, // Multiplier (0.5 .. 2.0)
+          glow: 0.95,         // Glow intensity (0.0 .. 1.8)
+          eyeSize: 1.2,       // Eye radius multiplier (0.6 .. 1.6)
+          eyeSpacing: 1.0,    // Distance between eyes multiplier (0.6 .. 1.5)
+          ringSize: 0.98,     // Overall ring radius multiplier (0.7 .. 1.25)
+          speed: 1.0,         // Global animation speed multiplier (0.4 .. 2.0)
+          moon: 0.80          // 0 = pure uniform ring, 1 = maximum lunar optics
+        },
+
+        // All 10 assistant states
+        states: {
+          idle: {
+            label: "Ждёт",
+            caption: "Ждёт",
+            desc: "Спокойное ожидание: серповидный месяц, пепельный свет, чистое внутреннее свечение, бегущий блик и живые взгляды.",
+            hsl: [195, 88, 62],
+            moonPhase: 0.36,
+            breathAmp: 0.024,
+            breathPeriod: 4.2,
+            glintSpeed: 0.45,
+            squircleMorph: 0.0,
+            tiltDeg: 0,
+            hopAmp: 0
+          },
+          listening: {
+            label: "Слушает",
+            caption: "Слушает вас…",
+            desc: "Вспышка-волна при отклике, почти полная луна, мягкое дыхание в медленно вращающийся скруглённый квадрат.",
+            hsl: [190, 95, 68],
+            moonPhase: 0.88,
+            breathAmp: 0.048,
+            breathPeriod: 1.8,
+            glintSpeed: 0.9,
+            squircleMorph: 0.85,        // max morph; actual = this × live voice level
+            tiltDeg: 0,
+            hopAmp: 0
+          },
+          thinking: {
+            label: "Думает",
+            caption: "Думает…",
+            desc: "Кольцо распадается на 3 встречные кометы с плавными хвостами; глаза смотрят вверх и ищут ответ.",
+            hsl: [268, 84, 66],
+            moonPhase: 0.50,
+            breathAmp: 0.015,
+            breathPeriod: 2.6,
+            glintSpeed: 1.5,
+            squircleMorph: 0.0,
+            tiltDeg: 0,
+            hopAmp: 0
+          },
+          speaking: {
+            label: "Говорит",
+            caption: "Говорит",
+            desc: "Растущая луна, пульсация кольца в ритме речи, глаза мягко кивают в такт.",
+            hsl: [198, 90, 65],
+            moonPhase: 0.80,
+            breathAmp: 0.055,
+            breathPeriod: 1.1,
+            glintSpeed: 0.75,
+            squircleMorph: 0.0,
+            tiltDeg: 0,
+            hopAmp: 0
+          },
+          success: {
+            label: "Получилось",
+            caption: "Готово!",
+            desc: "Полная луна: равномерное золотое кольцо, сияющее гало, 3 волны, глаза-улыбки и лёгкий прыжок.",
+            hsl: [42, 95, 62],
+            moonPhase: 1.00,
+            breathAmp: 0.02,
+            breathPeriod: 2.4,
+            glintSpeed: 0.6,
+            squircleMorph: 0.0,
+            tiltDeg: 0,
+            hopAmp: 0.09
+          },
+          clarify: {
+            label: "Переспрашивает",
+            caption: "Уточните, пожалуйста?",
+            desc: "Полумесяц с разрывом в правом верхнем секторе и знаком «?», лёгкий наклон головы.",
+            hsl: [285, 76, 68],
+            moonPhase: 0.55,
+            breathAmp: 0.02,
+            breathPeriod: 3.4,
+            glintSpeed: 0.4,
+            squircleMorph: 0.0,
+            tiltDeg: 11,
+            hopAmp: 0
+          },
+          error: {
+            label: "Ошибка",
+            caption: "Что-то пошло не так",
+            desc: "Кольцо сбоит смещёнными сегментами и вздрагивает, глаза — грустные наклонные черты.",
+            hsl: [4, 86, 58],
+            moonPhase: 0.42,
+            breathAmp: 0.012,
+            breathPeriod: 2.0,
+            glintSpeed: 0.2,
+            squircleMorph: 0.0,
+            tiltDeg: 0,
+            hopAmp: 0
+          },
+          working: {
+            label: "Выполняет",
+            caption: "Выполняет задачу…",
+            desc: "Дуга прогресса поверх тонкого пепельного трека, глаза следят за её ярким концом.",
+            hsl: [162, 82, 54],
+            moonPhase: 0.65,
+            breathAmp: 0.01,
+            breathPeriod: 3.0,
+            glintSpeed: 0.5,
+            squircleMorph: 0.0,
+            tiltDeg: 0,
+            hopAmp: 0
+          },
+          muted: {
+            label: "Микрофон выключен",
+            caption: "Микрофон выключен",
+            desc: "Приглушённый серый пунктир, минимальное гало и полуопущенные глаза — однозначно не слушает.",
+            hsl: [215, 14, 52],
+            moonPhase: 0.24,
+            breathAmp: 0.006,
+            breathPeriod: 5.5,
+            glintSpeed: 0.0,
+            squircleMorph: 0.0,
+            tiltDeg: 0,
+            hopAmp: 0
+          },
+          sleep: {
+            label: "Спит",
+            caption: "Спит…",
+            desc: "Тонкий молодой месяц, мерцающие звёзды вокруг, закрытые глаза-дуги, глубокое дыхание и всплывающие «z».",
+            hsl: [222, 60, 48],
+            moonPhase: 0.16,
+            breathAmp: 0.035,
+            breathPeriod: 6.5,
+            glintSpeed: 0.10,
+            squircleMorph: 0.0,
+            tiltDeg: 0,
+            hopAmp: 0
+          }
+        },
+
+        // Automated demo scenarios
+        scenarios: [
+          {
+            id: "music",
+            label: "Айсана, включи музыку",
+            steps: [
+              { state: "idle", ms: 900 },
+              { state: "listening", ms: 2400 },
+              { state: "thinking", ms: 2200 },
+              { state: "speaking", ms: 2300 },
+              { state: "success", ms: 2000 },
+              { state: "idle", ms: 0 }
+            ]
+          },
+          {
+            id: "clarify",
+            label: "Переспрашивает",
+            steps: [
+              { state: "listening", ms: 1600 },
+              { state: "thinking", ms: 1400 },
+              { state: "clarify", ms: 3200 },
+              { state: "listening", ms: 1800 }
+            ]
+          },
+          {
+            id: "error",
+            label: "Ошибка",
+            steps: [
+              { state: "listening", ms: 1400 },
+              { state: "thinking", ms: 1600 },
+              { state: "error", ms: 2800 },
+              { state: "idle", ms: 0 }
+            ]
+          },
+          {
+            id: "long_task",
+            label: "Долгая задача",
+            steps: [
+              { state: "listening", ms: 1300 },
+              { state: "working", ms: 4600 },
+              { state: "success", ms: 2000 },
+              { state: "idle", ms: 0 }
+            ]
+          },
+          {
+            id: "muted",
+            label: "Микрофон выключен",
+            steps: [
+              { state: "muted", ms: 0 }
+            ]
+          },
+          {
+            id: "night",
+            label: "Ночь",
+            steps: [
+              { state: "idle", ms: 1000 },
+              { state: "sleep", ms: 0 }
+            ]
+          }
+        ],
+
+        // 8 crisp twinkling stars for sleep state (polar coords around moon)
+        sleepStars: [
+          { angle: -2.52, dist: 1.38, size: 1.0, phase: 0.0 },
+          { angle: -1.80, dist: 1.54, size: 0.7, phase: 1.3 },
+          { angle: -1.05, dist: 1.44, size: 1.05, phase: 2.6 },
+          { angle: -0.32, dist: 1.60, size: 0.75, phase: 3.9 },
+          { angle: 0.42,  dist: 1.42, size: 0.9, phase: 5.1 },
+          { angle: 1.28,  dist: 1.52, size: 0.8, phase: 0.8 },
+          { angle: 2.15,  dist: 1.46, size: 0.95, phase: 2.1 },
+          { angle: 2.86,  dist: 1.36, size: 0.75, phase: 4.4 }
+        ]
+      };
+
+      /* =======================================================================
+         2. RUNTIME STATE & ACCESSIBILITY
+         ======================================================================= */
+      const settings = Object.assign({}, CONFIG.defaults);
+      let isLightTheme = false;
+
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let prefersReducedMotion = reducedMotionQuery.matches;
+      if (reducedMotionQuery.addEventListener) {
+        reducedMotionQuery.addEventListener("change", (e) => {
+          prefersReducedMotion = e.matches;
+        });
+      }
+
+      // Pure lunar optics modulation: returns { alpha, widthMult, earthshineMix }
+      // Controls crescent thickness taper and earthshine rim around the circumference.
+      function computeLunarOpticsAtAngle(angle, moonPhase, moonAmount, isTray) {
+        if (moonAmount <= 0.001) {
+          return { alpha: 1.0, widthMult: 1.0, earthshineMix: 0.0 };
+        }
+
+        const opt = CONFIG.lunarOptics;
+        const align = Math.cos(angle - opt.crescentCenterAngle); // 1 at lit belly, -1 at dark limb
+        const crescentStrength = (1 - clamp(moonPhase, 0, 1)) * moonAmount;
+
+        // Smooth terminator curve: lit arc narrows as moonPhase approaches 0, becomes 1.0 at full moon
+        const litRaw = clamp(0.5 + align * 0.62 + (moonPhase - 0.5) * 1.08, 0, 1);
+        const litFactor = Math.pow(litRaw, isTray ? 1.7 : 1.35);
+
+        // Crescent thickness taper: thicker at lit belly, slender tapered horns into thin earthshine rim
+        const minW = isTray ? opt.trayShadowWidthMin : opt.shadowWidthMin;
+        const maxW = lerp(1.0, opt.litWidthBoost, crescentStrength);
+        const widthMult = lerp(1.0, lerp(minW, maxW, litFactor), crescentStrength);
+
+        // Brightness & earthshine rim
+        const earthshineAlpha = isTray
+          ? 0.05
+          : (isLightTheme ? opt.earthshineAlphaLight : opt.earthshineAlphaDark);
+        const alpha = lerp(1.0, lerp(earthshineAlpha, 1.0, litFactor), crescentStrength);
+        const earthshineMix = (1 - litFactor) * crescentStrength;
+
+        return { alpha, widthMult, earthshineMix };
+      }
+
+      // Animation state machine
+      const anim = {
+        currentKey: "idle",
+        prevKey: "idle",
+        targetKey: "idle",
+        transitionStart: 0,
+        transitionProgress: 1,
+        stateEnteredAt: 0,
+
+        // Interpolated live visual parameters
+        hsl: [...CONFIG.states.idle.hsl],
+        moonPhase: CONFIG.states.idle.moonPhase,
+        squircleMorph: 0,
+        tiltDeg: 0,
+
+        // Eye blink & shape swap through blink
+        eyeShapeCurrent: "idle",
+        eyeShapePending: null,
+        blinkStart: -1000,
+        nextBlinkAt: 2200,
+        doubleBlinkQueued: false,
+
+        // Eye gaze (normalized -1..1)
+        gazeX: 0,
+        gazeY: 0,
+        gazeTargetX: 0,
+        gazeTargetY: 0,
+        nextGlanceAt: 2500,
+
+        // Pointer/touch interaction on phone
+        touchActiveUntil: 0,
+        touchLookX: 0,
+        touchLookY: 0,
+        touchFlinchAt: -1000,
+        touchAngle: 0,
+        lastTapAt: 0,
+        doubleTapTimer: null,
+
+        // Scenario playback
+        activeScenarioId: null,
+        scenarioTimer: null,
+
+        // Progress (working) and simulated voice level (listening)
+        progress: 0,
+        progressMs: 6000,
+        progressLoop: true,
+        voice: 0.4,
+        lastNow: 0
+      };
+
+      /* =======================================================================
+         3. UTILITY MATH HELPERS
+         ======================================================================= */
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function clamp(v, min, max) {
+        return v < min ? min : v > max ? max : v;
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+      }
+
+      function easeInOutQuad(t) {
+        const c = clamp(t, 0, 1);
+        return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
+      }
+
+      function lerpHue(h1, h2, t) {
+        let diff = ((h2 - h1 + 540) % 360) - 180;
+        return (h1 + diff * t + 360) % 360;
+      }
+
+      function hslStr(h, s, l, a) {
+        const adjL = isLightTheme
+          ? clamp(l + CONFIG.meta.lightThemeLightnessDelta, 12, 82)
+          : clamp(l, 8, 92);
+        const adjS = isLightTheme
+          ? clamp(s * CONFIG.meta.lightThemeSatMult + CONFIG.meta.lightThemeSatAdd, 0, 100)
+          : s;
+        return `hsla(${h.toFixed(1)}, ${adjS.toFixed(1)}%, ${adjL.toFixed(1)}%, ${a.toFixed(3)})`;
+      }
+
+      function angleDiff(a, b) {
+        let d = (a - b + Math.PI) % (Math.PI * 2);
+        if (d < 0) d += Math.PI * 2;
+        return d - Math.PI;
+      }
+
+      /* =======================================================================
+         4. STATE SWITCHING & SCENARIO ENGINE
+         ======================================================================= */
+      function setState(nextKey, fromScenario, durationMs) {
+        if (!CONFIG.states[nextKey]) return;
+        if (!fromScenario) stopScenario();
+
+        const now = performance.now();
+        if (nextKey === anim.targetKey) {
+          // Re-trigger entry effects if clicking active state
+          anim.stateEnteredAt = now;
+          return;
+        }
+
+        anim.prevKey = anim.targetKey;
+        anim.targetKey = nextKey;
+        anim.transitionStart = now;
+        anim.transitionProgress = 0;
+        anim.stateEnteredAt = now;
+
+        if (nextKey === "working") {
+          anim.progress = 0;
+          anim.progressMs = durationMs || CONFIG.timings.workingLoopMs;
+          anim.progressLoop = !durationMs;   // scenario: fill exactly once; manual: loop
+        }
+
+        // Swap eye shape smoothly through a quick blink
+        anim.eyeShapePending = nextKey;
+        anim.blinkStart = now;
+
+        updateStateUI();
+      }
+
+      function stopScenario() {
+        if (anim.scenarioTimer) {
+          clearTimeout(anim.scenarioTimer);
+          anim.scenarioTimer = null;
+        }
+        anim.activeScenarioId = null;
+        updateScenarioUI("");
+      }
+
+      function runScenario(scenario) {
+        stopScenario();
+        anim.activeScenarioId = scenario.id;
+        updateScenarioUI(`Сценарий: ${scenario.label}`);
+
+        let idx = 0;
+        function nextStep() {
+          if (anim.activeScenarioId !== scenario.id) return;
+          const step = scenario.steps[idx];
+          if (!step) {
+            anim.activeScenarioId = null;
+            updateScenarioUI("");
+            return;
+          }
+          setState(step.state, true, step.ms);
+          idx++;
+          if (step.ms > 0 && idx < scenario.steps.length) {
+            anim.scenarioTimer = setTimeout(nextStep, step.ms);
+          } else {
+            anim.activeScenarioId = null;
+            updateScenarioUI("");
+          }
+        }
+        nextStep();
+      }
+
+      /* =======================================================================
+         5. CANVAS RENDERER (SHARED ACROSS PHONE, 44PX WIDGET, 24PX TRAY)
+         ======================================================================= */
+      function computeRingRadiusAtAngle(angle, baseR, t, stateKey, morph, rotAngle, speechPulse, flinchStrength, flinchAngle) {
+        let r = baseR;
+
+        // Squircle morphing (listening state)
+        if (morph > 0.001) {
+          const a = angle - rotAngle;
+          const c = Math.cos(a);
+          const s = Math.sin(a);
+          // Superellipse approximation (n = 4) blended with circle
+          const n = 4;
+          const sq = 1 / Math.pow(Math.pow(Math.abs(c), n) + Math.pow(Math.abs(s), n), 1 / n);
+          const sqNorm = sq * 0.92;
+          r *= lerp(1, sqNorm, morph);
+        }
+
+        // Speech-cadence organic wave
+        if (speechPulse > 0.001) {
+          const wave = Math.sin(angle * 3 + t * 7.5) * 0.018 + Math.cos(angle * 2 - t * 5.2) * 0.014;
+          r *= (1 + wave * speechPulse);
+        }
+
+        // Touch flinch local arc bulge
+        if (flinchStrength > 0.001) {
+          const d = Math.abs(angleDiff(angle, flinchAngle));
+          if (d < 0.9) {
+            const bell = Math.cos((d / 0.9) * (Math.PI / 2));
+            r *= (1 + bell * bell * 0.095 * flinchStrength);
+          }
+        }
+
+        return r;
+      }
+
+      function renderAisana(ctx, width, height, mode, now) {
+        ctx.clearRect(0, 0, width, height);
+
+        const isPhone = mode === "phone";
+        const isWidget = mode === "widget44";
+        const isTray = mode === "tray24";
+
+        const motionScale = prefersReducedMotion ? 0.35 : 1.0;
+        const speed = settings.speed * (prefersReducedMotion ? 0.55 : 1.0);
+        const t = (now * 0.001) * speed;
+        const stateAge = (now - anim.stateEnteredAt) * 0.001;
+
+        const targetCfg = CONFIG.states[anim.targetKey];
+        const [h, s, l] = anim.hsl;
+        const segCount = CONFIG.segments[mode];
+
+        const minDim = Math.min(width, height);
+        const baseRadiusFactor = isPhone ? 0.31 : isWidget ? 0.36 : 0.39;
+        let baseR = minDim * baseRadiusFactor * settings.ringSize;
+
+        // Center coordinates
+        let cx = width * 0.5;
+        let cy = height * 0.5;
+
+        // Burn-in prevention drift on phone AMOLED
+        if (isPhone) {
+          const driftScale = prefersReducedMotion ? 0.4 : 1.0;
+          cx += Math.sin(now * 0.001 * CONFIG.burnInDrift.freqX) * minDim * CONFIG.burnInDrift.ampX * driftScale;
+          cy += Math.cos(now * 0.001 * CONFIG.burnInDrift.freqY) * minDim * CONFIG.burnInDrift.ampY * driftScale;
+        }
+
+        // Breathing amplitude
+        const breathWave = Math.sin((t * Math.PI * 2) / targetCfg.breathPeriod);
+        let breathScale = 1 + breathWave * targetCfg.breathAmp * motionScale;
+
+        // Listening: ring breathes with the voice
+        if (anim.targetKey === "listening") {
+          breathScale = 1 + (anim.voice - 0.4) * 0.07 * motionScale;
+        }
+
+        // Speaking rhythmic cadence
+        let speechPulse = 0;
+        if (anim.targetKey === "speaking") {
+          const cadence =
+            Math.abs(Math.sin(t * 5.8)) * 0.55 +
+            Math.abs(Math.sin(t * 11.3 + 0.7)) * 0.3 +
+            Math.abs(Math.sin(t * 2.9)) * 0.15;
+          speechPulse = cadence * motionScale;
+          breathScale = 1 + speechPulse * 0.065;
+        }
+
+        // Success gentle upward hop
+        let hopOffsetY = 0;
+        if (anim.targetKey === "success" && stateAge < 0.75) {
+          const p = stateAge / 0.75;
+          hopOffsetY = -Math.sin(p * Math.PI) * baseR * targetCfg.hopAmp * motionScale;
+        }
+
+        // Error brief horizontal shudder (disabled under reduced motion)
+        let shudderX = 0;
+        if (anim.targetKey === "error" && !prefersReducedMotion && stateAge < 0.55) {
+          const decay = 1 - stateAge / 0.55;
+          shudderX = Math.sin(stateAge * 58) * baseR * 0.045 * decay;
+        }
+
+        cx += shudderX;
+        cy += hopOffsetY;
+        const R = baseR * breathScale;
+
+        // Stroke width scaled to surface
+        const baseLineWidth = (isPhone ? minDim * 0.0155 : isWidget ? 2.4 : 2.1) * settings.ringThickness;
+
+        // Touch flinch strength (phone only)
+        let flinchStrength = 0;
+        if (isPhone) {
+          const flinchAge = now - anim.touchFlinchAt;
+          if (flinchAge >= 0 && flinchAge < CONFIG.timings.touchFlinchDurationMs) {
+            const p = flinchAge / CONFIG.timings.touchFlinchDurationMs;
+            flinchStrength = Math.sin(p * Math.PI) * (1 - p * 0.35) * motionScale;
+          }
+        }
+
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // =====================================================================
+        // A. PURE LUNAR OPTICS (SPOTLESS INNER TERMINATOR WASH & ATMOSPHERIC HALO)
+        // =====================================================================
+        const moonAmt = settings.moon;
+        if (moonAmt > 0.01 && !isTray) {
+          const opt = CONFIG.lunarOptics;
+          const litAngle = opt.crescentCenterAngle;
+
+          // 1. Spotless inner lunar phase / terminator radial wash
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * 0.985, 0, Math.PI * 2);
+          ctx.clip();
+
+          // Offset gradient center toward the lit crescent limb; centers at 0 for Full Moon
+          const phaseOffset = (1 - clamp(anim.moonPhase, 0, 1)) * 0.62;
+          const gx = cx + Math.cos(litAngle) * R * phaseOffset;
+          const gy = cy + Math.sin(litAngle) * R * phaseOffset;
+          const grad = ctx.createRadialGradient(gx, gy, R * 0.08, gx, gy, R * (1.05 + anim.moonPhase * 0.35));
+
+          const washBaseAlpha = (isLightTheme ? opt.innerWashAlphaLight : opt.innerWashAlphaDark) * moonAmt * (anim.targetKey === "muted" ? 0.35 : 1.0);
+          grad.addColorStop(0.0, hslStr(h, s * 0.72, isLightTheme ? l : Math.min(92, l + 12), washBaseAlpha));
+          grad.addColorStop(0.55, hslStr(h, s * 0.60, l, washBaseAlpha * 0.32));
+          grad.addColorStop(1.0, hslStr(h, s * 0.50, l, 0));
+
+          ctx.fillStyle = grad;
+          ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+          ctx.restore();
+
+          // 2. Delicate atmospheric lunar halo (thin concentric diffraction ring on dark AMOLED)
+          if (anim.targetKey !== "muted") {
+            const haloR = R * opt.haloOuterRadiusRatio;
+            const haloBoost = anim.targetKey === "success" ? 1.5 : 1.0;
+            const haloBase = isLightTheme ? opt.haloAlphaLight : opt.haloAlphaDark;
+            const haloAlpha = haloBase * moonAmt * clamp(settings.glow, 0.15, 1.5) * haloBoost;
+
+            // Soft radial falloff around the diffraction ring
+            const haloGrad = ctx.createRadialGradient(cx, cy, R * 1.03, cx, cy, haloR * 1.12);
+            haloGrad.addColorStop(0.0, hslStr(h, s * 0.65, l + 10, 0));
+            haloGrad.addColorStop(0.58, hslStr(h, s * 0.75, l + 12, haloAlpha * 0.45));
+            haloGrad.addColorStop(1.0, hslStr(h, s * 0.65, l + 10, 0));
+            ctx.beginPath();
+            ctx.arc(cx, cy, haloR * 1.12, 0, Math.PI * 2);
+            ctx.fillStyle = haloGrad;
+            ctx.fill();
+
+            // Razor-thin concentric atmospheric diffraction ring
+            ctx.beginPath();
+            ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+            ctx.strokeStyle = hslStr(h, s * 0.72, l + 14, haloAlpha);
+            ctx.lineWidth = Math.max(0.8, baseLineWidth * 0.28);
+            ctx.stroke();
+          }
+        }
+
+        // =====================================================================
+        // B. ENTRY FLASH-WAVE (Listening) & RIPPLE WAVES (Success)
+        // =====================================================================
+        if (anim.targetKey === "listening" && stateAge < 0.75 && !isTray) {
+          const p = stateAge / 0.75;
+          const waveR = R * (1 + easeOutCubic(p) * 0.48);
+          const waveA = (1 - p) * (isLightTheme ? 0.35 : 0.48);
+          ctx.beginPath();
+          ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+          ctx.strokeStyle = hslStr(h, s, l + 8, waveA);
+          ctx.lineWidth = baseLineWidth * (1.2 - p * 0.7);
+          ctx.stroke();
+        }
+
+        if (anim.targetKey === "success" && !isTray) {
+          for (let w = 0; w < 3; w++) {
+            const delay = w * 0.22;
+            const age = stateAge - delay;
+            if (age > 0 && age < 1.15) {
+              const p = age / 1.15;
+              const waveR = R * (1 + easeOutCubic(p) * 0.58);
+              const waveA = (1 - p) * (isLightTheme ? 0.3 : 0.42);
+              ctx.beginPath();
+              ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+              ctx.strokeStyle = hslStr(h, s, l + 6, waveA);
+              ctx.lineWidth = Math.max(1, baseLineWidth * (1 - p * 0.6));
+              ctx.stroke();
+            }
+          }
+        }
+
+        // =====================================================================
+        // C. SLEEP TWINKLING STARS & FLOATING "z" (Phone & Widget)
+        // =====================================================================
+        if (anim.targetKey === "sleep" && !isTray) {
+          for (let i = 0; i < CONFIG.sleepStars.length; i++) {
+            const st = CONFIG.sleepStars[i];
+            const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 1.4 + st.phase));
+            const sx = cx + Math.cos(st.angle) * R * st.dist;
+            const sy = cy + Math.sin(st.angle) * R * st.dist;
+            const sr = (isPhone ? 2.1 : 1.1) * st.size;
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+            ctx.fillStyle = hslStr(h, s * 0.6, l + 22, twinkle * 0.65);
+            ctx.fill();
+          }
+
+          // Gently floating "z" letters (phone only)
+          if (isPhone) {
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            for (let z = 0; z < 3; z++) {
+              const cycle = (t * 0.26 + z * 0.33) % 1;
+              const zx = cx + R * 0.72 + Math.sin(cycle * Math.PI * 2) * R * 0.08 + cycle * R * 0.22;
+              const zy = cy - R * 0.45 - cycle * R * 0.62;
+              const za = Math.sin(cycle * Math.PI) * 0.55;
+              const fontSize = Math.round(R * (0.14 + cycle * 0.08));
+              ctx.font = `600 ${fontSize}px ${FONT}`;
+              ctx.fillStyle = hslStr(h, s * 0.7, l + 16, za);
+              ctx.fillText("z", zx, zy);
+            }
+            ctx.restore();
+          }
+        }
+
+        // =====================================================================
+        // D. RING RENDERING (MULTI-PASS STROKE GLOW, ZERO SHADOWBLUR)
+        // =====================================================================
+        // Light theme also glows now, softly: wide faint passes in a lighter tone of the same hue.
+        const passes = (isLightTheme ? CONFIG.meta.lightGlowPasses : CONFIG.glowPasses).map((p, idx) => ({
+          widthMult: idx < 2 ? p.widthMult * clamp(settings.glow, 0.2, 1.8) : 1.0,
+          alpha: idx < 2 ? p.alpha * clamp(settings.glow, 0, 1.8) : 1.0,
+          lift: isLightTheme && idx < 2 ? CONFIG.meta.lightGlowLightnessLift : 0
+        }));
+
+        const liveMorph = anim.squircleMorph * (0.25 + 0.75 * anim.voice);
+        const rotAngle = anim.squircleMorph > 0.01 ? t * 0.32 * motionScale : 0;
+        const glintAngle = (t * targetCfg.glintSpeed * 2.2) % (Math.PI * 2);
+
+        // Ring for one state; during a transition the old and new rings cross-fade
+        const drawRing = (key, weight) => {
+        const cfgK = CONFIG.states[key];
+        if (key === "thinking") {
+          // 3 glowing comets racing in opposite directions
+          const comets = [
+            { dir: 1, speed: 1.9, offset: 0, len: 1.15 },
+            { dir: -1, speed: 1.5, offset: 2.1, len: 1.05 },
+            { dir: 1, speed: 2.3, offset: 4.2, len: 0.75 }
+          ];
+          const cometSegs = Math.max(14, Math.floor(segCount / 6));
+          for (let pIdx = 0; pIdx < passes.length; pIdx++) {
+            const pass = passes[pIdx];
+            if (pass.alpha <= 0.005) continue;
+            ctx.lineWidth = baseLineWidth * pass.widthMult;
+
+            for (let c = 0; c < comets.length; c++) {
+              const cm = comets[c];
+              const head = cm.offset + t * cm.speed * cm.dir;
+              for (let i = 0; i < cometSegs; i++) {
+                const frac0 = i / cometSegs;
+                const frac1 = (i + 1) / cometSegs;
+                const a0 = head - cm.dir * cm.len * frac0;
+                const a1 = head - cm.dir * cm.len * frac1;
+                const tailAlpha = Math.pow(1 - frac0, 1.7);
+                const optics = computeLunarOpticsAtAngle(a0, anim.moonPhase, moonAmt, isTray);
+                const alpha = tailAlpha * pass.alpha * weight * lerp(0.55, 1, optics.alpha);
+                if (alpha < 0.01) continue;
+
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R);
+                ctx.lineTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R);
+                ctx.strokeStyle = hslStr(h, s, l + (1 - frac0) * 10 + pass.lift, alpha);
+                ctx.stroke();
+              }
+            }
+          }
+        } else if (key === "working") {
+          // Looping/advancing progress arc over dim earthshine track
+          const progress = anim.progress;
+          const startAng = -Math.PI / 2;
+          const endAng = startAng + Math.max(0.06, progress * Math.PI * 2);
+
+          // Dim earthshine background track
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.strokeStyle = hslStr(h + CONFIG.lunarOptics.earthshineHueShift, s * 0.35, l, (isLightTheme ? 0.15 : 0.18) * weight);
+          ctx.lineWidth = baseLineWidth * 0.65;
+          ctx.stroke();
+
+          // Glowing progress arc
+          for (let pIdx = 0; pIdx < passes.length; pIdx++) {
+            const pass = passes[pIdx];
+            if (pass.alpha <= 0.005) continue;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, startAng, endAng);
+            ctx.strokeStyle = hslStr(h, s, l + (pIdx === passes.length - 1 ? 4 : 0) + pass.lift, pass.alpha * weight);
+            ctx.lineWidth = baseLineWidth * pass.widthMult;
+            ctx.stroke();
+          }
+        } else {
+          // Segmented lunar ring with crescent thickness taper & earthshine
+          const isClarify = key === "clarify";
+          const isMuted = key === "muted";
+          const isError = key === "error";
+
+          // Clarify gap centered at top-right (-0.68 rad)
+          const gapCenter = -0.68;
+          const gapHalf = 0.26;
+
+          for (let pIdx = 0; pIdx < passes.length; pIdx++) {
+            const pass = passes[pIdx];
+            if (pass.alpha <= 0.005) continue;
+
+            for (let i = 0; i < segCount; i++) {
+              // Muted dashed pattern
+              if (isMuted && Math.floor(i / (segCount / 24)) % 2 === 1) continue;
+
+              const a0 = (i / segCount) * Math.PI * 2;
+              const a1 = ((i + 1.06) / segCount) * Math.PI * 2;
+              const aMid = (a0 + a1) * 0.5;
+
+              // Clarify gap
+              if (isClarify && Math.abs(angleDiff(aMid, gapCenter)) < gapHalf) continue;
+
+              // Error broken/shifted glitch chunks
+              let glitchShift = 0;
+              if (isError) {
+                const chunk = Math.floor(i / (segCount / 14));
+                const tick = Math.floor(t * (prefersReducedMotion ? 2 : 7));
+                const hash = Math.sin(chunk * 12.9898 + tick * 78.233) * 43758.5453;
+                const frac = hash - Math.floor(hash);
+                if (frac < 0.18) continue; // Missing glitch segment
+                if (!prefersReducedMotion && frac > 0.78) {
+                  glitchShift = (frac - 0.88) * R * 0.35;
+                }
+              }
+
+              const r0 = computeRingRadiusAtAngle(a0, R + glitchShift, t, anim.targetKey, liveMorph, rotAngle, speechPulse, flinchStrength, anim.touchAngle);
+              const r1 = computeRingRadiusAtAngle(a1, R + glitchShift, t, anim.targetKey, liveMorph, rotAngle, speechPulse, flinchStrength, anim.touchAngle);
+
+              const optics = computeLunarOpticsAtAngle(aMid, anim.moonPhase, moonAmt, isTray);
+
+              // Running moonbeam glint along the lit crescent arc
+              let glintBoost = 0;
+              if (cfgK.glintSpeed > 0 && !isTray) {
+                const dGlint = Math.abs(angleDiff(aMid, glintAngle));
+                if (dGlint < 0.45) {
+                  glintBoost = Math.pow(1 - dGlint / 0.45, 2) * 0.44 * (1 - optics.earthshineMix * 0.7);
+                }
+              }
+
+              const segAlpha = clamp(optics.alpha + glintBoost, 0.04, 1.0) * pass.alpha * weight;
+              if (segAlpha < 0.015) continue;
+
+              // Cool subtle hue shift on the shadowed earthshine rim
+              const segHue = h + optics.earthshineMix * CONFIG.lunarOptics.earthshineHueShift;
+              const segSat = s * (1 - optics.earthshineMix * 0.35);
+              const segLight = l + glintBoost * 24 - optics.earthshineMix * 6;
+
+              ctx.lineWidth = Math.max(0.7, baseLineWidth * pass.widthMult * optics.widthMult);
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0);
+              ctx.lineTo(cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1);
+              ctx.strokeStyle = hslStr(segHue, segSat, segLight + pass.lift, segAlpha);
+              ctx.stroke();
+            }
+          }
+
+          // Clarify "?" inside the top-right gap
+          if (isClarify && !isTray) {
+            const qx = cx + Math.cos(gapCenter) * R;
+            const qy = cy + Math.sin(gapCenter) * R;
+            ctx.save();
+            ctx.font = `700 ${Math.round(R * 0.30)}px ${FONT}`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = hslStr(h, s, l + 10, 0.96 * weight);
+            ctx.fillText("?", qx, qy);
+            ctx.restore();
+          }
+        }
+        };
+
+        const eT = easeInOutQuad(anim.transitionProgress);
+        if (eT < 1 && anim.prevKey !== anim.targetKey) drawRing(anim.prevKey, 1 - eT);
+        drawRing(anim.targetKey, eT < 1 ? eT : 1);
+
+        // =====================================================================
+        // E. EXPRESSIVE EYES (TWO EYES ONLY — NO MOUTH, NO NOSE, NO EYEBROWS)
+        // =====================================================================
+        if (!isTray) {
+          drawEyes(ctx, cx, cy, R, h, s, l, t, stateAge, isPhone, motionScale);
+        }
+
+        ctx.restore();
+      }
+
+      function drawEyes(ctx, cx, cy, R, h, s, l, t, stateAge, isPhone, motionScale) {
+        const now = performance.now();
+
+        // Blink curve (0 = open, 1 = fully closed)
+        let blink = 0;
+        const blinkElapsed = now - anim.blinkStart;
+        if (blinkElapsed >= 0 && blinkElapsed < CONFIG.timings.blinkDurationMs) {
+          const p = blinkElapsed / CONFIG.timings.blinkDurationMs;
+          blink = Math.sin(p * Math.PI);
+          // Swap pending eye shape at the midpoint of the blink
+          if (p >= 0.48 && anim.eyeShapePending) {
+            anim.eyeShapeCurrent = anim.eyeShapePending;
+            anim.eyeShapePending = null;
+          }
+        } else if (anim.eyeShapePending) {
+          anim.eyeShapeCurrent = anim.eyeShapePending;
+          anim.eyeShapePending = null;
+        }
+
+        const shape = anim.eyeShapeCurrent;
+        const eyeDist = R * 0.30 * settings.eyeSpacing;
+        const eyeR = R * 0.095 * settings.eyeSize;
+
+        // Compute gaze offset
+        let gx = anim.gazeX * R * 0.11;
+        let gy = anim.gazeY * R * 0.08;
+
+        if (shape === "thinking") {
+          gx = Math.sin(t * 1.45) * R * 0.14 * motionScale;
+          gy = -R * 0.11 * motionScale;
+        } else if (shape === "speaking") {
+          gy += Math.sin(t * 4.6) * R * 0.045 * motionScale;
+        } else if (shape === "working") {
+          const progress = anim.progress;
+          const tipAng = -Math.PI / 2 + progress * Math.PI * 2;
+          gx = Math.cos(tipAng) * R * 0.13;
+          gy = Math.sin(tipAng) * R * 0.13;
+        } else if (shape === "sleep") {
+          gx = 0;
+          gy = R * 0.03;
+        }
+
+        ctx.save();
+        ctx.translate(cx + gx, cy + gy);
+        if (Math.abs(anim.tiltDeg) > 0.05) {
+          ctx.rotate((anim.tiltDeg * Math.PI) / 180);
+        }
+
+        const eyeColor = hslStr(h, s * 0.9, isLightTheme ? l : Math.min(94, l + 16), 0.96);
+        const eyeStrokeW = Math.max(1.8, eyeR * 0.42);
+        const positions = [-eyeDist, eyeDist];
+
+        for (let i = 0; i < 2; i++) {
+          const ex = positions[i];
+          const isLeft = i === 0;
+
+          ctx.save();
+          ctx.translate(ex, 0);
+          // Arc / half / dash eyes also close during a blink, so shape swaps are hidden
+          if (shape === "success" || shape === "sleep" || shape === "error" || shape === "muted") {
+            ctx.scale(1, Math.max(0.1, 1 - blink * 0.9));
+          }
+
+          if (shape === "success") {
+            // Smiling upward arcs
+            ctx.beginPath();
+            ctx.arc(0, eyeR * 0.25, eyeR * 1.05, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.strokeStyle = eyeColor;
+            ctx.lineWidth = eyeStrokeW;
+            ctx.stroke();
+          } else if (shape === "sleep") {
+            // Closed downward arcs
+            ctx.beginPath();
+            ctx.arc(0, -eyeR * 0.15, eyeR * 1.0, Math.PI * 0.18, Math.PI * 0.82);
+            ctx.strokeStyle = eyeColor;
+            ctx.lineWidth = eyeStrokeW * 0.9;
+            ctx.stroke();
+          } else if (shape === "error") {
+            // Sad angled dashes
+            const angle = isLeft ? -0.34 : 0.34;
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.moveTo(-eyeR * 1.05, 0);
+            ctx.lineTo(eyeR * 1.05, 0);
+            ctx.strokeStyle = eyeColor;
+            ctx.lineWidth = eyeStrokeW;
+            ctx.stroke();
+          } else if (shape === "muted") {
+            // Half-lowered drooping eyes (flat top, lower half-circle)
+            ctx.beginPath();
+            ctx.arc(0, 0, eyeR * 0.95, 0, Math.PI);
+            ctx.closePath();
+            ctx.fillStyle = eyeColor;
+            ctx.fill();
+          } else {
+            // Expressive rounded pill/dot eyes with blink squash
+            const scaleY = Math.max(0.12, 1 - blink * 0.88);
+            const scaleX = 1 + blink * 0.14;
+            const ry = eyeR * (shape === "listening" ? 1.18 : 1.08) * scaleY;
+            const rx = eyeR * 0.92 * scaleX;
+
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fillStyle = eyeColor;
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      /* =======================================================================
+         6. MAIN ANIMATION LOOP (60 FPS)
+         ======================================================================= */
+      function updateSimulation(now) {
+        const dt = anim.lastNow ? Math.min(50, now - anim.lastNow) : 16;
+        anim.lastNow = now;
+
+        // 0a. Progress bar for "working"
+        if (anim.targetKey === "working") {
+          anim.progress += dt / anim.progressMs;
+          if (anim.progress >= 1) anim.progress = anim.progressLoop ? 0 : 1;
+        }
+
+        // 0b. Simulated voice level for "listening" (replace with real mic RMS in the app)
+        const tv = now * 0.001;
+        const voiceRaw = 0.3 + 0.45 * Math.abs(Math.sin(tv * 5.3)) * Math.abs(Math.sin(tv * 1.9 + 0.5)) + 0.25 * Math.max(0, Math.sin(tv * 11.3));
+        anim.voice += (Math.min(1, voiceRaw) - anim.voice) * 0.12;
+
+        // 1. State transition interpolation (~260ms)
+        if (anim.transitionProgress < 1) {
+          const elapsed = now - anim.transitionStart;
+          anim.transitionProgress = clamp(elapsed / CONFIG.timings.stateTransitionMs, 0, 1);
+          const e = easeInOutQuad(anim.transitionProgress);
+          const prev = CONFIG.states[anim.prevKey];
+          const next = CONFIG.states[anim.targetKey];
+
+          anim.hsl[0] = lerpHue(prev.hsl[0], next.hsl[0], e);
+          anim.hsl[1] = lerp(prev.hsl[1], next.hsl[1], e);
+          anim.hsl[2] = lerp(prev.hsl[2], next.hsl[2], e);
+          anim.moonPhase = lerp(prev.moonPhase, next.moonPhase, e);
+          anim.squircleMorph = lerp(prev.squircleMorph, next.squircleMorph, e);
+          anim.tiltDeg = lerp(prev.tiltDeg, next.tiltDeg, e);
+        }
+
+        // 2. Periodic blinking (occasionally double blink)
+        const canBlink = anim.targetKey !== "sleep" && anim.targetKey !== "success" && anim.targetKey !== "error";
+        if (canBlink && now >= anim.nextBlinkAt) {
+          anim.blinkStart = now;
+          if (anim.doubleBlinkQueued) {
+            anim.doubleBlinkQueued = false;
+            anim.nextBlinkAt = now + lerp(CONFIG.timings.blinkIntervalMinMs, CONFIG.timings.blinkIntervalMaxMs, Math.random());
+          } else if (Math.random() < CONFIG.timings.doubleBlinkChance) {
+            anim.doubleBlinkQueued = true;
+            anim.nextBlinkAt = now + CONFIG.timings.blinkDurationMs + 95;
+          } else {
+            anim.nextBlinkAt = now + lerp(CONFIG.timings.blinkIntervalMinMs, CONFIG.timings.blinkIntervalMaxMs, Math.random());
+          }
+        }
+
+        // 3. Gaze target (touch override or gentle idle glances)
+        if (now < anim.touchActiveUntil) {
+          anim.gazeTargetX = anim.touchLookX;
+          anim.gazeTargetY = anim.touchLookY;
+        } else if (anim.targetKey === "idle" && now >= anim.nextGlanceAt) {
+          const backToCenter = Math.random() < 0.35;
+          anim.gazeTargetX = backToCenter ? 0 : (Math.random() * 2 - 1) * 0.72;
+          anim.gazeTargetY = backToCenter ? 0 : (Math.random() * 2 - 1) * 0.45;
+          anim.nextGlanceAt = now + lerp(CONFIG.timings.glanceIntervalMinMs, CONFIG.timings.glanceIntervalMaxMs, Math.random());
+        } else if (anim.targetKey !== "idle") {
+          anim.gazeTargetX = 0;
+          anim.gazeTargetY = 0;
+        }
+
+        // Smooth gaze damping
+        anim.gazeX = lerp(anim.gazeX, anim.gazeTargetX, 0.08);
+        anim.gazeY = lerp(anim.gazeY, anim.gazeTargetY, 0.08);
+      }
+
+      /* =======================================================================
+         7. CANVAS SETUP WITH DPR <= 2 AND RESIZEOBSERVER
+         ======================================================================= */
+      const surfaces = [
+        { id: "canvasPhone", mode: "phone", canvas: null, ctx: null, w: 0, h: 0 },
+        { id: "canvasWidget44", mode: "widget44", canvas: null, ctx: null, w: 0, h: 0 },
+        { id: "canvasTray24", mode: "tray24", canvas: null, ctx: null, w: 0, h: 0 }
+      ];
+
+      function resizeSurface(surf) {
+        const rect = surf.canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, CONFIG.meta.maxDpr);
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        surf.w = w;
+        surf.h = h;
+        surf.canvas.width = Math.round(w * dpr);
+        surf.canvas.height = Math.round(h * dpr);
+        surf.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      /* =======================================================================
+         8. UI GENERATION & EVENT BINDING
+         ======================================================================= */
+      function buildUI() {
+        // State buttons & legend
+        const statesGrid = document.getElementById("statesGrid");
+        const legendList = document.getElementById("legendList");
+
+        Object.keys(CONFIG.states).forEach((key) => {
+          const st = CONFIG.states[key];
+          const dotColor = `hsl(${st.hsl[0]}, ${st.hsl[1]}%, ${st.hsl[2]}%)`;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-state";
+          btn.dataset.state = key;
+          btn.innerHTML = `<span class="state-dot" style="background:${dotColor}"></span><span>${st.label}</span>`;
+          btn.addEventListener("click", () => setState(key, false));
+          statesGrid.appendChild(btn);
+
+          const li = document.createElement("li");
+          li.innerHTML = `<span class="state-dot" style="background:${dotColor};margin-top:5px"></span><span><strong>${st.label}:</strong> ${st.desc}</span>`;
+          legendList.appendChild(li);
+        });
+
+        // Scenario buttons
+        const scenariosGrid = document.getElementById("scenariosGrid");
+        CONFIG.scenarios.forEach((sc) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-scenario";
+          btn.dataset.scenario = sc.id;
+          btn.textContent = sc.label;
+          btn.addEventListener("click", () => runScenario(sc));
+          scenariosGrid.appendChild(btn);
+        });
+
+        // Sliders
+        const sliderDefs = [
+          { key: "ringThickness", label: "Толщина кольца", min: 0.5, max: 2.0, step: 0.05 },
+          { key: "glow", label: "Свечение", min: 0.0, max: 1.8, step: 0.05 },
+          { key: "eyeSize", label: "Размер глаз", min: 0.6, max: 1.6, step: 0.05 },
+          { key: "eyeSpacing", label: "Расстояние между глазами", min: 0.6, max: 1.5, step: 0.05 },
+          { key: "ringSize", label: "Размер кольца", min: 0.7, max: 1.25, step: 0.02 },
+          { key: "speed", label: "Скорость", min: 0.4, max: 2.0, step: 0.05 },
+          { key: "moon", label: "Луна", min: 0.0, max: 1.0, step: 0.02 }
+        ];
+
+        const slidersGrid = document.getElementById("slidersGrid");
+        sliderDefs.forEach((def) => {
+          const wrap = document.createElement("div");
+          wrap.className = "slider-item";
+          wrap.innerHTML = `
+            <div class="slider-head">
+              <label for="slider_${def.key}">${def.label}</label>
+              <span class="slider-val" id="val_${def.key}">${settings[def.key].toFixed(2)}</span>
+            </div>
+            <input type="range" id="slider_${def.key}" min="${def.min}" max="${def.max}" step="${def.step}" value="${settings[def.key]}">
+          `;
+          const input = wrap.querySelector("input");
+          const valEl = wrap.querySelector(".slider-val");
+          input.addEventListener("input", () => {
+            settings[def.key] = parseFloat(input.value);
+            valEl.textContent = settings[def.key].toFixed(2);
+          });
+          slidersGrid.appendChild(wrap);
+        });
+
+        // Theme buttons
+        const btnDark = document.getElementById("btnDarkTheme");
+        const btnLight = document.getElementById("btnLightTheme");
+        btnDark.addEventListener("click", () => {
+          isLightTheme = false;
+          document.body.classList.remove("light-theme");
+          btnDark.classList.add("active");
+          btnLight.classList.remove("active");
+        });
+        btnLight.addEventListener("click", () => {
+          isLightTheme = true;
+          document.body.classList.add("light-theme");
+          btnLight.classList.add("active");
+          btnDark.classList.remove("active");
+        });
+
+        // Copy JSON config button
+        document.getElementById("btnCopyConfig").addEventListener("click", () => {
+          const payload = JSON.stringify({
+            theme: isLightTheme ? "light" : "dark",
+            activeState: anim.targetKey,
+            settings: settings,
+            stateConfig: CONFIG.states[anim.targetKey]
+          }, null, 2);
+
+          copyTextToClipboard(payload);
+        });
+
+        // Reset sliders
+        document.getElementById("btnResetConfig").addEventListener("click", () => {
+          Object.keys(CONFIG.defaults).forEach((k) => {
+            settings[k] = CONFIG.defaults[k];
+            const inp = document.getElementById(`slider_${k}`);
+            const val = document.getElementById(`val_${k}`);
+            if (inp) inp.value = settings[k];
+            if (val) val.textContent = settings[k].toFixed(2);
+          });
+        });
+
+        // Reduced-motion preview toggle (mirrors prefers-reduced-motion)
+        const chk = document.getElementById("chkReduced");
+        chk.checked = prefersReducedMotion;
+        chk.addEventListener("change", () => { prefersReducedMotion = chk.checked; });
+        if (reducedMotionQuery.addEventListener) {
+          reducedMotionQuery.addEventListener("change", (e) => { chk.checked = e.matches; });
+        }
+
+        // Phone pointer/touch interaction
+        const phoneWrap = document.getElementById("phoneCanvasWrap");
+        phoneWrap.addEventListener("pointerdown", (e) => {
+          const rect = phoneWrap.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          const dx = px - rect.width * 0.5;
+          const dy = py - rect.height * 0.5;
+          const now = performance.now();
+
+          // Eyes look toward touch point for 2.5s
+          const maxDist = Math.min(rect.width, rect.height) * 0.45;
+          anim.touchLookX = clamp(dx / maxDist, -1, 1);
+          anim.touchLookY = clamp(dy / maxDist, -1, 1);
+          anim.touchActiveUntil = now + CONFIG.timings.touchLookDurationMs;
+
+          // Ring flinches at touch angle
+          anim.touchAngle = Math.atan2(dy, dx);
+          anim.touchFlinchAt = now;
+
+          // Double-tap in "idle" -> "success" for 1.5s
+          if (now - anim.lastTapAt <= CONFIG.timings.doubleTapWindowMs && anim.targetKey === "idle") {
+            anim.lastTapAt = 0;
+            setState("success", false);
+            if (anim.doubleTapTimer) clearTimeout(anim.doubleTapTimer);
+            anim.doubleTapTimer = setTimeout(() => {
+              if (anim.targetKey === "success") setState("idle", false);
+            }, CONFIG.timings.doubleTapSuccessMs);
+          } else {
+            anim.lastTapAt = now;
+          }
+        });
+
+        updateStateUI();
+      }
+
+      function copyTextToClipboard(text) {
+        const feedback = document.getElementById("copyFeedback");
+        const showOk = () => {
+          feedback.classList.add("visible");
+          setTimeout(() => feedback.classList.remove("visible"), 1800);
+        };
+
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showOk();
+        } catch (err) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(showOk).catch(() => {});
+          }
+        }
+      }
+
+      function updateStateUI() {
+        const st = CONFIG.states[anim.targetKey];
+        document.getElementById("phoneCaption").textContent = st.caption;
+        document.getElementById("activeStateBadge").textContent = st.label;
+        document.getElementById("pillLabel").textContent = anim.targetKey === "idle" ? "Скажи «Айсана»" : st.caption;
+
+        document.querySelectorAll(".btn-state").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.state === anim.targetKey);
+        });
+      }
+
+      function updateScenarioUI(statusText) {
+        document.getElementById("scenarioStatus").textContent = statusText;
+        document.querySelectorAll(".btn-scenario").forEach((btn) => {
+          btn.classList.toggle("running", btn.dataset.scenario === anim.activeScenarioId);
+        });
+      }
+
+      function updateTrayClock() {
+        const el = document.getElementById("trayClock");
+        if (!el) return;
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        el.textContent = `${hh}:${mm}`;
+      }
+
+      /* =======================================================================
+         9. BOOTSTRAP WITH ERROR BOUNDARY
+         ======================================================================= */
+      function init() {
+        try {
+          buildUI();
+          updateTrayClock();
+          setInterval(updateTrayClock, 15000);
+
+          const ro = new ResizeObserver((entries) => {
+            for (const entry of entries) {
+              const surf = surfaces.find((s) => s.canvas && s.canvas.parentElement === entry.target);
+              if (surf) resizeSurface(surf);
+            }
+          });
+
+          surfaces.forEach((surf) => {
+            surf.canvas = document.getElementById(surf.id);
+            surf.ctx = surf.canvas.getContext("2d");
+            resizeSurface(surf);
+            ro.observe(surf.canvas.parentElement);
+          });
+
+          function frame(now) {
+            try {
+              updateSimulation(now);
+              for (let i = 0; i < surfaces.length; i++) {
+                const s = surfaces[i];
+                if (s.w > 0 && s.h > 0) {
+                  renderAisana(s.ctx, s.w, s.h, s.mode, now);
+                }
+              }
+            } catch (renderErr) {
+              console.error("Aisana render error:", renderErr);
+            }
+            requestAnimationFrame(frame);
+          }
+
+          requestAnimationFrame(frame);
+        } catch (bootErr) {
+          const banner = document.getElementById("errorBanner");
+          if (banner) {
+            banner.style.display = "block";
+            banner.textContent = "Ошибка инициализации Айсаны: " + bootErr.message;
+          }
+          console.error(bootErr);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

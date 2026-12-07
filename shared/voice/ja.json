@@ -72,19 +72,20 @@
     ["どんな指示が分かるか教えて", "help", {}]
   ],
   "power_phrases": ["シャットダウン", "パソコンを切って", "再起動"],
+  "verbs": {"turn_on":["つけて","オンにして","入れて","起動して","点けて"],"turn_off":["消して","オフにして","切って","止めて","停止して"],"open":["開いて","開けて","オープンして","立ち上げて","出して"],"close":["閉じて","閉めて","終了して","クローズして","閉じてください"],"play":["再生して","流して","かけて","プレイして","鳴らして"],"find":["検索して","探して","調べて","サーチして","ググって"],"show":["見せて","表示して","教えて","見して","表示してください"],"set":["設定して","セットして","合わせて","決めて","指定して"],"louder":["上げて","大きくして","あげて","強くして","アップして"],"quieter":["下げて","小さくして","さげて","弱くして","ダウンして"]},
+  "fixes": {"ひらいて":"開いて","あけて":"開けて","とじて":"閉じて","けして":"消して","さいせいして":"再生して","けんさくして":"検索して","さがして":"探して","みせて":"見せて","ひょうじして":"表示して","あげで":"上げて","さげで":"下げて","つけで":"つけて","とめて":"止めて","おーぷんして":"オープンして","せっていして":"設定して","きどうして":"起動して"},
   "intents": [
-    {"tool":"app_play","patterns":["{app}で音楽を再生して","{app}で音楽をかけて","{app}と音楽を再生して"]},
-    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["spotifyで音楽を再生して","spotifyで音楽をかけて","スポティファイで音楽をかけて"]},
-    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["spotifyで{query}を再生して","spotifyで{query}をかけて","スポティファイで{query}をかけて"]},
-    {"tool":"youtube_play","patterns":["youtubeで{query}を再生して","youtubeで{query}を流して","youtubeで{query}を検索して再生して","ユーチューブで{query}を再生して"]},
+    {"tool":"app_play","patterns":["{app}で音楽を{v:play}","{app}と音楽を{v:play}"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["spotifyで音楽を{v:play}","スポティファイで音楽を{v:play}"]},
+    {"tool":"app_play","args":{"name":"Spotify"},"patterns":["spotifyで{query}を{v:play}","スポティファイで{query}を{v:play}"]},
+    {"tool":"youtube_play","patterns":["youtubeで{query}を{v:play}","youtubeで{query}を検索して再生して","ユーチューブで{query}を{v:play}"]},
     {
       "tool": "volume",
       "args": {
         "op": "up"
       },
       "patterns": [
-        "音量を上げて",
-        "音量を大きくして",
+        "音量を{v:louder}",
         "もっと大きく",
         "音上げて",
         "おんりょうあげて"
@@ -96,8 +97,7 @@
         "op": "down"
       },
       "patterns": [
-        "音量を下げて",
-        "音量を小さくして",
+        "音量を{v:quieter}",
         "もっと静かに",
         "音量を少し下げてください",
         "音量を少し下げて",
@@ -126,7 +126,7 @@
         "op": "play"
       },
       "patterns": [
-        "音楽をかけて",
+        "音楽を{v:play}",
         "音楽を再生",
         "音楽かけて",
         "再生を続けて"
@@ -176,8 +176,8 @@
       "tool": "open_app",
       "patterns": [
         "{app}を開く",
-        "{app}を起動して",
-        "{app}を開いて",
+        "{app}を{v:turn_on}",
+        "{app}を{v:open}",
         "{app}を開いてください"
       ]
     },
@@ -234,11 +234,11 @@
       "patterns": [
         "{n}分のタイマー",
         "{n}分のタイマーをセット",
-        "{n}分のタイマーをかけて",
+        "{n}分のタイマーを{v:play}",
         "{n}分タイマー",
         "{n} 分測って",
         "{n} 分のスリープタイマー",
-        "{n} 分のタイマーをセットして",
+        "{n} 分のタイマーを{v:set}",
         "タイマー {n} 分"
       ]
     },
@@ -401,9 +401,9 @@
     {
       "tool": "reminders_show",
       "patterns": [
-        "リマインダーを見せて",
+        "リマインダーを{v:show}",
         "リマインダーを表示",
-        "リマインダーを開いて",
+        "リマインダーを{v:open}",
         "リマインダー一覧",
         "予定通知ある",
         "登録されている通知予定を全部並べてみせて"
@@ -420,8 +420,8 @@
     {
       "tool": "list_show",
       "patterns": [
-        "{list}リストを見せて",
-        "{list}リストを開いて"
+        "{list}リストを{v:show}",
+        "{list}リストを{v:open}"
       ]
     },
     {
@@ -637,7 +637,7 @@
         "今何時",
         "今何時ですか",
         "何時ですか",
-        "時間を教えて",
+        "時間を{v:show}",
         "時間教えて"
       ]
     },
@@ -664,7 +664,7 @@
       "patterns": [
         "歌詞を隠して",
         "歌詞を非表示",
-        "歌詞を消して",
+        "歌詞を{v:turn_off}",
         "歌詞ウィンドウを隠す"
       ]
     },
@@ -674,9 +674,8 @@
         "show": true
       },
       "patterns": [
-        "歌詞を表示して",
-        "歌詞を出して",
-        "歌詞を見せて",
+        "歌詞を{v:show}",
+        "歌詞を{v:open}",
         "歌詞見せて",
         "歌詞ウィンドウ開いて"
       ]
@@ -729,7 +728,7 @@
       "tool": "find_on_screen",
       "patterns": [
         "{query}はどこ",
-        "画面で{query}を探して",
+        "画面で{query}を{v:find}",
         "{query}を強調して"
       ]
     },
@@ -913,7 +912,7 @@
         "service": "turn_on"
       },
       "patterns": [
-        "{name}の電気をつけて"
+        "{name}の電気を{v:turn_on}"
       ]
     },
     {
@@ -922,7 +921,7 @@
         "service": "turn_off"
       },
       "patterns": [
-        "{name}の電気を消して"
+        "{name}の電気を{v:turn_off}"
       ]
     },
     {
@@ -1125,9 +1124,8 @@
         "op": "mute"
       },
       "patterns": [
-        "マイクをオフにして",
-        "マイクをミュートして",
-        "マイクを切って"
+        "マイクを{v:turn_off}",
+        "マイクをミュートして"
       ]
     },
     {
@@ -1136,9 +1134,8 @@
         "op": "unmute"
       },
       "patterns": [
-        "マイクをオンにして",
-        "マイクのミュートを解除して",
-        "マイクを入れて"
+        "マイクを{v:turn_on}",
+        "マイクのミュートを解除して"
       ]
     },
     {
@@ -1156,7 +1153,7 @@
       "patterns": [
         "何ができるの",
         "何ができますか",
-        "コマンドを見せて"
+        "コマンドを{v:show}"
       ]
     },
     {
@@ -1166,7 +1163,7 @@
       },
       "patterns": [
         "読むのをやめて",
-        "読み上げを止めて",
+        "読み上げを{v:turn_off}",
         "もう読まないで"
       ]
     },
@@ -1178,24 +1175,24 @@
     {"tool":"edit_keys","args":{"op":"redo"},"patterns":["やり直し","やり直して","操作をやり直す","もう一度やり直し","取り消しを戻す","戻した操作をやり直し"]},
     {"tool":"edit_keys","args":{"op":"save"},"patterns":["保存","保存して","ファイルを保存","上書き保存","文書を保存","保存する"]},
     {"tool":"edit_keys","args":{"op":"save_as"},"patterns":["名前を付けて保存","別名で保存","名前を変えて保存","コピーを保存","新しいファイルとして保存","別名保存"]},
-    {"tool":"edit_keys","args":{"op":"find"},"patterns":["ページ内検索","ページ内を検索","文書内を検索","文字を検索","検索を開いて","ページを検索"]},
+    {"tool":"edit_keys","args":{"op":"find"},"patterns":["ページ内検索","ページ内を検索","文書内を検索","文字を検索","検索を{v:open}","ページを検索"]},
     {"tool":"edit_keys","args":{"op":"print"},"patterns":["印刷","印刷して","これを印刷","ページを印刷","文書を印刷","プリンターに送って"]},
     {"tool":"edit_keys","args":{"op":"new"},"patterns":["新しいファイル","新しい文書","新規ファイル","新規作成","新しいファイルを作って","新しい文書を作って"]},
     {"tool":"edit_keys","args":{"op":"enter"},"patterns":["エンターを押して","エンター","エンターキー","決定","確定して","リターンを押して"]},
-    {"tool":"edit_keys","args":{"op":"escape"},"patterns":["エスケープを押して","エスケープ","エスケープキー","escを押して","ダイアログを閉じて","ダイアログをキャンセル"]},
-    {"tool":"edit_keys","args":{"op":"delete_word"},"patterns":["単語を削除","最後の単語を削除","単語を消して","最後の単語を消して","この単語を消して","一語消して"]},
+    {"tool":"edit_keys","args":{"op":"escape"},"patterns":["エスケープを押して","エスケープ","エスケープキー","escを押して","ダイアログを{v:close}","ダイアログをキャンセル"]},
+    {"tool":"edit_keys","args":{"op":"delete_word"},"patterns":["単語を削除","最後の単語を削除","単語を{v:turn_off}","最後の単語を{v:turn_off}","この単語を{v:turn_off}","一語消して"]},
     {"tool":"edit_keys","args":{"op":"switch_input_lang"},"patterns":["入力言語を切り替え","キーボードの言語を切り替えて","入力方法を変えて","キーボード配列を切り替え","言語を切り替えて","次の入力方法"]},
-    {"tool":"browser","args":{"op":"new_tab"},"patterns":["新しいタブ","新しいタブを開いて","タブを開いて","タブを追加","もう一つタブ","新規タブ"]},
-    {"tool":"browser","args":{"op":"reopen_tab"},"patterns":["タブを戻して","閉じたタブを開いて","閉じたタブを復元","タブを復元","最後に閉じたタブを開いて","閉じたタブを戻して"]},
+    {"tool":"browser","args":{"op":"new_tab"},"patterns":["新しいタブ","新しいタブを{v:open}","タブを{v:open}","タブを追加","もう一つタブ","新規タブ"]},
+    {"tool":"browser","args":{"op":"reopen_tab"},"patterns":["タブを戻して","閉じたタブを{v:open}","閉じたタブを復元","タブを復元","最後に閉じたタブを{v:open}","閉じたタブを戻して"]},
     {"tool":"browser","args":{"op":"next_tab"},"patterns":["次のタブ","次のタブに移動","右のタブ","次のタブに切り替え","隣のタブ","一つ右のタブ"]},
     {"tool":"browser","args":{"op":"prev_tab"},"patterns":["前のタブ","前のタブに移動","左のタブ","前のタブに切り替え","一つ左のタブ","一個前のタブ"]},
     {"tool":"browser","args":{"op":"refresh"},"patterns":["ページを更新","更新して","再読み込み","ページを再読み込み","リロード","タブを更新"]},
     {"tool":"browser","args":{"op":"back"},"patterns":["ブラウザで戻る","前のページ","前のページに戻って","ページを戻る","一つ前のページ","ブラウザを戻して"]},
     {"tool":"browser","args":{"op":"forward"},"patterns":["ブラウザで進む","次のページに進んで","ページを進む","一つ先のページ","ブラウザを進めて","ブラウザの進む"]},
-    {"tool":"browser","args":{"op":"new_window"},"patterns":["新しいブラウザウィンドウ","新しいウィンドウを開いて","新しいウィンドウ","新規ウィンドウ","ブラウザのウィンドウをもう一つ","新しいブラウザのウィンドウを開いて"]},
-    {"tool":"browser","args":{"op":"private_window"},"patterns":["シークレットモード","シークレットウィンドウ","シークレットウィンドウを開いて","プライベートウィンドウ","プライベートモード","新しいシークレットウィンドウ"]},
-    {"tool":"browser","args":{"op":"history"},"patterns":["ブラウザの履歴","履歴を開いて","履歴を表示","閲覧履歴","ブラウザの履歴を開いて","履歴を見せて"]},
-    {"tool":"browser","args":{"op":"downloads"},"patterns":["ブラウザのダウンロード","ブラウザのダウンロードを表示","ダウンロード一覧","ブラウザのダウンロードを開いて","何をダウンロードした","ダウンロードの一覧を表示"]},
+    {"tool":"browser","args":{"op":"new_window"},"patterns":["新しいブラウザウィンドウ","新しいウィンドウを{v:open}","新しいウィンドウ","新規ウィンドウ","ブラウザのウィンドウをもう一つ","新しいブラウザのウィンドウを{v:open}"]},
+    {"tool":"browser","args":{"op":"private_window"},"patterns":["シークレットモード","シークレットウィンドウ","シークレットウィンドウを{v:open}","プライベートウィンドウ","プライベートモード","新しいシークレットウィンドウ"]},
+    {"tool":"browser","args":{"op":"history"},"patterns":["ブラウザの履歴","履歴を{v:open}","履歴を表示","閲覧履歴","ブラウザの履歴を{v:open}","履歴を{v:show}"]},
+    {"tool":"browser","args":{"op":"downloads"},"patterns":["ブラウザのダウンロード","ブラウザのダウンロードを表示","ダウンロード一覧","ブラウザのダウンロードを{v:open}","何をダウンロードした","ダウンロードの一覧を表示"]},
     {"tool":"browser","args":{"op":"bookmark"},"patterns":["ブックマークに追加","ブックマークして","お気に入りに追加","このページをブックマーク","ブックマーク登録","お気に入りに登録"]},
     {"tool":"browser","args":{"op":"address_bar"},"patterns":["アドレスバー","アドレスバーに移動","アドレスバーを選択","urlバー","アドレスを入力","アドレス欄"]},
     {"tool":"browser","args":{"op":"zoom_in"},"patterns":["拡大","拡大して","ページを拡大","大きくして","ズームイン","文字を大きく"]},
@@ -1209,52 +1206,52 @@
     {"tool":"ui_act","args":{"action":"scroll_bottom"},"patterns":["一番下へ","ページの最後へ","一番下までスクロール","最後まで","末尾へ","ページの一番下"]},
     {"tool":"window","args":{"op":"switch"},"patterns":["ウィンドウを切り替え","ウィンドウを切り替えて","別のウィンドウ","他のウィンドウへ","前のウィンドウ","オルトタブ"]},
     {"tool":"window","args":{"op":"restore"},"patterns":["ウィンドウを元のサイズに","ウィンドウを元に戻して","元のサイズに戻して","ウィンドウを通常サイズに","通常のウィンドウサイズ","ウィンドウを復元"]},
-    {"tool":"media","args":{"op":"stop"},"patterns":["再生を停止","再生を止めて","プレーヤーを停止","動画を止めて","再生を完全に止めて","停止して"]},
-    {"tool":"brightness","args":{"op":"up"},"patterns":["明るく","明るくして","画面を明るく","明るさを上げて","もっと明るく","輝度を上げて"]},
-    {"tool":"brightness","args":{"op":"down"},"patterns":["暗く","暗くして","画面を暗く","明るさを下げて","もっと暗く","輝度を下げて"]},
+    {"tool":"media","args":{"op":"stop"},"patterns":["再生を停止","再生を{v:turn_off}","プレーヤーを停止","動画を{v:turn_off}","再生を完全に{v:turn_off}","停止して"]},
+    {"tool":"brightness","args":{"op":"up"},"patterns":["明るく","明るくして","画面を明るく","明るさを{v:louder}","もっと明るく","輝度を{v:louder}"]},
+    {"tool":"brightness","args":{"op":"down"},"patterns":["暗く","暗くして","画面を暗く","明るさを{v:quieter}","もっと暗く","輝度を{v:quieter}"]},
     {"tool":"brightness","args":{"op":"set"},"patterns":["明るさ{n}","明るさを{n}に","明るさを{n}パーセントに","画面の明るさ{n}","輝度{n}","明るさを{n}にして"]},
     {"tool":"screen_record","args":{"op":"start"},"patterns":["画面を録画","画面録画を開始","録画を始めて","画面を録画して","画面録画","画面の録画を開始して"]},
-    {"tool":"screen_record","args":{"op":"stop"},"patterns":["画面録画を停止","録画を止めて","画面録画を終了","画面の録画を止めて","録画を終了して","画面録画をやめて"]},
+    {"tool":"screen_record","args":{"op":"stop"},"patterns":["画面録画を停止","録画を{v:turn_off}","画面録画を終了","画面の録画を{v:turn_off}","録画を{v:close}","画面録画をやめて"]},
     {"tool":"system","args":{"op":"shutdown"},"patterns":["シャットダウン","パソコンをシャットダウン","pcをシャットダウン","電源を切って","パソコンの電源を切って","コンピューターを終了"]},
     {"tool":"system","args":{"op":"restart"},"patterns":["再起動","パソコンを再起動","pcを再起動","再起動して","コンピューターを再起動","windowsを再起動"]},
     {"tool":"system","args":{"op":"shutdown_in"},"patterns":["{n}分後にシャットダウン","{n}分後にパソコンをシャットダウン","{n}分後に電源を切って","{n}分でシャットダウン","{n}分後にpcをシャットダウン","{n}分後に終了して電源を切って"]},
     {"tool":"system","args":{"op":"cancel_shutdown"},"patterns":["シャットダウンを取り消し","シャットダウンを中止","シャットダウンをキャンセル","電源オフを取り消して","予定のシャットダウンを取り消し","シャットダウン中止"]},
     {"tool":"system","args":{"op":"empty_recycle_bin"},"patterns":["ごみ箱を空にして","ごみ箱を空に","ごみ箱を消去","ごみ箱を空っぽに","ごみ箱の中身を削除"]},
-    {"tool":"open_system","args":{"target":"settings"},"patterns":["設定を開いて","windowsの設定","windowsの設定を開いて","システム設定","設定アプリ","設定画面を開いて"]},
-    {"tool":"open_system","args":{"target":"sound"},"patterns":["サウンドの設定","サウンド設定を開いて","音の設定","オーディオ設定","音声設定を開いて","サウンド設定"]},
-    {"tool":"open_system","args":{"target":"display"},"patterns":["ディスプレイの設定","ディスプレイ設定を開いて","画面の設定","モニターの設定","表示の設定","ディスプレイ設定"]},
-    {"tool":"open_system","args":{"target":"night_light"},"patterns":["夜間モード","夜間モードの設定","ナイトライト","ブルーライトカット","夜間モードを開いて","夜間モード設定"]},
-    {"tool":"open_system","args":{"target":"focus"},"patterns":["応答不可","応答不可を開いて","集中モード","通知の設定","集中モードの設定","おやすみモード"]},
-    {"tool":"open_system","args":{"target":"bluetooth"},"patterns":["bluetoothの設定","ブルートゥースの設定","bluetoothを開いて","ブルートゥースを開いて","bluetoothデバイス","ブルートゥース設定"]},
-    {"tool":"open_system","args":{"target":"wifi"},"patterns":["wifiの設定","wi-fiの設定","wifiを開いて","ネットワークの設定","無線lanの設定","ワイファイの設定"]},
+    {"tool":"open_system","args":{"target":"settings"},"patterns":["設定を{v:open}","windowsの設定","windowsの設定を{v:open}","システム設定","設定アプリ","設定画面を{v:open}"]},
+    {"tool":"open_system","args":{"target":"sound"},"patterns":["サウンドの設定","サウンド設定を{v:open}","音の設定","オーディオ設定","音声設定を{v:open}","サウンド設定"]},
+    {"tool":"open_system","args":{"target":"display"},"patterns":["ディスプレイの設定","ディスプレイ設定を{v:open}","画面の設定","モニターの設定","表示の設定","ディスプレイ設定"]},
+    {"tool":"open_system","args":{"target":"night_light"},"patterns":["夜間モード","夜間モードの設定","ナイトライト","ブルーライトカット","夜間モードを{v:open}","夜間モード設定"]},
+    {"tool":"open_system","args":{"target":"focus"},"patterns":["応答不可","応答不可を{v:open}","集中モード","通知の設定","集中モードの設定","おやすみモード"]},
+    {"tool":"open_system","args":{"target":"bluetooth"},"patterns":["bluetoothの設定","ブルートゥースの設定","bluetoothを{v:open}","ブルートゥースを{v:open}","bluetoothデバイス","ブルートゥース設定"]},
+    {"tool":"open_system","args":{"target":"wifi"},"patterns":["wifiの設定","wi-fiの設定","wifiを{v:open}","ネットワークの設定","無線lanの設定","ワイファイの設定"]},
     {"tool":"open_system","args":{"target":"apps"},"patterns":["インストール済みアプリ","インストールされたアプリ","アプリと機能","プログラムのアンインストール","アプリの一覧","アプリの設定"]},
-    {"tool":"open_system","args":{"target":"startup_apps"},"patterns":["スタートアップアプリ","スタートアップ","スタートアップを開いて","自動起動のアプリ","スタートアップの設定","起動時のアプリ"]},
-    {"tool":"open_system","args":{"target":"storage"},"patterns":["ストレージの設定","ストレージを開いて","ストレージセンサー","ストレージ設定","容量の設定","記憶域","記憶域の設定"]},
-    {"tool":"open_system","args":{"target":"windows_update"},"patterns":["windows update","windows updateを開いて","更新プログラムの確認","アップデートの設定","windowsの更新","アップデートを確認"]},
+    {"tool":"open_system","args":{"target":"startup_apps"},"patterns":["スタートアップアプリ","スタートアップ","スタートアップを{v:open}","自動起動のアプリ","スタートアップの設定","起動時のアプリ"]},
+    {"tool":"open_system","args":{"target":"storage"},"patterns":["ストレージの設定","ストレージを{v:open}","ストレージセンサー","ストレージ設定","容量の設定","記憶域","記憶域の設定"]},
+    {"tool":"open_system","args":{"target":"windows_update"},"patterns":["windows update","windows updateを{v:open}","更新プログラムの確認","アップデートの設定","windowsの更新","アップデートを確認"]},
     {"tool":"open_system","args":{"target":"about"},"patterns":["このpcについて","システム情報","pcの情報","パソコンのスペック","バージョン情報","システムのバージョン情報"]},
-    {"tool":"open_system","args":{"target":"explorer"},"patterns":["エクスプローラーを開いて","エクスプローラー","ファイルエクスプローラー","自分のファイル","このpc","ファイルを開いて見せて"]},
-    {"tool":"open_system","args":{"target":"calculator"},"patterns":["電卓を開いて","電卓","電卓を起動","計算機を開いて","計算機","電卓アプリ"]},
-    {"tool":"open_system","args":{"target":"task_manager"},"patterns":["タスクマネージャーを開いて","タスクマネージャー","タスクマネージャーを起動","タスクマネージャーを表示","タスクマネージャ","タスクマネージャを開いて"]},
-    {"tool":"open_system","args":{"target":"notepad"},"patterns":["メモ帳を開いて","メモ帳","メモ帳を起動","ノートパッド","ノートパッドを開いて","メモ帳アプリ"]},
-    {"tool":"open_system","args":{"target":"paint"},"patterns":["ペイントを開いて","ペイント","ペイントを起動","お絵描きアプリ","ペイントアプリ","ペイントを立ち上げて"]},
-    {"tool":"open_system","args":{"target":"terminal"},"patterns":["ターミナルを開いて","ターミナル","コマンドプロンプト","コマンドプロンプトを開いて","パワーシェルを開いて","ターミナルを起動"]},
-    {"tool":"open_system","args":{"target":"snipping"},"patterns":["切り取りツール","スニッピングツール","切り取りツールを開いて","画面の一部を切り取り","範囲を切り取って","画面の切り取り"]},
-    {"tool":"open_system","args":{"target":"magnifier"},"patterns":["拡大鏡","拡大鏡を開いて","拡大鏡を起動","画面拡大鏡","ルーペ","拡大鏡をオン"]},
-    {"tool":"open_system","args":{"target":"clock"},"patterns":["時計を開いて","時計アプリ","アラームを開いて","アラームと時計","アラーム","時計を起動"]},
-    {"tool":"open_system","args":{"target":"calendar"},"patterns":["カレンダーを開いて","カレンダーアプリ","windowsのカレンダー","カレンダーを起動","カレンダーアプリを開いて","カレンダーアプリを表示"]},
-    {"tool":"open_system","args":{"target":"photos"},"patterns":["フォトを開いて","フォトアプリ","写真アプリ","写真を見せて","写真ビューアー","写真アプリを開いて"]},
-    {"tool":"open_system","args":{"target":"camera"},"patterns":["カメラを開いて","カメラ","カメラアプリ","カメラを起動","カメラをつけて","カメラアプリを開いて"]},
-    {"tool":"open_system","args":{"target":"run_dialog"},"patterns":["ファイル名を指定して実行","実行ダイアログ","実行を開いて","実行ウィンドウ","ウィンドウズアール","実行ボックス"]},
-    {"tool":"open_system","args":{"target":"emoji_panel"},"patterns":["絵文字","絵文字を開いて","絵文字パネル","顔文字","絵文字を入れて","絵文字を表示"]},
-    {"tool":"open_system","args":{"target":"clipboard_history"},"patterns":["クリップボードの履歴","クリップボードを開いて","クリップボードを表示","コピー履歴","クリップボード","クリップボード履歴"]},
-    {"tool":"open_system","args":{"target":"downloads"},"patterns":["ダウンロードを開いて","ダウンロードフォルダー","ダウンロードフォルダーを開いて","自分のダウンロード","ダウンロードフォルダ","ダウンロードフォルダを開いて"]},
-    {"tool":"open_system","args":{"target":"documents"},"patterns":["ドキュメントを開いて","ドキュメントフォルダー","ドキュメントフォルダーを開いて","マイドキュメント","ドキュメントフォルダ","ドキュメントフォルダを開いて"]},
-    {"tool":"open_system","args":{"target":"desktop"},"patterns":["デスクトップフォルダー","デスクトップフォルダーを開いて","デスクトップのファイル","エクスプローラーでデスクトップ","デスクトップフォルダ","デスクトップフォルダを開いて"]},
-    {"tool":"open_system","args":{"target":"pictures"},"patterns":["ピクチャを開いて","ピクチャフォルダー","ピクチャフォルダーを開いて","画像フォルダー","画像フォルダーを開いて","ピクチャフォルダ"]},
-    {"tool":"open_system","args":{"target":"screenshots"},"patterns":["スクリーンショットフォルダー","スクリーンショットを開いて","スクリーンショットフォルダーを開いて","自分のスクショ","スクショのフォルダ","スクショフォルダを開いて"]},
-    {"tool":"open_system","args":{"target":"recycle_bin"},"patterns":["ごみ箱を開いて","ごみ箱","ごみ箱を表示","ゴミ箱を開いて","ゴミ箱","ごみ箱の中を見せて"]},
+    {"tool":"open_system","args":{"target":"explorer"},"patterns":["エクスプローラーを{v:open}","エクスプローラー","ファイルエクスプローラー","自分のファイル","このpc","ファイルを開いて見せて"]},
+    {"tool":"open_system","args":{"target":"calculator"},"patterns":["電卓を{v:open}","電卓","電卓を起動","計算機を{v:open}","計算機","電卓アプリ"]},
+    {"tool":"open_system","args":{"target":"task_manager"},"patterns":["タスクマネージャーを{v:open}","タスクマネージャー","タスクマネージャーを起動","タスクマネージャーを表示","タスクマネージャ","タスクマネージャを{v:open}"]},
+    {"tool":"open_system","args":{"target":"notepad"},"patterns":["メモ帳を{v:open}","メモ帳","メモ帳を起動","ノートパッド","ノートパッドを{v:open}","メモ帳アプリ"]},
+    {"tool":"open_system","args":{"target":"paint"},"patterns":["ペイントを{v:open}","ペイント","ペイントを起動","お絵描きアプリ","ペイントアプリ"]},
+    {"tool":"open_system","args":{"target":"terminal"},"patterns":["ターミナルを{v:open}","ターミナル","コマンドプロンプト","コマンドプロンプトを{v:open}","パワーシェルを{v:open}","ターミナルを起動"]},
+    {"tool":"open_system","args":{"target":"snipping"},"patterns":["切り取りツール","スニッピングツール","切り取りツールを{v:open}","画面の一部を切り取り","範囲を切り取って","画面の切り取り"]},
+    {"tool":"open_system","args":{"target":"magnifier"},"patterns":["拡大鏡","拡大鏡を{v:open}","拡大鏡を起動","画面拡大鏡","ルーペ","拡大鏡をオン"]},
+    {"tool":"open_system","args":{"target":"clock"},"patterns":["時計を{v:open}","時計アプリ","アラームを{v:open}","アラームと時計","アラーム","時計を起動"]},
+    {"tool":"open_system","args":{"target":"calendar"},"patterns":["カレンダーを{v:open}","カレンダーアプリ","windowsのカレンダー","カレンダーを起動","カレンダーアプリを{v:open}","カレンダーアプリを表示"]},
+    {"tool":"open_system","args":{"target":"photos"},"patterns":["フォトを{v:open}","フォトアプリ","写真アプリ","写真を{v:show}","写真ビューアー","写真アプリを{v:open}"]},
+    {"tool":"open_system","args":{"target":"camera"},"patterns":["カメラを{v:open}","カメラ","カメラアプリ","カメラを起動","カメラを{v:turn_on}","カメラアプリを{v:open}"]},
+    {"tool":"open_system","args":{"target":"run_dialog"},"patterns":["ファイル名を指定して実行","実行ダイアログ","実行を{v:open}","実行ウィンドウ","ウィンドウズアール","実行ボックス"]},
+    {"tool":"open_system","args":{"target":"emoji_panel"},"patterns":["絵文字","絵文字を{v:open}","絵文字パネル","顔文字","絵文字を{v:turn_on}","絵文字を表示"]},
+    {"tool":"open_system","args":{"target":"clipboard_history"},"patterns":["クリップボードの履歴","クリップボードを{v:open}","クリップボードを表示","コピー履歴","クリップボード","クリップボード履歴"]},
+    {"tool":"open_system","args":{"target":"downloads"},"patterns":["ダウンロードを{v:open}","ダウンロードフォルダー","ダウンロードフォルダーを{v:open}","自分のダウンロード","ダウンロードフォルダ","ダウンロードフォルダを{v:open}"]},
+    {"tool":"open_system","args":{"target":"documents"},"patterns":["ドキュメントを{v:open}","ドキュメントフォルダー","ドキュメントフォルダーを{v:open}","マイドキュメント","ドキュメントフォルダ","ドキュメントフォルダを{v:open}"]},
+    {"tool":"open_system","args":{"target":"desktop"},"patterns":["デスクトップフォルダー","デスクトップフォルダーを{v:open}","デスクトップのファイル","エクスプローラーでデスクトップ","デスクトップフォルダ","デスクトップフォルダを{v:open}"]},
+    {"tool":"open_system","args":{"target":"pictures"},"patterns":["ピクチャを{v:open}","ピクチャフォルダー","ピクチャフォルダーを{v:open}","画像フォルダー","画像フォルダーを{v:open}","ピクチャフォルダ"]},
+    {"tool":"open_system","args":{"target":"screenshots"},"patterns":["スクリーンショットフォルダー","スクリーンショットを{v:open}","スクリーンショットフォルダーを{v:open}","自分のスクショ","スクショのフォルダ","スクショフォルダを{v:open}"]},
+    {"tool":"open_system","args":{"target":"recycle_bin"},"patterns":["ごみ箱を{v:open}","ごみ箱","ごみ箱を表示","ゴミ箱を{v:open}","ゴミ箱","ごみ箱の中を{v:show}"]},
     {"tool":"timer","args":{"op":"list"},"patterns":["どのタイマーが動いてる","タイマーを表示","タイマーの残り時間","私のタイマー","タイマー一覧","タイマーの状態"]},
-    {"tool":"timer","args":{"op":"cancel"},"patterns":["タイマーを取り消し","タイマーをキャンセル","タイマーを止めて","タイマーを削除","タイマーを消して","タイマー中止"]},
+    {"tool":"timer","args":{"op":"cancel"},"patterns":["タイマーを取り消し","タイマーをキャンセル","タイマーを{v:turn_off}","タイマーを削除","タイマー中止"]},
     {"tool":"smalltalk","args":{"op":"hello"},"patterns":["こんにちは","こんばんは","やあ","どうも","こんにちはデッカ","こんにちはデッカさん","はじめまして"]},
     {"tool":"smalltalk","args":{"op":"how_are_you"},"patterns":["元気","元気かい","調子はどう","最近どう","調子いい","元気にしてる"]},
     {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["どうもありがとう","助かった","サンキュー","感謝します","ありがとうデッカ","本当にありがとう","どうもね"]},

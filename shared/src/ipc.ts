@@ -133,6 +133,8 @@ export interface VoiceStatus {
   weakPc?: boolean;                // M49: no 4 GB video card and less than 16 GB of RAM (DATA_MODEL.md 12.2)
   smartAnswers?: boolean;          // M49: the model answers; off only on a weak PC
   commandsOnly?: boolean;          // M49: the model is neither downloaded nor started, phrases go to the tables
+  speechLangs?: string[];          // M51: the main language of speech, then at most one more; empty: the interface language
+  keepPhrases?: boolean;           // M51: the phrase journal of this PC (off by default)
 }
 /** T28.2: the reason of a failure of voice control. */
 export type VoiceErrorReason = "vram" | "ram" | "model_file" | "port" | "crash" | "mic" | "stt";
@@ -217,6 +219,8 @@ export interface VoiceSetArgs {
   lightStt?: boolean;
   accurateStt?: boolean;
   smartAnswers?: boolean;          // M49: the light model on the processor of a weak PC
+  speechLangs?: string[];          // M51: one or two of the 11 codes, the main one first
+  keepPhrases?: boolean;           // M51: "Keep phrases to improve recognition"
 }
 
 /** M32 (T32.1): the wake word "Decka". */

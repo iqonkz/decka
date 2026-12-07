@@ -101,6 +101,10 @@ pub struct VoiceStatus {
     pub smart_answers: bool,
     /// M49: the model is neither downloaded nor started; phrases go to the tables only.
     pub commands_only: bool,
+    /// M51 (DATA_MODEL.md 12.4b): the main language of speech and at most one more; empty: the language of the interface.
+    pub speech_langs: Vec<String>,
+    /// M51: "Keep phrases to improve recognition" (off by default).
+    pub keep_phrases: bool,
 }
 
 /// Arguments of `voice_set`; every field is optional.
@@ -120,6 +124,9 @@ pub struct VoiceSetArgs {
     pub light_stt: Option<bool>,
     pub accurate_stt: Option<bool>,
     pub smart_answers: Option<bool>,
+    /// M51: one or two codes of the 11 languages, the main one first; an empty list: the language of the interface.
+    pub speech_langs: Option<Vec<String>>,
+    pub keep_phrases: Option<bool>,
 }
 
 /// Persisted in `<config dir>/voice.json`. `model: None` = the recommendation for this PC.
@@ -155,6 +162,10 @@ pub struct VoiceSettings {
     pub accurate_stt: bool,
     /// M49: "Smart answers" on a weak PC (off: commands only). A strong PC always has them.
     pub smart_answers: bool,
+    /// M51 (DATA_MODEL.md 12.4b): `speechLangs`: the main language of speech, then at most one more.
+    pub speech_langs: Vec<String>,
+    /// M51: `keepPhrases`: the phrase journal of this PC, off by default.
+    pub keep_phrases: bool,
 }
 
 /// DATA_MODEL "Профиль голоса": what "Teach Decka your voice" found.
@@ -195,6 +206,9 @@ impl VoiceSettings {
     }
 }
 
+/// M51: the languages Decka understands by voice.
+pub const SPEECH_LANGS: [&str; 11] = ["en", "zh", "hi", "es", "ar", "fr", "pt", "ru", "de", "ja", "kk"];
+
 pub const DEFAULT_UNLOAD_MIN: u32 = 10;
 pub const MAX_UNLOAD_MIN: u32 = 240;
 
@@ -229,6 +243,8 @@ impl Default for VoiceSettings {
             profile: None,
             accurate_stt: false,
             smart_answers: false,
+            speech_langs: Vec::new(),
+            keep_phrases: false,
         }
     }
 }
@@ -846,6 +862,8 @@ impl VoiceService {
             weak_pc,
             smart_answers: !commands_only,
             commands_only,
+            speech_langs: st.settings.speech_langs.clone(),
+            keep_phrases: st.settings.keep_phrases,
             state,
             progress,
             hardware: hw,
@@ -1106,6 +1124,26 @@ impl VoiceService {
             if st.download.is_none() {
                 st.settings.smart_answers = smart;
             }
+        }
+        // M51: the languages of speech: known codes only, the main one first, at most two, none twice.
+        if let Some(langs) = args.speech_langs {
+            let mut clean: Vec<String> = Vec::new();
+            for l in langs {
+                let l = l.trim().to_lowercase();
+                if !SPEECH_LANGS.contains(&l.as_str()) {
+                    return Err(format!("Unknown language of speech: {l}"));
+                }
+                if !clean.contains(&l) {
+                    clean.push(l);
+                }
+            }
+            if clean.len() > 2 {
+                return Err("At most two languages of speech".into());
+            }
+            self.inner.state.lock().unwrap().settings.speech_langs = clean;
+        }
+        if let Some(keep) = args.keep_phrases {
+            self.inner.state.lock().unwrap().settings.keep_phrases = keep;
         }
         switch_model |= self.stt_id() != stt_before || self.commands_only() != only_before;
         self.save_settings();
@@ -1418,6 +1456,22 @@ mod tests {
         assert_eq!(json["state"], "off");
         assert!(json.get("progress").is_none() && json.get("error").is_none(), "optional fields are omitted");
         assert!(json["hardware"].get("ramGb").is_some() && json.get("downloadGb").is_some() && json.get("phoneButton").is_some());
+    }
+
+    /// M51: the languages of speech are one or two of the 11, the main one first; the phrase journal is off until asked.
+    #[tokio::test]
+    async fn the_languages_of_speech_are_one_or_two_known_ones_and_the_journal_is_off() {
+        let dir = tempfile::tempdir().unwrap();
+        let (svc, _) = service(dir.path(), hw(Some(8.0), 16.0));
+        let s = svc.status();
+        assert_eq!((s.speech_langs.len(), s.keep_phrases), (0, false));
+        let s = svc.set(VoiceSetArgs { speech_langs: Some(vec!["RU".into(), "en".into(), "ru".into()]), keep_phrases: Some(true), ..Default::default() }).unwrap();
+        assert_eq!((s.speech_langs, s.keep_phrases), (vec!["ru".to_string(), "en".to_string()], true));
+        assert!(svc.set(VoiceSetArgs { speech_langs: Some(vec!["xx".into()]), ..Default::default() }).is_err());
+        assert!(svc.set(VoiceSetArgs { speech_langs: Some(vec!["ru".into(), "en".into(), "de".into()]), ..Default::default() }).is_err());
+        assert_eq!(svc.settings().speech_langs, ["ru", "en"]);
+        let json = serde_json::to_value(svc.status()).unwrap();
+        assert_eq!((json["speechLangs"].clone(), json["keepPhrases"].clone()), (serde_json::json!(["ru", "en"]), serde_json::json!(true)));
     }
 
     /// M49: a weak PC is commands only: the model is not in the download; "Smart answers" brings it back. A strong PC

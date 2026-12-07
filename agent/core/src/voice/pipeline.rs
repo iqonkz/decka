@@ -1509,7 +1509,7 @@ mod tests {
                 assert_eq!(raw.tool, tool, "{say}");
                 let super::Resolved::Ready(v) = resolved else { panic!("{say}: {resolved:?}") };
                 let said = format!("{:?}", v.call).to_lowercase();
-                let want = row["args"]["name"].as_str().or_else(|| row["args"]["op"].as_str()).unwrap().to_lowercase();
+                let want = row["args"]["name"].as_str().or_else(|| row["args"]["op"].as_str()).or_else(|| row["args"]["target"].as_str()).unwrap().to_lowercase();
                 assert!(said.contains(&want), "{say}: {said}");
                 assert_eq!(v.confirm, tool == "close_app", "{say}");
             }

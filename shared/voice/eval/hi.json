@@ -1632,14 +1632,18 @@
   },
   {
     "say": "decka ब्राइटनेस कम करो",
-    "tool": "none",
-    "args": {},
+    "tool": "brightness",
+    "args": {
+      "op": "down"
+    },
     "kind": "positive"
   },
   {
     "say": "रोशनी घटाओ",
-    "tool": "none",
-    "args": {},
+    "tool": "brightness",
+    "args": {
+      "op": "down"
+    },
     "kind": "positive"
   },
   {

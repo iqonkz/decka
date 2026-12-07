@@ -773,3 +773,10 @@ export interface FaceInfo {
 - `layout.display.assistant === false` (DATA_MODEL §3.1) — агент не шлёт телефонам секции `voice` и `face` (в `welcome.state` — `null`, `patch` не идут), а `voice_start` отвечает `error` `BAD_MESSAGE` без записи. Окну ПК `face` идёт как прежде.
 - Виджет `assistant` (DESIGN §9.1) берёт данные из тех же секций `face` и `voice`; новых сообщений нет.
 - `happy` и `ask` держатся не меньше времени своей анимации (DESIGN §9), даже если следующее состояние пришло раньше; `sleep` — ночной интервал или простой, как у заставки телефона. Телефон ничего не шлёт в ответ: касание лица на телефоне — то же, что кнопка голоса (`voice_start`).
+
+### IPC M51: «Не понял — научи» и журнал фраз (T51.1/T51.2; решение архитектора 2026-12-07)
+Только окно ПК (Tauri IPC), телефону не идёт.
+- `voice_unheard(): { at: string; lang: string; heard: string }[]` — новые сверху, не больше 10.
+- `voice_teach({ at: string; meant: string }): void` — `meant` только текст образца из `voice_commands()`. ПК принимает лишь фразу, которую таблица языка понимает (иначе ошибка `That is not a command`), и не заменяет фразу, уже известную таблицам (`That phrase is a command already`).
+- `voice_commands({ query?: string }): { text: string; group: string }[]` — по одному образцу на команду из таблицы языка интерфейса, поиск по подстроке; те же данные, что у справочника «Что я умею» (T50.3).
+- `voice_phrases_info(): { on: boolean; files: number; bytes: number }`; `voice_phrases_open(): void` — папка журнала в проводнике; `voice_phrases_clear(): void` — удаляет `phrases.jsonl`, `audio\` и список «Не понял» в памяти. Переключатель — `voice_set { keepPhrases }`; при выключении окно предлагает очистку.

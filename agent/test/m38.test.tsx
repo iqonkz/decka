@@ -23,7 +23,12 @@ describe("T38.2 new voice tools", () => {
       const table = JSON.parse(readFileSync(resolve(__dirname, `../../shared/voice/${lang}.json`), "utf-8"));
       for (const example of examples) {
         const phrase = t(example.key!);
-        const patterns: string[] = table.intents.filter((i: { tool: string }) => i.tool === example.tool).flatMap((i: { patterns: string[] }) => i.patterns);
+        // M51: `{v:group}` is each verb of the group.
+        const expand = (p: string): string[] => {
+          const m = p.match(/\{v:([a-z_]+)\}/);
+          return m ? (table.verbs[m[1]!] as string[]).flatMap((w) => expand(p.replace(m[0], w))) : [p];
+        };
+        const patterns: string[] = table.intents.filter((i: { tool: string }) => i.tool === example.tool).flatMap((i: { patterns: string[] }) => i.patterns.flatMap(expand));
         expect(patterns.map(plain), `${lang}: ${phrase}`).toContain(plain(phrase.replace("30", "{n}")));
       }
     }

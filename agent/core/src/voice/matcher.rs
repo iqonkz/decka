@@ -95,6 +95,37 @@ struct RawTable {
     /// T43.2: what ends a conversation ("thanks", "that is all", "stop").
     #[serde(default)]
     end_words: Vec<String>,
+    /// M51 (DATA_MODEL.md 12.4b): verbs said alike, by group ("turn_on": включи, вруби, поставь). `{v:turn_on}` in a
+    /// template is each word of the group.
+    #[serde(default)]
+    verbs: std::collections::BTreeMap<String, Vec<String>>,
+    /// M51: what the recognition often hears instead of a word of a command ("ключи" -> "включи").
+    #[serde(default)]
+    fixes: std::collections::BTreeMap<String, String>,
+}
+
+/// M51: groups of verbs that mean the opposite: a misheard word is never put right into the other one of a pair.
+const OPPOSITE: [(&str, &str); 3] = [("open", "close"), ("turn_on", "turn_off"), ("louder", "quieter")];
+
+fn opposite(a: &str, b: &str) -> bool {
+    OPPOSITE.iter().any(|(x, y)| (a == *x && b == *y) || (a == *y && b == *x))
+}
+
+/// M51: a template with `{v:group}` is one template for each word of the group.
+fn expand_verbs(pattern: &str, verbs: &std::collections::BTreeMap<String, Vec<String>>) -> Result<Vec<String>, String> {
+    let Some(at) = pattern.find("{v:") else { return Ok(vec![pattern.to_string()]) };
+    let close = pattern[at..].find('}').ok_or_else(|| format!("bad pattern: {pattern}"))? + at;
+    let group = &pattern[at + 3..close];
+    let words = verbs.get(group).filter(|w| !w.is_empty()).ok_or_else(|| format!("no verbs of the group {group}: {pattern}"))?;
+    let mut out: Vec<String> = Vec::new();
+    for word in words {
+        for p in expand_verbs(&format!("{}{}{}", &pattern[..at], word, &pattern[close + 1..]), verbs)? {
+            if !out.contains(&p) {
+                out.push(p);
+            }
+        }
+    }
+    Ok(out)
 }
 
 #[derive(Deserialize)]
@@ -149,6 +180,12 @@ pub struct Table {
     then_words: Vec<Vec<String>>,
     fold_words: Vec<Vec<String>>,
     end_words: Vec<Vec<String>>,
+    /// M51: the verbs by group, one word each (as tokens).
+    verbs: Vec<(String, Vec<String>)>,
+    /// M51: what is heard and what was meant, the longest heard first.
+    fixes: Vec<(Vec<String>, Vec<String>)>,
+    /// M51: every word of the templates and of the verbs: such a word is never put right.
+    known: std::collections::HashSet<String>,
 }
 
 // ---- Normalisation ----------------------------------------------------------------------------------------------
@@ -477,6 +514,25 @@ fn allowed(len: usize) -> usize {
     (len / 3).min(2)
 }
 
+/// M51 (DATA_MODEL.md 12.4b): the recognition prompt of two languages: the sentences of both prompts in turn, the
+/// name of the assistant once, within the length of one prompt.
+pub fn joined_prompt(a: &str, b: &str) -> String {
+    let parts = |p: &str| p.trim_end_matches('.').split(". ").map(str::to_string).collect::<Vec<_>>();
+    let (a, b) = (parts(a), parts(b));
+    let mut words: Vec<String> = Vec::new();
+    let mut length = 0;
+    for i in 0..a.len().max(b.len()) {
+        for w in [a.get(i), b.get(i)].into_iter().flatten() {
+            let more = w.chars().count() + 2;
+            if !w.is_empty() && !words.contains(w) && length + more < PROMPT_CHARS {
+                length += more;
+                words.push(w.clone());
+            }
+        }
+    }
+    format!("{}.", words.join(". "))
+}
+
 /// Template slot -> argument name of the tool (DATA_MODEL.md 12.5).
 fn arg_name(tool: &str, slot: &str) -> &'static str {
     match (slot, tool) {
@@ -527,7 +583,17 @@ impl Table {
         let mut intents = Vec::new();
         let mut calc_leads = Vec::new();
         let mut remind_leads: Vec<Vec<String>> = Vec::new();
-        for (i, def) in raw.intents.into_iter().enumerate() {
+        for (i, mut def) in raw.intents.into_iter().enumerate() {
+            // M51: `{v:group}` becomes each verb of the group; what comes out twice is kept once.
+            let mut expanded: Vec<String> = Vec::new();
+            for p in &def.patterns {
+                for e in expand_verbs(p, &raw.verbs)? {
+                    if !expanded.contains(&e) {
+                        expanded.push(e);
+                    }
+                }
+            }
+            def.patterns = expanded;
             if def.tool == "calc" {
                 // Arithmetic keeps its symbols, which the tokens below would lose: its templates are only lead-ins before `{expr}`.
                 for p in &def.patterns {
@@ -558,7 +624,21 @@ impl Table {
             .collect();
         let lower = |v: Vec<String>| v.into_iter().map(|s| s.to_lowercase()).collect();
         let cues = super::cues::Cues::new(raw.cues, &raw.lang)?;
+        let verbs: Vec<(String, Vec<String>)> = raw.verbs.iter().flat_map(|(g, list)| list.iter().map(move |w| (g.clone(), tokens(w)))).filter(|(_, t)| !t.is_empty()).collect();
+        let mut fixes: Vec<(Vec<String>, Vec<String>)> = raw.fixes.iter().map(|(h, m)| (tokens(h), tokens(m))).filter(|(h, m)| !h.is_empty() && !m.is_empty()).collect();
+        fixes.sort_by_key(|(h, _)| std::cmp::Reverse(h.len()));
+        let mut known: std::collections::HashSet<String> = verbs.iter().flat_map(|(_, w)| w.iter().cloned()).collect();
+        for c in &patterns {
+            for piece in &c.pieces {
+                if let Piece::Lit(lit) = piece {
+                    known.extend(lit.iter().cloned());
+                }
+            }
+        }
         Ok(Table {
+            verbs,
+            fixes,
+            known,
             cues,
             lang: raw.lang,
             yes: words(raw.yes),
@@ -794,19 +874,110 @@ impl Table {
     }
 
     /// `matches` with the clock given: a time of the day without a day is the next such time after `now`.
+    /// M51 (DATA_MODEL.md 12.4b): a phrase no template fits as written is tried once more with its misheard words put
+    /// right ([`Table::fixed`]); only a hit of that counts. Otherwise the phrase stays as it was ("найди ключи" is a
+    /// search) and only then is matched loosely.
     pub fn matches_at(&self, phrase: &str, now: &crate::assistant::Local) -> Match {
+        let found = self.matches_said(phrase, now, false);
+        if found != Match::None {
+            return found;
+        }
+        match self.fixed(phrase).map(|f| self.matches_said(&f, now, false)) {
+            // What is dangerous is never done on a word put right: such a phrase goes the way of a guess, with a "yes".
+            Some(Match::Hit(i)) if !is_dangerous_hit(&i.tool, &i.args) => Match::Hit(i),
+            _ => self.matches_said(phrase, now, true),
+        }
+    }
+
+    /// M51: the phrase as [`Table::matches_at`] understood it: put right when only that fits, else `None`.
+    pub fn fixed_if_used(&self, phrase: &str) -> Option<String> {
+        let now = crate::assistant::Local::now();
+        if self.matches_said(phrase, &now, false) != Match::None {
+            return None;
+        }
+        self.fixed(phrase).filter(|f| matches!(self.matches_said(f, &now, false), Match::Hit(i) if !is_dangerous_hit(&i.tool, &i.args)))
+    }
+
+    /// M51: every template of a raw table as it is matched: `{v:group}` turned into each verb of the group (for
+    /// tests and checks that read the JSON of a table).
+    pub fn expand_raw(table: &Value, pattern: &str) -> Vec<String> {
+        let verbs: std::collections::BTreeMap<String, Vec<String>> = serde_json::from_value(table["verbs"].clone()).unwrap_or_default();
+        expand_verbs(pattern, &verbs).unwrap_or_else(|_| vec![pattern.to_string()])
+    }
+
+    /// M51: the phrase with what is often misheard put right: the `fixes` of the table, then a first word that is near
+    /// a verb of the groups. A word of a group or of a template is never changed, and a word as near to a verb as to
+    /// its opposite ("ыключи": включи or выключи) is left as it is. `None` when nothing changes.
+    pub fn fixed(&self, phrase: &str) -> Option<String> {
+        let mut toks = tokens(phrase);
+        let mut changed = false;
+        for (heard, meant) in &self.fixes {
+            if heard.len() == 1 && self.known.contains(&heard[0]) {
+                continue;
+            }
+            let mut at = 0;
+            while at + heard.len() <= toks.len() {
+                if toks[at..at + heard.len()] == heard[..] {
+                    toks.splice(at..at + heard.len(), meant.iter().cloned());
+                    at += meant.len();
+                    changed = true;
+                } else {
+                    at += 1;
+                }
+            }
+        }
+        // The first word after the name of the assistant and the polite words.
+        let mut first = 0;
+        while let Some(f) = self.fillers.iter().find(|f| toks.len() > first + f.len() && toks[first..].starts_with(f)) {
+            first += f.len();
+        }
+        if let Some(verb) = toks.get(first).and_then(|w| self.near_verb(w)) {
+            toks[first] = verb;
+            changed = true;
+        }
+        changed.then(|| join(&toks))
+    }
+
+    /// M51: the one verb of the groups a word that is no word of this table is a slip of: at most one letter away
+    /// (two for a word longer than six letters). A word of Chinese or Japanese (one character) and a short word are
+    /// not guessed; neither is a word near two verbs, or near a verb and its opposite.
+    pub fn near_verb(&self, word: &str) -> Option<String> {
+        let chars: Vec<char> = word.chars().collect();
+        if chars.len() < 3 || chars.iter().any(|c| is_cjk(*c) || c.is_ascii_digit()) || self.known.contains(word) {
+            return None;
+        }
+        let limit = if chars.len() <= 6 { 1 } else { 2 };
+        let mut best: Vec<(usize, &str, &str)> = Vec::new();
+        for (group, verb) in &self.verbs {
+            let [verb] = verb.as_slice() else { continue };
+            let d = distance(&chars, &verb.chars().collect::<Vec<_>>());
+            if d > limit {
+                continue;
+            }
+            match best.first().map(|b| b.0) {
+                Some(b) if d > b => {}
+                Some(b) if d < b => best = vec![(d, group, verb)],
+                _ => best.push((d, group, verb)),
+            }
+        }
+        let words: std::collections::HashSet<&str> = best.iter().map(|b| b.2).collect();
+        let flips = best.iter().any(|a| best.iter().any(|b| opposite(a.1, b.1)));
+        (words.len() == 1 && !flips).then(|| best[0].2.to_string())
+    }
+
+    fn matches_said(&self, phrase: &str, now: &crate::assistant::Local, loose: bool) -> Match {
         // The words of a text that is typed or kept stay as they were said; any other command is matched without the
         // fillers.
         if let Some(bare) = self.without_fillers(phrase) {
-            match self.careful(self.matches_whole(&bare, now), phrase) {
+            match self.careful(self.matches_whole(&bare, now, loose), phrase) {
                 Match::Hit(i) if !matches!(i.tool.as_str(), "type_text" | "list_add" | "memory_add" | "remind" | "calc") => return Match::Hit(i),
                 _ => {}
             }
         }
-        self.careful(self.matches_whole(phrase, now), phrase)
+        self.careful(self.matches_whole(phrase, now, loose), phrase)
     }
 
-    fn matches_whole(&self, phrase: &str, now: &crate::assistant::Local) -> Match {
+    fn matches_whole(&self, phrase: &str, now: &crate::assistant::Local, loose: bool) -> Match {
         let toks = tokens(phrase);
         if toks.is_empty() {
             return Match::None;
@@ -839,7 +1010,7 @@ impl Table {
             let top: Vec<&Intent> = hits.iter().filter(|h| (h.0, usize::MAX - h.1) == best).map(|h| &h.2).collect();
             return unique(top);
         }
-        self.fuzzy(&toks)
+        if loose { self.fuzzy(&toks) } else { Match::None }
     }
 
     /// A template of an M50 command matches only as the whole phrase (the filler words aside): a word in front may be
@@ -1191,6 +1362,11 @@ mod tests {
                         ok += 1;
                         slot.0 += 1;
                     }
+                    // M50: a program that is not installed but is a site of `sites.json` opens that site.
+                    Match::Hit(i) if i.tool == "open_app" && tool == "open_site" && i.args.get("name").and_then(Value::as_str).and_then(crate::voice::sites::url_of).zip(want.get("domain").and_then(Value::as_str)).is_some_and(|(url, d)| url.ends_with(d)) => {
+                        ok += 1;
+                        slot.0 += 1;
+                    }
                     // The fast path gave an answer that is not the one of the set (another tool, or other fixed arguments).
                     Match::Hit(i) if runs(lang, say, &i) => {
                         bad += 1;
@@ -1468,6 +1644,84 @@ mod tests {
 
     /// M50 (DATA_MODEL.md 12.5a): no template of one command is heard as another. Every template of a new command
     /// matches its own command, and no older template is taken by a new one, in all languages.
+    /// M51 (DATA_MODEL.md 12.4b): "ключи свет" is "включи свет", "найди ключи" stays a search, "поставь музыку" is
+    /// "включи музыку".
+    #[test]
+    fn a_misheard_verb_is_put_right_only_when_nothing_else_fits() {
+        let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        assert_eq!(ru.fixed("ключи свет").as_deref(), Some("включи свет"));
+        assert_eq!(ru.fixed("в ключи музыку").as_deref(), Some("включи музыку"));
+        let on = hit(&ru, "включи музыку");
+        assert_eq!(hit(&ru, "ключи музыку"), on);
+        assert_eq!(hit(&ru, "поставь музыку"), on);
+        assert_eq!(hit(&ru, "вруби музыку"), on);
+        // "найди ключи" is no command with a misheard verb: it stays as said (a search, the model's or the table's).
+        assert_eq!(ru.fixed_if_used("найди ключи"), None);
+        assert!(!matches!(ru.matches("найди ключи"), Match::Hit(i) if i.tool != "web_search"));
+        let search = hit(&ru, "найди в интернете ключи");
+        assert_eq!((search.tool.as_str(), search.args["query"].as_str()), ("web_search", Some("ключи")));
+        assert_eq!(ru.fixed_if_used("ключи музыку").as_deref(), Some("включи музыку"));
+        // A first word one letter away from a verb, and never a word of the table.
+        assert_eq!(ru.near_verb("аткрой").as_deref(), Some("открой"));
+        for word in ["закрой", "выключи", "включи", "музыку", "ключ"] {
+            assert_eq!(ru.near_verb(word), None, "{word}");
+        }
+        let en = en();
+        assert_eq!(hit(&en, "pley the music"), hit(&en, "play the music"));
+        assert_eq!(hit(&en, "start the music"), hit(&en, "play the music"));
+        assert_eq!(en.near_verb("opan").as_deref(), Some("open"));
+        // What is dangerous is not done on a word put right.
+        assert_eq!(ru.matches("за крой телеграм"), Match::None);
+    }
+
+    /// M51: in all languages a word of a group or of a template is never put right, a correction never goes to the
+    /// opposite group (open/close, on/off, louder/quieter), and the tables have their groups and their misheard words.
+    #[test]
+    fn a_correction_never_turns_a_command_into_its_opposite() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("shared").join("voice");
+        let mut wrong = Vec::new();
+        for lang in ["en", "ru", "kk", "de", "es", "fr", "pt", "ar", "zh", "ja", "hi"] {
+            let text = std::fs::read_to_string(root.join(format!("{lang}.json"))).unwrap();
+            let table = Table::parse(&text).unwrap();
+            let raw: Value = serde_json::from_str(&text).unwrap();
+            let groups = raw["verbs"].as_object().unwrap_or_else(|| panic!("{lang}: no verbs"));
+            assert_eq!(groups.len(), 10, "{lang}");
+            assert!(groups.values().all(|g| g.as_array().unwrap().len() >= 5), "{lang}");
+            assert!(raw["fixes"].as_object().unwrap().len() >= 15, "{lang}");
+            for heard in raw["fixes"].as_object().unwrap().keys() {
+                let toks = tokens(heard);
+                if toks.len() == 1 && table.known.contains(&toks[0]) {
+                    wrong.push(format!("{lang}: the misheard {heard:?} is a word of the table"));
+                }
+            }
+            for word in &table.known {
+                if let Some(v) = table.near_verb(word) {
+                    wrong.push(format!("{lang}: {word:?} -> {v:?}"));
+                }
+            }
+            let group_of = |w: &str| table.verbs.iter().filter(|(_, v)| v.len() == 1 && v[0] == w).map(|(g, _)| g.clone()).collect::<Vec<_>>();
+            for (group, verb) in &table.verbs {
+                let [verb] = verb.as_slice() else { continue };
+                let chars: Vec<char> = verb.chars().collect();
+                // Every slip of one letter: one left out, or one changed to a letter of another verb.
+                let mut slips: Vec<String> = (0..chars.len()).map(|i| chars.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, c)| *c).collect()).collect();
+                for (_, other) in &table.verbs {
+                    for c in other.concat().chars().take(3) {
+                        slips.extend((0..chars.len()).map(|i| chars.iter().enumerate().map(|(j, x)| if j == i { c } else { *x }).collect::<String>()));
+                    }
+                }
+                for slip in slips {
+                    if let Some(v) = table.near_verb(&slip) {
+                        if group_of(&v).iter().any(|g| opposite(g, group)) && !group_of(&v).contains(group) {
+                            wrong.push(format!("{lang}: {slip:?} (a slip of {verb:?}, {group}) -> {v:?}"));
+                        }
+                    }
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
     #[test]
     fn the_templates_of_the_new_commands_do_not_cross() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("shared").join("voice");
@@ -1480,7 +1734,7 @@ mod tests {
                 let tool = intent["tool"].as_str().unwrap();
                 let args = intent["args"].as_object().cloned().unwrap_or_default();
                 let new = is_m50(tool, &args);
-                for p in intent["patterns"].as_array().unwrap().iter().filter_map(Value::as_str) {
+                for p in intent["patterns"].as_array().unwrap().iter().filter_map(Value::as_str).flat_map(|p| Table::expand_raw(&raw, p)) {
                     let said = p.replace("{n}", "30").replace("{target}", "ok");
                     if said.contains('{') {
                         continue;

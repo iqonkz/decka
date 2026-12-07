@@ -60,6 +60,16 @@ const VALID_TOOLS = new Set([
 
 const LANGUAGES = ["en", "zh", "hi", "es", "ar", "fr", "pt", "ru", "de", "ja", "kk"];
 
+// M51 (DATA_MODEL.md 12.4b): `{v:group}` in a template is each verb of the group.
+const expand = (p: string, verbs: Record<string, string[]>): string[] => {
+  const m = p.match(/\{v:([a-z_]+)\}/);
+  if (!m) return [p];
+  const words = verbs[m[1]!];
+  if (!words?.length) throw new Error(`no verbs of the group ${m[1]}: ${p}`);
+  return [...new Set(words.flatMap((w) => expand(p.replace(m[0], w), verbs)))];
+};
+const expanded = (table: { verbs?: Record<string, string[]> }, patterns: string[]) => [...new Set(patterns.flatMap((p) => expand(p, table.verbs ?? {})))];
+
 describe("Voice phrase tables (T21.3b)", () => {
   const voiceDir = path.resolve(__dirname, "../voice");
   const testsDir = path.resolve(__dirname, "../voice/tests");
@@ -89,6 +99,12 @@ describe("Voice phrase tables (T21.3b)", () => {
       // M50 added about ninety commands of the PC to every table.
       expect(content.intents.length).toBeLessThanOrEqual(220);
 
+      // M51: ten groups of at least five verbs, at least fifteen misheard words.
+      const groups = ["turn_on", "turn_off", "open", "close", "play", "find", "show", "set", "louder", "quieter"];
+      expect(Object.keys(content.verbs ?? {}).sort()).toEqual([...groups].sort());
+      for (const g of groups) expect(content.verbs[g].length, `${lang} ${g}`).toBeGreaterThanOrEqual(5);
+      expect(Object.keys(content.fixes ?? {}).length).toBeGreaterThanOrEqual(15);
+
       for (const intent of content.intents) {
         expect(VALID_TOOLS.has(intent.tool)).toBe(true);
         expect(Array.isArray(intent.patterns)).toBe(true);
@@ -116,9 +132,10 @@ describe("Voice phrase tables (T21.3b)", () => {
         const own = tests.filter((t: { tool: string; args?: Record<string, unknown> }) =>
           t.tool === intent.tool && Object.entries(intent.args ?? {}).every(([k, v]) => t.args?.[k] === v));
         expect(own.length, `${lang} ${intent.tool} ${key}`).toBeGreaterThanOrEqual(3);
-        expect(intent.patterns.length, `${lang} ${intent.tool} ${key}`).toBeGreaterThanOrEqual(6);
+        const all = expanded(table, intent.patterns);
+        expect(all.length, `${lang} ${intent.tool} ${key}`).toBeGreaterThanOrEqual(6);
         // A test phrase is never a template written as it is.
-        for (const t of own) expect(intent.patterns.includes(t.say), t.say).toBe(false);
+        for (const t of own) expect(all.includes(t.say), t.say).toBe(false);
       }
 
       for (const t of tests) {
@@ -232,7 +249,7 @@ describe("Voice phrase tables (T21.3b)", () => {
       const seenLiterals = new Map<string, string>();
       for (const intent of table.intents) {
         const key = `${intent.tool}:${JSON.stringify(intent.args ?? {})}`;
-        for (const p of intent.patterns) {
+        for (const p of expanded(table, intent.patterns)) {
           const slots = [...p.matchAll(/\{([^}]*)\}/g)].map((m: RegExpMatchArray) => m[1]!);
           expect(p.split("{").length).toBe(p.split("}").length);
           for (const s of slots) expect(allowedSlots.has(s)).toBe(true);

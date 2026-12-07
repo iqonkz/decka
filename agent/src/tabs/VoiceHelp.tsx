@@ -16,6 +16,8 @@ export interface VoiceTable {
   lang: string;
   yes: string[];
   no: string[];
+  /** M51: groups of verbs; `{v:group}` in a template is any of them. */
+  verbs?: Record<string, string[]>;
   intents: Array<{
     tool: string;
     args?: Record<string, unknown>;
@@ -76,9 +78,10 @@ const CALC_NAMES: Record<string, string> = {
   en: "Calculator",
 };
 
-function formatPattern(pattern: string, lang: string): string {
+function formatPattern(pattern: string, lang: string, verbs: Record<string, string[]> = {}): string {
   const calc = CALC_NAMES[lang] ?? "Calculator";
   return pattern
+    .replace(/\{v:([a-z_]+)\}/g, (_, group: string) => verbs[group]?.[0] ?? "")
     .replace("{app}", calc)
     .replace("{name}", "Chrome")
     .replace("{query}", "lofi")
@@ -109,7 +112,7 @@ export function getExamplesForCategory(
   const seen = new Set<string>();
   const add = (pattern: string | undefined) => {
     if (!pattern) return;
-    const text = formatPattern(pattern, table.lang);
+    const text = formatPattern(pattern, table.lang, table.verbs);
     if (seen.has(text)) return;
     seen.add(text);
     results.push(text);

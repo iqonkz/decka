@@ -364,7 +364,7 @@ mod tests {
                     Some("date") => Topic::Date,
                     _ => continue,
                 };
-                for pattern in intent["patterns"].as_array().unwrap() {
+                for pattern in &pats(&table, intent) {
                     let phrase = pattern.as_str().unwrap();
                     let (_, calls, _) = say(lang, &pc(lang), phrase, &[]);
                     assert_eq!(calls, [status(topic)], "{lang}: {phrase}");
@@ -394,7 +394,7 @@ mod tests {
                     Some(op) => format!("{tool}:{op}"),
                     None => tool.to_string(),
                 });
-                for pattern in intent["patterns"].as_array().unwrap() {
+                for pattern in &pats(&table, intent) {
                     let pattern = pattern.as_str().unwrap();
                     let phrase = pattern.replace("{n}", "5");
                     let want = match (tool, op) {
@@ -469,11 +469,16 @@ mod tests {
         for lang in ["en", "ru", "zh", "hi", "es", "ar", "fr", "pt", "de", "ja", "kk"] {
             let table: serde_json::Value = serde_json::from_str(table_text(lang)).unwrap();
             for intent in table["intents"].as_array().unwrap().iter().filter(|i| i["tool"] == "window" && i["args"]["op"] == "close") {
-                for pattern in intent["patterns"].as_array().unwrap() {
+                for pattern in &pats(&table, intent) {
                     assert!(said(Danger::Window, pattern.as_str().unwrap()), "{lang}: {pattern}");
                 }
             }
         }
+    }
+
+    /// M51: the templates of an intent as they are matched ({v:group} is each verb of the group).
+    fn pats(table: &serde_json::Value, intent: &serde_json::Value) -> Vec<serde_json::Value> {
+        intent["patterns"].as_array().unwrap().iter().filter_map(|p| p.as_str()).flat_map(|p| crate::voice::matcher::Table::expand_raw(table, p)).map(serde_json::Value::String).collect()
     }
 
     /// Every command of the tables that is dangerous has the word the model would need for it.
@@ -497,7 +502,7 @@ mod tests {
                     ("memory_remove", _) => Danger::Forget,
                     _ => continue,
                 };
-                for pattern in intent["patterns"].as_array().unwrap() {
+                for pattern in &pats(&table, intent) {
                     let phrase = pattern.as_str().unwrap().replace("{name}", "x");
                     if !said(danger, &phrase) {
                         silent.push(format!("{lang} {danger:?}: {phrase}"));
