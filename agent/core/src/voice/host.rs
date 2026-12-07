@@ -2604,7 +2604,7 @@ impl Ports for Inner {
                         .map_err(|e| format!("The action did not finish: {e}"))?;
                 }
                 ToolCall::Help => {
-                    let Some(open) = settings else { return Err("Open Decka settings to see what you can say".into()) };
+                    let Some(open) = settings else { return Err("Open Aisana settings to see what you can say".into()) };
                     open("voice-commands");
                     let text = "You can open programs, change the sound, set timers and ask questions. The full list is on the screen";
                     return Ok(super::status::encode(&super::status::Answer { key: "voice.reply.help", args: Default::default(), text: text.into() }));
@@ -2784,12 +2784,12 @@ impl Ports for Inner {
                     return Ok(super::status::encode(&super::status::Answer { key, args: Default::default(), text: text.into() }));
                 }
                 ToolCall::AppearanceSettings => {
-                    let Some(open) = settings else { return Err("Open Decka settings to change its theme".into()) };
+                    let Some(open) = settings else { return Err("Open Aisana settings to change its theme".into()) };
                     open("appearance");
-                    return Ok(super::status::encode(&super::status::Answer { key: "voice.reply.theme_decka", args: Default::default(), text: "The theme of Decka is chosen in its settings".into() }));
+                    return Ok(super::status::encode(&super::status::Answer { key: "voice.reply.theme_decka", args: Default::default(), text: "The theme of Aisana is chosen in its settings".into() }));
                 }
                 ToolCall::SetupButton { catalog_id } => {
-                    let Some(open) = settings else { return Err("Open Decka settings to add this button".into()) };
+                    let Some(open) = settings else { return Err("Open Aisana settings to add this button".into()) };
                     let name = super::addbutton::catalog(lang).into_iter().find(|e| e.id == *catalog_id).map(|e| e.name).unwrap_or_default();
                     open(&format!("keys:catalog:{catalog_id}"));
                     return Ok(super::status::encode(&super::status::Answer { key: "voice.reply.setup_button", args: [("name".to_string(), name.clone())].into(), text: format!("Finish the button {name} in the settings") }));

@@ -67,7 +67,7 @@ fn window(app: &AppHandle) -> Option<tauri::WebviewWindow> {
         return Some(w);
     }
     let w = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("index.html?highlight=1".into()))
-        .title("Decka")
+        .title("Aisana")
         .decorations(false)
         .transparent(true)
         .shadow(false)

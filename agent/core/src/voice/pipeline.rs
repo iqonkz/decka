@@ -52,7 +52,7 @@ pub mod msg {
     /// T47.5: a command was said with a negation.
     pub const WONT: &str = "Okay, I won't";
     /// M49: a weak PC without "Smart answers": what the tables did not understand is not asked of a model.
-    pub const COMMANDS_ONLY: &str = "On this PC Decka understands commands only";
+    pub const COMMANDS_ONLY: &str = "On this PC Aisana understands commands only";
     pub use crate::voice::calc::{DIV_ZERO, NOT_NUMBER};
     pub use crate::voice::textops::{NO_ANSWER, NO_CONTEXT, SELECT_FIRST, TOO_LONG};
 }

@@ -209,11 +209,11 @@ fn sample(lang: &str) -> &'static str {
     match lang {
         "ru" => "Привет! Это голос Айсаны. Так будут звучать ответы.",
         "kk" => "Сәлем! Бұл Айсананың дауысы. Жауаптар осылай естіледі.",
-        "de" => "Hallo! Das ist die Stimme von Decka. So klingen die Antworten.",
-        "fr" => "Bonjour ! Voici la voix de Decka. Les réponses sonneront ainsi.",
-        "es" => "¡Hola! Esta es la voz de Decka. Así sonarán las respuestas.",
-        "pt" => "Olá! Esta é a voz do Decka. As respostas vão soar assim.",
-        _ => "Hello! This is the voice of Decka. Answers will sound like this.",
+        "de" => "Hallo! Das ist die Stimme von Aisana. So klingen die Antworten.",
+        "fr" => "Bonjour ! Voici la voix de Aisana. Les réponses sonneront ainsi.",
+        "es" => "¡Hola! Esta es la voz de Aisana. Así sonarán las respuestas.",
+        "pt" => "Olá! Esta é a voz do Aisana. As respostas vão soar assim.",
+        _ => "Hello! This is the voice of Aisana. Answers will sound like this.",
     }
 }
 

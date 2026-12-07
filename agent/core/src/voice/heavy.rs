@@ -13,9 +13,9 @@ pub const CLOSE_WAIT: Duration = Duration::from_secs(5);
 const STEP: Duration = Duration::from_millis(250);
 /// The executor's reply that turns into the question "close it by force?" (the rest is the JSON of the program).
 pub const FORCE_PREFIX: &str = "\u{1}force-close:";
-pub const NOT_ALLOWED: &str = "Decka does not close this program";
+pub const NOT_ALLOWED: &str = "Aisana does not close this program";
 pub const NOT_RUNNING: &str = "That program is not running any more";
-pub const NOT_CLOSED: &str = "Windows did not let Decka close it";
+pub const NOT_CLOSED: &str = "Windows did not let Aisana close it";
 
 /// Parts of Windows and of Decka, by the name of the file without `.exe`.
 const SYSTEM_NAMES: &[&str] = &[

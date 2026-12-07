@@ -115,13 +115,13 @@ pub fn recover(app: &AppHandle) {
     static RUNNING: AtomicBool = AtomicBool::new(false);
     let up = STARTED.get().map_or(Duration::ZERO, Instant::elapsed);
     if !may_recover(std::env::var_os(RECOVERED).is_some(), up) {
-        tracing::error!("webview: the browser process died again; restart Decka by hand");
+        tracing::error!("webview: the browser process died again; restart Aisana by hand");
         return;
     }
     if RUNNING.swap(true, Ordering::SeqCst) {
         return;
     }
-    tracing::warn!("webview: the browser process died, Decka starts anew");
+    tracing::warn!("webview: the browser process died, Aisana starts anew");
     // The new process inherits it.
     std::env::set_var(RECOVERED, "1");
     let app = app.clone();
@@ -275,7 +275,7 @@ pub fn show_wake(app: &AppHandle, on: bool) {
         diff
     };
     if changed {
-        let tooltip = if on { tray_text(current_language(app), TrayKey::WakeListening) } else { "Decka" };
+        let tooltip = if on { tray_text(current_language(app), TrayKey::WakeListening) } else { "Aisana" };
         if let Err(e) = tray.set_tooltip(Some(tooltip)) {
             tracing::warn!("tray tooltip of the wake word: {e}");
         }
@@ -305,7 +305,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     });
 
     let builder = TrayIconBuilder::with_id("main")
-        .tooltip("Decka")
+        .tooltip("Aisana")
         .icon(ring_icon(TrayRingState::Idle))
         .menu(&menu)
         .show_menu_on_left_click(false)

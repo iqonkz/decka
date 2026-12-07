@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Decka",
+  "productName": "Aisana",
   "version": "0.78.0",
   "identifier": "app.decka.agent",
   "build": {
@@ -12,7 +12,7 @@
     "windows": [
       {
         "label": "settings",
-        "title": "Decka",
+        "title": "Aisana",
         "width": 980,
         "height": 680,
         "minWidth": 820,

@@ -10,7 +10,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
 fn agent(app: &AppHandle) -> Result<Agent, String> {
-    app.try_state::<Agent>().map(|s| s.inner().clone()).ok_or_else(|| "the Decka agent did not start".to_string())
+    app.try_state::<Agent>().map(|s| s.inner().clone()).ok_or_else(|| "the Aisana agent did not start".to_string())
 }
 
 #[derive(Serialize)]
@@ -457,7 +457,7 @@ pub fn set_can_approve(app: AppHandle, device_id: String, allowed: bool) -> Resu
 #[tauri::command]
 pub fn send_test_notification(app: AppHandle) -> Result<(), String> {
     agent(&app)?.push_notification(NotifyReq {
-        title: "Decka test".to_string(),
+        title: "Aisana test".to_string(),
         body: None,
         level: Some(NotifLevel::Info),
         source: Some("decka".to_string()),

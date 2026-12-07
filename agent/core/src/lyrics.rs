@@ -266,7 +266,7 @@ impl Http for RealHttp {
         Box::pin(async move {
             let client = reqwest::Client::builder()
                 .timeout(TIMEOUT)
-                .user_agent(format!("Decka/{} (https://github.com/iqonkz/decka)", crate::VERSION))
+                .user_agent(format!("Aisana/{} (https://github.com/iqonkz/decka)", crate::VERSION))
                 .build()
                 .map_err(|e| e.to_string())?;
             let response = client.get(&url).send().await.map_err(|e| e.without_url().to_string())?;
