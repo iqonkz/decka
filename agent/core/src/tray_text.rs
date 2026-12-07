@@ -42,8 +42,8 @@ pub fn tray_text(lang: &str, key: TrayKey) -> &'static str {
         TrayKey::PairDevice => w[1],
         TrayKey::Quit => w[2],
         TrayKey::WakeListening => match lang {
-            "ru" => "Айсана — микрофон слушает слово «Айсана»",
-            "kk" => "Айсана — микрофон «Айсана» сөзін тыңдап тұр",
+            "ru" => "Aisana — микрофон слушает слово «Aisana»",
+            "kk" => "Aisana — микрофон «Aisana» сөзін тыңдап тұр",
             "es" => "Aisana: el micrófono escucha la palabra «Aisana»",
             "zh" => "艾萨娜 — 麦克风正在监听唤醒词“艾萨娜”",
             "ja" => "アイサナ — マイクは「アイサナ」という言葉を聞いています",

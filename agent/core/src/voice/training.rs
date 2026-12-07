@@ -73,13 +73,9 @@ pub struct TrainStatus {
     pub retrain_ask: bool,
 }
 
-/// The name said before a command: the spelling of the recognition prompt.
-pub fn wake_name(lang: &str) -> &'static str {
-    if matches!(lang, "ru" | "kk") {
-        "Айсана"
-    } else {
-        "Aisana"
-    }
+/// The name said before a command, as the screen writes it in every language (T48.3).
+pub fn wake_name(_lang: &str) -> &'static str {
+    "Aisana"
 }
 
 fn table_json(lang: &str) -> Value {

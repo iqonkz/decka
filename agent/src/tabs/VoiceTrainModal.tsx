@@ -34,7 +34,7 @@ export interface VoiceTrainModalProps {
 }
 
 const SAMPLE_PREVIEW_PHRASES: TrainPhrase[] = [
-  { id: 1, text: "Декка, сделай погромче", kind: "wake" },
+  { id: 1, text: "Aisana, сделай погромче", kind: "wake" },
   { id: 2, text: "Открой Spotify", kind: "command" },
   { id: 3, text: "Поставь таймер на пять минут", kind: "casual" },
 ];
