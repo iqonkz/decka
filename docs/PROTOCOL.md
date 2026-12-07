@@ -744,7 +744,7 @@ export interface TrainEvent {
   state: "listening" | "done" | "empty" | "working";
   level?: number;                                   // 0..1, ≤ 20 раз/с, только при "listening"
 }
-// voice_train_status(): { trained: boolean; at: number | null; keptRecordings: number }   — at: unix ms последней настройки
+// voice_train_status(): { trained: boolean; at: number | null; keptRecordings: number; retrainAsk: boolean }   — at: unix ms последней настройки; retrainAsk: профиль обучен на старое имя, спросить один раз (0.80.0)
 // voice_train_start(): { session: string; phrases: TrainPhrase[] }
 //   25 фраз на языке интерфейса, собраны на ПК (программы этого ПК); ошибка-строка, если голос не установлен
 // voice_train_record(args: { session: string; id: number }): void
