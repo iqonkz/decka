@@ -9,6 +9,8 @@
 ; it, and the first update from the program asked for a language.
 !macro NSIS_HOOK_POSTINSTALL
   WriteRegStr HKCU "${MANUPRODUCTKEY}" "Installer Language" $LANGUAGE
+  ; T48.3a: 0.80.0 installs as Aisana and would ask for the language once more.
+  WriteRegStr HKCU "${MANUKEY}\Aisana" "Installer Language" $LANGUAGE
   ExecShellWait "runas" "$SYSDIR\cmd.exe" '/c netsh advfirewall firewall delete rule name="Decka" & netsh advfirewall firewall add rule name="Decka" dir=in action=allow program="$INSTDIR\${MAINBINARYNAME}.exe" enable=yes profile=private,public' SW_HIDE
 !macroend
 

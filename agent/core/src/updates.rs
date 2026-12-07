@@ -6,9 +6,11 @@ use std::time::Duration;
 use serde::Serialize;
 
 /// Where the latest release is asked for (built into the code).
-pub const LATEST_URL: &str = "https://api.github.com/repos/iqonkz/decka/releases/latest";
+pub const LATEST_URL: &str = "https://api.github.com/repos/madiseit/aisana/releases/latest";
 /// An `html_url` is accepted only when it starts with this.
-pub const RELEASES_PREFIX: &str = "https://github.com/iqonkz/decka/releases/";
+pub const RELEASES_PREFIX: &str = "https://github.com/madiseit/aisana/releases/";
+/// The address before the move: releases published earlier still name it.
+const OLD_RELEASES_PREFIX: &str = "https://github.com/iqonkz/decka/releases/";
 /// The check is repeated this often.
 pub const CHECK_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 const TIMEOUT: Duration = Duration::from_secs(10);
@@ -63,14 +65,14 @@ pub fn is_newer(latest: &str, current: &str) -> bool {
     }
 }
 
-/// T48.1: the owner of the repository after its move (M48); its new name is not chosen yet.
+/// T48.1: the owner of the repository after its move (M48).
 const NEW_OWNER: &str = "https://github.com/madiseit/";
 
 /// T48.1: a page under the releases of the project, before or after the move of the repository to madiseit:
 /// `https://github.com/iqonkz/decka/releases/...` or `https://github.com/madiseit/<repo>/releases/...`, where `<repo>`
 /// is 1 to 40 of `a-z 0-9 -`.
 pub fn is_release_page(url: &str) -> bool {
-    if url.starts_with(RELEASES_PREFIX) {
+    if url.starts_with(RELEASES_PREFIX) || url.starts_with(OLD_RELEASES_PREFIX) {
         return true;
     }
     let Some(rest) = url.strip_prefix(NEW_OWNER) else { return false };

@@ -4,7 +4,7 @@
 
 ## Download
 
-Get both files from the [latest release](https://github.com/iqonkz/decka/releases/latest). Their names carry the version: `Decka-Setup-<version>.exe` for Windows and `Decka-<version>.apk` for Android.
+Get both files from the [latest release](https://github.com/madiseit/aisana/releases/latest). Their names carry the version: `Decka-Setup-<version>.exe` for Windows and `Decka-<version>.apk` for Android.
 
 1. Windows: run `Decka-Setup-<version>.exe`. SmartScreen may warn because the installer is not code-signed: More info → Run anyway.
 2. Android: open the release page on the phone, download `Decka-<version>.apk`, allow installing from this source, open it.

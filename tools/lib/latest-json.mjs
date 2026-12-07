@@ -1,7 +1,7 @@
 // `latest.json` of the one-click update (T20.3): the file `tauri-plugin-updater` reads from
-// https://github.com/iqonkz/decka/releases/latest/download/latest.json. It is signed material only: the installer's minisign
+// https://github.com/madiseit/aisana/releases/latest/download/latest.json. It is signed material only: the installer's minisign
 // signature (the content of the `.sig` file Tauri writes next to the installer) and the URL of the installer.
-export const REPO = "iqonkz/decka";
+export const REPO = "madiseit/aisana";
 
 const STABLE = /^\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 
