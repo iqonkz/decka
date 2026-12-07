@@ -551,6 +551,7 @@ fn arg_name(tool: &str, slot: &str) -> &'static str {
         ("from", _) => "from",
         ("to", _) => "to",
         ("at", _) => "at",
+        ("letter", "info") => "drive",
         ("letter", _) => "letter",
         ("n", "remind") => "inMinutes",
         ("n", "media") => "seconds",
