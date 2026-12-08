@@ -77,6 +77,28 @@ for (const dir of DIRS) {
   }
 }
 
+// T48.3 header: the interface speaks to the user informally («ты», du, tu). Stop words of the formal address per
+// language; a key in EXCEPTIONS keeps its word on purpose (the word is not an address there).
+const ADDRESS_STOP = {
+  ru: /(?<![\p{L}])(Скажите|скажите|Нажмите|нажмите|Ваш\p{L}*|ваш\p{L}*|Вам|вам|Вы|вы)(?![\p{L}])/u,
+  de: /(?<![\p{L}])(Sie|Ihr\p{L}*|Ihnen|du können|du haben)(?![\p{L}])/u,
+  fr: /(?<![\p{L}-])(vous|Vous|votre|Votre|vos|Vos|tu avez|tu êtes)(?![\p{L}])/u,
+};
+const ADDRESS_EXCEPTIONS = {
+  de: new Set(["layout.group_text"]), // «Sie gehört nicht zum Wischen»: «sie» is the group, not the user
+};
+for (const [lang, stop] of Object.entries(ADDRESS_STOP)) {
+  const file = join(ROOT, "shared", "src", "i18n", `${lang}.ts`);
+  const source = readFileSync(file, "utf8");
+  for (const m of source.matchAll(/^\s*"([^"]+)":\s*("(?:[^"\\]|\\.)*")/gm)) {
+    const key = m[1];
+    const value = JSON.parse(m[2]);
+    const hit = value.match(stop);
+    if (!hit || ADDRESS_EXCEPTIONS[lang]?.has(key)) continue;
+    findings.push(`${relative(ROOT, file)}  ${key}: formal address «${hit[1].trim()}» (T48.3: informal)`);
+  }
+}
+
 if (findings.length > 0) {
   console.error(`check-i18n: ${findings.length} visible string(s) not wrapped in t():`);
   for (const f of findings) console.error("  " + f);
