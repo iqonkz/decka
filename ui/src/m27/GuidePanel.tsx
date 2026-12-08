@@ -14,7 +14,7 @@ export interface GuidePanelProps {
  * Step-by-step Guide section rendered inside the Island surface (TASKS.md §T27.5 / §T27.2b):
  * shows the goal, "Step N" badge, current step text, Back, and Stop buttons.
  */
-export default function GuidePanel({ guide, theme = "dark", accent = "#7c5cff", onBack, onStop }: GuidePanelProps) {
+export default function GuidePanel({ guide, theme = "dark", accent = "var(--accent, #49C9F4)", onBack, onStop }: GuidePanelProps) {
   if (!guide || !guide.active) return null;
 
   const stepLabel =

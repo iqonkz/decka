@@ -856,7 +856,7 @@ if (scene === "deck" || scene === "settings") {
   const { DeckEnvContext, EMPTY_DATA } = await import("../../ui/src/deckEnv");
   const { default: Calendar } = await import("../../ui/src/widgets/Calendar");
   const themeMode = (q.get("theme") ?? "dark") as "light" | "dark";
-  applyTheme(document.documentElement, { theme: themeMode === "light" ? "material" : "studio", accent: "#7c5cff", wallpaper: "aurora" });
+  applyTheme(document.documentElement, { theme: themeMode === "light" ? "material" : "studio", accent: "#49C9F4", wallpaper: "aurora" });
   const bg = themeMode === "light" ? "#eef1f7" : "#101218";
   const fg = themeMode === "light" ? "#14161c" : "#f4f6fa";
   document.documentElement.style.background = bg;
@@ -898,7 +898,7 @@ if (scene === "deck" || scene === "settings") {
 } else if (scene === "service") {
   await import("../../client/src/styles.css");
   const { applyTheme } = await import("../../ui/src");
-  applyTheme(document.documentElement, { theme: (q.get("theme") ?? "studio") as "studio", accent: "#7c5cff", wallpaper: "aurora" });
+  applyTheme(document.documentElement, { theme: (q.get("theme") ?? "studio") as "studio", accent: "#49C9F4", wallpaper: "aurora" });
   const screen = q.get("screen") ?? "pair";
   if (screen === "pair" || screen === "qr") {
     const { default: PairScreen } = await import("../../client/src/screens/PairScreen");
@@ -918,7 +918,7 @@ if (scene === "deck" || scene === "settings") {
     root.render(<Screensaver />);
   } else if (screen === "holdring") {
     const { applyTheme } = await import("../../ui/src");
-    applyTheme(document.documentElement, { theme: "studio", accent: "#7c5cff", wallpaper: "aurora" });
+    applyTheme(document.documentElement, { theme: "studio", accent: "#49C9F4", wallpaper: "aurora" });
     document.body.style.cssText = "margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0d0d10;";
     root.render(
       <div className="key colored confirming" style={{ width: 108, height: 108, ["--c-top" as string]: "#7f1d1d", ["--c-bottom" as string]: "#450a0a", ["--c-on" as string]: "#ffffff" }}>

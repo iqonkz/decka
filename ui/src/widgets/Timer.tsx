@@ -80,7 +80,7 @@ export default function Timer({ item }: { item: TimerItem }) {
               cy={RING_SIZE / 2}
               r={RING_R}
               fill="none"
-              stroke={state.done ? "var(--error, #ef4444)" : "var(--accent, #7c5cff)"}
+              stroke={state.done ? "var(--error, #ef4444)" : "var(--accent, #49C9F4)"}
               strokeWidth={RING_STROKE}
               strokeLinecap="round"
               strokeDasharray={`${RING_C * ratio} ${RING_C}`}

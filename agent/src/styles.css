@@ -1360,7 +1360,7 @@ body:has(.wizard) .editor-tip { display: none; }
 .wizard-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-bottom: 8px; }
 .wizard-sets .set-card { position: relative; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); padding: 14px 16px; cursor: pointer; transition: border-color 120ms ease; }
 .wizard-sets .set-card:hover { border-color: var(--border-strong); }
-.wizard-sets .set-card.selected { border: 2px solid var(--accent, #7c5cff); padding: 13px 15px; }
+.wizard-sets .set-card.selected { border: 2px solid var(--accent, #49C9F4); padding: 13px 15px; }
 .block { display: block; }
 .ask-dialog { width: min(420px, 92vw); }
 .sequence-dialog { width: min(560px, 92vw); }
@@ -1875,7 +1875,7 @@ textarea:focus {
 .editor-item { touch-action: none; transition: left 150ms ease, top 150ms ease; }
 .editor-item.dragging { opacity: 0.35; }
 .editor-cell.over { background: rgba(96, 165, 250, 0.3); border: 2px solid var(--accent); border-radius: 8px; }
-.set-shadow { position: absolute; box-sizing: border-box; border: 2px dashed var(--accent); border-radius: 8px; background: rgba(124, 92, 255, 0.22); pointer-events: none; z-index: 5; }
+.set-shadow { position: absolute; box-sizing: border-box; border: 2px dashed var(--accent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 22%, transparent); pointer-events: none; z-index: 5; }
 .set-shadow-hint { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.75); color: #fff; font-size: 12px; text-align: center; pointer-events: none; }
 .editor-cell.over.swap { background: rgba(250, 204, 21, 0.25); border-color: #facc15; }
 .palette-item { touch-action: none; }
@@ -2007,10 +2007,10 @@ textarea:focus {
 .chord-total { margin-top: 6px; font-size: 18px; font-weight: 700; }
 .type-seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .type-seg button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; cursor: pointer; }
-.type-seg button.on { border-color: var(--accent); background: rgba(124, 92, 255, 0.18); }
+.type-seg button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 8px; }
 .tile-grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: inherit; font: inherit; cursor: pointer; }
-.tile-grid button.on { border-color: var(--accent); background: rgba(124, 92, 255, 0.18); }
+.tile-grid button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 /* Russian is 20-30% longer (DESIGN.md 6): fixed-width places keep one line with an ellipsis (the full text is in `title`). */
 .more-nav button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile-grid button { min-width: 0; text-align: center; overflow-wrap: anywhere; }

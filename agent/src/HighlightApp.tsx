@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { emit, listen } from "@tauri-apps/api/event";
 import { HighlightOverlay, type HighlightEvent } from "@decka/ui";
+import { applyAccent } from "./accent";
 import { call } from "./ipc";
 
 /**
@@ -10,14 +11,14 @@ import { call } from "./ipc";
  */
 export default function HighlightApp() {
   const [highlight, setHighlight] = useState<HighlightEvent | null>(null);
-  const [accent, setAccent] = useState("#7c5cff");
   const [theme, setTheme] = useState<"light" | "dark">(window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 
   useEffect(() => {
     document.body.style.background = "transparent";
     document.documentElement.style.background = "transparent";
+    // DESIGN §10.1: the frame takes the window accent (--accent); the legacy violet migrates to the default.
     call("get_layout").then(
-      (l) => setAccent(l.display.accent ?? "#7c5cff"),
+      (l) => applyAccent(l.display.accent),
       () => {},
     );
     const media = window.matchMedia("(prefers-color-scheme: light)");
@@ -45,5 +46,5 @@ export default function HighlightApp() {
     };
   }, []);
 
-  return <HighlightOverlay highlight={highlight} theme={theme} accent={accent} viewport={{ width: window.innerWidth, height: window.innerHeight }} />;
+  return <HighlightOverlay highlight={highlight} theme={theme} viewport={{ width: window.innerWidth, height: window.innerHeight }} />;
 }

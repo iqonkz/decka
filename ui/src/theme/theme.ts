@@ -15,7 +15,7 @@ export interface ResolvedTheme {
 
 /**
  * The look a layout asks for. A missing or unknown value falls back to the documented default:
- * `amoled` (existing users keep their black screen), accent `#7c5cff`, wallpaper `aurora`.
+ * `amoled` (existing users keep their black screen), accent `#49C9F4` (DESIGN §10.1), wallpaper `aurora`.
  */
 export function resolveTheme(display: Pick<DisplaySettings, "theme" | "accent" | "wallpaper"> | null | undefined): ResolvedTheme {
   const theme = THEMES.find((t) => t === display?.theme) ?? "amoled";

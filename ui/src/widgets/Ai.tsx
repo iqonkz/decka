@@ -13,7 +13,7 @@ type Provider = "claude" | "codex";
 
 const PAD = 2;
 // Threshold colours from DESIGN.md 4.16: <= 70% accent, <= 90% #f59e0b, > 90% #ef4444.
-const LEVEL_FILL: Record<Level, string> = { accent: "var(--accent, #7c5cff)", warning: "#f59e0b", error: "#ef4444" };
+const LEVEL_FILL: Record<Level, string> = { accent: "var(--accent, #49C9F4)", warning: "#f59e0b", error: "#ef4444" };
 
 /** Colour of a ring or bar by level (DESIGN.md 4.11, 4.16). */
 export function levelColor(pct: number): string {

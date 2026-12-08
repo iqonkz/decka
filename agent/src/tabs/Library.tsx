@@ -205,7 +205,7 @@ function SetPreview({ set }: { set: CatalogSet }) {
   return (
     <svg className="set-preview" width={cols * (cell + gap)} height={set.rows.length * (cell + gap)} aria-hidden="true">
       {boxes.map((b, i) => (
-        <rect key={i} x={b.x * (cell + gap)} y={b.y * (cell + gap)} width={b.w * cell + (b.w - 1) * gap} height={b.h * cell + (b.h - 1) * gap} rx={3} fill={b.w > 1 || b.h > 1 ? "var(--accent, #7c5cff)" : "currentColor"} opacity={b.w > 1 || b.h > 1 ? 0.7 : 0.45} />
+        <rect key={i} x={b.x * (cell + gap)} y={b.y * (cell + gap)} width={b.w * cell + (b.w - 1) * gap} height={b.h * cell + (b.h - 1) * gap} rx={3} fill={b.w > 1 || b.h > 1 ? "var(--accent, #49C9F4)" : "currentColor"} opacity={b.w > 1 || b.h > 1 ? 0.7 : 0.45} />
       ))}
     </svg>
   );

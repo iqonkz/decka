@@ -110,7 +110,7 @@ export default function AppStrip() {
                 <button key={value} type="button" className="phone-row menu-button" onClick={() => choose(value)}>
                   <PhIcon name="squares-four" size={20} className="phone-row-icon" />
                   <span className="phone-row-label">{label}</span>
-                  {mode === value && <PhIcon name="check" size={18} color="var(--accent, #7c5cff)" />}
+                  {mode === value && <PhIcon name="check" size={18} color="var(--accent, #49C9F4)" />}
                 </button>
               ))}
             </div>

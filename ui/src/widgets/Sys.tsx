@@ -9,7 +9,7 @@ import WidgetEmpty from "./WidgetEmpty";
 function barColor(value: number): string {
   if (value >= 95) return "#ef4444";
   if (value >= 85) return "#f59e0b";
-  return "var(--accent, #7c5cff)";
+  return "var(--accent, #49C9F4)";
 }
 
 function Row({ label, value, extraClass }: { label: string; value: number; extraClass?: string }) {

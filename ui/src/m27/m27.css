@@ -32,13 +32,13 @@
 
 @keyframes m27-pulse {
   0%, 100% {
-    box-shadow: 0 0 12px color-mix(in srgb, var(--m27-accent, #7c5cff) 70%, transparent),
-                inset 0 0 6px color-mix(in srgb, var(--m27-accent, #7c5cff) 25%, transparent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--m27-accent, #49C9F4) 70%, transparent),
+                inset 0 0 6px color-mix(in srgb, var(--m27-accent, #49C9F4) 25%, transparent);
     opacity: 1;
   }
   50% {
-    box-shadow: 0 0 18px color-mix(in srgb, var(--m27-accent, #7c5cff) 95%, transparent),
-                inset 0 0 8px color-mix(in srgb, var(--m27-accent, #7c5cff) 40%, transparent);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--m27-accent, #49C9F4) 95%, transparent),
+                inset 0 0 8px color-mix(in srgb, var(--m27-accent, #49C9F4) 40%, transparent);
     opacity: 0.78;
   }
 }
@@ -46,9 +46,9 @@
 .m27-highlight-frame {
   position: absolute;
   box-sizing: border-box;
-  border: 2px solid var(--m27-accent, #7c5cff);
+  border: 2px solid var(--m27-accent, #49C9F4);
   border-radius: 8px;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--m27-accent, #7c5cff) 75%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--m27-accent, #49C9F4) 75%, transparent);
   animation: m27-pulse 1.2s ease-in-out infinite;
 }
 
@@ -122,7 +122,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--m27-accent, #7c5cff);
+  color: var(--m27-accent, #49C9F4);
   margin-bottom: 3px;
 }
 

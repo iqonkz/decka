@@ -17,7 +17,8 @@
   --island-surface: rgba(255, 255, 255, 0.1);
   --island-surface-hover: rgba(255, 255, 255, 0.18);
   --island-card: rgba(255, 255, 255, 0.08);
-  --island-accent: #7c5cff;
+  /* DESIGN §10.7: the window accent (--accent from styles.css, DESIGN §10.1). */
+  --island-accent: var(--accent, #49C9F4);
   --dur-fast: 120ms;
   --dur: 200ms;
   --dur-slow: 320ms;

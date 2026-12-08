@@ -74,7 +74,7 @@ export interface HighlightOverlayProps {
 export default function HighlightOverlay({
   highlight,
   theme = "dark",
-  accent = "#7c5cff",
+  accent = "var(--accent, #49C9F4)",
   viewport,
   reducedMotion = false,
   contained = false,
