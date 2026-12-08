@@ -137,28 +137,7 @@ export default function AppearanceTab() {
 
   return (
     <div className="page-container">
-      <PageHeader
-        icon="palette"
-        title={t("tab.look")}
-        right={
-          <div id="look-window-theme">
-            <Segmented
-              aria-label={t("look.window_theme")}
-              options={[
-                { value: "system", label: t("theme.system") },
-                { value: "light", label: t("theme.light") },
-                { value: "dark", label: t("theme.dark") },
-              ]}
-              value={display.windowTheme ?? "system"}
-              onChange={(val) => {
-                const next = val as WindowTheme;
-                set({ windowTheme: next });
-                applyWindowTheme(next);
-              }}
-            />
-          </div>
-        }
-      />
+      <PageHeader icon="palette" title={t("sidebar.item.look")} />
 
       <SectionHeader id="section-look-theme" title={t("look.theme")} />
       <Group>
@@ -167,24 +146,11 @@ export default function AppearanceTab() {
         </div>
       </Group>
 
-      <div className="settings-pair-grid">
-        <div>
-          <SectionHeader id="section-look-accent" title={t("look.accent")} subtitle={t("look.accent_hint")} />
-          <Group>
-            <div style={{ padding: "12px 0", flex: 1, display: "flex", alignItems: "center" }}>
-              <ColorPicker value={accent} onChange={(nextAccent) => set({ accent: nextAccent })} />
-            </div>
-          </Group>
-        </div>
-        <div>
-          <SectionHeader id="look-pages" title={t("look.pages")} />
-          <Group>
-            <Row title={t("look.context_pages")} description={t("look.context_hint")}>
-              <Switch checked={display.contextPages !== false} onChange={(checked) => set({ contextPages: checked })} />
-            </Row>
-          </Group>
-        </div>
-      </div>
+      <Group>
+        <Row id="look-pages" title={t("look.pages")}>
+          <Switch checked={display.contextPages !== false} onChange={(checked) => set({ contextPages: checked })} />
+        </Row>
+      </Group>
 
       <div className="settings-pair-grid">
         <div>

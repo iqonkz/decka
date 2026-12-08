@@ -143,16 +143,28 @@ export default function FirstRun({
             eta,
           ].filter(Boolean).join(" ")
         : t("m37.done_voice_off");
-  const titles = [t("wizard.title_pair"), t("m31.wizard_voice_title"), t("m31.wizard_done_title")];
+  const titles = [
+    t("wizard.welcome.title"),
+    t("m31.wizard_voice_title"),
+    t("wizard.phone.optional"),
+    t("m31.wizard_done_title"),
+  ];
   const downloadSize = voice ? voice.downloadGb.toFixed(1) : "";
-  const phrases = [t("m31.wizard_phrase_1"), t("m31.wizard_phrase_2"), t("m31.wizard_phrase_3")];
+  const phrases = t("voice.home_examples")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 3);
+
+  const voiceRatio =
+    voice?.progress && voice.progress.total > 0 ? voice.progress.done / voice.progress.total : undefined;
 
   return (
-    <div className="wizard" role="dialog" aria-label={t("wizard.welcome")}>
+    <div className="wizard" role="dialog" aria-label={t("wizard.welcome.title")}>
       <div className="wizard-card">
         <div className="wizard-topbar">
           <div className="wizard-steps-bar" aria-hidden="true">
-            {[0, 1, 2].map((n) => (
+            {[0, 1, 2, 3].map((n) => (
               <span
                 key={n}
                 className={`wizard-step-pill${n === step ? " active" : n < step ? " done" : ""}`}
@@ -172,17 +184,18 @@ export default function FirstRun({
           )}
         </div>
 
-        {step === 0 && (
-          <div className="wizard-hero">
-            <RingFace state="idle" variant="mini" size={72} theme="dark" staticFrame freezeAtSec={0.8} />
-            <PageHeader title={t("wizard.welcome")} />
-          </div>
-        )}
-
         {error && <Banner kind="error">{error}</Banner>}
 
         {step === 0 && (
+          <div className="wizard-hero" style={{ flexDirection: "column", textAlign: "center", padding: "20px 0 8px" }}>
+            <RingFace state="idle" variant="mini" size={160} />
+            <PageHeader title={t("wizard.welcome.title")} subtitle={t("wizard.welcome.desc")} />
+          </div>
+        )}
+
+        {step === 2 && (
           <div className="wizard-body">
+            <PageHeader icon="device-mobile" title={t("wizard.phone.optional")} />
             <PairingTab embedded />
           </div>
         )}
@@ -226,13 +239,16 @@ export default function FirstRun({
             <Group>
               {voice.state === "downloading" ? (
                 <div style={{ padding: "14px 0" }}>
-                  <p>
-                    {t("voice.downloading", {
-                      done: voice.progress ? (voice.progress.done / 1e9).toFixed(1) : "0.0",
-                      total: voice.progress ? (voice.progress.total / 1e9).toFixed(1) : downloadSize,
-                    })}
-                    {eta && ` · ${eta}`}
-                  </p>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+                    <RingFace state="work" variant="mini" size={40} progress={voiceRatio} />
+                    <p style={{ margin: 0 }}>
+                      {t("voice.downloading", {
+                        done: voice.progress ? (voice.progress.done / 1e9).toFixed(1) : "0.0",
+                        total: voice.progress ? (voice.progress.total / 1e9).toFixed(1) : downloadSize,
+                      })}
+                      {eta && ` · ${eta}`}
+                    </p>
+                  </div>
                   <div className="progress-bar">
                     <div
                       className="progress-fill"
@@ -291,9 +307,12 @@ export default function FirstRun({
           </div>
         )}
 
-        {step === 2 && (
+        {step === 3 && (
           <div className="wizard-body">
-            <PageHeader icon="check-circle" title={t("m31.wizard_done_title")} subtitle={doneHint} />
+            <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 14 }}>
+              <RingFace state="happy" variant="mini" size={72} />
+              <PageHeader title={t("m31.wizard_done_title")} subtitle={doneHint} />
+            </div>
             <Group>
               {phrases.map((phrase, idx) => (
                 <Row key={idx} icon="chats-circle" title={phrase} />
@@ -307,16 +326,16 @@ export default function FirstRun({
             {t("picker.back")}
           </Button>
           <span style={{ flex: 1 }} />
-          <Button onClick={() => (step < 2 ? setStep(step + 1) : finish())} disabled={busy}>
+          <Button onClick={() => (step < 3 ? setStep(step + 1) : finish())} disabled={busy}>
             {t("wizard.skip")}
           </Button>
-          {step < 2 ? (
+          {step < 3 ? (
             <Button variant="primary" disabled={busy} onClick={() => setStep(step + 1)}>
-              {t("tips.next")}
+              {step === 0 ? t("wizard.welcome.cta") : t("tips.next")}
             </Button>
           ) : (
             <Button variant="primary" disabled={busy} onClick={finish}>
-              {t("wizard.finish")}
+              {t("wizard.done.cta")}
             </Button>
           )}
         </div>

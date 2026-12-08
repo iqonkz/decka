@@ -1,12 +1,12 @@
 .tray-mini {
   width: 320px;
-  height: 420px;
+  min-height: 386px;
   box-sizing: border-box;
   padding: 10px 12px;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   background: #14151a;
   color: #f4f4f6;
@@ -18,6 +18,7 @@
   --tray-hover: rgba(255, 255, 255, 0.08);
   --tray-accent: #49c9f4;
   --tray-on-accent: #06202b;
+  --tray-danger: #f87171;
 }
 
 .tray-mini[data-tray-theme="light"] {
@@ -31,6 +32,7 @@
   --tray-hover: rgba(15, 23, 42, 0.05);
   --tray-accent: #0a7da8;
   --tray-on-accent: #ffffff;
+  --tray-danger: #b91c1c;
 }
 
 .tray-card {
@@ -41,31 +43,129 @@
   box-sizing: border-box;
 }
 
-.tray-ring-pill {
-  border-radius: 999px;
-  padding: 4px 12px 4px 5px;
+.tray-top-row {
   display: flex;
   align-items: center;
   gap: 10px;
   flex: none;
-  width: 100%;
+}
+
+.tray-ring-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tray-reply-box {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid var(--tray-border);
+  background: var(--tray-card);
+  padding: 8px 12px;
   color: inherit;
   font: inherit;
   text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  transition: color 320ms cubic-bezier(0.2, 0.8, 0.2, 1), background 120ms ease;
+}
+
+button.tray-reply-box {
   cursor: pointer;
 }
-.tray-ring-pill:hover {
+button.tray-reply-box:hover {
   background: var(--tray-hover);
 }
 
-.tray-ring-text {
+.tray-reply-box.is-interactive {
+  padding: 5px 12px;
+  gap: 3px;
+}
+
+.tray-reply-clamp {
+  font-size: 14px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tray-reply-box.is-idle .tray-reply-clamp,
+.tray-reply-box.is-listen .tray-reply-clamp,
+.tray-reply-box.is-think .tray-reply-box.is-interactive {
+  padding: 5px 12px;
+  gap: 3px;
+}
+
+.tray-reply-clamp {
+  color: var(--tray-muted);
+}
+
+.tray-reply-box.is-listen .tray-reply-clamp,
+.tray-reply-box.is-think .tray-reply-box.is-interactive {
+  padding: 5px 12px;
+  gap: 3px;
+}
+
+.tray-reply-clamp {
   font-size: 13px;
-  font-weight: 500;
+}
+
+.tray-reply-box.is-error .tray-reply-box.is-interactive {
+  padding: 5px 12px;
+  gap: 3px;
+}
+
+.tray-reply-clamp {
+  color: var(--tray-danger);
+}
+
+.tray-reply-line1 {
+  font-size: 13px;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
-  font-variant-numeric: tabular-nums;
+}
+.tray-reply-line1.is-muted {
+  color: var(--tray-muted);
+}
+
+.tray-confirm-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tray-pill-btn {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--tray-border);
+  background: var(--tray-hover);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.tray-pill-btn.primary {
+  background: var(--tray-accent);
+  border-color: transparent;
+  color: var(--tray-on-accent);
 }
 
 .tray-player {
@@ -146,15 +246,17 @@
 .tray-vol-track {
   position: relative;
   flex: 1;
-  height: 30px;
+  min-width: 0;
+  height: 36px;
   border-radius: 8px;
   border: 1px solid var(--tray-border);
   background: var(--tray-hover);
   color: inherit;
-  padding: 0 10px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 4px;
   font-size: 12px;
   font-weight: 600;
   overflow: hidden;
@@ -185,7 +287,7 @@
 }
 
 .tray-mic-btn {
-  height: 30px;
+  height: 36px;
   padding: 0 10px;
   border-radius: 8px;
   border: 1px solid var(--tray-border);
@@ -193,7 +295,7 @@
   color: inherit;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -201,8 +303,34 @@
 }
 
 .tray-mic-btn.is-muted {
-  color: #ef4444;
-  border-color: color-mix(in srgb, #ef4444 40%, transparent);
+  background: color-mix(in srgb, var(--tray-danger) 12%, transparent);
+  color: var(--tray-danger);
+  border-color: color-mix(in srgb, var(--tray-danger) 35%, transparent);
+}
+
+.tray-sq-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--tray-border);
+  background: var(--tray-hover);
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  cursor: pointer;
+}
+
+.tray-sq-btn.is-wake-on {
+  background: color-mix(in srgb, var(--tray-accent) 12%, transparent);
+  color: var(--tray-accent);
+  border-color: color-mix(in srgb, var(--tray-accent) 30%, transparent);
+}
+
+.tray-sq-btn.is-wake-off {
+  color: var(--tray-muted);
 }
 
 .tray-favs-card {

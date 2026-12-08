@@ -112,11 +112,14 @@ describe("T48.5 RingFace component and island/tray integration", () => {
     expect(miniHtml).toContain("ring-face is-mini");
 
     const trayPanelHtml = renderToString(
-      <TrayMiniPanel theme="dark" micMuted={false} faceState="ask" favorites={[]} nextEvent={null} />,
+      <TrayMiniPanel theme="dark" micMuted={false} faceState="ask" replyText="Выключить ПК?" favorites={[]} nextEvent={null} />,
     );
-    expect(trayPanelHtml).toContain("tray-ring-pill");
+    expect(trayPanelHtml).toContain("tray-top-row");
+    expect(trayPanelHtml).toContain("tray-ring-btn");
+    expect(trayPanelHtml).toContain("tray-reply-box");
     expect(trayPanelHtml).toContain('data-ring-state="ask"');
-    expect(trayPanelHtml).toContain("Переспрашиваю");
+    expect(trayPanelHtml).toContain("Выключить ПК?");
+    expect(trayPanelHtml).toContain("Да");
     expect(trayPanelHtml).not.toContain("Палира");
 
     const islandFaceHtml = renderToString(

@@ -4,6 +4,7 @@ import logoUrl from "../../../docs/assets/decka-logo.svg";
 import { call } from "../ipc";
 import { releasePageOf, type useUpdates } from "../updates";
 import ActionsTab from "./ActionsTab";
+import CommandsTab from "./CommandsTab";
 import UpdateBanner from "./UpdateBanner";
 import IntegrationsTab from "./IntegrationsTab";
 import SettingsTab from "./SettingsTab";
@@ -17,6 +18,7 @@ import Banner from "../ui/Banner";
 import Button from "../ui/Button";
 import { Group, PageHeader, Row, SectionHeader } from "../ui/SettingsGroup";
 import Switch from "../ui/Switch";
+import { RingFace } from "@decka/ui";
 
 type Updates = ReturnType<typeof useUpdates>;
 
@@ -117,19 +119,33 @@ function About({ updates }: { updates: Updates }) {
       <PageHeader icon="info" title={t("more.about")} />
 
       <Group id="about-version">
-        <div style={{ padding: "16px 0", display: "flex", gap: 16, alignItems: "center" }}>
-          <img className="logo-about" src={logoUrl} width={64} height={64} alt="Decka" />
+        <div style={{ padding: "16px 0", display: "flex", gap: 18, alignItems: "center" }}>
+          <RingFace state="idle" variant="mini" size={96} />
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <strong>{version ? t("about.version", { version }) : "Decka"}</strong>
-              {version && (
-                <button type="button" className="link" onClick={() => void call("open_release", { url: releasePageOf(version) })}>
-                  {t("about.changelog")}
-                </button>
-              )}
+            <div style={{ fontSize: 28, fontWeight: 600, lineHeight: 1.15 }}>
+              {t("sidebar.group.assistant")}
             </div>
-            <p style={{ margin: 0, fontSize: 13 }}>{t("about.text")}</p>
+            {version && (
+              <div className="muted" style={{ fontSize: 13 }}>
+                {`v${version}`}
+              </div>
+            )}
+            <div className="muted" style={{ fontSize: 13 }}>
+              {t("about.formerly")}
+            </div>
+            <p style={{ margin: "4px 0 0", fontSize: 13 }}>{t("about.text")}</p>
             <p className="muted" style={{ margin: 0, fontSize: 12 }}>{t("about.licence")}</p>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+              <Button variant="primary" disabled={checking} onClick={() => void check()}>
+                {checking ? t("about.checking") : t("about.check_now")}
+              </Button>
+              <Button onClick={() => void call("open_release", { url: "https://aisana.madiseit.com" })}>
+                {t("about.website")}
+              </Button>
+              <Button onClick={() => void call("open_release", { url: "https://github.com/madiseit/aisana" })}>
+                {t("about.github")}
+              </Button>
+            </div>
           </div>
         </div>
         <Row title={t("sidebar.item.settings")}>
@@ -164,7 +180,7 @@ function About({ updates }: { updates: Updates }) {
 export default function MoreTab({ section, updates }: { section: MoreSection; onSection?: (s: MoreSection) => void; updates: Updates }) {
   return (
     <div className="more-body">
-      {section === "commands" && <VoiceHelp />}
+      {section === "commands" && <CommandsTab />}
       {section === "actions" && <ActionsTab />}
       {section === "integrations" && <IntegrationsTab />}
       {section === "settings" && <SettingsTab />}

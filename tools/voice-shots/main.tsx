@@ -1010,6 +1010,12 @@ if (scene === "deck" || scene === "settings") {
   } else if (screen === "tray") {
     const { TrayMiniPanel } = await import("../../ui/src");
     const trayTheme = (q.get("theme") ?? "dark") as "light" | "dark";
+    const trayReplyMode = (q.get("replyMode") ?? undefined) as "idle" | "listen" | "think" | "reply" | "confirm" | "error" | "off" | undefined;
+    const trayReplyText = q.get("replyText") ?? undefined;
+    const trayFace = (q.get("faceState") ?? undefined) as "idle" | "listen" | "think" | "speak" | "happy" | "ask" | "error" | "work" | "muted" | "sleep" | undefined;
+    const trayMicMuted = q.get("micMuted") === "1";
+    const trayVoiceOn = q.get("voiceEnabled") !== "0";
+    const trayWakeOn = q.get("wakeEnabled") !== "0";
     const bg = trayTheme === "light" ? "#dbe2ee" : "#0b0d14";
     document.documentElement.style.background = bg;
     document.body.style.cssText = `margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:${bg};font-family:system-ui,-apple-system,sans-serif;`;
@@ -1020,7 +1026,12 @@ if (scene === "deck" || scene === "settings") {
         track={{ title: "Midnight City", artist: "M83", art: SAMPLE_ART, playing: true }}
         volume={68}
         muted={false}
-        micMuted={false}
+        micMuted={trayMicMuted}
+        voiceEnabled={trayVoiceOn}
+        wakeEnabled={trayWakeOn}
+        faceState={trayFace}
+        replyMode={trayReplyMode}
+        replyText={trayReplyText}
         favorites={[
           { id: "mic-toggle", label: "Микрофон", icon: "lucide:mic", active: true },
           { id: "out-mute", label: "Без звука", icon: "lucide:volume-x" },

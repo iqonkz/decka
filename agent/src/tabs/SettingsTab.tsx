@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { t, type ConfigFile, type LanguageSetting, type ValidationIssue } from "@decka/shared";
+import { t, type ConfigFile, type DisplaySettings, type LanguageSetting, type LayoutFile, type ValidationIssue, type WindowTheme } from "@decka/shared";
+import { applyAccent } from "../accent";
 import { call } from "../ipc";
 import { saveLanguage } from "../language";
+import { applyWindowTheme } from "../windowTheme";
 import { languageSelectOptions } from "./LanguageOptions";
 import Banner from "../ui/Banner";
 import Button from "../ui/Button";
+import ColorPicker from "../ui/ColorPicker";
 import Disclosure from "../ui/Disclosure";
 import { Group, PageHeader, Row, SectionHeader } from "../ui/SettingsGroup";
 import Switch from "../ui/Switch";
@@ -22,14 +25,27 @@ export default function SettingsTab() {
   const [error, setError] = useState<string | null>(null);
   const [adbMissing, setAdbMissing] = useState(false);
   const [language, setLanguage] = useState<LanguageSetting>("auto");
+  const [display, setDisplay] = useState<DisplaySettings | null>(null);
 
   const load = useCallback(async () => {
     const fresh = await call("get_config");
     setConfig(fresh);
     setSavedConfig(fresh);
     call("get_status").then((s) => setAdbMissing(!s.usb.adbFound), () => {});
-    call("get_layout").then((l) => setLanguage(l.display.language ?? "auto"), () => {});
+    call("get_layout").then((l) => {
+      setLanguage(l.display.language ?? "auto");
+      setDisplay(l.display);
+    }, () => {});
   }, []);
+
+  const updateDisplay = (patch: Partial<DisplaySettings>) => {
+    setDisplay((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, ...patch };
+      void call("get_layout").then((fresh: LayoutFile) => call("save_layout", { layout: { ...fresh, display: next } }), () => {});
+      return next;
+    });
+  };
 
   useEffect(() => {
     load().catch((e) => setError(String(e)));
@@ -76,6 +92,35 @@ export default function SettingsTab() {
   return (
     <div className="page-container">
       <PageHeader icon="gear-six" title={t("more.settings")} />
+
+      <SectionHeader title={t("look.window_title")} />
+      <Group>
+        <Row id="look-window-theme" title={t("look.window_theme")}>
+          <Segmented
+            aria-label={t("look.window_theme")}
+            options={[
+              { value: "system", label: t("theme.system") },
+              { value: "light", label: t("theme.light") },
+              { value: "dark", label: t("theme.dark") },
+            ]}
+            value={display?.windowTheme ?? "system"}
+            onChange={(val) => {
+              const next = val as WindowTheme;
+              updateDisplay({ windowTheme: next });
+              applyWindowTheme(next);
+            }}
+          />
+        </Row>
+        <Row id="section-look-accent" title={t("look.accent")} description={t("look.accent_hint_new")}>
+          <ColorPicker
+            value={display?.accent ?? "#49C9F4"}
+            onChange={(nextAccent) => {
+              updateDisplay({ accent: nextAccent });
+              applyAccent(nextAccent);
+            }}
+          />
+        </Row>
+      </Group>
 
       <Group>
         <Row id="section-settings-language" title={t("settings.language")}>

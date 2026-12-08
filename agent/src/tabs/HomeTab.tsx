@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { locale, t, type AgentStatus, type FaceInfo, type VoiceStatus } from "@decka/shared";
+import { LANGUAGE_NAMES, locale, t, type AgentStatus, type FaceInfo, type Language, type VoiceStatus } from "@decka/shared";
 import { RingFace, type RingState } from "@decka/ui";
 import { call, onFace } from "../ipc";
 import type { useUpdates } from "../updates";
 import Button from "../ui/Button";
 import Keycaps from "../ui/Keycaps";
 import PhIcon from "../ui/PhIcon";
-import { getExamplesForCategory, VOICE_HELP_CATEGORIES, VOICE_HELP_TABLES } from "./VoiceHelp";
 
 export interface HomeRecentItem {
   id: string;
@@ -105,21 +104,20 @@ export default function HomeTab({
   const greetingKey = greetingKeyForHour(new Date().getHours());
 
   const examples = useMemo(() => {
-    const lang = locale();
-    const table = VOICE_HELP_TABLES[lang] ?? VOICE_HELP_TABLES.en!;
-    const picks: string[] = [];
-    const offset = Math.floor(Math.random() * VOICE_HELP_CATEGORIES.length);
-    for (let i = 0; i < VOICE_HELP_CATEGORIES.length && picks.length < 6; i++) {
-      const cat = VOICE_HELP_CATEGORIES[(i + offset) % VOICE_HELP_CATEGORIES.length]!;
-      const list = getExamplesForCategory(table, cat.tools, 3);
-      if (list.length > 0) {
-        picks.push(list[Math.floor(Math.random() * list.length)]!);
-      }
+    const pool = t("voice.home_examples")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j]!, pool[i]!];
     }
-    return picks;
+    return pool.slice(0, 6);
   }, []);
 
-  const hotkey = voice?.hotkey?.length ? voice.hotkey : ["Ctrl", "Alt", "Space"];
+  const hotkey = (voice?.hotkey?.length ? voice.hotkey : ["Ctrl", "Alt", "Space"]).map(
+    (k) => k.charAt(0).toUpperCase() + k.slice(1),
+  );
 
   const onHeroAction = () => {
     if (mode === "no_mic") {
@@ -134,8 +132,17 @@ export default function HomeTab({
     ? `${firstClient.name} · ${t("home.tile.phone_online")}`
     : t("home.tile.phone_connect");
 
+  const activeLang = locale() as Language;
+  const langName = LANGUAGE_NAMES[activeLang] ?? activeLang.toUpperCase();
+  const modelName =
+    voice?.model === "light"
+      ? t("voice.model_light")
+      : voice?.model === "9b"
+        ? t("voice.model_9b")
+        : t("voice.model_standard");
+
   const voiceTileValue = voice?.model
-    ? `${voice.model} · ${locale().toUpperCase()}`
+    ? `${modelName} · ${langName}`
     : t(`home.state.${mode === "ready" ? "ready" : mode === "off" ? "off" : mode === "no_mic" ? "no_mic" : "no_model"}`);
 
   const updateTileValue = status?.version

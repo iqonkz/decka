@@ -32,6 +32,8 @@ export default function TrayApp() {
   const [theme, setTheme] = useState<"light" | "dark">(window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
   const [armed, setArmed] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [wakeEnabled, setWakeEnabled] = useState(true);
   useApplyLanguage(language, navigator.language);
   const failed = useCallback((e: unknown) => setError(String(e)), []);
 
@@ -40,6 +42,8 @@ export default function TrayApp() {
     if (document.visibilityState === "hidden") return;
     call("tray_state").then(setState, failed);
     call("face_get").then(setFace, failed);
+    call("voice_status").then((v) => setVoiceEnabled(v.state !== "off"), () => {});
+    call("wake_get").then((w) => setWakeEnabled(w.enabled), () => {});
   }, [failed]);
 
   useEffect(() => {
@@ -105,7 +109,27 @@ export default function TrayApp() {
         faceState={face?.state}
         faceProgress={face?.progress}
         faceLevel={face?.level}
+        voiceEnabled={voiceEnabled}
+        wakeEnabled={wakeEnabled}
         error={error ?? undefined}
+        onVoiceClick={() => run(call("voice_enable"))}
+        onEnableVoice={() => run(call("voice_enable"))}
+        onToggleWake={() => {
+          call("wake_get").then(
+            (w) => {
+              if (!w.installed) {
+                void call("tray_open_settings");
+                return;
+              }
+              void call("wake_set", { enabled: !w.enabled, sensitivity: w.sensitivity }).then(
+                (next) => setWakeEnabled(next.enabled),
+                failed,
+              );
+            },
+            failed,
+          );
+        }}
+        onConfirm={(yes) => run(call("voice_confirm", { id: "", yes }))}
         onMedia={(kind) => run(call("media_control", { kind }))}
         onVolumeChange={(percent) => {
           setState((s) => (s ? { ...s, volume: percent } : s));
