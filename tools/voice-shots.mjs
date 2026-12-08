@@ -243,6 +243,7 @@ function audit2Shots() {
     out[`a2-isl-listen-${scheme}`] = [isl, `scene=island&mode=expanded&state=listening&solo=1&lang=ru&theme=${scheme}`];
     out[`a2-isl-think-${scheme}`] = [isl, `scene=island&mode=expanded&state=thinking&lang=ru&theme=${scheme}`];
     out[`a2-isl-reply-${scheme}`] = [isl, `scene=island&mode=expanded&state=done&reply=1&lang=ru&theme=${scheme}`];
+    out[`a2-isl-reply-en-${scheme}`] = [isl, `scene=island&mode=expanded&state=done&reply=1&lang=en&theme=${scheme}`];
     out[`a2-isl-confirm-${scheme}`] = [isl, `scene=island&mode=expanded&state=confirm&lang=ru&theme=${scheme}`];
     out[`a2-isl-error-${scheme}`] = [isl, `scene=island&mode=expanded&state=error&lang=ru&theme=${scheme}`];
     out[`a2-isl-guide-${scheme}`] = [{ w: 960, h: 540, scale: 1 }, `scene=m27&part=overlay&theme=${scheme}&scheme=${scheme}&lang=ru`];
@@ -322,6 +323,8 @@ function m32Shots() {
     "m32-cal-widget-dark": [{ w: 710, h: 310, scale: 2 }, "scene=m32-cal&lang=ru&theme=dark"],
     "m32-tray-mini-light": [tray, "scene=service&screen=tray&lang=ru&theme=light"],
     "m32-tray-mini-dark": [tray, "scene=service&screen=tray&lang=ru&theme=dark"],
+    "m32-tray-mini-en-light": [tray, "scene=service&screen=tray&lang=en&theme=light"],
+    "m32-tray-mini-en-dark": [tray, "scene=service&screen=tray&lang=en&theme=dark"],
     "m32-phone-pcs-dark": [port, "scene=service&screen=pcs&lang=ru&theme=studio"],
     "m32-phone-pcs-glass": [port, "scene=service&screen=pcs&lang=ru&theme=glass"],
   };
@@ -493,6 +496,7 @@ const SHOTS = {
   })),
   "phone-idle": [PHONE, "scene=phone&state=idle"],
   "phone-listening": [PHONE, "scene=phone&state=listening"],
+  "phone-listening-light": [PHONE, "scene=phone&state=listening&theme=light"],
   "phone-done": [PHONE, "scene=phone&state=done&heard=turn+the+volume+up&reply=Done"],
   "phone-confirm": [PHONE, "scene=phone&state=confirm&heard=lock+my+pc"],
 };
