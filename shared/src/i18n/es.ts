@@ -1054,6 +1054,8 @@ export const es: Dictionary = {
   "voice.reply.too_many_steps": "Como máximo tres órdenes a la vez",
   "voice.reply.not_opened": "{name} no se ha abierto",
   "m43.follow_wait": "Esperando más",
+  "m43.namecheck_title": "Comprobación estricta del nombre",
+  "m43.namecheck_desc": "Tras «Aisana», el nombre se comprueba también en el texto: menos activaciones falsas, pero a veces tendrás que repetirlo.",
   "m43.follow_title": "Esperar una continuación",
   "m43.follow_desc": "Tras una respuesta puedes dar la siguiente orden sin decir «Aisana». «Gracias» o «stop» terminan la conversación.",
   "m43.follow_off": "No",

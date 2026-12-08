@@ -1098,6 +1098,8 @@ export const ar: Dictionary = {
   "voice.reply.too_many_steps": "قل ثلاثة أوامر على الأكثر في المرة الواحدة",
   "voice.reply.not_opened": "لم يُفتح {name}",
   "m43.follow_wait": "بانتظار المزيد",
+  "m43.namecheck_title": "تحقق صارم من الاسم",
+  "m43.namecheck_desc": "بعد «Aisana» يُتحقق من الاسم في النص أيضًا: تشغيل خاطئ أقل، لكنك قد تحتاج أحيانًا إلى التكرار.",
   "m43.follow_title": "انتظار المتابعة",
   "m43.follow_desc": "بعد الرد يمكنك قول الأمر التالي دون «آيسانا». «شكرًا» أو «توقف» تنهي المحادثة.",
   "m43.follow_off": "إيقاف",

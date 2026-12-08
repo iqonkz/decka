@@ -259,6 +259,31 @@ fn forget_processor_layers_once(dir: &Path, config: &mut ConfigFile) {
     }
 }
 
+/// Written once the accent of versions before 0.80.0 has been looked at.
+const ACCENT_MARK: &str = "accent-0.80.0";
+
+/// DESIGN §10.1: the old default accent becomes the new one at the first start of 0.80.0; another colour stays, and so
+/// does the old violet when it is chosen again later.
+fn move_accent_once(dir: &Path, layout: &mut LayoutFile) {
+    let mark = dir.join(ACCENT_MARK);
+    if mark.exists() {
+        return;
+    }
+    if layout.display.accent.as_deref().is_some_and(|a| a.eq_ignore_ascii_case("#7c5cff")) {
+        let mut next = layout.clone();
+        next.display.accent = Some("#49C9F4".to_string());
+        // Without the file rewritten the mark is not set: the next start tries again.
+        if let Err(e) = save_json_atomic(&dir.join("layout.json"), &next) {
+            tracing::warn!("cannot rewrite layout.json with the new accent: {e}");
+            return;
+        }
+        *layout = next;
+    }
+    if let Err(e) = save_text_atomic(&mark, "the accent of versions before 0.80.0 was looked at once\n") {
+        tracing::warn!("cannot write {ACCENT_MARK}: {e}");
+    }
+}
+
 pub fn load_or_init(dir: &Path) -> Loaded {
     let mut issues = Vec::new();
     if let Err(e) = fs::create_dir_all(dir) {
@@ -289,7 +314,7 @@ pub fn load_or_init(dir: &Path) -> Loaded {
             tracing::warn!("cannot rewrite actions.json with protected headers: {e}");
         }
     }
-    let layout = load_file(dir, "layout.json", default_layout, empty_layout, |_| {}, |l: &LayoutFile| validate_layout(l, &actions), &mut issues);
+    let mut layout = load_file(dir, "layout.json", default_layout, empty_layout, |_| {}, |l: &LayoutFile| validate_layout(l, &actions), &mut issues);
     let devices = load_file(dir, "devices.json", default_devices, default_devices, |_| {}, |d: &DevicesFile| {
         if d.version == 1 {
             Vec::new()
@@ -297,8 +322,39 @@ pub fn load_or_init(dir: &Path) -> Loaded {
             vec![ValidationIssue { path: "/version".to_string(), message: "version must be 1".to_string() }]
         }
     }, &mut issues);
+    if !issues.iter().any(|(file, _)| file == "layout.json") {
+        move_accent_once(dir, &mut layout);
+    }
 
     Loaded { config, actions, layout, devices, issues }
+}
+
+#[cfg(test)]
+mod accent_tests {
+    use super::*;
+
+    fn start(dir: &Path, accent: Option<&str>) -> Option<String> {
+        let mut layout = default_layout();
+        layout.display.accent = accent.map(str::to_string);
+        save_json_atomic(&dir.join("layout.json"), &layout).unwrap();
+        let loaded = load_or_init(dir);
+        assert_eq!(loaded.issues, []);
+        let disk: LayoutFile = read_json(&dir.join("layout.json")).unwrap().unwrap();
+        assert_eq!(disk.display.accent, loaded.layout.display.accent, "memory and file agree");
+        loaded.layout.display.accent
+    }
+
+    #[test]
+    fn only_the_old_default_accent_moves_and_only_once() {
+        for (before, after) in [(Some("#7C5CFF"), Some("#49C9F4")), (Some("#16a34a"), Some("#16a34a")), (None, None)] {
+            let dir = std::env::temp_dir().join(format!("decka-accent-{}", random_bytes(8).iter().map(|b| format!("{b:02x}")).collect::<String>()));
+            fs::create_dir_all(&dir).unwrap();
+            assert_eq!(start(&dir, before).as_deref(), after);
+            // The violet chosen after the move stays.
+            assert_eq!(start(&dir, Some("#7c5cff")).as_deref(), Some("#7c5cff"));
+            let _ = fs::remove_dir_all(&dir);
+        }
+    }
 }
 
 #[cfg(test)]

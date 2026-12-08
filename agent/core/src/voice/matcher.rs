@@ -161,6 +161,8 @@ pub struct Table {
     no: Vec<Vec<String>>,
     intents: Vec<(String, Map<String, Value>)>,
     patterns: Vec<Compiled>,
+    /// The first template without a slot of each command, with its tool.
+    examples: Vec<(String, String)>,
     /// Lead-ins of the `calc` templates ("calculate", "сколько будет", or empty for a bare expression).
     calc_leads: Vec<String>,
     /// Lead-ins of the `remind` templates ("напомни мне", "remind me to"), as words.
@@ -593,6 +595,11 @@ pub(crate) fn lang_code(name: &str) -> Option<&'static str> {
 }
 
 impl Table {
+    /// (tool, phrase) of every command that can be said without filling anything in.
+    pub fn examples(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.examples.iter().map(|(tool, text)| (tool.as_str(), text.as_str()))
+    }
+
     pub fn wake_forms(&self) -> &[String] {
         &self.wake_forms
     }
@@ -601,6 +608,7 @@ impl Table {
         let raw: RawTable = serde_json::from_str(text).map_err(|e| e.to_string())?;
         let mut patterns = Vec::new();
         let mut intents = Vec::new();
+        let mut examples = Vec::new();
         let mut calc_leads = Vec::new();
         let mut remind_leads: Vec<Vec<String>> = Vec::new();
         for (i, mut def) in raw.intents.into_iter().enumerate() {
@@ -614,6 +622,9 @@ impl Table {
                 }
             }
             def.patterns = expanded;
+            if let Some(p) = def.patterns.iter().find(|p| !p.contains(['{', '[', '('])) {
+                examples.push((def.tool.clone(), p.clone()));
+            }
             if def.tool == "calc" {
                 // Arithmetic keeps its symbols, which the tokens below would lose: its templates are only lead-ins before `{expr}`.
                 for p in &def.patterns {
@@ -666,6 +677,7 @@ impl Table {
             no: words(raw.no),
             intents,
             patterns,
+            examples,
             calc_leads,
             remind_leads,
             guide_controls,

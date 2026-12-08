@@ -1054,6 +1054,8 @@ export const pt: Dictionary = {
   "voice.reply.too_many_steps": "No máximo três comandos de cada vez",
   "voice.reply.not_opened": "{name} não abriu",
   "m43.follow_wait": "À espera de mais",
+  "m43.namecheck_title": "Verificação estrita do nome",
+  "m43.namecheck_desc": "Depois de “Aisana”, o nome também é conferido no texto: menos ativações por engano, mas às vezes você terá que repetir.",
   "m43.follow_title": "Esperar continuação",
   "m43.follow_desc": "Depois de uma resposta, o próximo comando não precisa de “Aisana”. “Obrigado” ou “pare” termina a conversa.",
   "m43.follow_off": "Desligado",

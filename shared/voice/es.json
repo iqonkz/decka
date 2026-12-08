@@ -1,6 +1,6 @@
 {
   "lang": "es",
-  "wakeForms": ["aisana","isana","айсана","айсаны","айсане","айсану","айсаной","ай сана"],
+  "wakeForms": ["aisana","isana","eizana","alzani","айсана","айсаны","айсане","айсану","айсаной","ай сана"],
   "then_words": ["y luego","y después","y después de eso","después de eso","luego","después","y"],
   "fold_words": ["quita","quítalo","oculta","ocúltalo","esconde","escóndelo","minimiza","minimízalo","pliega"],
   "end_words": ["gracias","muchas gracias","eso es todo","basta","para","ya está","nada más","suficiente","stop"],
@@ -1387,7 +1387,7 @@
     {"tool":"radio","args":{"op":"wifi_on"},"patterns":["enciende el wifi","wifi encendido","activa el wifi","conecta la red inalámbrica","prende el wifi","habilita el wifi"]},
     {"tool":"radio","args":{"op":"wifi_off"},"patterns":["apaga el wifi","wifi apagado","desactiva el wifi","desconecta la red inalámbrica","quita el wifi","deshabilita el wifi"]},
     {"tool":"radio","args":{"op":"bluetooth_on"},"patterns":["enciende el bluetooth","bluetooth encendido","activa el bluetooth","prende el bluetooth","habilita el bluetooth","pon el bluetooth"]},
-    {"tool":"radio","args":{"op":"bluetooth_off"},"patterns":["apaga el bluetooth","bluetooth apagado","desactiva el bluetooth","desconecta el bluetooth","deshabilita el bluetooth","quita el bluetooth"]},
+    {"tool":"radio","args":{"op":"bluetooth_off"},"patterns":["apaga el bluetooth","bluetooth apagado","desactiva el bluetooth","desconecta el bluetooth","deshabilita el bluetooth","quita el bluetooth","apagar bluetooth"]},
     {"tool":"alarm","args":{},"patterns":["pon una alarma a las {at}","alarma a las {at}","despiértame a las {at}","programa una alarma a las {at}","nueva alarma {at}","crea una alarma para las {at}"]},
     {"tool":"alarm","args":{"op":"list"},"patterns":["qué alarmas hay puestas","muestra las alarmas","lista mis alarmas","qué alarmas tengo","enseña mis alarmas","hay alguna alarma"]},
     {"tool":"alarm","args":{"op":"cancel"},"patterns":["cancela la alarma","borra la alarma","elimina la alarma","apaga la alarma","quita la alarma","anula la alarma"]},

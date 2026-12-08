@@ -79,7 +79,7 @@ describe("M49 T49.3 UI: commands only, smart answers, quiet & silent mic", () =>
     );
     expect(html).toContain("Микрофон слишком тихий — поднимите уровень в Windows");
     expect(html).toContain("Открыть настройки звука");
-    expect(html).toContain("На этом ПК Декка понимает только команды");
+    expect(html).toContain("На этом ПК Aisana понимает только команды");
 
     expect(
       stepLine({ id: "mic", state: "ok", quiet: true, detail: "raw" }),

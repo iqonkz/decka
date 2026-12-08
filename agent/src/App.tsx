@@ -17,13 +17,14 @@ import type { SearchTargetPage } from "./ui/searchRegistry";
 
 // T31.5: the pages are loaded when shown, so the frame of the window (the menu) is on screen first.
 const AppearanceTab = lazy(() => import("./tabs/AppearanceTab"));
+const HomeTab = lazy(() => import("./tabs/HomeTab"));
 const LayoutTab = lazy(() => import("./tabs/LayoutTab"));
 const MoreTab = lazy(() => import("./tabs/MoreTab"));
 const PhoneTab = lazy(() => import("./tabs/PhoneTab"));
 
-type TabId = "deck" | "look" | "phone" | "more";
+type TabId = "home" | "deck" | "look" | "phone" | "more";
 
-const TAB_IDS: TabId[] = ["deck", "look", "phone", "more"];
+const TAB_IDS: TabId[] = ["home", "deck", "look", "phone", "more"];
 
 const isTab = (s: string): s is TabId => (TAB_IDS as string[]).includes(s);
 
@@ -52,6 +53,7 @@ export function resolveTarget(target: string): { tab: TabId; section?: MoreSecti
 }
 
 function getActivePage(tab: TabId, section: MoreSection): SearchTargetPage {
+  if (tab === "home") return "home";
   if (tab === "deck") return "deck";
   if (tab === "look") return "look";
   if (tab === "phone") return "phone";
@@ -60,6 +62,8 @@ function getActivePage(tab: TabId, section: MoreSection): SearchTargetPage {
 
 function TabBody({ tab, section, updates }: { tab: TabId; section: MoreSection; updates: ReturnType<typeof useUpdates> }) {
   switch (tab) {
+    case "home":
+      return <HomeTab />;
     case "deck":
       return <LayoutTab />;
     case "look":
@@ -72,7 +76,7 @@ function TabBody({ tab, section, updates }: { tab: TabId; section: MoreSection; 
 }
 
 export default function App() {
-  const [tab, setTab] = useState<TabId>("deck");
+  const [tab, setTab] = useState<TabId>("home");
   const updates = useUpdates();
   const [section, setSection] = useState<MoreSection>("actions");
   const open = useCallback((target: string) => {

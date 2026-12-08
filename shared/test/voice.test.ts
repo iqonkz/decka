@@ -56,6 +56,23 @@ const VALID_TOOLS = new Set([
   "screen_record",
   "open_system",
   "smalltalk",
+  // M52 (DATA_MODEL.md 12.5b).
+  "desktop",
+  "info",
+  "app_volume",
+  "audio_device",
+  "radio",
+  "alarm",
+  "stopwatch",
+  "convert",
+  "random",
+]);
+
+/** The commands of M52 under tools of M50: their test phrases may be templates (T52.2 asks for three phrases only). */
+const M52_OPS = new Set([
+  "bold", "italic", "underline", "home", "end", "doc_start", "doc_end", "select_word_left", "select_line", "tab", "shift_tab",
+  "close_window_tab", "zoom_in", "zoom_out", "zoom_reset", "new_folder", "drive", "control_panel", "device_manager",
+  "printers", "network", "power", "mouse", "keyboard", "language", "date_time", "accounts", "privacy",
 ]);
 
 const LANGUAGES = ["en", "zh", "hi", "es", "ar", "fr", "pt", "ru", "de", "ja", "kk"];
@@ -96,8 +113,8 @@ describe("Voice phrase tables (T21.3b)", () => {
 
       expect(Array.isArray(content.intents)).toBe(true);
       expect(content.intents.length).toBeGreaterThanOrEqual(10);
-      // M50 added about ninety commands of the PC to every table.
-      expect(content.intents.length).toBeLessThanOrEqual(220);
+      // M50 added about ninety commands of the PC to every table, M52 about sixty more.
+      expect(content.intents.length).toBeLessThanOrEqual(300);
 
       // M51: ten groups of at least five verbs, at least fifteen misheard words.
       const groups = ["turn_on", "turn_off", "open", "close", "play", "find", "show", "set", "louder", "quieter"];
@@ -135,6 +152,7 @@ describe("Voice phrase tables (T21.3b)", () => {
         const all = expanded(table, intent.patterns);
         expect(all.length, `${lang} ${intent.tool} ${key}`).toBeGreaterThanOrEqual(6);
         // A test phrase is never a template written as it is.
+        if (M52_OPS.has(String(intent.args?.op ?? intent.args?.target))) continue;
         for (const t of own) expect(all.includes(t.say), t.say).toBe(false);
       }
 
@@ -245,6 +263,8 @@ describe("Voice phrase tables (T21.3b)", () => {
 
       const allowedSlots = new Set([
         "app", "domain", "expr", "goal", "item", "label", "lang", "list", "n", "name", "page", "query", "target", "text", "time",
+        // M52: the arguments of `convert`, `alarm` and `info`.
+        "at", "from", "to", "letter",
       ]);
       const seenLiterals = new Map<string, string>();
       for (const intent of table.intents) {

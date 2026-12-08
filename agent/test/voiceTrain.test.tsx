@@ -24,7 +24,7 @@ describe("T47.2b Voice Training UI", () => {
     setLanguage("ru");
     const phrases = Array.from({ length: 25 }, (_, i) => ({
       id: i + 1,
-      text: i === 6 ? "Декка, открой Spotify" : `Команда ${i + 1}`,
+      text: i === 6 ? "Aisana, открой Spotify" : `Команда ${i + 1}`,
       kind: (i < 5 ? "wake" : "command") as "wake" | "command",
     }));
     const html = renderToString(
@@ -40,7 +40,7 @@ describe("T47.2b Voice Training UI", () => {
       />,
     );
     expect(html).toContain("7 из 25");
-    expect(html).toContain("Декка, открой Spotify");
+    expect(html).toContain("Aisana, открой Spotify");
     expect(html).toContain('aria-valuenow="64"');
     expect(html).toContain("Повторить");
     expect(html).toContain("Пропустить");
@@ -52,7 +52,7 @@ describe("T47.2b Voice Training UI", () => {
     const html = renderToString(
       <VoiceTrainModal onClose={() => {}} initialPreview={{ stage: "working" }} />,
     );
-    expect(html).toContain("Айсана учится вашему голосу…");
+    expect(html).toContain("Aisana учится вашему голосу…");
     expect(html).toContain("ring-face");
   });
 
@@ -68,7 +68,7 @@ describe("T47.2b Voice Training UI", () => {
       />,
     );
     expect(html).toContain("23 / 25");
-    expect(html).toContain("Айсана подстроилась под ваш голос: понимает 23 из 25 фраз (было 15)");
+    expect(html).toContain("Aisana теперь лучше знает ваш голос: понимает 23 из 25 фраз (было 15)");
     expect(html).toContain("Готово");
   });
 
@@ -91,7 +91,7 @@ describe("T47.2b Voice Training UI", () => {
         initialTrainStatus={{ trained: true, at: 1733200000000, keptRecordings: 3 }}
       />,
     );
-    expect(secHtml).toContain("Научить Айсану вашему голосу");
+    expect(secHtml).toContain("Научите Aisana своему голосу");
     expect(secHtml).toContain("Сохранено записей на ПК: 3");
     expect(secHtml).toContain("Повторить");
 
@@ -102,7 +102,7 @@ describe("T47.2b Voice Training UI", () => {
         initialVoiceStatus={readyVoice}
       />,
     );
-    expect(wizHtml).toContain("Научить Айсану вашему голосу");
+    expect(wizHtml).toContain("Научите Aisana своему голосу");
     expect(wizHtml).toContain("Необязательно · ≈ 3 минуты");
   });
 });

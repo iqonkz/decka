@@ -84,5 +84,12 @@ pub fn setup(app: &AppHandle, agent: &Agent) {
     }));
     crate::tray::show_face(app, host.face().state);
     app.manage(service);
+    // T48.3f: the home page reads the list again.
+    let (mut recent, window) = (host.recent_changes(), app.clone());
+    tauri::async_runtime::spawn(async move {
+        while recent.changed().await.is_ok() {
+            let _ = tauri::Emitter::emit(&window, "voice_recent_changed", ());
+        }
+    });
     app.manage(host);
 }
