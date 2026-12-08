@@ -4,6 +4,8 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.80.0 — 2026-12-08
+
 ### Changed
 - **Decka is now called Aisana**: new name and icon on the PC and on the phone. The installer moves the old installation over.
 - The name that wakes it is "Aisana".
