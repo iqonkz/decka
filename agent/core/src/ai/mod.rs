@@ -395,7 +395,7 @@ pub fn parse_statusline(body: &[u8]) -> Option<Statusline> {
 
 /// The line Claude Code shows in the terminal: `Decka · 5h 23% · 7d 41%`.
 pub fn status_text(claude: Option<&AiProvider>) -> String {
-    let mut text = "Decka".to_string();
+    let mut text = "Aisana".to_string();
     for w in claude.map(|c| c.windows.as_slice()).unwrap_or(&[]) {
         text.push_str(&format!(" · {} {:.0}%", w.label, w.pct));
     }
@@ -503,7 +503,7 @@ fn hex(bytes: &[u8]) -> String {
 
 const ALLOW_BODY: &str = r#"{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}"#;
 const DENY_BODY: &str =
-    r#"{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"Denied from the Decka phone panel"}}}"#;
+    r#"{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"Denied from the Aisana phone panel"}}}"#;
 
 impl AiHub {
     pub fn new(store: Store) -> Arc<AiHub> {
@@ -1052,7 +1052,7 @@ pub fn apply_install_codex(settings: &mut Value, token: &str, port: u32, timeout
         "curl.exe -s -m {} --data-binary @- -H \"Authorization: Bearer {token}\" \"http://127.0.0.1:{port}/api/cc/permission?agent=codex\"",
         timeout_sec + 10
     );
-    list.push(json!({ "hooks": [ { "type": "command", "command": command, "timeout": timeout_sec + 15, "statusMessage": "Asking the Decka phone panel" } ] }));
+    list.push(json!({ "hooks": [ { "type": "command", "command": command, "timeout": timeout_sec + 15, "statusMessage": "Asking the Aisana phone panel" } ] }));
     Ok(())
 }
 
@@ -1486,11 +1486,11 @@ mod tests {
     fn statusline_answer_and_state() {
         let hub = hub();
         let line = hub.statusline(parse_statusline(br#"{"session_id":"s1","cwd":"/a/b","rate_limits":{"five_hour":{"used_percentage":23,"resets_at":1800000000},"seven_day":{"used_percentage":41,"resets_at":1800000000}}}"#), 1000);
-        assert_eq!(line, "Decka · 5h 23% · 7d 41%");
+        assert_eq!(line, "Aisana · 5h 23% · 7d 41%");
         // A body without limits keeps the old ones; a broken body answers the same line.
         assert_eq!(hub.statusline(parse_statusline(br#"{"session_id":"s1","cwd":"/a/b"}"#), 2000), line);
         assert_eq!(hub.statusline(None, 3000), line);
-        assert_eq!(status_text(None), "Decka");
+        assert_eq!(status_text(None), "Aisana");
         assert_eq!(hub.snapshot()["sessions"].as_array().unwrap().len(), 1);
         assert_eq!(hub.last_seen(), Some(3000));
         // Sessions: at most six, old ones go on prune; a passed window goes too.

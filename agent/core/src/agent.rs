@@ -2625,7 +2625,7 @@ impl Agent {
     /// Opens the page of a release in the browser; only addresses under the project's releases are accepted.
     pub fn open_release(&self, url: &str) -> Result<(), String> {
         if !crate::updates::is_release_page(url) {
-            return Err("not a release page of Decka".to_string());
+            return Err("not a release page of Aisana".to_string());
         }
         crate::actions::process::open_url(url)
     }

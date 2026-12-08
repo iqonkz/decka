@@ -336,7 +336,7 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error while building Decka")
+        .expect("error while building Aisana")
         .run(|app, event| {
             match event {
                 // The last window going away must not end the app: it lives in the tray (`code` is set only by `exit`).

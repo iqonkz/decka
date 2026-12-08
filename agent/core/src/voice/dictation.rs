@@ -340,10 +340,10 @@ mod tests {
 
     #[test]
     fn the_clean_request_carries_the_dictionary_and_the_text_as_data() {
-        let b = clean_request_body("ну привет декка", "ru", &["Decka".into()]);
+        let b = clean_request_body("ну привет айсана", "ru", &["Decka".into()]);
         let system = b["messages"][0]["content"].as_str().unwrap();
         assert!(system.contains("Russian") && system.contains("Decka") && system.contains("Never add words"));
-        assert_eq!(b["messages"][1], json!({ "role": "user", "content": "ну привет декка" }));
+        assert_eq!(b["messages"][1], json!({ "role": "user", "content": "ну привет айсана" }));
         assert_eq!(b["temperature"], json!(0.0));
         assert!(b.get("response_format").is_none(), "plain text, not a tool call");
         assert_eq!(parse_clean_completion(&json!({ "choices": [{ "message": { "content": " Hi. \n" } }] }).to_string()).as_deref(), Some("Hi."));

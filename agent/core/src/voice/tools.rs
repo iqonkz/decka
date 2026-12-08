@@ -31,7 +31,8 @@ pub const TOOLS: &[&str] = &[
 ];
 
 /// T43.1: commands that only the phrase tables make: the model is not offered them, `validate` takes them all the same.
-pub const TABLE_TOOLS: &[&str] = &["app_play", "youtube_play", "save_button"];
+// M52 (12.5b): the third wave is of the tables too - the window of the model has no room for nine more tools.
+pub const TABLE_TOOLS: &[&str] = &["app_play", "youtube_play", "save_button", "desktop", "info", "audio_device", "app_volume", "radio", "alarm", "stopwatch", "convert", "random"];
 
 pub const MAX_TEXT: usize = 2000;
 pub const MAX_QUERY: usize = 300;
@@ -259,6 +260,8 @@ pub enum ToolCall {
     ListRemove { list: String, item: Option<String> },
     /// M50 (12.5a): keys, the browser, the brightness, settings and folders, timers, small talk.
     Quick(super::quick::Quick),
+    /// M52 (12.5b): virtual desktops, facts, sound of one program, radios, alarms, units, chance.
+    Extra(super::extra::Extra),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -763,6 +766,7 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
                 "restore" => (WindowOp::Restore, "Restore the window"),
                 "switch" => return Ok(ready(ToolCall::Quick(super::quick::Quick::WindowSwitch), false, "Switch the window")),
                 "show_desktop" => return Ok(ready(ToolCall::ShowDesktop, false, "Show the desktop")),
+                side @ ("snap_left" | "snap_right") => return Ok(ready(ToolCall::Quick(super::quick::Quick::Snap { left: side == "snap_left" }), false, "Move the window")),
                 _ => return Err(reject("unknown window op")),
             };
             // No question before closing: the program itself asks about unsaved work.
@@ -1117,7 +1121,9 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
             }
             // M50 (12.5a): everything that ends the work waits for a "yes"; cancelling a planned shutdown does not.
             match op {
-                "lock" => ready_key(ToolCall::System(SystemOp::Lock), true, "Lock the computer", "voice.confirm.lock", &[]),
+                // M52 (12.5b): locking loses nothing and is not asked about.
+                "lock" => ready(ToolCall::System(SystemOp::Lock), false, "Lock the computer"),
+                "sign_out" => ready_key(ToolCall::System(SystemOp::Signout), true, "Sign out of Windows?", "voice.confirm.sign_out", &[]),
                 "sleep" => ready_key(ToolCall::System(SystemOp::Sleep), true, "Put the computer to sleep", "voice.confirm.sleep", &[]),
                 "shutdown" => ready_key(ToolCall::System(SystemOp::Shutdown), true, "Shut down the computer?", "voice.confirm.shutdown", &[]),
                 "restart" => ready_key(ToolCall::System(SystemOp::Restart), true, "Restart the computer?", "voice.confirm.restart", &[]),
@@ -1130,6 +1136,118 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
                 "cancel_shutdown" => ready(ToolCall::Quick(Quick::CancelShutdown), false, "Cancel the shutdown"),
                 _ => reject("unknown system op"),
             }
+        }
+        "desktop" | "radio" | "stopwatch" => {
+            use super::extra::{DesktopOp, Extra, RadioOp, StopwatchOp};
+            only(args, &["op"])?;
+            let v = text(args, "op", 20)?;
+            let bad = || reject(&format!("unknown op of {tool}"));
+            let e = match tool {
+                "desktop" => Extra::Desktop(DesktopOp::parse(v).ok_or_else(bad)?),
+                "radio" => Extra::Radio(RadioOp::parse(v).ok_or_else(bad)?),
+                _ => Extra::Stopwatch(StopwatchOp::parse(v).ok_or_else(bad)?),
+            };
+            ready(ToolCall::Extra(e), false, format!("{tool}: {v}"))
+        }
+        "info" => {
+            use super::extra::{drive_letter, Extra, Info};
+            only(args, &["op", "drive"])?;
+            let op = text(args, "op", 20)?;
+            if op != "disk_free" && args.contains_key("drive") {
+                return Err(reject("only disk_free takes a drive"));
+            }
+            let info = match op {
+                "weekday" => Info::Weekday,
+                "uptime" => Info::Uptime,
+                "ip_local" => Info::IpLocal,
+                "wifi_name" => Info::WifiName,
+                "app_version" => Info::AppVersion,
+                "disk_free" => Info::DiskFree(match args.get("drive") {
+                    None | Some(Value::Null) => None,
+                    Some(_) => Some(drive_letter(text(args, "drive", 8)?).filter(|l| super::extra::drive_exists(*l)).ok_or_else(|| reject("no such drive"))?),
+                }),
+                _ => return Err(reject("unknown info op")),
+            };
+            ready(ToolCall::Extra(Extra::Info(info)), false, format!("info: {op}"))
+        }
+        "audio_device" => {
+            use super::extra::Extra;
+            only(args, &["op", "name"])?;
+            match text(args, "op", 10)? {
+                "list" if !args.contains_key("name") => ready(ToolCall::Extra(Extra::AudioList), false, "Sound devices"),
+                "output" => ready(ToolCall::Extra(Extra::AudioOutput), false, "Sound output"),
+                _ => reject("unknown audio device op"),
+            }
+        }
+        "app_volume" => {
+            use super::extra::Extra;
+            only(args, &["name", "op", "value"])?;
+            let value = match args.get("value") {
+                None | Some(Value::Null) => None,
+                Some(v) => Some(v.as_u64().filter(|n| *n <= 100).ok_or_else(|| reject("value must be 0..100"))? as u8),
+            };
+            let op = match (args.get("op").and_then(Value::as_str), value) {
+                (Some("up"), None) => VolumeOp::Up,
+                (Some("down"), None) => VolumeOp::Down,
+                (Some("mute"), None) => VolumeOp::Mute,
+                (Some("set"), Some(v)) => VolumeOp::Set(v),
+                _ => return Err(reject("unknown volume op")),
+            };
+            let name = text(args, "name", 100)?;
+            let found = best(&ctx.lang, name, &ctx.apps, |a| a.name.as_str(), |a| a.program.clone());
+            match found.as_slice() {
+                [] => reject("no such program"),
+                [i] => {
+                    let app = &ctx.apps[*i];
+                    ready(ToolCall::Extra(Extra::AppVolume { name: app.name.clone(), program: app.program.clone(), op }), false, format!("Volume of {}", app.name))
+                }
+                many => ask(many.iter().map(|i| ctx.apps[*i].name.clone()).collect()),
+            }
+        }
+        "alarm" => {
+            use super::extra::{AlarmOp, Extra, MAX_ALARM_LABEL};
+            only(args, &["op", "at", "label"])?;
+            let op = match args.get("op").and_then(Value::as_str) {
+                Some(word @ ("list" | "cancel")) => {
+                    if args.contains_key("at") || args.contains_key("label") {
+                        return Err(reject("list and cancel take nothing else"));
+                    }
+                    if word == "list" { AlarmOp::List } else { AlarmOp::Cancel }
+                }
+                None | Some("set") => {
+                    let (hour, minute) = super::extra::clock(text(args, "at", 40)?).ok_or_else(|| reject("at must be a time of the day"))?;
+                    let label = match args.get("label") {
+                        None | Some(Value::Null) => None,
+                        Some(_) => Some(text(args, "label", MAX_ALARM_LABEL)?.to_string()),
+                    };
+                    AlarmOp::At { hour, minute, label }
+                }
+                _ => return Err(reject("unknown alarm op")),
+            };
+            ready(ToolCall::Extra(Extra::Alarm(op)), false, "Alarm")
+        }
+        "convert" => {
+            use super::extra::{unit, Extra};
+            only(args, &["value", "from", "to"])?;
+            let value = args.get("value").and_then(Value::as_f64).filter(|v| v.is_finite() && v.abs() <= 1e15).ok_or_else(|| reject("value must be a number"))?;
+            let known = |key| unit(text(args, key, 40)?).map(|u| u.id).ok_or_else(|| reject("unknown unit"));
+            ready(ToolCall::Extra(Extra::Convert { value, from: known("from")?, to: known("to")? }), false, "Convert")
+        }
+        "random" => {
+            use super::extra::{Chance, Extra, MAX_RANDOM, MIN_RANDOM};
+            only(args, &["op", "max"])?;
+            let c = match (args.get("op").and_then(Value::as_str), args.get("max")) {
+                (Some("coin"), None) => Chance::Coin,
+                (Some("dice"), None) => Chance::Dice,
+                (Some("number"), Some(m)) => Chance::Number(m.as_u64().filter(|m| (u64::from(MIN_RANDOM)..=u64::from(MAX_RANDOM)).contains(m)).ok_or_else(|| reject("max must be 2..1000000"))? as u32),
+                _ => return Err(reject("unknown random op")),
+            };
+            ready(ToolCall::Extra(Extra::Chance(c)), false, "Random")
+        }
+        "open_system" if args.get("target").and_then(Value::as_str) == Some("drive") => {
+            only(args, &["target", "letter"])?;
+            let letter = super::extra::drive_letter(text(args, "letter", 8)?).filter(|l| super::extra::drive_exists(*l)).ok_or_else(|| reject("no such drive"))?;
+            ready(ToolCall::Extra(super::extra::Extra::Drive(letter)), false, format!("Open drive {letter}"))
         }
         "edit_keys" | "browser" | "screen_record" | "open_system" | "smalltalk" => {
             use super::quick::{BrowserOp, EditKey, Quick, SysTarget, Talk};
@@ -1545,13 +1663,41 @@ mod tests {
     #[test]
     fn system_needs_a_confirmation_and_offers_only_its_list() {
         let lock = ready_of(call("system", json!({ "op": "lock" })));
-        assert!(lock.confirm);
+        assert!(!lock.confirm, "M52: locking loses nothing");
+        assert!(ready_of(call("system", json!({ "op": "sign_out" }))).confirm);
         assert_eq!(lock.call, ToolCall::System(SystemOp::Lock));
         assert_eq!(lock.summary, "Lock the computer");
         assert!(ready_of(call("system", json!({ "op": "sleep" }))).confirm);
         // M50: shutdown and restart are voice tools now, always after a "yes"; the rest of the system actions are not.
         for op in ["signout", "hibernate", "display_off", ""] {
             assert!(is_reject(call("system", json!({ "op": op }))), "{op}");
+        }
+    }
+
+    #[test]
+    fn m52_values_outside_the_lists_are_refused() {
+        use crate::voice::extra::{AlarmOp, Chance, Extra};
+        assert_eq!(ready_of(call("alarm", json!({ "at": "07:30" }))).call, ToolCall::Extra(Extra::Alarm(AlarmOp::At { hour: 7, minute: 30, label: None })));
+        assert_eq!(ready_of(call("random", json!({ "op": "number", "max": 100 }))).call, ToolCall::Extra(Extra::Chance(Chance::Number(100))));
+        assert_eq!(ready_of(call("convert", json!({ "value": 5, "from": "километров", "to": "мили" }))).call, ToolCall::Extra(Extra::Convert { value: 5.0, from: "km", to: "mi" }));
+        assert!(!ready_of(call("window", json!({ "op": "snap_left" }))).confirm);
+        for (tool, args) in [
+            ("desktop", json!({ "op": "delete_all" })),
+            ("info", json!({ "op": "password" })),
+            ("info", json!({ "op": "uptime", "drive": "c" })),
+            ("info", json!({ "op": "disk_free", "drive": "C:\\Windows" })),
+            ("audio_device", json!({ "op": "disable" })),
+            ("app_volume", json!({ "name": "no such program", "op": "up" })),
+            ("radio", json!({ "op": "nfc_on" })),
+            ("alarm", json!({ "at": "25:00" })),
+            ("alarm", json!({ "op": "list", "at": "07:00" })),
+            ("stopwatch", json!({ "op": "explode" })),
+            ("convert", json!({ "value": 1, "from": "usd", "to": "eur" })),
+            ("random", json!({ "op": "number", "max": 1 })),
+            ("random", json!({ "op": "number", "max": 1000001 })),
+            ("open_system", json!({ "target": "drive", "letter": "..\\.." })),
+        ] {
+            assert!(is_reject(call(tool, args.clone())), "{tool} {args}");
         }
     }
 

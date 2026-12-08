@@ -156,6 +156,9 @@ pub fn language_id(lang: &str) -> Option<&'static str> {
 
 /// `lang` is the language of the text (it picks a neural voice), `language` the Windows voice if that one reads.
 fn read(text: &str, lang: &str, language: Option<&str>, style: Style) -> Result<(), String> {
+    // T48.3: the screen writes the name in Latin letters; the Russian and Kazakh voices are given it as it sounds.
+    let spoken = if matches!(lang, "ru" | "kk") { text.replace("Aisana", "Айсана") } else { text.to_string() };
+    let text = spoken.as_str();
     let turn = next_turn();
     // Nothing of the text is to be said (code, signs).
     if text.is_empty() {
@@ -207,13 +210,13 @@ pub fn preview(piper: &super::piper_host::Piper, id: &str, style: Style) -> Resu
 /// What "Listen" says, in the language of the voice.
 fn sample(lang: &str) -> &'static str {
     match lang {
-        "ru" => "Привет! Это голос Декки. Так будут звучать ответы.",
-        "kk" => "Сәлем! Бұл Декканың дауысы. Жауаптар осылай естіледі.",
-        "de" => "Hallo! Das ist die Stimme von Decka. So klingen die Antworten.",
-        "fr" => "Bonjour ! Voici la voix de Decka. Les réponses sonneront ainsi.",
-        "es" => "¡Hola! Esta es la voz de Decka. Así sonarán las respuestas.",
-        "pt" => "Olá! Esta é a voz do Decka. As respostas vão soar assim.",
-        _ => "Hello! This is the voice of Decka. Answers will sound like this.",
+        "ru" => "Привет! Это голос Айсаны. Так будут звучать ответы.",
+        "kk" => "Сәлем! Бұл Айсананың дауысы. Жауаптар осылай естіледі.",
+        "de" => "Hallo! Das ist die Stimme von Aisana. So klingen die Antworten.",
+        "fr" => "Bonjour ! Voici la voix de Aisana. Les réponses sonneront ainsi.",
+        "es" => "¡Hola! Esta es la voz de Aisana. Así sonarán las respuestas.",
+        "pt" => "Olá! Esta é a voz do Aisana. As respostas vão soar assim.",
+        _ => "Hello! This is the voice of Aisana. Answers will sound like this.",
     }
 }
 

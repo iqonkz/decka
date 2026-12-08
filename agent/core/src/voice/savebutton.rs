@@ -22,7 +22,7 @@ const MAX_LABEL: usize = 12;
 /// What the next step waits for after a program or a site was opened.
 const OPENING_MS: i64 = 1_500;
 /// The words the assistant is called by: they are no part of a caption.
-const NAMES: &[&str] = &["decka", "dekka", "декка", "дека", "дэка"];
+const NAMES: &[&str] = &["aisana", "isana", "айсана", "айсаны", "アイサナ", "艾萨娜", "آيسانا", "आइसाना"];
 
 /// A request that was done: its commands in their order and what was said.
 #[derive(Debug, Clone, PartialEq)]
@@ -241,7 +241,7 @@ mod tests {
     #[test]
     fn the_caption_is_what_was_said_in_at_most_12_characters() {
         assert_eq!(label("открой дискорд и сделай громче."), "Открой диск…");
-        assert_eq!(label("Декка, тише!"), "Тише");
+        assert_eq!(label("Айсана, тише!"), "Тише");
         assert_eq!(label("next track"), "Next track");
         assert_eq!(label("打开计算器。"), "打开计算器");
         assert!(label("открой калькулятор").chars().count() <= 12);

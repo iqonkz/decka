@@ -1,12 +1,12 @@
 # Notice
 
-Decka is licensed under the MIT License (see LICENSE).
+Aisana is licensed under the MIT License (see LICENSE).
 
 Logo © Madi Seit, part of this repository, MIT.
 
 ## Acknowledgements
 
-Decka was designed after studying the projects below. Ideas only, no code copied: not one line of code from any of them is used in Decka.
+Aisana was designed after studying the projects below. Ideas only, no code copied: not one line of code from any of them is used in Aisana.
 
 | Project | License | Idea taken |
 |---|---|---|
@@ -20,7 +20,7 @@ ull` when its source is absent |
 | [Bitfocus Companion](https://github.com/bitfocus/companion) | MIT (not verified on the repository page) | "Feedback": a button's look is computed from external state, not from the local press |
 | [Nixi](https://heynixi.com) (heynixi) | not applicable (idea only) | Voice control of the PC with a small floating pill and a local model |
 | [VoiceOrbs](https://voiceorbs.vercel.app/orbs/particles-orb) | not applicable (idea only) | 3D Fibonacci-sphere particle orb visualization across voice states |
-| JARVIS (a voice assistant for Windows) | proprietary (closed license) | Ideas for the list of voice commands only; its code and phrases were not used (the phrases of Decka are written anew) |
+| JARVIS (a voice assistant for Windows) | proprietary (closed license) | Ideas for the list of voice commands only; its code and phrases were not used (the phrases of Aisana are written anew) |
 
 Voice control ideas inspired by Nixi (heynixi); no code copied. llama.cpp and whisper.cpp (MIT), Qwen3.5 (Apache-2.0), Whisper models (MIT) are downloaded at the user's request.
 
@@ -38,7 +38,7 @@ Voice control ideas inspired by Nixi (heynixi); no code copied. llama.cpp and wh
 
 Speech synthesis: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.3, `win-x64-shared-MT-Release` (k2-fsa), Apache-2.0; contains ONNX Runtime (MIT, Microsoft). SHA-256 `1d2414ac8921f718ba3188782f80475f525a3d82eeb59cef75ceb9360fbf8182`.
 
-**espeak-ng** 1.52.0, **GPL-3.0**, a separate program: the official `espeak-ng.msi` is downloaded from the author's releases (<https://github.com/espeak-ng/espeak-ng/releases/tag/1.52.0>, source in the same repository), unpacked without installing into `%LOCALAPPDATA%\Decka\tools\espeak-ng\` and run as its own process that turns text into phonemes. Decka neither links to it nor contains any of its code or data. SHA-256 `7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9`.
+**espeak-ng** 1.52.0, **GPL-3.0**, a separate program: the official `espeak-ng.msi` is downloaded from the author's releases (<https://github.com/espeak-ng/espeak-ng/releases/tag/1.52.0>, source in the same repository), unpacked without installing into `%LOCALAPPDATA%\Aisana\tools\espeak-ng\` and run as its own process that turns text into phonemes. Aisana neither links to it nor contains any of its code or data. SHA-256 `7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9`.
 
 Voices: [Piper voices](https://huggingface.co/rhasspy/piper-voices), revision `7d191292`. The license is that of the recordings and of the base model the voice was trained from; each file is pinned by its SHA-256 in `shared/ai/manifest.json`. The model gets a few metadata entries appended on the PC so that sherpa-onnx can read it.
 

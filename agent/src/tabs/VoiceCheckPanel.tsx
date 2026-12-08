@@ -64,7 +64,9 @@ export function stepLine(step: VoiceCheckStep): string {
     if (step.reason) return voiceErrorCopy(step.reason).reason;
     return tVoice(step.errorKey, undefined, step.error) || step.error || t(STEP_DESC[step.id]);
   }
+  if (step.quiet) return t("voice.check.mic_too_quiet");
   if (step.silent) return t("m35.check_mic_silent");
+  if (step.errorKey) return tVoice(step.errorKey, undefined, step.detail ?? step.error) || step.detail || t(STEP_DESC[step.id]);
   if (step.understood) {
     return t("voice.stage.understood", { what: tVoice(step.understood.key, step.understood.args, step.understood.text) || step.understood.text });
   }
@@ -126,7 +128,18 @@ export default function VoiceCheckPanel({ initialSteps, onRunCheck }: VoiceCheck
                   <span>{t(STEP_TITLE[id])}</span>
                 </span>
               }
-              description={desc}
+              description={
+                step.quiet ? (
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
+                    <span style={{ color: "var(--warn)" }}>{desc}</span>
+                    <Button onClick={() => void call("open_sound_settings")}>
+                      {t("voice.check.open_sound_settings")}
+                    </Button>
+                  </div>
+                ) : (
+                  desc
+                )
+              }
             >
               <span className={`voice-check-status is-${step.state}`}>{stepStatusLabel(step)}</span>
             </Row>

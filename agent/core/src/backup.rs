@@ -241,10 +241,10 @@ fn read(bytes: &[u8]) -> Result<Backup, String> {
     let need = |name: &str| find(name).ok_or_else(|| format!("{name} is not in the file"));
     let manifest: Manifest = parse("manifest.json", need("manifest.json")?)?;
     if manifest.format != FORMAT {
-        return Err("This is not a Decka backup".into());
+        return Err("This is not a Aisana backup".into());
     }
     if manifest.version != VERSION {
-        return Err("The backup was made by a newer Decka; update Decka first".into());
+        return Err("The backup was made by a newer Aisana; update Aisana first".into());
     }
     let mut guides = Vec::new();
     let mut icons = Vec::new();
@@ -268,7 +268,7 @@ fn read(bytes: &[u8]) -> Result<Backup, String> {
                     }
             });
             if !valid {
-                return Err(format!("{name}: not an icon of Decka"));
+                return Err(format!("{name}: not an icon of Aisana"));
             }
             icons.push((file.to_string(), data.clone()));
         }

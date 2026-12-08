@@ -74,7 +74,7 @@ pub fn parse_sums(sums: &str, file_name: &str) -> Option<String> {
 }
 
 pub fn apk_name(version: &str) -> String {
-    format!("Decka-{version}.apk")
+    format!("Aisana-{version}.apk")
 }
 
 /// SHA-256 of a file, lower-case hex.
@@ -170,7 +170,7 @@ fn finish(version: &str, target: PathBuf, sha256: String, dir: &Path) -> Result<
     if let Ok(entries) = std::fs::read_dir(dir) {
         for entry in entries.flatten() {
             let file = entry.file_name().to_string_lossy().to_string();
-            if file.starts_with("Decka-") && file.contains(".apk") && file != apk_name(version) {
+            if (file.starts_with("Decka-") || file.starts_with("Aisana-")) && file.contains(".apk") && file != apk_name(version) {
                 let _ = std::fs::remove_file(entry.path());
             }
         }

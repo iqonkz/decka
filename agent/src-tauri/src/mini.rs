@@ -23,7 +23,7 @@ pub struct Mini {
 
 fn create(app: &AppHandle) -> Option<WebviewWindow> {
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("index.html?tray=1".into()))
-        .title("Decka")
+        .title("Aisana")
         .inner_size(WIDTH, HEIGHT)
         .decorations(false)
         .transparent(true)

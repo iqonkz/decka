@@ -777,7 +777,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 音楽かけて",
+    "say": "aisana 音楽かけて",
     "tool": "media",
     "args": {
       "op": "play"
@@ -801,7 +801,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ポーズ",
+    "say": "aisana ポーズ",
     "tool": "media",
     "args": {
       "op": "play_pause"
@@ -833,7 +833,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka スキップして",
+    "say": "aisana スキップして",
     "tool": "media",
     "args": {
       "op": "next"
@@ -857,7 +857,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 前のトラックに戻して",
+    "say": "aisana 前のトラックに戻して",
     "tool": "media",
     "args": {
       "op": "prev"
@@ -881,7 +881,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka シャッフルオン",
+    "say": "aisana シャッフルオン",
     "tool": "media",
     "args": {
       "op": "shuffle"
@@ -905,7 +905,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka この曲をリピート",
+    "say": "aisana この曲をリピート",
     "tool": "media",
     "args": {
       "op": "repeat"
@@ -929,7 +929,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka もっと大きく",
+    "say": "aisana もっと大きく",
     "tool": "volume",
     "args": {
       "op": "up"
@@ -961,7 +961,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 少し小さく",
+    "say": "aisana 少し小さく",
     "tool": "volume",
     "args": {
       "op": "down"
@@ -985,7 +985,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 音消して",
+    "say": "aisana 音消して",
     "tool": "volume",
     "args": {
       "op": "mute"
@@ -1010,7 +1010,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ボリューム40パーセント",
+    "say": "aisana ボリューム40パーセント",
     "tool": "volume",
     "args": {
       "op": "set",
@@ -1028,7 +1028,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 歌詞ウィンドウ開いて",
+    "say": "aisana 歌詞ウィンドウ開いて",
     "tool": "lyrics_window",
     "args": {
       "show": true
@@ -1053,7 +1053,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 曲を巻き戻して",
+    "say": "aisana 曲を巻き戻して",
     "tool": "media",
     "args": {
       "op": "seek"
@@ -1073,7 +1073,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ウィンドウ全部最小化",
+    "say": "aisana ウィンドウ全部最小化",
     "tool": "show_desktop",
     "args": {},
     "kind": "positive"
@@ -1091,7 +1091,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka サブ画面に送って",
+    "say": "aisana サブ画面に送って",
     "tool": "window_other_monitor",
     "args": {},
     "kind": "positive"
@@ -1109,7 +1109,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ウィンドウどこ",
+    "say": "aisana ウィンドウどこ",
     "tool": "which_monitor",
     "args": {},
     "kind": "positive"
@@ -1129,7 +1129,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ブラウザ出して",
+    "say": "aisana ブラウザ出して",
     "tool": "switch_app",
     "args": {
       "name": "Google Chrome"
@@ -1153,7 +1153,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka notepad終了して",
+    "say": "aisana notepad終了して",
     "tool": "close_app",
     "args": {
       "name": "Notepad"
@@ -1185,7 +1185,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 全画面にして",
+    "say": "aisana 全画面にして",
     "tool": "window",
     "args": {
       "op": "maximize"
@@ -1209,7 +1209,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 電卓起動して",
+    "say": "aisana 電卓起動して",
     "tool": "open_app",
     "args": {
       "name": "Calculator"
@@ -1241,7 +1241,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka chrome起動",
+    "say": "aisana chrome起動",
     "tool": "open_app",
     "args": {
       "name": "Google Chrome"
@@ -1265,7 +1265,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka フォルダ開いて",
+    "say": "aisana フォルダ開いて",
     "tool": "open_app",
     "args": {
       "name": "Explorer"
@@ -1289,7 +1289,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka notepad起動",
+    "say": "aisana notepad起動",
     "tool": "open_app",
     "args": {
       "name": "Notepad"
@@ -1313,7 +1313,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 設定画面出して",
+    "say": "aisana 設定画面出して",
     "tool": "open_app",
     "args": {
       "name": "Settings"
@@ -1337,7 +1337,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka プロセス見せて",
+    "say": "aisana プロセス見せて",
     "tool": "open_app",
     "args": {
       "name": "Task Manager"
@@ -1361,7 +1361,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka テレグラム起動",
+    "say": "aisana テレグラム起動",
     "tool": "open_app",
     "args": {
       "name": "Telegram"
@@ -1385,7 +1385,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka スポティファイ起動",
+    "say": "aisana スポティファイ起動",
     "tool": "open_app",
     "args": {
       "name": "Spotify"
@@ -1409,7 +1409,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ユーチューブ行って",
+    "say": "aisana ユーチューブ行って",
     "tool": "open_site",
     "args": {
       "domain": "youtube.com"
@@ -1434,7 +1434,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka パスタレシピをググって",
+    "say": "aisana パスタレシピをググって",
     "tool": "web_search",
     "args": {
       "query": "pasta recipe",
@@ -1452,7 +1452,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 画面ロック",
+    "say": "aisana 画面ロック",
     "tool": "system",
     "args": {
       "op": "lock"
@@ -1476,7 +1476,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka パソコン寝かせて",
+    "say": "aisana パソコン寝かせて",
     "tool": "system",
     "args": {
       "op": "sleep"
@@ -1500,7 +1500,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka パソコン消して",
+    "say": "aisana パソコン消して",
     "tool": "system",
     "args": {
       "op": "shutdown"
@@ -1524,7 +1524,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka パソコンリブート",
+    "say": "aisana パソコンリブート",
     "tool": "system",
     "args": {
       "op": "restart"
@@ -1548,7 +1548,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka スクリーンショット",
+    "say": "aisana スクリーンショット",
     "tool": "screenshot",
     "args": {
       "area": "screen"
@@ -1581,7 +1581,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka windowsをダークテーマに",
+    "say": "aisana windowsをダークテーマに",
     "tool": "system_theme",
     "args": {
       "mode": "dark",
@@ -1607,7 +1607,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka マイク切って",
+    "say": "aisana マイク切って",
     "tool": "mic",
     "args": {
       "op": "mute"
@@ -1629,7 +1629,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 明るさ下げて",
+    "say": "aisana 明るさ下げて",
     "tool": "none",
     "args": {},
     "kind": "positive"
@@ -1649,7 +1649,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 時間教えて",
+    "say": "aisana 時間教えて",
     "tool": "status",
     "args": {
       "topic": "time"
@@ -1673,7 +1673,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 今日は何曜日",
+    "say": "aisana 今日は何曜日",
     "tool": "status",
     "args": {
       "topic": "date"
@@ -1697,7 +1697,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 外の天気どう",
+    "say": "aisana 外の天気どう",
     "tool": "status",
     "args": {
       "topic": "weather"
@@ -1721,7 +1721,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 明日の予報",
+    "say": "aisana 明日の予報",
     "tool": "status",
     "args": {
       "topic": "weather_tomorrow"
@@ -1745,7 +1745,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka プロセッサ負荷どう",
+    "say": "aisana プロセッサ負荷どう",
     "tool": "status",
     "args": {
       "topic": "cpu"
@@ -1767,7 +1767,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ram消費トップ",
+    "say": "aisana ram消費トップ",
     "tool": "memory_top",
     "args": {},
     "kind": "positive"
@@ -1785,7 +1785,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 今日の予定まとめて",
+    "say": "aisana 今日の予定まとめて",
     "tool": "day_brief",
     "args": {},
     "kind": "positive"
@@ -1805,7 +1805,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka カレンダー見せて",
+    "say": "aisana カレンダー見せて",
     "tool": "calendar",
     "args": {
       "when": "today"
@@ -1829,7 +1829,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 25掛ける4はいくつ",
+    "say": "aisana 25掛ける4はいくつ",
     "tool": "calc",
     "args": {
       "expr": "25*4"
@@ -1853,7 +1853,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 10分測って",
+    "say": "aisana 10分測って",
     "tool": "timer",
     "args": {
       "minutes": 10
@@ -1878,7 +1878,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 15分後リマインダー医者",
+    "say": "aisana 15分後リマインダー医者",
     "tool": "remind",
     "args": {
       "text": "call doctor",
@@ -1902,7 +1902,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 予定通知ある",
+    "say": "aisana 予定通知ある",
     "tool": "reminders_show",
     "args": {},
     "kind": "positive"
@@ -1923,7 +1923,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 買い物に牛乳入れて",
+    "say": "aisana 買い物に牛乳入れて",
     "tool": "list_add",
     "args": {
       "list": "groceries",
@@ -1949,7 +1949,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 記憶してピン4821",
+    "say": "aisana 記憶してピン4821",
     "tool": "memory_add",
     "args": {
       "text": "office pin is 4821"
@@ -1973,7 +1973,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ノート記録始めて",
+    "say": "aisana ノート記録始めて",
     "tool": "notes_record",
     "args": {
       "op": "start"
@@ -1995,7 +1995,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 音声入力して",
+    "say": "aisana 音声入力して",
     "tool": "dictate",
     "args": {},
     "kind": "positive"
@@ -2013,7 +2013,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 声に出して読んで",
+    "say": "aisana 声に出して読んで",
     "tool": "read_aloud",
     "args": {},
     "kind": "positive"
@@ -2034,7 +2034,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka スペイン語訳して",
+    "say": "aisana スペイン語訳して",
     "tool": "text_transform",
     "args": {
       "op": "translate",
@@ -2060,7 +2060,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 誤字脱字直して",
+    "say": "aisana 誤字脱字直して",
     "tool": "text_transform",
     "args": {
       "op": "fix"
@@ -2084,7 +2084,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka この画面説明して",
+    "say": "aisana この画面説明して",
     "tool": "screen_ask",
     "args": {
       "question": "what is on screen"
@@ -2100,7 +2100,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ページ下げて",
+    "say": "aisana ページ下げて",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
@@ -2124,7 +2124,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka メディアタブ開いて",
+    "say": "aisana メディアタブ開いて",
     "tool": "go_page",
     "args": {
       "name": "Media"
@@ -2140,7 +2140,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 寝室ライトオン",
+    "say": "aisana 寝室ライトオン",
     "tool": "ha",
     "args": {
       "name": "bedroom light",
@@ -2166,7 +2166,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka 空が青い理由教えて",
+    "say": "aisana 空が青い理由教えて",
     "tool": "ask",
     "args": {
       "question": "why is the sky blue"
@@ -2188,7 +2188,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka コマンド一覧教えて",
+    "say": "aisana コマンド一覧教えて",
     "tool": "help",
     "args": {},
     "kind": "positive"

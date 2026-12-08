@@ -359,7 +359,7 @@ if (scene === "deck" || scene === "settings") {
       cancel_pairing: null,
       lyrics_get: false,
       wake_get: q.get("wakeDemo") === "1"
-        ? { enabled: true, sensitivity: "medium", installed: true, state: "listening", reason: null, percent: null, heard: 0, testing: false, size: 36_880_000, silent: false }
+        ? { enabled: true, sensitivity: "medium", installed: true, state: "listening", reason: null, percent: null, heard: 0, testing: false, size: 36_880_000, silent: q.get("weakPc") === "1", ...(q.get("weakPc") === "1" ? { micSilent: true } : {}) }
         : { enabled: false, sensitivity: "medium", installed: false, state: "off", reason: null, percent: null, heard: 0, testing: false, size: 36_880_000, silent: false },
       calendar_get: q.get("calDemo") === "1"
         ? { connected: true, host: "calendar.google.com", masked: "https://calendar.google.com/••••••••", info: { updatedAt: Date.now(), events: DEMO_EVENTS } }
@@ -400,18 +400,56 @@ if (scene === "deck" || scene === "settings") {
         },
       ],
       // The shape of the real answer (`voice::check`); `check=error` is a PC whose model does not fit.
-      voice_self_check: [
-        { id: "mic", state: "ok", durationMs: 3010, detail: "42 %" },
-        { id: "stt", state: "ok", durationMs: 4120, detail: "открой калькулятор" },
-        q.get("check") === "error"
-          ? { id: "model", state: "error", durationMs: 14200, reason: "vram", error: "Not enough GPU memory for the model", errorKey: "m28.err_vram_short" }
-          : { id: "model", state: "ok", durationMs: 2300, detail: "status" },
-        { id: "action", state: "ok", durationMs: 8, detail: "Open Calculator", understood: { text: "Open Calculator", key: "voice.did.open", args: { name: "Калькулятор" } }, confirm: false },
-      ],
-      voice_status: q.get("voiceError")
-        ? { state: "error", reason: q.get("voiceError"), hardware: { gpu: "GTX 1050", vramGb: 2, ramGb: 8 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] }
-        : { state: "ready", hardware: { ramGb: 32 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] },
+      voice_self_check: q.get("weakPc") === "1"
+        ? [
+            { id: "mic", state: "ok", durationMs: 1200, quiet: true, detail: "Microphone is too quiet — raise its level in Windows" },
+            { id: "stt", state: "ok", durationMs: 820, detail: "который час" },
+            { id: "model", state: "ok", durationMs: 4, errorKey: "voice.reply.commands_only", detail: "On this PC Decka understands commands only" },
+            { id: "action", state: "ok", durationMs: 6, detail: "Open", understood: { text: "10:30", key: "voice.did.open", args: { name: "Калькулятор" } }, confirm: false },
+          ]
+        : [
+            { id: "mic", state: "ok", durationMs: 3010, detail: "42 %" },
+            { id: "stt", state: "ok", durationMs: 4120, detail: "открой калькулятор" },
+            q.get("check") === "error"
+              ? { id: "model", state: "error", durationMs: 14200, reason: "vram", error: "Not enough GPU memory for the model", errorKey: "m28.err_vram_short" }
+              : { id: "model", state: "ok", durationMs: 2300, detail: "status" },
+            { id: "action", state: "ok", durationMs: 8, detail: "Open Calculator", understood: { text: "Open Calculator", key: "voice.did.open", args: { name: "Калькулятор" } }, confirm: false },
+          ],
+      voice_status: q.get("weakPc") === "1"
+        ? {
+            state: q.get("voiceState") === "off" ? "off" : "ready",
+            hardware: { gpu: "Intel UHD Graphics 630", ramGb: 8.0 },
+            model: "light",
+            downloadGb: 0.5,
+            hotkey: ["ctrl", "alt", "space"],
+            keepLoaded: false,
+            unloadAfterMin: 10,
+            speak: false,
+            speechPercent: 105,
+            phoneButton: true,
+            mics: ["Realtek Audio (Built-in)"],
+            weakPc: true,
+            smartAnswers: false,
+            commandsOnly: true,
+          }
+        : q.get("voiceError")
+          ? { state: "error", reason: q.get("voiceError"), hardware: { gpu: "GTX 1050", vramGb: 2, ramGb: 8 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] }
+          : { state: "ready", hardware: { ramGb: 32 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] },
       voice_train_status: { trained: false, at: null, keptRecordings: 0 },
+      voice_unheard: q.get("unheardDemo")
+        ? [
+            { at: "2026-12-07T10:00:00Z", lang: "ru", heard: "ключи свет" },
+            { at: "2026-12-07T10:02:00Z", lang: "ru", heard: "открой калькулятор пожалуйста" },
+          ]
+        : [],
+      voice_phrases_info: q.get("unheardDemo") ? { on: true, files: 14, bytes: 2621440 } : { on: false, files: 0, bytes: 0 },
+      voice_commands: [
+        { text: "включи свет", group: "Дом" },
+        { text: "открой калькулятор", group: "Окна" },
+      ],
+      voice_teach: null,
+      voice_phrases_open: null,
+      voice_phrases_clear: null,
       reply_voice_get: {
         engine: "piper",
         espeakInstalled: false,

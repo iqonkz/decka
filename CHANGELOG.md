@@ -4,6 +4,21 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+## 0.79.0 — 2026-12-07
+
+### Added
+- **Many more commands without AI**, in all 11 languages: copy, paste, undo, save and other keys; browser tabs; brightness; screen recording; Windows settings pages and folders; timers; sites by name; a bit of small talk. Shutting down and restarting always ask first.
+- **Weak PCs get "commands only"**: Decka no longer downloads or starts the language model there. "Smart answers" in the advanced voice settings turns it back on.
+- **Second language of speech**: say what you speak besides the main language (off by default; it makes recognition a bit slower).
+- **"Didn't get it — teach me"**: the last phrases Decka did not understand, with a button to say which command each one meant.
+- **Keep phrases to improve recognition** (off by default): a journal on this PC only, with buttons to open and clear it.
+- **"What can I say"** in the voice settings: examples by group.
+
+### Changed
+- Synonyms and common mishearings are understood ("put on music" works like "play music").
+- A quiet microphone is heard better; a hint with a button to the Windows sound settings appears when it is too quiet or silent.
+- Updates and release links now use github.com/madiseit/aisana. Decka will be called Aisana from the next version.
+
 ## 0.78.0 — 2026-12-04
 
 ### Added

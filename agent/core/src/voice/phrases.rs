@@ -31,6 +31,8 @@ pub enum Outcome {
     NotUnderstood,
     Cancelled,
     ConfirmedNo,
+    /// T48.3b: the wake word fired, but the text did not start with the name.
+    WakeRejected,
 }
 
 impl Outcome {

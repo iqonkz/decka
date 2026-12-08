@@ -926,6 +926,29 @@ export interface CatalogSet {
 
 **Фразы.** Для каждого intent в каждом из 11 языков — не меньше 6 шаблонов: прямая форма, вежливая, разговорная, короткая («копируй», «назад»). Тесты `shared/voice/tests/<lang>.json` — не меньше 3 фраз на каждый новый intent, не совпадающих дословно. Короткие однословные шаблоны («назад», «вперёд», «стоп») срабатывают только как целая фраза, не как часть длинной.
 
+### 12.5b Команды без ИИ, третья волна (M52, 0.80.0; владелец 2026-12-07)
+Те же правила, что §12.5a: значения из перечня, исполнение — по таблице ПК, быстрый путь на 11 языках, работает в режиме «Только команды». Операция, которая уже есть в инструменте, не дублируется — исполнитель сначала сверяет перечень с кодом и пишет в отчёт, что уже было.
+
+| Инструмент | `op` / аргументы | Исполнение на ПК |
+|---|---|---|
+| `info` | `time`, `date`, `weekday`, `battery`, `cpu`, `ram`, `disk_free` (+ `drive?` из существующих букв), `uptime`, `ip_local`, `wifi_name`, `now_playing`, `app_version` | Только ответ в плашке и на телефоне, ничего не выполняет. Данные — уже собираемые агентом (виджеты, `media.*`) или Win32 (`GetSystemPowerStatus`, `GlobalMemoryStatusEx`, `GetDiskFreeSpaceEx`, `GetTickCount64`, WLAN API). Нет данных → `Not available on this PC` / `На этом ПК недоступно` |
+| `edit_keys` (дополнить) | `bold`, `italic`, `underline`, `home`, `end`, `doc_start`, `doc_end`, `select_word_left`, `select_line`, `tab`, `shift_tab`, `close_window_tab` (`Ctrl+W`), `zoom_in`, `zoom_out`, `zoom_reset`, `new_folder` (`Ctrl+Shift+N`, только если в фокусе Проводник) | Фиксированные сочетания |
+| `desktop` | `new`, `next`, `prev`, `close`, `task_view` | `Win+Ctrl+D`, `Win+Ctrl+→/←`, `Win+Ctrl+F4`, `Win+Tab` |
+| `window` (дополнить) | `minimize`, `maximize`, `snap_left`, `snap_right` | `ShowWindow` / `Win+←/→` для окна в фокусе |
+| `audio_device` | `output` + `name` (из списка устройств вывода ПК, нечёткое совпадение ≥ 0,8; «наушники», «колонки» — по типу устройства), `list` | Core Audio (`IPolicyConfig` не использовать; если без него нельзя — только `list` и открытие `ms-settings:sound`, записать в отчёт) |
+| `app_volume` | `name` (запущенная программа из списка §8.3) + `up` / `down` / `mute` / `set` + `value` 0..100 | Сеанс Core Audio этой программы (`ISimpleAudioVolume`) |
+| `media` (дополнить) | `seek_forward`, `seek_back` (10 с), `shuffle`, `repeat` | Через SMTC текущего плеера; плеер не поддерживает → `This player can't do that` / `Этот плеер так не умеет` |
+| `theme` | `dark`, `light`, `toggle` | `HKCU\…\Themes\Personalize` `AppsUseLightTheme` и `SystemUsesLightTheme` + рассылка `WM_SETTINGCHANGE` |
+| `radio` | `wifi_on`, `wifi_off`, `bluetooth_on`, `bluetooth_off` | WinRT `Windows.Devices.Radios`; доступа нет → открыть `ms-settings:` нужного раздела |
+| `alarm` | `at` `HH:MM` (сегодня или завтра), `label?` ≤ 60, `list`, `cancel` | Как `timer`, но к времени суток; переживает перезапуск агента (файл в `%APPDATA%\Decka`, ≤ 20 будильников) |
+| `stopwatch` | `start`, `stop`, `lap`, `reset` | Секундомер агента, время в плашке |
+| `convert` | `value` + `from` + `to` из таблицы единиц | Своя таблица: длина, масса, температура, объём, скорость, площадь, время, данные (КБ…ТБ). Валют нет (нужен интернет) |
+| `random` | `coin`, `dice`, `number` + `max` 2..1 000 000 | Ответ в плашке |
+| `open_system` (дополнить) | `drive` + `letter` (только существующие диски), `control_panel`, `device_manager`, `printers`, `network`, `power`, `mouse`, `keyboard`, `language`, `date_time`, `accounts`, `privacy` | Как прежде: только таблица ПК |
+| `system` ⚠ (дополнить) | `lock`, `sleep`, `sign_out` | `lock` — без подтверждения; `sleep`, `sign_out` — «Да/Нет» |
+
+Фразы и тесты — как §12.5a (≥ 6 шаблонов на intent и язык, ≥ 3 тестовые фразы, короткие — только целой фразой). Справка «Что я умею» получает новые разделы.
+
 ### 12.6 Точки входа
 - **ПК, горячая клавиша:** по умолчанию `Ctrl+Alt+Space`, меняется в окне через `ChordField` (§10.3). Регистрация — `RegisterHotKey`. Первое нажатие — слушать, второе — закончить, `Esc` — отмена.
 - **ПК, плашка (как «пилюля» Nixi):**
@@ -957,7 +980,7 @@ export interface CatalogSet {
 - **Уровень для волны:** ПК шлёт в окно плашки `VoiceStatus.level` (0–1, RMS с усилением и сглаживанием: подъём мгновенно, спад 150 мс) не чаще 20 раз/с; на телефоне уровень считается локально из того же RMS. Пять столбиков волны — высота от уровня (средние выше крайних, коэффициенты 0.6/0.85/1/0.85/0.6, минимум 4 px); в тишине столбики лежат, а не стоят точками. Кольцо телефонной кнопки — радиус по тому же уровню.
 - **Остаток загрузки (T38.4):** `VoiceStatus.remainingBytes?: number` — сколько байт ещё скачать для голосового управления (сумма недокачанных файлов манифеста). Есть, когда `state: "off"` и часть файлов уже на диске (пауза или обрыв); кнопка тогда — «Продолжить (осталось N ГБ)». Нет поля — ничего не скачано или всё готово.
 - **Разговор и звук запуска (M43):** в настройках голоса `followUpSec: number` (по умолчанию 4, от 2 до 10; 0 — выключено) — сколько секунд после ответа Декка ждёт продолжения без слова «Декка»; `startSound: boolean` (по умолчанию true) — короткий мягкий сигнал, когда Декка начинает слушать.
-- **Профиль голоса (M47, T47.2):** в настройках голоса `profile?: { trainedAt: string; noiseFloor: number; endSilenceMs: number; kwsThreshold: number; corrections: { heard: string; meant: string; lang: Language }[]; keepRecordings: boolean }` и `accurateStt: boolean` (T47.3, по умолчанию false). Нет `profile` — значения по умолчанию, как сейчас. Записи тренировки — `%LOCALAPPDATA%\Decka\voice-training\`, удаляются после настройки, если `keepRecordings` = false.
+- **Профиль голоса (M47, T47.2):** в настройках голоса `profile?: { trainedAt: string; noiseFloor: number; endSilenceMs: number; kwsThreshold: number; corrections: { heard: string; meant: string; lang: Language }[]; keepRecordings: boolean; wakeName?: string; retrainAsk?: boolean }` и `accurateStt: boolean` (T47.3, по умолчанию false). С 0.80.0 (T48.3b): `wakeName` — имя, на которое обучен профиль (`"aisana"`; нет поля — старое «Декка»); при первом запуске такой профиль получает `kwsThreshold` текущей чувствительности, `corrections` остаются, `retrainAsk = true` до первого ответа на вопрос о тренировке. Настройка голоса `nameCheck: boolean` — вторая проверка имени по тексту; **по умолчанию false** (замер T48.3b: ложные 2 → 0, но захват −4,2 п. п. > порога 3). В «Голос» — переключатель «Строгая проверка имени» с пояснением «Меньше случайных срабатываний, но иногда придётся повторить имя». Нет `profile` — значения по умолчанию, как сейчас. Записи тренировки — `%LOCALAPPDATA%\Decka\voice-training\`, удаляются после настройки, если `keepRecordings` = false.
 
 ### 12.7 Окно настроек: `More → Voice`
 Одна карточка, без лишнего:
