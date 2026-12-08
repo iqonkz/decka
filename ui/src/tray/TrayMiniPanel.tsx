@@ -1,5 +1,5 @@
 import { t } from "@decka/shared";
-import { Mic, MicOff, Music, Pause, Play, Settings, SkipBack, SkipForward, Video } from "lucide-react";
+import { Ear, EarOff, Mic, MicOff, Music, Pause, Play, Settings, SkipBack, SkipForward, Video } from "lucide-react";
 import Icon from "../Icon";
 import RingFace from "../ring/RingFace";
 import { formatWorkCaption, type RingState } from "../ring/ringModel";
@@ -38,6 +38,22 @@ export interface TrayMiniPanelProps {
   onFavorite?: (actionId: string) => void;
   onJoinEvent?: (actionId: string) => void;
   onOpenSettings?: () => void;
+  /** DESIGN §10.7: clicking the top ring triggers voice listening. */
+  onVoiceClick?: () => void;
+  /** DESIGN §10.7: clicking the reply box opens the island with the full answer. */
+  onOpenIsland?: () => void;
+  /** DESIGN §10.7: toggle wake-word listening or open Voice settings if wake model missing. */
+  onToggleWake?: () => void;
+  /** DESIGN §10.7: Yes/No confirm pills inside the 2-line reply field. */
+  onConfirm?: (yes: boolean) => void;
+  /** DESIGN §10.7: Turn voice on when voiceEnabled === false. */
+  onEnableVoice?: () => void;
+  /** DESIGN §10.7: state of voice & wake word. */
+  voiceEnabled?: boolean;
+  wakeEnabled?: boolean;
+  /** DESIGN §10.7: heard/reply/confirm/error text shown in the 2-line reply box. */
+  replyMode?: "idle" | "listen" | "think" | "reply" | "confirm" | "error" | "off";
+  replyText?: string | null;
   /** T48.5 / T48.4: optional live Ring face state, progress, level, and caption. */
   faceState?: RingState;
   faceProgress?: number;
@@ -66,6 +82,15 @@ export default function TrayMiniPanel({
   onFavorite,
   onJoinEvent,
   onOpenSettings,
+  onVoiceClick,
+  onOpenIsland,
+  onToggleWake,
+  onConfirm,
+  onEnableVoice,
+  voiceEnabled = true,
+  wakeEnabled = true,
+  replyMode,
+  replyText,
   faceState,
   faceProgress,
   faceLevel,
@@ -74,28 +99,79 @@ export default function TrayMiniPanel({
 }: TrayMiniPanelProps) {
   const pct = Math.min(100, Math.max(0, Math.round(volume)));
   const shownFavs = favorites.slice(0, 6);
-  const effectiveFaceState: RingState = faceState ?? (micMuted ? "muted" : "idle");
-  const faceText =
-    faceCaption ??
-    (effectiveFaceState === "idle"
-      ? t("ring.idle_hint")
-      : effectiveFaceState === "work"
-        ? formatWorkCaption(t("ring.state.work"), faceProgress)
-        : t(`ring.state.${effectiveFaceState}`));
+  const effectiveFaceState: RingState = !voiceEnabled ? "muted" : (faceState ?? (micMuted ? "muted" : "idle"));
+  const effectiveReplyMode =
+    replyMode ??
+    (!voiceEnabled
+      ? "off"
+      : effectiveFaceState === "error"
+        ? "error"
+        : effectiveFaceState === "ask"
+          ? "confirm"
+          : effectiveFaceState === "listen" || effectiveFaceState === "think"
+            ? effectiveFaceState
+            : effectiveFaceState === "speak" || effectiveFaceState === "happy" || replyText
+              ? "reply"
+              : "idle");
+
+  const defaultText =
+    effectiveFaceState === "work"
+      ? formatWorkCaption(t("ring.state.work"), faceProgress)
+      : t("ring.idle_hint");
+  const shownReply = replyText ?? faceCaption ?? defaultText;
 
   return (
     <div className="tray-mini" data-tray-theme={theme}>
-      {/* Voice Ring Pill (44 px) */}
-      <div className="tray-card tray-ring-pill">
-        <RingFace
-          state={effectiveFaceState}
-          variant="mini"
-          theme={theme}
-          size={44}
-          progress={faceProgress}
-          level={faceLevel}
-        />
-        <span className="tray-ring-text">{faceText}</span>
+      {/* DESIGN §10.7: Top row — 44 px live RingFace + 2-line reply field */}
+      <div className="tray-top-row">
+        <button
+          type="button"
+          className="tray-ring-btn"
+          aria-label={t("home.cta.talk")}
+          title={t("home.cta.talk")}
+          onClick={onVoiceClick}
+        >
+          <RingFace
+            state={effectiveFaceState}
+            variant="mini"
+            theme={theme}
+            size={44}
+            progress={faceProgress}
+            level={faceLevel}
+          />
+        </button>
+
+        {effectiveReplyMode === "off" ? (
+          <div className="tray-reply-box is-interactive">
+            <span className="tray-reply-line1 is-muted">{t("tray.voice_off")}</span>
+            <button type="button" className="tray-pill-btn" onClick={onEnableVoice}>
+              {t("tray.voice_enable")}
+            </button>
+          </div>
+        ) : effectiveReplyMode === "confirm" ? (
+          <div className="tray-reply-box is-interactive">
+            <span className="tray-reply-line1" title={shownReply}>
+              {shownReply}
+            </span>
+            <div className="tray-confirm-pills">
+              <button type="button" className="tray-pill-btn primary" onClick={() => onConfirm?.(true)}>
+                {t("voice.yes")}
+              </button>
+              <button type="button" className="tray-pill-btn" onClick={() => onConfirm?.(false)}>
+                {t("voice.no")}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={`tray-reply-box is-${effectiveReplyMode}`}
+            title={shownReply}
+            onClick={onOpenIsland}
+          >
+            <span className="tray-reply-clamp">{shownReply}</span>
+          </button>
+        )}
       </div>
 
       {/* Player */}
@@ -124,7 +200,7 @@ export default function TrayMiniPanel({
         </div>
       </div>
 
-      {/* Volume + Mic */}
+      {/* Sound row: [Volume] [Mic On/Off] [Ear Wake] [Settings] */}
       <div className="tray-card tray-audio-row">
         <button
           type="button"
@@ -153,7 +229,25 @@ export default function TrayMiniPanel({
           onClick={() => onToggleMic?.()}
         >
           {micMuted ? <MicOff size={15} strokeWidth={1.75} /> : <Mic size={15} strokeWidth={1.75} />}
-          <span>{micMuted ? t("m32.tray_mic_off") : t("m32.tray_mic_on")}</span>
+          <span>{micMuted ? t("tray.mic_off") : t("tray.mic_on")}</span>
+        </button>
+        <button
+          type="button"
+          className={`tray-sq-btn${wakeEnabled ? " is-wake-on" : " is-wake-off"}`}
+          aria-label={wakeEnabled ? t("tray.wake_on") : t("tray.wake_off")}
+          title={wakeEnabled ? t("tray.wake_on") : t("tray.wake_off")}
+          onClick={() => onToggleWake?.()}
+        >
+          {wakeEnabled ? <Ear size={16} strokeWidth={1.75} /> : <EarOff size={16} strokeWidth={1.75} />}
+        </button>
+        <button
+          type="button"
+          className="tray-sq-btn"
+          aria-label={t("m32.tray_open_settings")}
+          title={t("m32.tray_open_settings")}
+          onClick={() => onOpenSettings?.()}
+        >
+          <Settings size={16} strokeWidth={1.75} />
         </button>
       </div>
 
@@ -200,12 +294,6 @@ export default function TrayMiniPanel({
           {error}
         </div>
       )}
-
-      {/* Footer */}
-      <button type="button" className="tray-footer-btn" onClick={() => onOpenSettings?.()}>
-        <Settings size={15} strokeWidth={1.75} />
-        <span>{t("m32.tray_open_settings")}</span>
-      </button>
     </div>
   );
 }

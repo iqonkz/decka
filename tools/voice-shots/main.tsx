@@ -1010,6 +1010,12 @@ if (scene === "deck" || scene === "settings") {
   } else if (screen === "tray") {
     const { TrayMiniPanel } = await import("../../ui/src");
     const trayTheme = (q.get("theme") ?? "dark") as "light" | "dark";
+    const trayReplyMode = (q.get("replyMode") ?? undefined) as "idle" | "listen" | "think" | "reply" | "confirm" | "error" | "off" | undefined;
+    const trayReplyText = q.get("replyText") ?? undefined;
+    const trayFace = (q.get("faceState") ?? undefined) as "idle" | "listen" | "think" | "speak" | "happy" | "ask" | "error" | "work" | "muted" | "sleep" | undefined;
+    const trayMicMuted = q.get("micMuted") === "1";
+    const trayVoiceOn = q.get("voiceEnabled") !== "0";
+    const trayWakeOn = q.get("wakeEnabled") !== "0";
     const bg = trayTheme === "light" ? "#dbe2ee" : "#0b0d14";
     document.documentElement.style.background = bg;
     document.body.style.cssText = `margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:${bg};font-family:system-ui,-apple-system,sans-serif;`;
@@ -1020,7 +1026,12 @@ if (scene === "deck" || scene === "settings") {
         track={{ title: "Midnight City", artist: "M83", art: SAMPLE_ART, playing: true }}
         volume={68}
         muted={false}
-        micMuted={false}
+        micMuted={trayMicMuted}
+        voiceEnabled={trayVoiceOn}
+        wakeEnabled={trayWakeOn}
+        faceState={trayFace}
+        replyMode={trayReplyMode}
+        replyText={trayReplyText}
         favorites={[
           { id: "mic-toggle", label: "Микрофон", icon: "lucide:mic", active: true },
           { id: "out-mute", label: "Без звука", icon: "lucide:volume-x" },
@@ -1099,6 +1110,28 @@ if (scene === "deck" || scene === "settings") {
       />,
     );
   }
+} else if (scene === "ring-10") {
+  const { setLanguage: setL, t: tt } = await import("@decka/shared");
+  setL("ru");
+  const theme = q.get("theme") === "light" ? "light" : "dark";
+  const { RingFace, RING_STATE_KEYS } = await import("../../ui/src");
+  const bg = theme === "light" ? "#f4f6fb" : "#05070b";
+  const cardBg = theme === "light" ? "#ffffff" : "#0b0e16";
+  const fg = theme === "light" ? "#16181f" : "#eef2ff";
+  const border = theme === "light" ? "rgba(18,24,40,0.12)" : "rgba(255,255,255,0.1)";
+  document.documentElement.style.background = bg;
+  document.body.style.cssText = `margin:0;padding:18px;background:${bg};color:${fg};font-family:system-ui,-apple-system,sans-serif;`;
+  root.render(
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12 }}>
+      {RING_STATE_KEYS.map((st) => (
+        <div key={st} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: 12, borderRadius: 14, background: cardBg, border: `1px solid ${border}` }}>
+          <RingFace state={st} variant="mini" theme={theme} size={132} progress={st === "work" ? 0.65 : 0} level={st === "listen" || st === "speak" ? 0.65 : 0} freezeAtSec={1.4} />
+          <div style={{ fontSize: 12, fontWeight: 600 }}>{tt(`ring.state.${st}`, { pct: 65 })}</div>
+          <div style={{ fontSize: 11, opacity: 0.6 }}>{st}</div>
+        </div>
+      ))}
+    </div>,
+  );
 } else {
   // The two bundles have their own style sheets that must not meet: only the scene's one is loaded.
   await import("../../client/src/styles.css");

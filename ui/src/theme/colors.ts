@@ -1,7 +1,7 @@
 import { hexOfRgb, readableFace } from "./contrast";
 
 /** Accent colour when the layout names none (DATA_MODEL.md 3.1). */
-export const DEFAULT_ACCENT = "#7c5cff";
+export const DEFAULT_ACCENT = "#49C9F4";
 
 /** `#rgb` / `#rrggbb` -> [r, g, b]; anything else -> null. */
 export function parseHex(color: string): [number, number, number] | null {

@@ -23,7 +23,7 @@ import { applyWindowTheme } from "../windowTheme";
 /** A sample key for the style cards (the label is in the language of the window). */
 const sampleKey = () => ({ id: "sample", kind: "button", x: 0, y: 0, w: 1, h: 1, label: t("look.sample_key"), icon: "lucide:music", actionId: "sample" }) as const;
 
-export const ACCENTS = ["#7c5cff", "#3b82f6", "#06b6d4", "#16a34a", "#eab308", "#f97316", "#ef4444", "#ec4899"];
+export const ACCENTS = ["#49C9F4", "#7c5cff", "#3b82f6", "#06b6d4", "#16a34a", "#eab308", "#f97316", "#ef4444", "#ec4899"];
 const WALLPAPERS = ["aurora", "sunset", "ocean", "graphite", "album"] as const;
 
 /** Look of the deck: theme, accent, wallpaper, context pages and the display (dimming, screen saver). */
@@ -81,7 +81,7 @@ export default function AppearanceTab() {
     setIssues([]);
   };
   const preset = screenPreset(display);
-  const accent = display.accent ?? "#7c5cff";
+  const accent = display.accent ?? "#49C9F4";
 
   const screenPresets: ScreenPreset[] = ["off", "balanced", "maximum", "custom"];
   const assistantOn = display.assistant !== false;
@@ -137,28 +137,7 @@ export default function AppearanceTab() {
 
   return (
     <div className="page-container">
-      <PageHeader
-        icon="palette"
-        title={t("tab.look")}
-        right={
-          <div id="look-window-theme">
-            <Segmented
-              aria-label={t("look.window_theme")}
-              options={[
-                { value: "system", label: t("theme.system") },
-                { value: "light", label: t("theme.light") },
-                { value: "dark", label: t("theme.dark") },
-              ]}
-              value={display.windowTheme ?? "system"}
-              onChange={(val) => {
-                const next = val as WindowTheme;
-                set({ windowTheme: next });
-                applyWindowTheme(next);
-              }}
-            />
-          </div>
-        }
-      />
+      <PageHeader icon="palette" title={t("sidebar.item.look")} />
 
       <SectionHeader id="section-look-theme" title={t("look.theme")} />
       <Group>
@@ -167,24 +146,11 @@ export default function AppearanceTab() {
         </div>
       </Group>
 
-      <div className="settings-pair-grid">
-        <div>
-          <SectionHeader id="section-look-accent" title={t("look.accent")} subtitle={t("look.accent_hint")} />
-          <Group>
-            <div style={{ padding: "12px 0", flex: 1, display: "flex", alignItems: "center" }}>
-              <ColorPicker value={accent} onChange={(nextAccent) => set({ accent: nextAccent })} />
-            </div>
-          </Group>
-        </div>
-        <div>
-          <SectionHeader id="look-pages" title={t("look.pages")} />
-          <Group>
-            <Row title={t("look.context_pages")} description={t("look.context_hint")}>
-              <Switch checked={display.contextPages !== false} onChange={(checked) => set({ contextPages: checked })} />
-            </Row>
-          </Group>
-        </div>
-      </div>
+      <Group>
+        <Row id="look-pages" title={t("look.pages")}>
+          <Switch checked={display.contextPages !== false} onChange={(checked) => set({ contextPages: checked })} />
+        </Row>
+      </Group>
 
       <div className="settings-pair-grid">
         <div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import PhIcon from "./PhIcon";
+import { RingFace } from "@decka/ui";
 
 export interface ToastInfo {
   id: number;
@@ -38,7 +38,7 @@ export function ToastContainer() {
 
   return (
     <div className={`settings-toast ${toast.kind ?? "success"}`} role="status" aria-live="polite">
-      <PhIcon name={toast.kind === "danger" ? "warning-circle" : "check"} size={16} />
+      <RingFace state={toast.kind === "danger" ? "error" : "happy"} variant="mini" size={20} />
       <span>{toast.message}</span>
     </div>
   );

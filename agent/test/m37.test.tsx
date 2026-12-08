@@ -37,7 +37,7 @@ describe("T37.1 the first ten minutes of a newcomer", () => {
 
   test("the pairing step says where the phone app comes from", () => {
     setLanguage("ru");
-    expect(wizard(0, voice)).toContain("Открыть страницу загрузки");
+    expect(wizard(2, voice)).toContain("Открыть страницу загрузки");
   });
 
   test("a running download says that the guide can go on, and can be paused", () => {
@@ -50,10 +50,10 @@ describe("T37.1 the first ten minutes of a newcomer", () => {
 
   test("the last step does not claim that all is set while voice is off or still downloading", () => {
     setLanguage("ru");
-    expect(wizard(2, voice)).toContain("Голос выключен");
-    expect(wizard(2, downloading)).toContain("Голос ещё скачивается: 1.0 из 4.1 ГБ");
-    expect(wizard(2, { ...voice, state: "ready" })).toContain("Нажмите Ctrl");
-    for (const status of [voice, downloading]) expect(wizard(2, status)).not.toContain("Всё настроено");
+    expect(wizard(3, voice)).toContain("Голос выключен");
+    expect(wizard(3, downloading)).toContain("Голос ещё скачивается: 1.0 из 4.1 ГБ");
+    expect(wizard(3, { ...voice, state: "ready" })).toContain("Нажмите Ctrl");
+    for (const status of [voice, downloading]) expect(wizard(3, status)).not.toContain("Всё настроено");
   });
 
   test("the size of the download is shown rounded", () => {

@@ -45,7 +45,7 @@ export interface VoiceHelpCategory {
   tools: string[];
 }
 
-/** T50.3: seven quick-command groups sourced from the 11-language voice tables. */
+/** T50.3 + T52.3: quick-command groups sourced from the 11-language voice tables. */
 export const VOICE_HELP_CATEGORIES: VoiceHelpCategory[] = [
   { id: "edit", titleKey: "voice.help_cat_edit", tools: ["edit_keys", "dictate", "type_text"] },
   { id: "browser", titleKey: "voice.help_cat_browser", tools: ["browser"] },
@@ -62,6 +62,11 @@ export const VOICE_HELP_CATEGORIES: VoiceHelpCategory[] = [
   { id: "settings", titleKey: "voice.help_cat_settings", tools: ["open_system"] },
   { id: "sites", titleKey: "voice.help_cat_sites", tools: ["open_site", "web_search"] },
   { id: "media", titleKey: "voice.help_cat_media", tools: ["media", "volume", "lyrics_window", "mic"] },
+  { id: "info", titleKey: "voice.help_cat_info", tools: ["info"] },
+  { id: "desktops", titleKey: "voice.help_cat_desktops", tools: ["desktop"] },
+  { id: "sound", titleKey: "voice.help_cat_sound", tools: ["audio_device", "app_volume"] },
+  { id: "alarm", titleKey: "voice.help_cat_alarm", tools: ["alarm", "stopwatch"] },
+  { id: "convert", titleKey: "voice.help_cat_convert", tools: ["convert"] },
 ];
 
 const CALC_NAMES: Record<string, string> = {
@@ -78,6 +83,34 @@ const CALC_NAMES: Record<string, string> = {
   en: "Calculator",
 };
 
+const UNIT_FROM: Record<string, string> = {
+  ru: "км",
+  kk: "км",
+  zh: "公里",
+  ja: "km",
+  hi: "किमी",
+  ar: "كم",
+  fr: "km",
+  es: "km",
+  pt: "km",
+  de: "km",
+  en: "km",
+};
+
+const UNIT_TO: Record<string, string> = {
+  ru: "миль",
+  kk: "миль",
+  zh: "英里",
+  ja: "マイル",
+  hi: "मील",
+  ar: "ميل",
+  fr: "miles",
+  es: "millas",
+  pt: "milhas",
+  de: "Meilen",
+  en: "miles",
+};
+
 function formatPattern(pattern: string, lang: string, verbs: Record<string, string[]> = {}): string {
   const calc = CALC_NAMES[lang] ?? "Calculator";
   return pattern
@@ -86,6 +119,10 @@ function formatPattern(pattern: string, lang: string, verbs: Record<string, stri
     .replace("{name}", "Chrome")
     .replace("{query}", "lofi")
     .replace("{n}", "10")
+    .replace("{letter}", "C")
+    .replace("{at}", "07:30")
+    .replace("{from}", UNIT_FROM[lang] ?? "km")
+    .replace("{to}", UNIT_TO[lang] ?? "miles")
     .replace("{lang}", "English")
     .replace("{label}", "Mute")
     .replace("{domain}", "github.com")

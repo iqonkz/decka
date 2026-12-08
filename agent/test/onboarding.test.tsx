@@ -17,14 +17,15 @@ const mockVoice: VoiceStatus = {
   mics: [],
 };
 
-describe("T31.4b 3-step PC first-run wizard (Phone -> Voice -> Done)", () => {
-  test("renders all 3 steps with step pills, Skip button on every step, Voice tier/download, and 3 example phrases", () => {
+describe("T31.4b / §10.8 4-step PC first-run wizard (Welcome -> Voice -> Phone -> Done)", () => {
+  test("renders all 4 steps with step pills, Skip button on every step, Voice tier/download, and 3 example phrases", () => {
     setLanguage("ru");
 
     const step0 = renderToString(createElement(FirstRun, { onClose: () => {}, startStep: 0, initialVoiceStatus: mockVoice }));
     expect(step0).toContain("wizard-topbar");
     expect(step0).toContain("wizard-step-pill active");
-    expect(step0).toContain("Добро пожаловать в приложение Aisana");
+    expect(step0).toContain("Привет, я Aisana");
+    expect(step0).toContain("Начнём");
     expect(step0).toContain("Пропустить");
 
     const step1 = renderToString(
@@ -37,12 +38,16 @@ describe("T31.4b 3-step PC first-run wizard (Phone -> Voice -> Done)", () => {
     expect(step1).toContain("Пропустить");
 
     const step2 = renderToString(createElement(FirstRun, { onClose: () => {}, startStep: 2, initialVoiceStatus: mockVoice }));
-    expect(step2).toContain("settings-page-header");
-    expect(step2).toContain("Готово");
-    expect(step2).toContain("Сделай громче");
-    expect(step2).toContain("Какая погода завтра");
-    expect(step2).toContain("Запиши заметку о созвоне");
+    expect(step2).toContain("Телефон (по желанию)");
     expect(step2).toContain("Пропустить");
-    expect(step2).toContain("Закончить");
+
+    const step3 = renderToString(createElement(FirstRun, { onClose: () => {}, startStep: 3, initialVoiceStatus: mockVoice }));
+    expect(step3).toContain("settings-page-header");
+    expect(step3).toContain("Готово");
+    expect(step3).toContain("сделай громче");
+    expect(step3).toContain("переведи 10 км в мили");
+    expect(step3).toContain("поставь будильник на 7:30");
+    expect(step3).toContain("Пропустить");
+    expect(step3).toContain("Открыть Aisana");
   });
 });

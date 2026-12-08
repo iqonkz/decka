@@ -59,7 +59,7 @@ export async function insertContext(items: CatalogItem[], layout: LayoutFile, ob
   }
   return {
     language: getLanguage(),
-    accent: layout.display.accent ?? "#7c5cff",
+    accent: layout.display.accent ?? "#49C9F4",
     icons,
     ...(obs ? { scenes: obs.scenes, inputs: obs.inputs } : {}),
   };

@@ -13,19 +13,20 @@ import {
 
 describe("RingFace shared component", () => {
   it("matches DESIGN §9 defaults and all 10 states", () => {
-    expect(RING_CONFIG).toEqual({
-      thick: 2.5,
-      glow: 1.2,
-      eye: 1,
-      spacing: 1,
-      size: 0.96,
-      speed: 1,
+    expect(RING_CONFIG.defaults).toEqual({
+      ringThickness: 1.0,
+      glow: 0.95,
+      eyeSize: 1.2,
+      eyeSpacing: 1.0,
+      ringSize: 0.98,
+      speed: 1.0,
+      moon: 0.80,
     });
     expect(RING_STATE_KEYS).toHaveLength(10);
     expect(RING_TRAY_STATES).toEqual(["idle", "listen", "think", "error", "muted"]);
     const rt = createRingRuntime("think", 0);
     expect(rt.target).toBe("think");
-    expect(RING_STATES.think.eye).toBe("oval");
+    expect(RING_STATES.think.eye).toBe("think");
   });
 
   it("renders Decka captions and think mini face", () => {

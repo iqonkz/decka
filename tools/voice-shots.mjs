@@ -421,6 +421,8 @@ const SHOTS = {
   "t48b-light-phone-think": [{ w: 390, h: 844, scale: 1 }, "scene=ring-light&view=phone&ringState=think&lang=ru"],
   "t48b-light-phone-error": [{ w: 390, h: 844, scale: 1 }, "scene=ring-light&view=phone&ringState=error&lang=ru"],
   "t48b-light-phone-muted": [{ w: 390, h: 844, scale: 1 }, "scene=ring-light&view=phone&ringState=muted&lang=ru"],
+  "t48r-ring-10-dark": [{ w: 1020, h: 420, scale: 1 }, "scene=ring-10&theme=dark"],
+  "t48r-ring-10-light": [{ w: 1020, h: 420, scale: 1 }, "scene=ring-10&theme=light"],
   "t29-tab-notch-light": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=light"],
   "t29-tab-notch-dark": [{ w: 320, h: 64, scale: 2 }, "scene=island&mode=tab&voiceOff=1&songScene=lyrics&musicLevel=0.72&theme=dark"],
   "t29-dictation-orb-light": [{ w: 320, h: 120, scale: 2 }, "scene=island&dictation=1&state=error&error=1&lang=ru&theme=light"],
@@ -463,6 +465,21 @@ const SHOTS = {
   "t51-voice-langs-dark": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&scrollTo=%23section-voice-mic"],
   "t51-voice-unheard-light": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=voice&unheardDemo=1&scrollTo=%23section-voice-unheard"],
   "t51-voice-unheard-dark": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&unheardDemo=1&scrollTo=%23section-voice-unheard"],
+  "t48f-home-1280-light": [{ w: 1280, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=home"],
+  "t48f-home-1280-dark": [{ w: 1280, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=home"],
+  "t48f-home-900-light": [{ w: 900, h: 800, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=home"],
+  "t48f-home-900-dark": [{ w: 900, h: 800, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=home"],
+  "t48f-about-light": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=about"],
+  "t48f-about-dark": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=about"],
+  "t48f-wizard-light": [{ w: 1100, h: 820, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&wizard=0"],
+  "t48f-wizard-dark": [{ w: 1100, h: 820, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&wizard=0"],
+  "t48f-mini-listen-dark": [{ w: 360, h: 430, scale: 1 }, "scene=service&screen=tray&lang=ru&theme=dark&faceState=listen&replyMode=listen&replyText=%D1%81%D0%B4%D0%B5%D0%BB%D0%B0%D0%B9+%D0%B3%D1%80%D0%BE%D0%BC%D1%87%D0%B5"],
+  "t48f-mini-reply-dark": [{ w: 360, h: 430, scale: 1 }, "scene=service&screen=tray&lang=ru&theme=dark&faceState=speak&replyMode=reply&replyText=%D0%93%D1%80%D0%BE%D0%BC%D0%BA%D0%BE%D1%81%D1%82%D1%8C+75+%25.+%D0%95%D1%81%D0%BB%D0%B8+%D0%BD%D1%83%D0%B6%D0%BD%D0%BE+%D0%B5%D1%89%D1%91+%D0%B3%D1%80%D0%BE%D0%BC%D1%87%D0%B5+%E2%80%94+%D0%BF%D1%80%D0%BE%D1%81%D1%82%D0%BE+%D1%81%D0%BA%D0%B0%D0%B6%D0%B8"],
+  "t48f-mini-reply-light": [{ w: 360, h: 430, scale: 1 }, "scene=service&screen=tray&lang=ru&theme=light&faceState=speak&replyMode=reply&replyText=%D0%93%D1%80%D0%BE%D0%BC%D0%BA%D0%BE%D1%81%D1%82%D1%8C+75+%25.+%D0%95%D1%81%D0%BB%D0%B8+%D0%BD%D1%83%D0%B6%D0%BD%D0%BE+%D0%B5%D1%89%D1%91+%D0%B3%D1%80%D0%BE%D0%BC%D1%87%D0%B5+%E2%80%94+%D0%BF%D1%80%D0%BE%D1%81%D1%82%D0%BE+%D1%81%D0%BA%D0%B0%D0%B6%D0%B8"],
+  "t48f-mini-confirm-dark": [{ w: 360, h: 430, scale: 1 }, "scene=service&screen=tray&lang=ru&theme=dark&faceState=ask&replyMode=confirm&replyText=%D0%92%D1%8B%D0%BA%D0%BB%D1%8E%D1%87%D0%B8%D1%82%D1%8C+%D0%9F%D0%9A%3F"],
+  "t48f-mini-confirm-light": [{ w: 360, h: 430, scale: 1 }, "scene=service&screen=tray&lang=ru&theme=light&faceState=ask&replyMode=confirm&replyText=%D0%92%D1%8B%D0%BA%D0%BB%D1%8E%D1%87%D0%B8%D1%82%D1%8C+%D0%9F%D0%9A%3F"],
+  "t48f-mini-error-dark": [{ w: 360, h: 430, scale: 1 }, "scene=service&screen=tray&lang=ru&theme=dark&faceState=error&replyMode=error&replyText=%D0%9D%D0%B5+%D1%81%D0%BB%D1%8B%D1%88%D1%83+%D0%BC%D0%B8%D0%BA%D1%80%D0%BE%D1%84%D0%BE%D0%BD"],
+  "t48f-mini-off-dark": [{ w: 360, h: 430, scale: 1 }, "scene=service&screen=tray&lang=ru&theme=dark&voiceEnabled=0&wakeEnabled=0&micMuted=1"],
   "phone-idle": [PHONE, "scene=phone&state=idle"],
   "phone-listening": [PHONE, "scene=phone&state=listening"],
   "phone-done": [PHONE, "scene=phone&state=done&heard=turn+the+volume+up&reply=Done"],
@@ -472,7 +489,7 @@ const only = process.env.ONLY?.split(",");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The screens kept as baselines: the settings pages and the island in both schemes, the phone, its themes and the M31 screens.
-const BASELINE = /^(a2-|m31-|m32-|m33-|m49-|t44b-|t47b-|t48b-|t48w-|t50-|t51-|editor-|theme-|phone-)/;
+const BASELINE = /^(a2-|m31-|m32-|m33-|m49-|t44b-|t47b-|t48b-|t48f-|t48r-|t48w-|t50-|t51-|editor-|theme-|phone-)/;
 
 // Two runs must give the same picture: a fixed clock and random numbers, and animation frames that stop
 // after a second and a half of virtual time.

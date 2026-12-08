@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { t, type TranslationKey } from "@decka/shared";
-import logoUrl from "../../../docs/assets/decka-logo.svg";
-import { call } from "../ipc";
+import { t, type FaceInfo, type TranslationKey } from "@decka/shared";
+import { RingFace } from "@decka/ui";
+import { call, onFace } from "../ipc";
 import PhIcon from "./PhIcon";
 import { revealAnchor, searchRegistry, targetForPage, type SearchEntry, type SearchTargetPage } from "./searchRegistry";
 
@@ -27,22 +27,24 @@ function pageTitle(page: SearchTargetPage): string {
 export function sidebarGroups(updateAvailable?: boolean): SidebarGroupDef[] {
   return [
     {
+      id: "assistant",
+      titleKey: "sidebar.group.assistant",
+      items: [
+        { id: "home", titleKey: "sidebar.item.home", icon: "house" },
+        { id: "voice", titleKey: "sidebar.item.voice", icon: "microphone" },
+        { id: "commands", titleKey: "sidebar.item.commands", icon: "chat-circle-text" },
+        { id: "screen_help", titleKey: "sidebar.item.screen_help", icon: "monitor" },
+        { id: "notes", titleKey: "sidebar.item.notes", icon: "notepad" },
+        { id: "reminders", titleKey: "sidebar.item.reminders", icon: "alarm" },
+      ],
+    },
+    {
       id: "deck",
       titleKey: "sidebar.group.deck",
       items: [
         { id: "deck", titleKey: "sidebar.item.keys", icon: "squares-four" },
         { id: "look", titleKey: "sidebar.item.look", icon: "palette" },
         { id: "phone", titleKey: "sidebar.item.phone", icon: "device-mobile" },
-      ],
-    },
-    {
-      id: "assistant",
-      titleKey: "sidebar.group.assistant",
-      items: [
-        { id: "voice", titleKey: "sidebar.item.voice", icon: "microphone" },
-        { id: "screen_help", titleKey: "sidebar.item.screen_help", icon: "monitor" },
-        { id: "notes", titleKey: "sidebar.item.notes", icon: "notepad" },
-        { id: "reminders", titleKey: "sidebar.item.reminders", icon: "bell" },
       ],
     },
     {
@@ -66,11 +68,12 @@ export function sidebarGroups(updateAvailable?: boolean): SidebarGroupDef[] {
 
 export interface SidebarProps {
   activePage: SearchTargetPage;
-  onNavigate: (target: { tab: "home" | "deck" | "look" | "phone" | "more"; section?: "actions" | "integrations" | "settings" | "voice" | "screen_help" | "notes" | "reminders" | "about" }) => void;
+  onNavigate: (target: { tab: "home" | "deck" | "look" | "phone" | "more"; section?: "commands" | "actions" | "integrations" | "settings" | "voice" | "screen_help" | "notes" | "reminders" | "about" }) => void;
   updateAvailable?: boolean;
+  windowTheme?: "light" | "dark";
 }
 
-export default function Sidebar({ activePage, onNavigate, updateAvailable }: SidebarProps) {
+export default function Sidebar({ activePage, onNavigate, updateAvailable, windowTheme }: SidebarProps) {
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     try {
       return localStorage.getItem("decka.sidebar.v1") === "collapsed";
@@ -81,9 +84,23 @@ export default function Sidebar({ activePage, onNavigate, updateAvailable }: Sid
 
   const [query, setQuery] = useState("");
   const [version, setVersion] = useState<string | null>(null);
+  const [face, setFace] = useState<FaceInfo | null>(null);
 
   useEffect(() => {
     call("get_status").then((s) => setVersion(s.version), () => {});
+    call("face_get").then(setFace, () => {});
+    let live = true;
+    let off: (() => void) | undefined;
+    void onFace((next) => {
+      if (live) setFace(next);
+    }).then((fn) => {
+      if (live) off = fn;
+      else fn();
+    }, () => {});
+    return () => {
+      live = false;
+      off?.();
+    };
   }, []);
   const [results, setResults] = useState<SearchEntry[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -184,13 +201,28 @@ export default function Sidebar({ activePage, onNavigate, updateAvailable }: Sid
 
   return (
     <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
-      {/* Brand header */}
+      {/* Brand header (DESIGN §10.2) */}
       <div className="sidebar-header">
-        <img src={logoUrl} width={24} height={24} alt="" />
-        <div className="sidebar-brand-info">
-          <span className="sidebar-brand-name">Decka</span>
-          {version && <span className="sidebar-version">{version}</span>}
-        </div>
+        <button
+          type="button"
+          className="sidebar-brand-btn"
+          title={t("home.cta.talk")}
+          aria-label={t("home.cta.talk")}
+          onClick={() => call("voice_enable").catch(() => {})}
+        >
+          <RingFace
+            state={face?.state ?? "idle"}
+            variant="mini"
+            theme={windowTheme ?? (typeof document !== "undefined" && document.documentElement.dataset.windowTheme === "light" ? "light" : "dark")}
+            size={28}
+            progress={face?.progress}
+            level={face?.level}
+          />
+          <div className="sidebar-brand-info">
+            <span className="sidebar-brand-name">{t("sidebar.group.assistant")}</span>
+            {version && <span className="sidebar-version">{version}</span>}
+          </div>
+        </button>
       </div>
 
       {/* Search box */}

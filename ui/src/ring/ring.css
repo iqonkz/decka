@@ -10,9 +10,8 @@
 }
 
 .ring-face.is-mini {
-  border-radius: 50%;
-  background: #000000;
-  overflow: hidden;
+  background: transparent;
+  overflow: visible;
 }
 
 .ring-face.is-tray {
