@@ -2,7 +2,7 @@
 // Guards the IPC convention (T21.9): the parameters of every #[tauri::command] are flat and their camelCase names equal the keys of
 // the arguments in shared/src/ipc.ts (`IpcCommands`). A mismatch breaks the call at run time ("missing required key ...").
 //   node tools/check-ipc.mjs            checks every command
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -70,6 +70,24 @@ function tsCommands() {
   return cmds;
 }
 
+/** Names the window calls: `invoke("x")` and `call("x")` in agent/src. */
+export function calledCommands(source) {
+  return [...source.matchAll(/\b(?:invoke|call)(?:<[^()]*>)?\(\s*"([a-z0-9_]+)"/g)].map((m) => m[1]);
+}
+
+/** Commands the window calls that `generate_handler!` does not have: such a call fails at run time. */
+export function unregistered() {
+  const lib = readFileSync(`${root}agent/src-tauri/src/lib.rs`, "utf8");
+  const handler = /generate_handler!\[([\s\S]*?)\]/.exec(lib)?.[1] ?? "";
+  const known = new Set([...handler.matchAll(/(\w+)\s*(?=,|$)/g)].map((m) => m[1]));
+  const missing = new Set();
+  for (const file of readdirSync(`${root}agent/src`, { recursive: true })) {
+    if (!/\.tsx?$/.test(file) || /\.test\./.test(file)) continue;
+    for (const name of calledCommands(readFileSync(`${root}agent/src/${file}`, "utf8"))) if (!known.has(name)) missing.add(name);
+  }
+  return [...missing].sort();
+}
+
 export function check() {
   const problems = [];
   const expected = tsCommands();
@@ -88,7 +106,7 @@ export function check() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const problems = check();
+  const problems = [...check(), ...unregistered().map((n) => `${n}: called by the window, not in generate_handler!`)];
   for (const p of problems) console.error(p);
   if (problems.length) process.exit(1);
   console.log("check-ipc: command parameters match shared/src/ipc.ts");

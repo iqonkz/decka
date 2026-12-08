@@ -792,6 +792,47 @@ pub struct TrainStarted {
 }
 
 #[tauri::command]
+pub fn voice_commands(app: AppHandle, query: Option<String>) -> Result<Vec<decka_core::voice::host::CommandSample>, String> {
+    Ok(voice_host(&app)?.commands(query.as_deref()))
+}
+
+#[tauri::command]
+pub fn voice_unheard(app: AppHandle) -> Result<Vec<decka_core::voice::phrases::Unheard>, String> {
+    Ok(voice_host(&app)?.unheard())
+}
+
+#[tauri::command]
+pub fn voice_teach(app: AppHandle, at: String, meant: String) -> Result<(), String> {
+    voice_host(&app)?.teach(&at, &meant)
+}
+
+#[derive(serde::Serialize)]
+pub struct PhrasesInfo {
+    on: bool,
+    files: usize,
+    bytes: u64,
+}
+
+#[tauri::command]
+pub fn voice_phrases_info(app: AppHandle) -> Result<PhrasesInfo, String> {
+    let (files, bytes) = voice_host(&app)?.phrases_usage();
+    Ok(PhrasesInfo { on: voice(&app)?.status().keep_phrases, files, bytes })
+}
+
+#[tauri::command]
+pub fn voice_phrases_open(app: AppHandle) -> Result<(), String> {
+    let dir = voice_host(&app)?.phrases_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    std::process::Command::new("explorer.exe").arg(dir).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn voice_phrases_clear(app: AppHandle) -> Result<(), String> {
+    voice_host(&app)?.phrases_clear();
+    Ok(())
+}
+
+#[tauri::command]
 pub fn voice_train_status(app: AppHandle) -> Result<decka_core::voice::training::TrainStatus, String> {
     Ok(voice_host(&app)?.train_status())
 }

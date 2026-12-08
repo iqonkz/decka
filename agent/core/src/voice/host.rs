@@ -814,6 +814,43 @@ pub fn build_context(lang: &str, actions: &ActionsFile, layout: &LayoutFile, ins
 }
 
 /// The phrase table of a language (embedded; English when the language has none).
+/// One line of `voice_commands` (PROTOCOL §9). `group` is the name of the tool: the window sorts the tools into the
+/// groups of "What I can do".
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct CommandSample {
+    pub text: String,
+    pub group: String,
+    /// `fast`: without the model; `ai`: the model does the work (DESIGN §10.5).
+    pub path: &'static str,
+}
+
+/// The tools that carry the `ai` badge in "What I can do" (`voiceCommandsData.ts`).
+const AI_TOOLS: [&str; 11] = ["ask", "day_brief", "find_on_screen", "guide", "guide_record", "memory_add", "memory_remove", "reply_action", "screen_ask", "text_transform", "ui_act"];
+
+fn command_samples(table: &Table, query: Option<&str>) -> Vec<CommandSample> {
+    let query = query.unwrap_or_default().trim().to_lowercase();
+    table
+        .examples()
+        .filter(|(tool, text)| text.to_lowercase().contains(&query) && matches!(table.matches(text), super::matcher::Match::Hit(ref i) if i.tool == *tool))
+        .map(|(tool, text)| CommandSample { text: text.to_string(), group: tool.to_string(), path: if AI_TOOLS.contains(&tool) { "ai" } else { "fast" } })
+        .collect()
+}
+
+#[cfg(test)]
+mod command_sample_tests {
+    use super::*;
+
+    #[test]
+    fn every_command_has_a_phrase_that_the_table_understands_and_a_path() {
+        let table = Table::parse(table_text("ru")).unwrap();
+        let all = command_samples(&table, None);
+        assert!(all.len() > 50, "{}", all.len());
+        assert!(all.iter().any(|c| c.path == "ai") && all.iter().any(|c| c.path == "fast"));
+        let found = command_samples(&table, Some(" БЛЮТУЗ "));
+        assert!(!found.is_empty() && found.iter().all(|c| c.text.to_lowercase().contains("блютуз")), "{found:?}");
+    }
+}
+
 pub fn table_text(lang: &str) -> &'static str {
     match lang {
         "ru" => include_str!("../../../../shared/voice/ru.json"),
@@ -1513,6 +1550,11 @@ impl Host {
             let _ = super::phrases::teach(&dir, at, meant);
         }
         Ok(())
+    }
+
+    /// `voice_commands`: one sample of each command of the table of the interface language that holds `query`.
+    pub fn commands(&self, query: Option<&str>) -> Vec<CommandSample> {
+        command_samples(&self.inner.table(crate::tray_text::agent_language(self.inner.agent.layout().display.language.as_deref())), query)
     }
 
     /// M51: the folder of the phrase journal, what it holds (files, bytes) and "Clear".
