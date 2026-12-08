@@ -60,10 +60,22 @@ function getActivePage(tab: TabId, section: MoreSection): SearchTargetPage {
   return section;
 }
 
-function TabBody({ tab, section, updates }: { tab: TabId; section: MoreSection; updates: ReturnType<typeof useUpdates> }) {
+function TabBody({
+  tab,
+  section,
+  updates,
+  onNavigate,
+  windowTheme,
+}: {
+  tab: TabId;
+  section: MoreSection;
+  updates: ReturnType<typeof useUpdates>;
+  onNavigate: (target: string) => void;
+  windowTheme: "light" | "dark";
+}) {
   switch (tab) {
     case "home":
-      return <HomeTab />;
+      return <HomeTab onNavigate={onNavigate} updates={updates} theme={windowTheme} />;
     case "deck":
       return <LayoutTab />;
     case "look":
@@ -179,17 +191,25 @@ export default function App() {
     if (target.section) setSection(target.section);
   }, []);
 
+  const resolvedTheme: "light" | "dark" =
+    windowTheme === "light" || windowTheme === "dark"
+      ? windowTheme
+      : typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: light)").matches
+        ? "light"
+        : "dark";
+
   return (
     <div className="shell">
       <Sidebar
         activePage={getActivePage(tab, section)}
         onNavigate={handleSidebarNavigate}
         updateAvailable={updates.status?.available != null}
+        windowTheme={resolvedTheme}
       />
       <main className="content">
         <UpdateBanner status={updates.status} />
         <Suspense fallback={<p className="muted">{t("common.loading")}</p>}>
-          <TabBody tab={tab} section={section} updates={updates} />
+          <TabBody tab={tab} section={section} updates={updates} onNavigate={open} windowTheme={resolvedTheme} />
         </Suspense>
       </main>
       <ToastContainer />

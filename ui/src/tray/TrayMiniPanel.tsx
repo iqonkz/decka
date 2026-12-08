@@ -38,6 +38,8 @@ export interface TrayMiniPanelProps {
   onFavorite?: (actionId: string) => void;
   onJoinEvent?: (actionId: string) => void;
   onOpenSettings?: () => void;
+  /** DESIGN §10.7: clicking the top ring row triggers voice listening. */
+  onVoiceClick?: () => void;
   /** T48.5 / T48.4: optional live Ring face state, progress, level, and caption. */
   faceState?: RingState;
   faceProgress?: number;
@@ -66,6 +68,7 @@ export default function TrayMiniPanel({
   onFavorite,
   onJoinEvent,
   onOpenSettings,
+  onVoiceClick,
   faceState,
   faceProgress,
   faceLevel,
@@ -85,18 +88,18 @@ export default function TrayMiniPanel({
 
   return (
     <div className="tray-mini" data-tray-theme={theme}>
-      {/* Voice Ring Pill (44 px) */}
-      <div className="tray-card tray-ring-pill">
+      {/* Voice Ring Row (36 px live, DESIGN §10.7) */}
+      <button type="button" className="tray-card tray-ring-pill" onClick={onVoiceClick}>
         <RingFace
           state={effectiveFaceState}
           variant="mini"
           theme={theme}
-          size={44}
+          size={36}
           progress={faceProgress}
           level={faceLevel}
         />
         <span className="tray-ring-text">{faceText}</span>
-      </div>
+      </button>
 
       {/* Player */}
       <div className="tray-card tray-player">

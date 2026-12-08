@@ -16,7 +16,8 @@
   --tray-border: rgba(255, 255, 255, 0.08);
   --tray-muted: #9ca3af;
   --tray-hover: rgba(255, 255, 255, 0.08);
-  --tray-accent: #7c5cff;
+  --tray-accent: #49c9f4;
+  --tray-on-accent: #06202b;
 }
 
 .tray-mini[data-tray-theme="light"] {
@@ -28,7 +29,8 @@
   --tray-border: rgba(15, 23, 42, 0.08);
   --tray-muted: #525866;
   --tray-hover: rgba(15, 23, 42, 0.05);
-  --tray-accent: #694ee0;
+  --tray-accent: #0a7da8;
+  --tray-on-accent: #ffffff;
 }
 
 .tray-card {
@@ -41,11 +43,19 @@
 
 .tray-ring-pill {
   border-radius: 999px;
-  padding: 3px 12px 3px 3px;
+  padding: 4px 12px 4px 5px;
   display: flex;
   align-items: center;
   gap: 10px;
   flex: none;
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tray-ring-pill:hover {
+  background: var(--tray-hover);
 }
 
 .tray-ring-text {
@@ -124,7 +134,7 @@
 .tray-icon-btn.primary {
   background: var(--tray-accent);
   border-color: transparent;
-  color: #ffffff;
+  color: var(--tray-on-accent);
 }
 
 .tray-audio-row {
@@ -292,7 +302,7 @@
   border-radius: 999px;
   border: 0;
   background: var(--tray-accent);
-  color: #ffffff;
+  color: var(--tray-on-accent);
   font-size: 11px;
   font-weight: 600;
   display: inline-flex;

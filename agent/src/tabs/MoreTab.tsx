@@ -8,6 +8,7 @@ import UpdateBanner from "./UpdateBanner";
 import IntegrationsTab from "./IntegrationsTab";
 import SettingsTab from "./SettingsTab";
 import VoiceSection from "./VoiceSection";
+import VoiceHelp from "./VoiceHelp";
 import ScreenHelpTab from "./ScreenHelpTab";
 import NotesTab from "./NotesTab";
 import RemindersTab from "./RemindersTab";
@@ -163,6 +164,7 @@ function About({ updates }: { updates: Updates }) {
 export default function MoreTab({ section, updates }: { section: MoreSection; onSection?: (s: MoreSection) => void; updates: Updates }) {
   return (
     <div className="more-body">
+      {section === "commands" && <VoiceHelp />}
       {section === "actions" && <ActionsTab />}
       {section === "integrations" && <IntegrationsTab />}
       {section === "settings" && <SettingsTab />}

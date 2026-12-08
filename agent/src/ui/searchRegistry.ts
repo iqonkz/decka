@@ -6,6 +6,7 @@ export type SearchTargetPage =
   | "look"
   | "phone"
   | "voice"
+  | "commands"
   | "screen_help"
   | "notes"
   | "reminders"
@@ -27,6 +28,8 @@ export interface SearchEntry {
 
 export const SEARCH_REGISTRY: SearchEntry[] = [
   // Primary pages: every page lists the settings that are on it.
+  { id: "home", page: "home", titleKey: "sidebar.item.home", keywords: ["home", "aisana", "recent"] },
+  { id: "commands", page: "commands", titleKey: "sidebar.item.commands", keywords: ["commands", "phrases", "help"] },
   { id: "keys", page: "deck", titleKey: "sidebar.item.keys", keywords: ["buttons", "layout", "editor", "canvas"] },
   {
     id: "look", page: "look", titleKey: "sidebar.item.look", keywords: ["appearance", "grid", "style", "assistant", "glow"],
@@ -122,7 +125,7 @@ export function searchRegistry(
 }
 
 /** Map target search page to internal tab and optional more section. */
-export function targetForPage(page: SearchTargetPage): { tab: "home" | "deck" | "look" | "phone" | "more"; section?: "actions" | "integrations" | "settings" | "voice" | "screen_help" | "notes" | "reminders" | "about" } {
+export function targetForPage(page: SearchTargetPage): { tab: "home" | "deck" | "look" | "phone" | "more"; section?: "commands" | "actions" | "integrations" | "settings" | "voice" | "screen_help" | "notes" | "reminders" | "about" } {
   switch (page) {
     case "home":
       return { tab: "home" };

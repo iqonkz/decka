@@ -1,4 +1,255 @@
-/** DESIGN §10.4: the page the window opens on. T48.3f of the second agent fills it. */
-export default function HomeTab() {
-  return <h1>Aisana</h1>;
+import { useEffect, useMemo, useState } from "react";
+import { locale, t, type AgentStatus, type FaceInfo, type VoiceStatus } from "@decka/shared";
+import { RingFace, type RingState } from "@decka/ui";
+import { call, onFace } from "../ipc";
+import type { useUpdates } from "../updates";
+import Button from "../ui/Button";
+import Keycaps from "../ui/Keycaps";
+import PhIcon from "../ui/PhIcon";
+import { getExamplesForCategory, VOICE_HELP_CATEGORIES, VOICE_HELP_TABLES } from "./VoiceHelp";
+
+export interface HomeRecentItem {
+  id: string;
+  heard: string;
+  outcome: "ok" | "fail" | "unknown";
+  time: string;
+}
+
+export interface HomeTabProps {
+  onNavigate?: (target: string) => void;
+  updates?: ReturnType<typeof useUpdates>;
+  theme?: "light" | "dark";
+  initialStatus?: AgentStatus | null;
+  initialVoice?: VoiceStatus | null;
+  initialFace?: FaceInfo | null;
+  initialRecent?: HomeRecentItem[];
+}
+
+export function greetingKeyForHour(hour: number) {
+  if (hour >= 5 && hour < 12) return "home.greeting.morning" as const;
+  if (hour >= 12 && hour < 18) return "home.greeting.day" as const;
+  if (hour >= 18 && hour < 23) return "home.greeting.evening" as const;
+  return "home.greeting.night" as const;
+}
+
+type HomeHeroMode = "ready" | "off" | "no_model" | "downloading" | "waking" | "no_mic";
+
+function resolveHeroMode(voice: VoiceStatus | null, face: FaceInfo | null): HomeHeroMode {
+  if (voice?.state === "downloading") return "downloading";
+  if (voice?.state === "loading") return "waking";
+  if (voice?.state === "off" && (voice.remainingBytes ?? 0) > 0) return "no_model";
+  if (voice?.state === "off") return "off";
+  if (face?.state === "error" || (voice?.state === "error" && /mic/i.test(voice.error ?? ""))) return "no_mic";
+  if (face?.state === "muted") return "off";
+  return "ready";
+}
+
+function ringStateForHero(mode: HomeHeroMode, face: FaceInfo | null): RingState {
+  switch (mode) {
+    case "off":
+      return "muted";
+    case "downloading":
+      return "work";
+    case "waking":
+      return "think";
+    case "no_mic":
+      return "error";
+    case "no_model":
+      return "idle";
+    case "ready":
+      return face?.state ?? "idle";
+  }
+}
+
+/** DESIGN §10.4: Home page — the first screen of Aisana on PC. */
+export default function HomeTab({
+  onNavigate,
+  updates,
+  theme,
+  initialStatus,
+  initialVoice,
+  initialFace,
+  initialRecent,
+}: HomeTabProps) {
+  const [status, setStatus] = useState<AgentStatus | null>(initialStatus ?? null);
+  const [voice, setVoice] = useState<VoiceStatus | null>(initialVoice ?? null);
+  const [face, setFace] = useState<FaceInfo | null>(initialFace ?? null);
+  const [recent] = useState<HomeRecentItem[]>(initialRecent ?? []);
+
+  useEffect(() => {
+    if (initialStatus === undefined) call("get_status").then(setStatus, () => {});
+    if (initialVoice === undefined) call("voice_status").then(setVoice, () => {});
+    if (initialFace === undefined) call("face_get").then(setFace, () => {});
+    let live = true;
+    let off: (() => void) | undefined;
+    void onFace((next) => {
+      if (live) setFace(next);
+    }).then((fn) => {
+      if (live) off = fn;
+      else fn();
+    }, () => {});
+    return () => {
+      live = false;
+      off?.();
+    };
+  }, [initialStatus, initialVoice, initialFace]);
+
+  const resolvedTheme: "light" | "dark" =
+    theme ?? (typeof document !== "undefined" && document.documentElement.dataset.windowTheme === "light" ? "light" : "dark");
+
+  const mode = resolveHeroMode(voice, face);
+  const ringState = ringStateForHero(mode, face);
+  const downloadRatio =
+    voice?.progress && voice.progress.total > 0 ? voice.progress.done / voice.progress.total : undefined;
+  const progress = mode === "downloading" ? (downloadRatio ?? face?.progress) : face?.progress;
+  const greetingKey = greetingKeyForHour(new Date().getHours());
+
+  const examples = useMemo(() => {
+    const lang = locale();
+    const table = VOICE_HELP_TABLES[lang] ?? VOICE_HELP_TABLES.en!;
+    const picks: string[] = [];
+    const offset = Math.floor(Math.random() * VOICE_HELP_CATEGORIES.length);
+    for (let i = 0; i < VOICE_HELP_CATEGORIES.length && picks.length < 6; i++) {
+      const cat = VOICE_HELP_CATEGORIES[(i + offset) % VOICE_HELP_CATEGORIES.length]!;
+      const list = getExamplesForCategory(table, cat.tools, 3);
+      if (list.length > 0) {
+        picks.push(list[Math.floor(Math.random() * list.length)]!);
+      }
+    }
+    return picks;
+  }, []);
+
+  const hotkey = voice?.hotkey?.length ? voice.hotkey : ["Ctrl", "Alt", "Space"];
+
+  const onHeroAction = () => {
+    if (mode === "no_mic") {
+      void call("open_sound_settings").catch(() => onNavigate?.("voice"));
+      return;
+    }
+    void call("voice_enable").then(setVoice, () => {});
+  };
+
+  const firstClient = status?.clients?.[0];
+  const phoneTileValue = firstClient
+    ? `${firstClient.name} · ${t("home.tile.phone_online")}`
+    : t("home.tile.phone_connect");
+
+  const voiceTileValue = voice?.model
+    ? `${voice.model} · ${locale().toUpperCase()}`
+    : t(`home.state.${mode === "ready" ? "ready" : mode === "off" ? "off" : mode === "no_mic" ? "no_mic" : "no_model"}`);
+
+  const updateTileValue = status?.version
+    ? `${status.version} · ${updates?.status?.available ? t("home.tile.update") : t("home.tile.latest")}`
+    : updates?.status?.available
+      ? t("home.tile.update")
+      : t("home.tile.latest");
+
+  return (
+    <div id="home-page" className="home-page">
+      {/* 1. Greeting + Live 160 px Ring */}
+      <section className="home-hero">
+        <div className="home-hero-ring">
+          <RingFace
+            state={ringState}
+            variant="mini"
+            theme={resolvedTheme}
+            size={160}
+            progress={progress}
+            level={face?.level}
+          />
+        </div>
+        <div className="home-hero-copy">
+          <h1 className="home-greeting">{t(greetingKey)}</h1>
+          <div className="home-state-row">
+            {mode === "ready" && (
+              <>
+                <span>{t("home.state.ready")}</span>
+                <Keycaps keys={hotkey} />
+              </>
+            )}
+            {mode === "off" && <span>{t("home.state.off")}</span>}
+            {(mode === "no_model" || mode === "downloading") && <span>{t("home.state.no_model")}</span>}
+            {mode === "waking" && <span>{t("home.state.waking")}</span>}
+            {mode === "no_mic" && <span>{t("home.state.no_mic")}</span>}
+          </div>
+          {mode !== "waking" && mode !== "downloading" && (
+            <Button variant="primary" onClick={onHeroAction}>
+              {mode === "ready" && t("home.cta.talk")}
+              {mode === "off" && t("home.cta.enable")}
+              {mode === "no_model" && t("home.cta.download")}
+              {mode === "no_mic" && t("home.cta.sound")}
+            </Button>
+          )}
+        </div>
+      </section>
+
+      {/* 2. Try saying (6 chips, non-clickable + All commands) */}
+      <section className="home-card">
+        <div className="home-card-head">
+          <h2 className="home-card-title">{t("home.try.title")}</h2>
+          <Button variant="secondary" onClick={() => onNavigate?.("commands")}>
+            {t("home.try.all")}
+          </Button>
+        </div>
+        <div className="home-chips">
+          {examples.map((ex) => (
+            <span key={ex} className="home-chip">
+              {ex}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Recent (up to 5 items from memory) */}
+      <section className="home-card">
+        <div className="home-card-head">
+          <h2 className="home-card-title">{t("home.recent.title")}</h2>
+        </div>
+        {recent.length === 0 ? (
+          <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+            {t("home.recent.empty")}
+          </p>
+        ) : (
+          <ul className="home-recent-list">
+            {recent.slice(0, 5).map((item) => (
+              <li key={item.id} className="home-recent-item">
+                <span className="home-recent-text">{item.heard}</span>
+                <span className="home-recent-meta">
+                  <span className={`home-recent-icon ${item.outcome}`} aria-hidden="true">
+                    <PhIcon name={item.outcome === "ok" ? "check" : item.outcome === "fail" ? "x" : "question"} size={14} />
+                  </span>
+                  <span>{item.time}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* 4. Three status tiles (88 px height, clickable) */}
+      <section className="home-tiles">
+        <button type="button" className="home-tile" onClick={() => onNavigate?.("phone")}>
+          <div className="home-tile-top">
+            <span>{t("home.tile.phone")}</span>
+            <PhIcon name="device-mobile" size={16} />
+          </div>
+          <div className="home-tile-value">{phoneTileValue}</div>
+        </button>
+        <button type="button" className="home-tile" onClick={() => onNavigate?.("voice")}>
+          <div className="home-tile-top">
+            <span>{t("home.tile.voice")}</span>
+            <PhIcon name="microphone" size={16} />
+          </div>
+          <div className="home-tile-value">{voiceTileValue}</div>
+        </button>
+        <button type="button" className="home-tile" onClick={() => onNavigate?.("about")}>
+          <div className="home-tile-top">
+            <span>{t("home.tile.updates")}</span>
+            <PhIcon name="info" size={16} />
+          </div>
+          <div className="home-tile-value">{updateTileValue}</div>
+        </button>
+      </section>
+    </div>
+  );
 }

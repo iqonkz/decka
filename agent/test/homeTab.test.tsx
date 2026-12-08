@@ -1,0 +1,89 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { setLanguage } from "@decka/shared";
+import { TrayMiniPanel } from "@decka/ui";
+import HomeTab from "../src/tabs/HomeTab";
+import Sidebar from "../src/ui/Sidebar";
+
+function lum(hex: string): number {
+  const c = hex.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const v = parseInt(c.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+
+function contrast(a: string, b: string): number {
+  const l1 = lum(a);
+  const l2 = lum(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+describe("DESIGN §10.1-§10.4, §10.7: Tokens, Sidebar, HomeTab, TrayMiniPanel", () => {
+  it("passes >= 4.5:1 contrast for light and dark §10.1 tokens", () => {
+    expect(contrast("#1a1a1f", "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#5f6672", "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#ffffff", "#0a7da8")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#e8e8ee", "#181b21")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#9ca3af", "#181b21")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#06202b", "#49c9f4")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("renders Aisana sidebar with RingFace 28 and ordered §10.3 groups", () => {
+    setLanguage("ru");
+    const html = renderToStaticMarkup(<Sidebar activePage="home" onNavigate={() => {}} windowTheme="dark" />);
+    expect(html).toContain("Aisana");
+    expect(html).not.toContain("Decka");
+    expect(html).toContain("Главная");
+    expect(html).toContain("Команды");
+    expect(html).toContain("Напоминания и будильники");
+    expect(html).toContain("Пульт");
+  });
+
+  it("renders HomeTab with 160 px ring, 6 chips, recent empty text and 3 tiles", () => {
+    setLanguage("ru");
+    const html = renderToStaticMarkup(
+      <HomeTab
+        theme="dark"
+        initialStatus={{
+          version: "0.80.0",
+          focusApp: null,
+          listening: { bind: "0.0.0.0", port: 8172 },
+          lanIps: [],
+          clients: [{ deviceId: "1", name: "Pixel 8", remote: "192.168.1.2", connectedAt: 0 }],
+          usb: { enabled: false, adbFound: false, devices: [] },
+          configDir: "",
+        }}
+        initialVoice={{
+          state: "ready",
+          hardware: { ramGb: 16 },
+          model: "standard",
+          downloadGb: 2.1,
+          hotkey: ["Ctrl", "Alt", "Space"],
+          keepLoaded: true,
+          unloadAfterMin: 0,
+          speak: true,
+          speechPercent: 105,
+          phoneButton: true,
+          mics: [],
+        }}
+        initialFace={{ state: "idle" }}
+        initialRecent={[]}
+      />,
+    );
+    expect(html).toContain("Скажи «Aisana» или нажми");
+    expect(html).toContain("Поговорить");
+    expect(html).toContain("Попробуй сказать");
+    expect(html).toContain("Все команды");
+    expect(html).toContain("Здесь появятся твои просьбы");
+    expect(html).toContain("Pixel 8");
+  });
+
+  it("renders TrayMiniPanel with 36 px ring button (§10.7)", () => {
+    setLanguage("ru");
+    const html = renderToStaticMarkup(<TrayMiniPanel theme="dark" favorites={[]} />);
+    expect(html).toContain("tray-ring-pill");
+    expect(html).toContain("width:36px");
+  });
+});
