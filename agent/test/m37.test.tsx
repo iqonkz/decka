@@ -52,7 +52,7 @@ describe("T37.1 the first ten minutes of a newcomer", () => {
     setLanguage("ru");
     expect(wizard(3, voice)).toContain("Голос выключен");
     expect(wizard(3, downloading)).toContain("Голос ещё скачивается: 1.0 из 4.1 ГБ");
-    expect(wizard(3, { ...voice, state: "ready" })).toContain("Нажмите Ctrl");
+    expect(wizard(3, { ...voice, state: "ready" })).toContain("Нажми Ctrl");
     for (const status of [voice, downloading]) expect(wizard(3, status)).not.toContain("Всё настроено");
   });
 

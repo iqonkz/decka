@@ -77,13 +77,13 @@ describe("M49 T49.3 UI: commands only, smart answers, quiet & silent mic", () =>
         ]}
       />,
     );
-    expect(html).toContain("Микрофон слишком тихий — поднимите уровень в Windows");
+    expect(html).toContain("Микрофон слишком тихий — подними уровень в Windows");
     expect(html).toContain("Открыть настройки звука");
     expect(html).toContain("На этом ПК Aisana понимает только команды");
 
     expect(
       stepLine({ id: "mic", state: "ok", quiet: true, detail: "raw" }),
-    ).toBe("Микрофон слишком тихий — поднимите уровень в Windows");
+    ).toBe("Микрофон слишком тихий — подними уровень в Windows");
   });
 
   it("shows silent microphone status when WakeStatus.micSilent is true", () => {

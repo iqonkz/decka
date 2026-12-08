@@ -37,8 +37,8 @@ describe("T31.8b phone surrounding screens", () => {
       );
     };
     // The app of the test is the version of package.json: far above 0.0.1, below 99.0.0.
-    expect(menu("0.0.1", "99.0.0")).not.toContain("Обновите приложение телефона");
-    expect(menu("99.0.0", "99.0.0")).toContain("Обновите приложение телефона");
+    expect(menu("0.0.1", "99.0.0")).not.toContain("Обнови приложение телефона");
+    expect(menu("99.0.0", "99.0.0")).toContain("Обнови приложение телефона");
     expect(menu("0.0.1", "99.0.0")).toContain("99.0.0"); // the line of versions stays
   });
 
