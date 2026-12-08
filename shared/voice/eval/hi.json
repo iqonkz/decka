@@ -2342,9 +2342,11 @@
   },
   {
     "say": "ब्लूटूथ बंद करो",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "bluetooth_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "वीपीएन बंद करो",

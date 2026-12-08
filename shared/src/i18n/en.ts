@@ -1063,6 +1063,8 @@ export const en = {
   "voice.reply.too_many_steps": "Say up to three commands at once",
   "voice.reply.not_opened": "{name} did not open",
   "m43.follow_wait": "Waiting for more",
+  "m43.namecheck_title": "Strict name check",
+  "m43.namecheck_desc": "After “Aisana”, the text is checked for the name too: fewer false starts, but sometimes you have to say it again.",
   "m43.follow_title": "Wait for a follow-up",
   "m43.follow_desc": "After an answer you can give the next command without saying “Aisana”. “Thanks” or “stop” ends the conversation.",
   "m43.follow_off": "Off",

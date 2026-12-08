@@ -1054,6 +1054,8 @@ export const zh: Dictionary = {
   "voice.reply.too_many_steps": "一次最多说三个命令",
   "voice.reply.not_opened": "{name} 没有打开",
   "m43.follow_wait": "等待继续说",
+  "m43.namecheck_title": "严格核对名字",
+  "m43.namecheck_desc": "说出“Aisana”后，还会在识别文字中核对名字：误唤醒更少，但有时需要你再说一遍。",
   "m43.follow_title": "等待继续对话",
   "m43.follow_desc": "回答之后，下一条命令不用说“艾萨娜”。说“谢谢”或“停”结束对话。",
   "m43.follow_off": "关闭",

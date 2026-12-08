@@ -2327,9 +2327,11 @@
   },
   {
     "say": "bluetoothをオフ",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "bluetooth_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "vpnを切断",

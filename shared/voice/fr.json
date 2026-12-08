@@ -1,6 +1,6 @@
 {
   "lang": "fr",
-  "wakeForms": ["aisana","isana","айсана","айсаны","айсане","айсану","айсаной","ай сана"],
+  "wakeForms": ["aisana","isana","eizana","alzani","айсана","айсаны","айсане","айсану","айсаной","ай сана"],
   "then_words": ["et ensuite","et puis","et après","ensuite","puis","et"],
   "fold_words": ["enlève","enlève ça","masque","masque le","cache","cache le","cache ça","réduis","replie"],
   "end_words": ["merci","merci beaucoup","cest tout","ça suffit","stop","arrête","terminé","rien dautre"],
@@ -1300,7 +1300,7 @@
     {"tool":"radio","args":{"op":"wifi_on"},"patterns":["allume le wifi","wifi activé","active le wifi","connecte le réseau sans fil","mets le wifi","rallume le wifi"]},
     {"tool":"radio","args":{"op":"wifi_off"},"patterns":["éteins le wifi","wifi désactivé","désactive le wifi","coupe le réseau sans fil","coupe le wifi","arrête le wifi"]},
     {"tool":"radio","args":{"op":"bluetooth_on"},"patterns":["allume le bluetooth","bluetooth activé","active le bluetooth","mets le bluetooth","rallume le bluetooth","démarre le bluetooth"]},
-    {"tool":"radio","args":{"op":"bluetooth_off"},"patterns":["éteins le bluetooth","bluetooth désactivé","désactive le bluetooth","coupe le bluetooth","arrête le bluetooth","enlève le bluetooth"]},
+    {"tool":"radio","args":{"op":"bluetooth_off"},"patterns":["éteins le bluetooth","bluetooth désactivé","désactive le bluetooth","coupe le bluetooth","arrête le bluetooth","enlève le bluetooth","couper le bluetooth"]},
     {"tool":"alarm","args":{},"patterns":["mets une alarme à {at}","alarme à {at}","réveille moi à {at}","programme une alarme à {at}","nouvelle alarme {at}","crée une alarme pour {at}"]},
     {"tool":"alarm","args":{"op":"list"},"patterns":["quelles alarmes sont réglées","montre les alarmes","liste mes alarmes","quelles alarmes ai je","affiche mes alarmes","y a t il une alarme"]},
     {"tool":"alarm","args":{"op":"cancel"},"patterns":["annule l'alarme","supprime l'alarme","efface l'alarme","désactive l'alarme","enlève l'alarme","retire l'alarme"]},

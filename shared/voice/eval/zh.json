@@ -2298,9 +2298,11 @@
   },
   {
     "say": "关闭蓝牙",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "bluetooth_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "断开vpn",

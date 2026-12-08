@@ -1,6 +1,6 @@
 {
   "lang": "pt",
-  "wakeForms": ["aisana","isana","айсана","айсаны","айсане","айсану","айсаной","ай сана"],
+  "wakeForms": ["aisana","isana","eizana","alzani","айсана","айсаны","айсане","айсану","айсаной","ай сана"],
   "then_words": ["e depois","e então","e em seguida","em seguida","depois","então","e"],
   "fold_words": ["tira","tira isso","oculta","ocultar","esconde","esconde isso","recolhe","minimiza"],
   "end_words": ["obrigado","obrigada","muito obrigado","é só isso","é tudo","chega","basta","pare","para","só isso"],
@@ -1326,7 +1326,7 @@
     {"tool":"radio","args":{"op":"wifi_on"},"patterns":["liga o wifi","wifi ligado","ativa o wifi","conecta a rede sem fio","acende o wifi","habilita o wifi"]},
     {"tool":"radio","args":{"op":"wifi_off"},"patterns":["desliga o wifi","wifi desligado","desativa o wifi","desconecta a rede sem fio","corta o wifi","desabilita o wifi"]},
     {"tool":"radio","args":{"op":"bluetooth_on"},"patterns":["liga o bluetooth","bluetooth ligado","ativa o bluetooth","põe o bluetooth","habilita o bluetooth","conecta o bluetooth"]},
-    {"tool":"radio","args":{"op":"bluetooth_off"},"patterns":["desliga o bluetooth","bluetooth desligado","desativa o bluetooth","desconecta o bluetooth","desabilita o bluetooth","tira o bluetooth"]},
+    {"tool":"radio","args":{"op":"bluetooth_off"},"patterns":["desliga o bluetooth","bluetooth desligado","desativa o bluetooth","desconecta o bluetooth","desabilita o bluetooth","tira o bluetooth","desligar bluetooth"]},
     {"tool":"alarm","args":{},"patterns":["põe um alarme para {at}","alarme às {at}","me acorda às {at}","programa um alarme às {at}","novo alarme {at}","cria um alarme para {at}"]},
     {"tool":"alarm","args":{"op":"list"},"patterns":["quais alarmes estão definidos","mostra os alarmes","lista meus alarmes","quais alarmes eu tenho","exibe meus alarmes","há algum alarme"]},
     {"tool":"alarm","args":{"op":"cancel"},"patterns":["cancela o alarme","apaga o alarme","remove o alarme","desliga o alarme","tira o alarme","exclui o alarme"]},

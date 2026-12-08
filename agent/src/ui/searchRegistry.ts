@@ -1,6 +1,7 @@
 import { t, type TranslationKey } from "@decka/shared";
 
 export type SearchTargetPage =
+  | "home"
   | "deck"
   | "look"
   | "phone"
@@ -121,8 +122,10 @@ export function searchRegistry(
 }
 
 /** Map target search page to internal tab and optional more section. */
-export function targetForPage(page: SearchTargetPage): { tab: "deck" | "look" | "phone" | "more"; section?: "actions" | "integrations" | "settings" | "voice" | "screen_help" | "notes" | "reminders" | "about" } {
+export function targetForPage(page: SearchTargetPage): { tab: "home" | "deck" | "look" | "phone" | "more"; section?: "actions" | "integrations" | "settings" | "voice" | "screen_help" | "notes" | "reminders" | "about" } {
   switch (page) {
+    case "home":
+      return { tab: "home" };
     case "deck":
       return { tab: "deck" };
     case "look":

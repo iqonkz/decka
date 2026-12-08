@@ -1054,6 +1054,8 @@ export const ja: Dictionary = {
   "voice.reply.too_many_steps": "一度に言えるコマンドは三つまでです",
   "voice.reply.not_opened": "{name} が開きませんでした",
   "m43.follow_wait": "続きを待っています",
+  "m43.namecheck_title": "名前を厳密に確認",
+  "m43.namecheck_desc": "「Aisana」の後、認識した文章でも名前を確認します。誤起動は減りますが、言い直しが必要なこともあります。",
   "m43.follow_title": "続けて話すのを待つ",
   "m43.follow_desc": "応答のあとは「アイサナ」と言わずに次の指示ができます。「ありがとう」か「ストップ」で会話を終えます。",
   "m43.follow_off": "オフ",

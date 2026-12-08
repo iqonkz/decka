@@ -1087,6 +1087,8 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.reply.too_many_steps": "Не больше трёх команд за раз",
   "voice.reply.not_opened": "{name}: программа не открылась",
   "m43.follow_wait": "Жду продолжения",
+  "m43.namecheck_title": "Строгая проверка имени",
+  "m43.namecheck_desc": "После «Aisana» имя проверяется ещё и по тексту: меньше случайных запусков, но иногда придётся повторить.",
   "m43.follow_title": "Ждать продолжения",
   "m43.follow_desc": "После ответа следующую команду можно сказать без слова «Aisana». «Спасибо» или «стоп» заканчивают разговор.",
   "m43.follow_off": "Выкл.",

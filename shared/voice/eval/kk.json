@@ -2302,15 +2302,19 @@
   },
   {
     "say": "блютузды өшір",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "bluetooth_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "вайфайды өшір",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "wifi_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "нұсқаулықты тоқтат",

@@ -1316,9 +1316,9 @@
   },
   {
     "say": "systemsteuerung öffnen",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "control_panel"
     },
     "kind": "positive"
   },
@@ -2322,9 +2322,11 @@
   },
   {
     "say": "bluetooth ausschalten",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "bluetooth_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "vpn trennen",

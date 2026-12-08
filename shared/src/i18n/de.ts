@@ -1054,6 +1054,8 @@ export const de: Dictionary = {
   "voice.reply.too_many_steps": "Höchstens drei Befehle auf einmal",
   "voice.reply.not_opened": "{name} wurde nicht geöffnet",
   "m43.follow_wait": "Warte auf mehr",
+  "m43.namecheck_title": "Strenge Namensprüfung",
+  "m43.namecheck_desc": "Nach „Aisana“ wird der Name auch im Text geprüft: weniger Fehlstarts, aber manchmal musst du es wiederholen.",
   "m43.follow_title": "Auf eine Folgefrage warten",
   "m43.follow_desc": "Nach einer Antwort geht der nächste Befehl ohne „Aisana“. „Danke“ oder „Stopp“ beendet das Gespräch.",
   "m43.follow_off": "Aus",

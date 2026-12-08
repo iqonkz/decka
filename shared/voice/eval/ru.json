@@ -4664,9 +4664,11 @@
   },
   {
     "say": "выключи будильник",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "alarm",
+    "args": {
+      "op": "cancel"
+    },
+    "kind": "positive"
   },
   {
     "say": "закрой подсказку на экране",
@@ -5161,15 +5163,19 @@
   },
   {
     "say": "выключи блютуз",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "bluetooth_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "выключи вайфай",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "wifi_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "отключи впн",
@@ -5283,6 +5289,24 @@
   },
   {
     "say": "не очищай корзину пока",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "будильник сегодня опять не сработал",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "блютуз в машине вечно отваливается",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "вайфай у соседей ловит лучше нашего",
     "tool": "none",
     "args": {},
     "kind": "negative"
