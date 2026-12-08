@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { setLanguage } from "@decka/shared";
 import { TrayMiniPanel } from "@decka/ui";
-import HomeTab from "../src/tabs/HomeTab";
+import HomeTab, { heroActionCalls } from "../src/tabs/HomeTab";
 import Sidebar from "../src/ui/Sidebar";
 
 function lum(hex: string): number {
@@ -19,6 +19,19 @@ function contrast(a: string, b: string): number {
   const l2 = lum(b);
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
+
+describe("Home «Talk» button (T48.R3 tails)", () => {
+  it("voice on: starts listening", () => {
+    expect(heroActionCalls("ready")).toEqual(["voice_listen"]);
+  });
+  it("voice off: turns the voice on, then starts listening", () => {
+    expect(heroActionCalls("off")).toEqual(["voice_enable", "voice_listen"]);
+  });
+  it("no model: only the download; nothing while it loads", () => {
+    expect(heroActionCalls("no_model")).toEqual(["voice_enable"]);
+    expect(heroActionCalls("waking")).toEqual([]);
+  });
+});
 
 describe("DESIGN §10.1-§10.4, §10.7: Tokens, Sidebar, HomeTab, TrayMiniPanel", () => {
   it("passes >= 4.5:1 contrast for light and dark §10.1 tokens", () => {

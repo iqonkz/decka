@@ -261,8 +261,13 @@ export const COMPACT_ORB_FPS = 5;
 const FLIP_MS = 320;
 const COPY_FEEDBACK_MS = 1200;
 const ORB_SOLO_SIZE = 140;
-/** Reply key of the "Heard nothing" error (`voice.reply.no_speech`). */
-const NO_SPEECH_KEY = "voice.reply.no_speech";
+/**
+ * The button of the error card: "Another variant" only when there is an answer to redo (the PC offers `again`);
+ * otherwise ("Heard nothing", "Could not recognise" and the like) "Retry" listens again.
+ */
+export function errorButtonKind(voice: { actions?: string[] | null } | null | undefined): "again" | "retry" {
+  return voice?.actions?.includes("again") ? "again" : "retry";
+}
 // DESIGN §10.7: the ring next to the island's cards is 44 px.
 const ORB_CONTENT_SIZE = 44;
 // Fallback distance from the solo orb centre to the content orb centre (panel padding 17, solo 260 wide, top 22).
@@ -977,7 +982,7 @@ export default function Island({
               <div className="island-error-card" role="alert">
                 <div className="island-error-text">{voice.reply ?? statusLabel}</div>
                 <div>
-                  {voice.replyKey === NO_SPEECH_KEY ? (
+                  {errorButtonKind(voice) === "retry" ? (
                     // Nothing was heard: listen again instead of asking for another variant of nothing.
                     <button type="button" className="island-text-action" onClick={() => onRetry?.()}>
                       {t("island.retry")}

@@ -40,7 +40,7 @@ export function toRecentItem(r: { heard: string; result: string; at: number }, i
   };
 }
 
-type HomeHeroMode = "ready" | "off" | "no_model" | "downloading" | "waking" | "no_mic";
+export type HomeHeroMode ="ready" | "off" | "no_model" | "downloading" | "waking" | "no_mic";
 
 function resolveHeroMode(voice: VoiceStatus | null, face: FaceInfo | null): HomeHeroMode {
   if (voice?.state === "downloading") return "downloading";
@@ -66,6 +66,34 @@ function ringStateForHero(mode: HomeHeroMode, face: FaceInfo | null): RingState 
       return "idle";
     case "ready":
       return face?.state ?? "idle";
+  }
+}
+
+/**
+ * What the hero button asks the PC, in order (DESIGN §10.4): "Talk" starts listening; with the voice off it is
+ * turned on first; "Download" only starts the download. `no_mic` opens the sound settings instead (not here).
+ */
+export function heroActionCalls(mode: HomeHeroMode): ("voice_enable" | "voice_listen")[] {
+  switch (mode) {
+    case "ready":
+      return ["voice_listen"];
+    case "off":
+      return ["voice_enable", "voice_listen"];
+    case "no_model":
+      return ["voice_enable"];
+    default:
+      return [];
+  }
+}
+
+async function runHeroAction(mode: HomeHeroMode, setVoice: (v: VoiceStatus) => void) {
+  try {
+    for (const cmd of heroActionCalls(mode)) {
+      if (cmd === "voice_enable") setVoice(await call("voice_enable"));
+      else await call("voice_listen");
+    }
+  } catch {
+    // The status line shows what went wrong.
   }
 }
 
@@ -153,7 +181,7 @@ export default function HomeTab({
       void call("open_sound_settings").catch(() => onNavigate?.("voice"));
       return;
     }
-    void call("voice_enable").then(setVoice, () => {});
+    void runHeroAction(mode, setVoice);
   };
 
   const firstClient = status?.clients?.[0];

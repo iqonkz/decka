@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import { setLanguage } from "@decka/shared";
-import Island, { chipIconKind, COMPACT_ORB_FPS, expandedStatusText, hasCodeBlock, hasVoiceContent, visibleChips } from "../src/island/Island";
+import Island, { chipIconKind, errorButtonKind, COMPACT_ORB_FPS, expandedStatusText, hasCodeBlock, hasVoiceContent, visibleChips } from "../src/island/Island";
 import DictationOrb from "../src/island/DictationOrb";
 import { compactWidth, currentWraps } from "../src/island/compactWidth";
 import ParticlesOrb, { particleCountForSize } from "../src/island/ParticlesOrb";
@@ -121,8 +121,17 @@ describe("T26.5b ParticlesOrb & Island", () => {
     expect(noSpeech).toContain("island-error-card");
     expect(noSpeech).toContain(">Повторить<");
     expect(noSpeech).not.toContain("Ещё вариант");
-    const otherError = renderToString(<Island event={{ mode: "expanded", voice: { active: false, phase: "error", reply: "Сбой" } }} />);
-    expect(otherError).toContain("Ещё вариант");
+    // "Could not recognise": nothing to redo either.
+    const unrecognised = renderToString(<Island event={{ mode: "expanded", voice: { active: false, phase: "error", reply: "Не удалось распознать" } }} />);
+    expect(unrecognised).toContain(">Повторить<");
+    expect(unrecognised).not.toContain("Ещё вариант");
+    // An answer the PC can redo keeps "Another variant".
+    const redo = renderToString(<Island event={{ mode: "expanded", voice: { active: false, phase: "error", heard: "переведи", reply: "Сбой", actions: ["copy", "again"] } }} />);
+    expect(redo).toContain("Ещё вариант");
+    expect(errorButtonKind({ actions: ["again"] })).toBe("again");
+    expect(errorButtonKind({ actions: ["copy"] })).toBe("retry");
+    expect(errorButtonKind({})).toBe("retry");
+    expect(errorButtonKind(null)).toBe("retry");
 
     const midHtml = renderToString(
       <Island

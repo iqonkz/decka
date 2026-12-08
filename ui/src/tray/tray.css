@@ -102,33 +102,19 @@ button.tray-reply-box:hover {
   text-overflow: ellipsis;
 }
 
+/* DESIGN §10.7: rest, listening and thinking are --muted (13 while listening and thinking); an answer is 14 --text; an error is --danger. */
 .tray-reply-box.is-idle .tray-reply-clamp,
 .tray-reply-box.is-listen .tray-reply-clamp,
-.tray-reply-box.is-think .tray-reply-box.is-interactive {
-  padding: 5px 12px;
-  gap: 3px;
-}
-
-.tray-reply-clamp {
+.tray-reply-box.is-think .tray-reply-clamp {
   color: var(--tray-muted);
 }
 
 .tray-reply-box.is-listen .tray-reply-clamp,
-.tray-reply-box.is-think .tray-reply-box.is-interactive {
-  padding: 5px 12px;
-  gap: 3px;
-}
-
-.tray-reply-clamp {
+.tray-reply-box.is-think .tray-reply-clamp {
   font-size: 13px;
 }
 
-.tray-reply-box.is-error .tray-reply-box.is-interactive {
-  padding: 5px 12px;
-  gap: 3px;
-}
-
-.tray-reply-clamp {
+.tray-reply-box.is-error .tray-reply-clamp {
   color: var(--tray-danger);
 }
 

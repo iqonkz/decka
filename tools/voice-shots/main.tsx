@@ -436,6 +436,8 @@ if (scene === "deck" || scene === "settings") {
           ? { state: "error", reason: q.get("voiceError"), hardware: { gpu: "GTX 1050", vramGb: 2, ramGb: 8 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] }
           : { state: "ready", hardware: { ramGb: 32 }, model: "standard", downloadGb: 3.2, hotkey: ["ctrl", "alt", "space"], keepLoaded: false, unloadAfterMin: 10, speak: false, speechPercent: 105, phoneButton: true, mics: ["Microphone (USB)"] },
       voice_train_status: { trained: false, at: null, keptRecordings: 0 },
+      // Home (DESIGN §10.4): the recent requests of this run; empty shows "Your requests will appear here".
+      voice_recent: [],
       voice_unheard: q.get("unheardDemo")
         ? [
             { at: "2026-12-07T10:00:00Z", lang: "ru", heard: "ключи свет" },
@@ -1068,7 +1070,7 @@ if (scene === "deck" || scene === "settings") {
   const stage = (q.get("stage") ?? "phrase") as "phrase" | "working" | "result";
   const phrases = Array.from({ length: 25 }, (_, i) => ({
     id: i + 1,
-    text: i === 6 ? (lang === "en" ? "Decka, open Spotify" : "Декка, открой Spotify") : `${lang === "en" ? "Command" : "Команда"} ${i + 1}`,
+    text: i === 6 ? (lang === "en" ? "Aisana, open Spotify" : "Aisana, открой Spotify") : `${lang === "en" ? "Command" : "Команда"} ${i + 1}`,
     kind: (i === 6 ? "wake" : i >= 20 ? "casual" : "command") as "wake" | "casual" | "command",
   }));
   root.render(

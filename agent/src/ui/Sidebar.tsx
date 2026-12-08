@@ -208,7 +208,8 @@ export default function Sidebar({ activePage, onNavigate, updateAvailable, windo
           className="sidebar-brand-btn"
           title={t("home.cta.talk")}
           aria-label={t("home.cta.talk")}
-          onClick={() => call("voice_enable").catch(() => {})}
+          // DESIGN §10.2: a click on the ring is the same as Ctrl+Alt+Space.
+          onClick={() => call("voice_listen").catch(() => {})}
         >
           <RingFace
             state={face?.state ?? "idle"}

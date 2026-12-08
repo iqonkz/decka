@@ -157,7 +157,8 @@ export default function TrayApp() {
         error={error ?? undefined}
         replyMode={voiceEnabled ? reply?.mode : undefined}
         replyText={reply?.text}
-        onVoiceClick={() => run(call("voice_enable"))}
+        // DESIGN §10.7: a click on the ring is the voice, as Ctrl+Alt+Space.
+        onVoiceClick={() => run(call("voice_listen"))}
         onEnableVoice={() => run(call("voice_enable"))}
         onToggleWake={() => {
           call("wake_get").then(
