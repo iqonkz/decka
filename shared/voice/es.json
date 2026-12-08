@@ -1297,7 +1297,7 @@
     {"tool":"ui_act","args":{"action":"scroll_top"},"patterns":["ve al principio","al principio de la página","arriba del todo","sube del todo","inicio de la página","vuelve arriba del todo"]},
     {"tool":"ui_act","args":{"action":"scroll_bottom"},"patterns":["ve al final","al final de la página","abajo del todo","baja del todo","final de la página","ve abajo del todo"]},
     {"tool":"window","args":{"op":"switch"},"patterns":["cambia de ventana","cambiar ventana","alt tab","otra ventana","ve a la otra ventana","ventana anterior"]},
-    {"tool":"window","args":{"op":"restore"},"patterns":["restaura la ventana","restaurar ventana","tamaño normal de la ventana","devuelve la ventana a su tamaño","ventana normal","restaura el tamaño de la ventana"]},
+    {"tool":"window","args":{"op":"restore"},"patterns":["restaura la ventana","restaurar ventana","tamaño normal de la ventana","devuelve la ventana a tu tamaño","ventana normal","restaura el tamaño de la ventana"]},
     {"tool":"media","args":{"op":"stop"},"patterns":["{v:turn_off} la reproducción","parar la reproducción","{v:turn_off} el reproductor","{v:turn_off} el video","stop del reproductor"]},
     {"tool":"brightness","args":{"op":"up"},"patterns":["más brillo","{v:louder} el brillo","pantalla más brillante","más luz en la pantalla","brillo arriba"]},
     {"tool":"brightness","args":{"op":"down"},"patterns":["menos brillo","{v:quieter} el brillo","pantalla más oscura","{v:quieter} la pantalla","brillo abajo"]},

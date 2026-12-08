@@ -50,7 +50,7 @@
   ],
   "hedges": ["ne", "pas", "jamais", "comment", "pourquoi", "quoi", "qu est", "où", "quand", "quel", "quelle", "est ce que"],
   "negations": ["ne","pas","jamais"],
-  "fillers": ["aisana", "hé aisana", "s il te plaît", "sil te plaît", "sil vous plaît", "s il vous plaît", "peux tu", "pourrais tu", "stp"],
+  "fillers": ["aisana", "hé aisana", "s il te plaît", "sil te plaît", "sil tu plaît", "s il tu plaît", "peux tu", "pourrais tu", "stp"],
   "microphone_words": ["micro", "microphone"],
   "seek_words": ["avance rapide", "rembobine", "secondes", "minute", "minutes"],
   "model_examples": [
@@ -1258,7 +1258,7 @@
     {"tool":"timer","args":{"op":"list"},"patterns":["quels minuteurs","{v:show} les minuteurs","combien de temps reste sur le minuteur","mes minuteurs","liste des minuteurs","état du minuteur"]},
     {"tool":"timer","args":{"op":"cancel"},"patterns":["annule le minuteur","annuler le minuteur","{v:turn_off} le minuteur","supprime le minuteur","enlève le minuteur"]},
     {"tool":"smalltalk","args":{"op":"hello"},"patterns":["salut","bonsoir","coucou","salut aisana","bon après-midi","hello"]},
-    {"tool":"smalltalk","args":{"op":"how_are_you"},"patterns":["comment ça va","comment vas-tu","ça va","comment tu vas","tout va bien","comment allez-vous"]},
+    {"tool":"smalltalk","args":{"op":"how_are_you"},"patterns":["comment ça va","comment vas-tu","ça va","comment tu vas","tout va bien","comment allez-tu"]},
     {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["merci bien","je te remercie","mille mercis","merci infiniment","merci aisana","merci à toi","merci mille fois"]},
     {"tool":"smalltalk","args":{"op":"who_are_you"},"patterns":["qui es-tu","tu es qui","comment tu t'appelles","présente-toi","parle-moi de toi","quel est ton nom"]},
     {"tool":"edit_keys","args":{"op":"bold"},"patterns":["mets en gras","texte en gras","police grasse","sélection en gras","active le gras","format gras"]},
@@ -1358,7 +1358,7 @@
     "vider"
   ],
   "cues": {
-    "free": ["s'il te plaît", "s'il vous plaît", "stp", "svp", "peux-tu", "tu peux", "pourrais-tu", "moi", "me", "le", "la", "les", "l", "un", "une", "des", "du", "de", "d", "peu", "maintenant", "hé", "aisana", "ok", "alors", "et", "à", "a", "en", "au", "je", "veux", "voudrais", "besoin", "mets", "met", "fais", "mon", "ma", "mes", "ce", "cette", "cet", "vite", "merci", "donc", "bien", "y"],
+    "free": ["s'il te plaît", "s'il tu plaît", "stp", "svp", "peux-tu", "tu peux", "pourrais-tu", "moi", "me", "le", "la", "les", "l", "un", "une", "des", "du", "de", "d", "peu", "maintenant", "hé", "aisana", "ok", "alors", "et", "à", "a", "en", "au", "je", "veux", "voudrais", "besoin", "mets", "met", "fais", "mon", "ma", "mes", "ce", "cette", "cet", "vite", "merci", "donc", "bien", "y"],
     "rules": [
       {"tool": "volume", "args": {"op": "up"}, "need": ["monte|augmente|hausse|plus fort", "volume|son|musique|audio"]},
       {"tool": "volume", "args": {"op": "up"}, "need": ["plus fort"]},
@@ -1402,9 +1402,9 @@
       {"tool": "status", "args": {"topic": "network"}, "need": ["internet|réseau|wifi|connexion"], "also": "comment|va|vitesse|marche|fonctionne|est|état|vérifie|montre", "ask": true},
       {"tool": "status", "args": {"topic": "media"}, "need": ["quelle|quel|qui|c'est quoi", "chanson|morceau|chante|joue|musique|titre"], "also": "est|c'est|en ce moment|qui|passe|là", "ask": true},
       {"tool": "timer", "args": {"minutes": 1}, "need": ["minuteur|minuterie|compte à rebours|chrono|timer", "minute"], "also": "lance|mets|démarre|règle|de|pour", "number": "minutes"},
-      {"tool": "calendar", "args": {"when": "today"}, "need": ["calendrier|réunion|réunions|agenda|rendez-vous", "aujourd'hui"], "also": "quoi|qu'est-ce|ai|j'ai|dans|montre|mes|y|a|t|il|quels|quelles|que|j", "ask": true},
-      {"tool": "calendar", "args": {"when": "tomorrow"}, "need": ["calendrier|réunion|réunions|agenda|rendez-vous", "demain"], "also": "quoi|qu'est-ce|ai|j'ai|dans|montre|mes|y|a|quels|quelles|que|j", "ask": true},
-      {"tool": "calendar", "args": {"when": "next"}, "need": ["prochaine|prochain", "réunion|rendez-vous|événement"], "also": "quand|est|ma|mon|c'est|quelle|montre", "ask": true},
+      {"tool": "calendar", "args": {"when": "today"}, "need": ["calendrier|réunion|réunions|agenda|rendez-tu", "aujourd'hui"], "also": "quoi|qu'est-ce|ai|j'ai|dans|montre|mes|y|a|t|il|quels|quelles|que|j", "ask": true},
+      {"tool": "calendar", "args": {"when": "tomorrow"}, "need": ["calendrier|réunion|réunions|agenda|rendez-tu", "demain"], "also": "quoi|qu'est-ce|ai|j'ai|dans|montre|mes|y|a|quels|quelles|que|j", "ask": true},
+      {"tool": "calendar", "args": {"when": "next"}, "need": ["prochaine|prochain", "réunion|rendez-tu|événement"], "also": "quand|est|ma|mon|c'est|quelle|montre", "ask": true},
       {"tool": "day_brief", "args": {}, "need": ["résumé|briefing|point"], "also": "du jour|journée|donne|fais|montre|mon|la|de", "ask": true},
       {"tool": "reminders_show", "args": {}, "need": ["rappels"], "also": "montre|affiche|quels|sont|mes|liste|voir|ai|j'ai|tous", "ask": true},
       {"tool": "lyrics_window", "args": {"show": true}, "need": ["affiche|montre|ouvre", "paroles"], "also": "chanson|de|les"},

@@ -82,4 +82,21 @@ if (findings.length > 0) {
   for (const f of findings) console.error("  " + f);
   process.exit(1);
 }
+
+const FORMAL_RU_RE = /(?<![а-яёА-ЯЁ])(Вы|Ваш[аеиу]?|Вас|Вам|Вами|Скажите|Нажмите|Откройте|Выберите|Убедитесь|Проверьте|Включите|Перезагрузите|Подождите|Введите|Укажите|Попробуйте)(?![а-яёА-ЯЁ])/i;
+const FORMAL_RU_EXCEPTIONS = new Set([]);
+const ruLines = readFileSync("shared/src/i18n/ru.ts", "utf8").split("\n");
+const ruFormal = [];
+ruLines.forEach((line, idx) => {
+  const m = line.match(FORMAL_RU_RE);
+  if (m && !FORMAL_RU_EXCEPTIONS.has(line.trim())) {
+    ruFormal.push(`shared/src/i18n/ru.ts:${idx + 1}: ${m[1]}`);
+  }
+});
+if (ruFormal.length > 0) {
+  console.error(`check-i18n: ${ruFormal.length} formal "Вы" form(s) in ru.ts:`);
+  for (const f of ruFormal.slice(0, 20)) console.error("  " + f);
+  process.exit(1);
+}
+
 console.log("check-i18n: OK");

@@ -368,7 +368,7 @@ if (scene === "deck" || scene === "settings") {
       lyrics_set: true,
       get_actions: demoActions(actionsFx.default as { version: number; actions: Record<string, unknown> }),
       get_update_status: { state: "idle" },
-      get_status: { version: (await import("../../package.json")).default.version, focusApp: null, listening: { bind: "0.0.0.0", port: 9247 }, lanIps: ["192.168.1.20"], clients: [{ deviceId: "demo", name: "Phone", remote: "192.168.1.31", connectedAt: Date.now() }], usb: { enabled: false, adbFound: false, devices: [] }, configDir: "C:\\Users\\demo\\AppData\\Roaming\\Decka" },
+      get_status: { version: "0.80.0", focusApp: null, listening: { bind: "0.0.0.0", port: 9247 }, lanIps: ["192.168.1.20"], clients: [{ deviceId: "demo", name: (q.get("lang") || "ru") === "ru" ? "Телефон" : "Phone", remote: "192.168.1.31", connectedAt: Date.now() }], usb: { enabled: false, adbFound: false, devices: [] }, configDir: "C:\\Users\\demo\\AppData\\Roaming\\Aisana" },
       list_window_apps: ["code.exe", "chrome.exe", "obs64.exe"],
       get_templates: [],
       get_config: (await import("../../shared/fixtures/config.example.json")).default,
