@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { t, type FaceInfo, type LanguageSetting, type TrayState } from "@decka/shared";
+import { t, tVoice, type FaceInfo, type IslandEvent, type IslandVoiceState, type LanguageSetting, type TrayState } from "@decka/shared";
 import { DeckEnvContext, EMPTY_DATA, TrayMiniPanel, useApplyLanguage } from "@decka/ui";
 import { applyAccent } from "./accent";
-import { call, onFace } from "./ipc";
+import { call, listen, onFace } from "./ipc";
 
 const LOOK_EVERY_MS = 1000;
 /** A key that asks "sure?" waits this long for the second press. */
@@ -21,6 +21,23 @@ export function panelData(state: TrayState | null, armed: string | null) {
   };
 }
 
+/** DESIGN §10.7: the answer stays this long in the field, then the hint comes back. */
+const REPLY_STAYS_MS = 8000;
+
+/** What the reply field says for a request that the island shows. */
+export function replyOf(voice: IslandVoiceState | null | undefined) {
+  if (!voice?.active) return null;
+  const { phase } = voice;
+  if (phase === "confirm") {
+    return { mode: "confirm" as const, text: tVoice(voice.confirm?.key, voice.confirm?.args, voice.confirm?.text) ?? "", id: voice.confirmId ?? "" };
+  }
+  const heard = phase === "listening" || phase === "recognizing" || phase === "thinking";
+  const text = heard ? voice.heard : (tVoice(voice.replyKey, voice.replyArgs, voice.reply) ?? voice.reply);
+  if (!text) return null;
+  const mode = phase === "error" ? ("error" as const) : phase === "listening" ? ("listen" as const) : heard ? ("think" as const) : ("reply" as const);
+  return { mode, text, id: "" };
+}
+
 /**
  * The window of the mini panel of the tray (T32.3, `index.html?tray=1`). It shows what the agent sends and names the key that
  * was pressed; the agent decides what that does. The window never becomes active; the agent hides and destroys it.
@@ -34,7 +51,33 @@ export default function TrayApp() {
   const [error, setError] = useState<string | null>(null);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [wakeEnabled, setWakeEnabled] = useState(true);
+  const [reply, setReply] = useState<ReturnType<typeof replyOf>>(null);
   useApplyLanguage(language, navigator.language);
+
+  useEffect(() => {
+    let live = true;
+    let off: (() => void) | undefined;
+    let timer: number | undefined;
+    void listen<IslandEvent>("island_state", (e) => {
+      const next = replyOf(e.payload.voice);
+      // The end of a request keeps the answer on show for a while.
+      if (next) {
+        window.clearTimeout(timer);
+        timer = undefined;
+        setReply(next);
+      } else if (timer === undefined) {
+        timer = window.setTimeout(() => setReply(null), REPLY_STAYS_MS);
+      }
+    }).then((fn) => {
+      if (live) off = fn;
+      else fn();
+    }, () => {});
+    return () => {
+      live = false;
+      off?.();
+      window.clearTimeout(timer);
+    };
+  }, []);
   const failed = useCallback((e: unknown) => setError(String(e)), []);
 
   const look = useCallback(() => {
@@ -112,6 +155,8 @@ export default function TrayApp() {
         voiceEnabled={voiceEnabled}
         wakeEnabled={wakeEnabled}
         error={error ?? undefined}
+        replyMode={voiceEnabled ? reply?.mode : undefined}
+        replyText={reply?.text}
         onVoiceClick={() => run(call("voice_enable"))}
         onEnableVoice={() => run(call("voice_enable"))}
         onToggleWake={() => {
@@ -129,7 +174,7 @@ export default function TrayApp() {
             failed,
           );
         }}
-        onConfirm={(yes) => run(call("voice_confirm", { id: "", yes }))}
+        onConfirm={(yes) => run(call("voice_confirm", { id: reply?.id ?? "", yes }))}
         onMedia={(kind) => run(call("media_control", { kind }))}
         onVolumeChange={(percent) => {
           setState((s) => (s ? { ...s, volume: percent } : s));

@@ -318,6 +318,7 @@ export interface IpcCommands {
   notes_keep_audio_get(): boolean;                             // `config.notes.keepAudio` (off by default)
   notes_keep_audio_set(args: { keep: boolean }): boolean;
   voice_status(): VoiceStatus;
+  voice_recent(): { heard: string; result: "done" | "failed" | "not_understood" | "cancelled"; at: number }[]; // DESIGN §10.4; then the event `voice_recent_changed`
   voice_enable(): VoiceStatus;                                 // Turn on voice control / Retry
   voice_cancel(): VoiceStatus;
   voice_redownload(): VoiceStatus;                             // T28.2: removes the damaged model file and downloads it again

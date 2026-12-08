@@ -62,7 +62,7 @@ async fn a_statusline_call_fills_the_section() {
     let agent = start(cfg.path()).await;
     agent.cc_install_in(home.path()).unwrap();
     let line = agent.cc_statusline(br#"{"session_id":"abcdef123456","cwd":"C:\\p\\decka","rate_limits":{"five_hour":{"used_percentage":23,"resets_at":4102444800}}}"#);
-    assert_eq!(line, "Decka · 5h 23%");
+    assert_eq!(line, "Aisana · 5h 23%");
     // The section goes out at most every 2 seconds: the loop of the agent sends it.
     let mut ai = agent.store().get("ai");
     for _ in 0..80 {

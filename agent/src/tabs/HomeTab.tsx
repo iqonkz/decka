@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { LANGUAGE_NAMES, locale, t, type AgentStatus, type FaceInfo, type Language, type VoiceStatus } from "@decka/shared";
 import { RingFace, type RingState } from "@decka/ui";
-import { call, onFace } from "../ipc";
+import { call, listen, onFace } from "../ipc";
 import type { useUpdates } from "../updates";
 import Button from "../ui/Button";
 import Keycaps from "../ui/Keycaps";
@@ -29,6 +29,15 @@ export function greetingKeyForHour(hour: number) {
   if (hour >= 12 && hour < 18) return "home.greeting.day" as const;
   if (hour >= 18 && hour < 23) return "home.greeting.evening" as const;
   return "home.greeting.night" as const;
+}
+
+export function toRecentItem(r: { heard: string; result: string; at: number }, index: number): HomeRecentItem {
+  return {
+    id: `${r.at}-${index}`,
+    heard: r.heard,
+    outcome: r.result === "done" ? "ok" : r.result === "failed" ? "fail" : "unknown",
+    time: new Date(r.at).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }),
+  };
 }
 
 type HomeHeroMode = "ready" | "off" | "no_model" | "downloading" | "waking" | "no_mic";
@@ -73,7 +82,7 @@ export default function HomeTab({
   const [status, setStatus] = useState<AgentStatus | null>(initialStatus ?? null);
   const [voice, setVoice] = useState<VoiceStatus | null>(initialVoice ?? null);
   const [face, setFace] = useState<FaceInfo | null>(initialFace ?? null);
-  const [recent] = useState<HomeRecentItem[]>(initialRecent ?? []);
+  const [recent, setRecent] = useState<HomeRecentItem[]>(initialRecent ?? []);
 
   useEffect(() => {
     if (initialStatus === undefined) call("get_status").then(setStatus, () => {});
@@ -92,6 +101,26 @@ export default function HomeTab({
       off?.();
     };
   }, [initialStatus, initialVoice, initialFace]);
+
+  // DESIGN §10.4: the last requests of this run, from the memory of the agent.
+  useEffect(() => {
+    if (initialRecent !== undefined) return;
+    let live = true;
+    let off: (() => void) | undefined;
+    const load = () =>
+      void call("voice_recent").then((list) => {
+        if (live) setRecent(list.map(toRecentItem));
+      }, () => {});
+    load();
+    void listen("voice_recent_changed", load).then((fn) => {
+      if (live) off = fn;
+      else fn();
+    }, () => {});
+    return () => {
+      live = false;
+      off?.();
+    };
+  }, [initialRecent]);
 
   const resolvedTheme: "light" | "dark" =
     theme ?? (typeof document !== "undefined" && document.documentElement.dataset.windowTheme === "light" ? "light" : "dark");

@@ -7,6 +7,7 @@ export interface UnheardPhrase {
 }
 
 export interface VoiceCommandChoice {
+  path: "fast" | "ai";
   text: string;
   group: string;
 }

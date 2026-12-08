@@ -115,7 +115,7 @@ fn obs_scene_and_input_go_with_their_ops_only() {
 #[test]
 fn a_reserved_variable_cannot_be_toggled() {
     let mute = with("m", json!({ "name": "Mute", "type": "media", "op": "mute", "toggleVar": "audio.muted" }));
-    assert_eq!(problems(&mute), vec![("/actions/m/toggleVar".to_string(), "toggleVar: \"audio.muted\" is set by Decka itself — remove it".to_string())]);
+    assert_eq!(problems(&mute), vec![("/actions/m/toggleVar".to_string(), "toggleVar: \"audio.muted\" is set by Aisana itself — remove it".to_string())]);
     for name in ["mic.muted", "media.playing", "obs.recording"] {
         let a = with("m", json!({ "name": "M", "type": "media", "op": "mute", "toggleVar": name }));
         assert_eq!(paths(&a), ["/actions/m/toggleVar"], "{name}");
