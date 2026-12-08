@@ -778,5 +778,6 @@ export interface FaceInfo {
 Только окно ПК (Tauri IPC), телефону не идёт.
 - `voice_unheard(): { at: string; lang: string; heard: string }[]` — новые сверху, не больше 10.
 - `voice_teach({ at: string; meant: string }): void` — `meant` только текст образца из `voice_commands()`. ПК принимает лишь фразу, которую таблица языка понимает (иначе ошибка `That is not a command`), и не заменяет фразу, уже известную таблицам (`That phrase is a command already`).
+- `voice_recent(): { heard: string; result: "done" | "failed" | "not_understood" | "cancelled"; at: number }[]` (0.80.0, DESIGN §10.4) — до 5 последних запросов этого запуска, новые первыми; только память агента, на диск не пишется, после выхода пусто. Изменение — событие `voice_recent_changed` без данных.
 - `voice_commands({ query?: string }): { text: string; group: string }[]` — по одному образцу на команду из таблицы языка интерфейса, поиск по подстроке; те же данные, что у справочника «Что я умею» (T50.3).
 - `voice_phrases_info(): { on: boolean; files: number; bytes: number }`; `voice_phrases_open(): void` — папка журнала в проводнике; `voice_phrases_clear(): void` — удаляет `phrases.jsonl`, `audio\` и список «Не понял» в памяти. Переключатель — `voice_set { keepPhrases }`; при выключении окно предлагает очистку.
