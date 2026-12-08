@@ -493,6 +493,10 @@ export default function VoiceSection({
               <Switch checked={status.startSound !== false} onChange={(val) => void setConfig({ startSound: val })} />
             </Row>
 
+            <Row id="section-voice-namecheck" title={t("m43.namecheck_title")} description={t("m43.namecheck_desc")}>
+              <Switch checked={status.nameCheck === true} onChange={(val) => void setConfig({ nameCheck: val })} />
+            </Row>
+
             <Row id="section-voice-follow" title={t("m43.follow_title")} description={t("m43.follow_desc")}>
               <Select
                 aria-label={t("m43.follow_title")}
@@ -682,6 +686,12 @@ export default function VoiceSection({
             </Button>
           </Row>
         </Group>
+      )}
+
+      {trainStatus?.retrainAsk && (
+        <p className="muted" role="status">
+          {t("train.old_name")}
+        </p>
       )}
 
       {trainOpen && (

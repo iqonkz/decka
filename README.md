@@ -1,33 +1,35 @@
-<p align="center"><img src="docs/assets/decka-logo.svg" width="96" height="96" alt="Decka logo"></p>
+<p align="center"><img src="docs/assets/decka-logo.svg" width="96" height="96" alt="Aisana logo"></p>
 
-# Decka
+# Aisana
+
+*Called Decka before version 0.80.0.*
 
 ## Download
 
-Get both files from the [latest release](https://github.com/madiseit/aisana/releases/latest). Their names carry the version: `Decka-Setup-<version>.exe` for Windows and `Decka-<version>.apk` for Android.
+Get both files from the [latest release](https://github.com/madiseit/aisana/releases/latest). Their names carry the version: `Aisana-Setup-<version>.exe` for Windows and `Aisana-<version>.apk` for Android.
 
-1. Windows: run `Decka-Setup-<version>.exe`. SmartScreen may warn because the installer is not code-signed: More info → Run anyway.
-2. Android: open the release page on the phone, download `Decka-<version>.apk`, allow installing from this source, open it.
-3. Scan the QR code shown in the Decka window on the PC.
+1. Windows: run `Aisana-Setup-<version>.exe`. SmartScreen may warn because the installer is not code-signed: More info → Run anyway.
+2. Android: open the release page on the phone, download `Aisana-<version>.apk`, allow installing from this source, open it.
+3. Scan the QR code shown in the Aisana window on the PC.
 
 ### Verify the download
 
 Every release carries `SHA256SUMS.txt`. In PowerShell, in the folder with the downloads:
 
 ```powershell
-Get-FileHash .\Decka-Setup-<version>.exe
-Get-FileHash .\Decka-<version>.apk
+Get-FileHash .\Aisana-Setup-<version>.exe
+Get-FileHash .\Aisana-<version>.apk
 ```
 
 The `Hash` column must equal the hash on the line of the same file in `SHA256SUMS.txt` (case does not matter). If it does not, do not install the file.
 
-## What is Decka
+## What is Aisana
 
-Decka turns an old Android phone into a desk panel for a Windows PC: a customizable grid (7×4 by default) of buttons that launch programs, send hotkeys, open URLs and control media, plus live widgets for PC state, upcoming calendar meetings, AI coding limits, service statuses and webhook notifications. A lightweight agent runs in the Windows tray (with a 320×420 mini-panel); the phone shows the deck and only ever tells the agent *which button* (`actionId`) was pressed.
+Aisana turns an old Android phone into a desk panel for a Windows PC: a customizable grid (7×4 by default) of buttons that launch programs, send hotkeys, open URLs and control media, plus live widgets for PC state, upcoming calendar meetings, AI coding limits, service statuses and webhook notifications. A lightweight agent runs in the Windows tray (with a 320×420 mini-panel); the phone shows the deck and only ever tells the agent *which button* (`actionId`) was pressed.
 
-![Decka on a phone: 7x4 Studio layout with live widgets and keys](tools/visual-baseline/m31-phone-20x9-en.png)
+![Aisana on a phone: 7x4 Studio layout with live widgets and keys](tools/visual-baseline/m31-phone-20x9-en.png)
 
-![Decka desktop settings window: Integrations hub](tools/visual-baseline/m31-settings-integrations-ru-dark.png)
+![Aisana desktop settings window: Integrations hub](tools/visual-baseline/m31-settings-integrations-ru-dark.png)
 
 ## Why
 
@@ -39,18 +41,18 @@ Decka turns an old Android phone into a desk panel for a Windows PC: a customiza
 
 ## Quick start
 
-1. **Install the agent.** Run the NSIS installer from the releases page (or build it, see [Building from source](#building-from-source)). Decka starts in the tray; open the settings window from the tray icon.
-2. **Install the app on the phone.** Copy the release APK to the phone and install it (or `adb install -r Decka-<version>.apk`). If an older debug-signed Decka is installed, uninstall it first.
+1. **Install the agent.** Run the NSIS installer from the releases page (or build it, see [Building from source](#building-from-source)). Aisana starts in the tray; open the settings window from the tray icon.
+2. **Install the app on the phone.** Copy the release APK to the phone and install it (or `adb install -r Aisana-<version>.apk`). If an older debug-signed Decka is installed, uninstall it first.
 3. **Pair.** In the settings window open **Pairing** and press **Start pairing**; a QR code and an 8-character code appear for 120 seconds. In the app press **Scan QR code**, or type the address and code by hand.
 4. Edit buttons in the **Actions** and **Layout** tabs. Changes appear on the phone within a second.
 
-**Pick an installed app and its icon.** In **Actions**, choose the type `Launch a program` and press **Choose installed app…**: the list comes from your Start menu, with search. Picking a program fills the program, its arguments and the working folder. A button that runs such an action takes the program's own icon automatically; in the button's form you can also pick a Lucide icon, an icon from the action's program, or a picture file (png, jpg, ico, bmp). Icons are made on your PC (scaled to 96 px and stored in `%APPDATA%\Decka\icons`); nothing is downloaded and no icons ship with Decka. Microsoft Store apps without a shortcut to an `.exe` are not listed: use **Browse…** or a hotkey for them.
+**Pick an installed app and its icon.** In **Actions**, choose the type `Launch a program` and press **Choose installed app…**: the list comes from your Start menu, with search. Picking a program fills the program, its arguments and the working folder. A button that runs such an action takes the program's own icon automatically; in the button's form you can also pick a Lucide icon, an icon from the action's program, or a picture file (png, jpg, ico, bmp). Icons are made on your PC (scaled to 96 px and stored in `%APPDATA%\Aisana\icons`); nothing is downloaded and no icons ship with Aisana. Microsoft Store apps without a shortcut to an `.exe` are not listed: use **Browse…** or a hotkey for them.
 
 A browser also works for a quick try: open `http://<PC>:9247/` on the phone and paste the pairing details (no camera, no wake lock there).
 
 ## Add your first button
 
-1. Open the Decka window on your PC and go to **Layout**.. Click an empty cell, then pick a program, a ready-made action (play, volume, lock) or **Website…** / **Keyboard shortcut…** in the list that opens.. The button is on your phone right away; drag it to move it, right-click it for more. You can also drop a program from Explorer onto a cell.
+1. Open the Aisana window on your PC and go to **Layout**.. Click an empty cell, then pick a program, a ready-made action (play, volume, lock) or **Website…** / **Keyboard shortcut…** in the list that opens.. The button is on your phone right away; drag it to move it, right-click it for more. You can also drop a program from Explorer onto a cell.
 
 ## Context pages and Now Playing
 
@@ -83,13 +85,13 @@ In **Layout** the preview is the real deck in the chosen look: drag a program, a
 
 ## Voice Island, Wake Word, Notes & Screen Assist
 
-Say what you want: *turn the volume down*, *open Spotify*, *what's eating memory?*, *summarize this meeting*, *what's on my calendar tomorrow?*, *turn on bedroom lights*. Activate hands-free with the **experimental** wake word **"Decka" / «Декка»** (off by default, configurable sensitivity, audio never leaves your PC), press **Ctrl+Alt+Space** on the PC, use **Double Ctrl** for dictation, or hold the round microphone button on the phone.
+Say what you want: *turn the volume down*, *open Spotify*, *what's eating memory?*, *summarize this meeting*, *what's on my calendar tomorrow?*, *turn on bedroom lights*. Activate hands-free with the **experimental** wake word **"Aisana" / «Айсана»** (off by default, configurable sensitivity, audio never leaves your PC), press **Ctrl+Alt+Space** on the PC, use **Double Ctrl** for dictation, or hold the round microphone button on the phone.
 
 ![The floating Voice Island with answer and quick actions](tools/visual-baseline/m31-island-reply-dark.png)
 
-- **Off until you turn it on.** **Voice → Turn on voice control** downloads speech recognition and Qwen3.5 local models (Light 2B, Standard 4B, or Strong 9B) once, each file verified against a fixed SHA-256 checksum, into `%LOCALAPPDATA%\Decka\ai`.
+- **Off until you turn it on.** **Voice → Turn on voice control** downloads speech recognition and Qwen3.5 local models (Light 2B, Standard 4B, or Strong 9B) once, each file verified against a fixed SHA-256 checksum, into `%LOCALAPPDATA%\Aisana\ai`.
 - **Floating Voice Island & Song Lyrics.** When idle, the Island tucks neatly into a thin top bar showing a live equalizer during music playback, expanding smoothly for voice responses, synced song lyrics, high-RAM process cleanup, or Yes/No confirmations.
-- **Meeting Notes & Markdown archive.** Record meetings directly from Decka (**Notes** tab): speech is transcribed offline and structured into summary, decisions, action items, and full transcript in searchable Markdown files.
+- **Meeting Notes & Markdown archive.** Record meetings directly from Aisana (**Notes** tab): speech is transcribed offline and structured into summary, decisions, action items, and full transcript in searchable Markdown files.
 - **Screen Assist & Visual Guide.** Ask *"What is on the screen?"* or *"Show me step by step how to export PDF"*. Only the active window is analyzed in memory when you ask (nothing is saved to disk or logs), highlighting target UI buttons with step-by-step callouts.
 - **Home Assistant & Calendar (ICS).** Connect your local Home Assistant server or read-only Google/Outlook `.ics` calendar URLs (stored under Windows DPAPI). Check upcoming meetings via voice, or tap **Join** on the `calendar` widget (`1×1`, `2×1`, `2×2`) or tray mini-panel.
 - **Everything runs on this PC & only fixed tools.** Speech recognition (`whisper.cpp`) and Qwen3.5 (`llama.cpp`) run strictly on `127.0.0.1` across all 11 supported languages (`en`, `ru`, `kk`, `de`, `fr`, `es`, `pt`, `zh`, `ja`, `hi`, `ar`). Neither voice nor the AI model can execute arbitrary shell commands.
@@ -112,10 +114,10 @@ One version number covers the PC agent, the phone app and the APK. It is shown i
 
 ## USB mode
 
-1. Install Android platform-tools (`adb`) and put it in `PATH` (or set the path in **Settings**). Decka does not bundle or download adb.
+1. Install Android platform-tools (`adb`) and put it in `PATH` (or set the path in **Settings**). Aisana does not bundle or download adb.
 2. On the phone: Settings → About phone → tap *Build number* 7 times; then Developer options → enable **USB debugging**.
 3. Connect the cable and accept the "Allow USB debugging?" prompt on the phone.
-4. In Decka **Settings** tick **USB mode**. Within about 10 seconds `adb reverse --list` shows `tcp:9247 tcp:9247`; the app connects through `127.0.0.1`.
+4. In Aisana **Settings** tick **USB mode**. Within about 10 seconds `adb reverse --list` shows `tcp:9247 tcp:9247`; the app connects through `127.0.0.1`.
 5. For a cable-only setup choose **USB only (127.0.0.1)** and press **Restart now**.
 
 Do not accept USB debugging prompts on computers you do not own.
@@ -137,7 +139,7 @@ More examples (PowerShell, deploy wrapper, Claude Code hooks, GitHub Actions, bu
 - Actions live in `actions.json` on the PC; whoever can edit that file can already run code as you.
 - Pairing uses a one-time 8-character code (40 bits), valid for 120 seconds, 5 wrong attempts destroy it, 10 attempts per minute per IP.
 - The connection between the phone and the PC is encrypted (AES-256-GCM, keys derived per connection) and both sides prove they hold the pairing key, so a device on the same Wi-Fi sees nothing useful and cannot pose as the PC or the phone. Phone and PC must run the same minor version.
-- On a public network (Windows says so) the PC serves only the Decka app and pairing is by QR code only; the setting `Allow phones on public networks` can close such connections completely.
+- On a public network (Windows says so) the PC serves only the Aisana app and pairing is by QR code only; the setting `Allow phones on public networks` can close such connections completely.
 - A phone may answer Claude Code questions only if you allow it in the window; a dangerous command needs a one-second hold, and `Always allow` from a phone lasts for one session and at most 8 hours.
 - Shutdown, restart, sign out and hibernate from a phone are refused in the first minute after connecting and are limited to one per 30 seconds.
 - Notifications of messengers and mail programs are sent to the phone without their text (choose per program in the window).
@@ -150,7 +152,7 @@ More examples (PowerShell, deploy wrapper, Claude Code hooks, GitHub Actions, bu
 
 ## Configuration files
 
-Everything lives in `%APPDATA%\Decka`: `config.json`, `actions.json`, `layout.json`, `devices.json`. Formats and limits are described in [docs/DATA_MODEL.md](docs/DATA_MODEL.md); the wire protocol is in [docs/PROTOCOL.md](docs/PROTOCOL.md). Files are watched and reloaded while the agent runs.
+Everything lives in `%APPDATA%\Aisana`: `config.json`, `actions.json`, `layout.json`, `devices.json`. Formats and limits are described in [docs/DATA_MODEL.md](docs/DATA_MODEL.md); the wire protocol is in [docs/PROTOCOL.md](docs/PROTOCOL.md). Files are watched and reloaded while the agent runs.
 
 ## Building from source
 
@@ -166,10 +168,10 @@ npm run release:apk      # client\android\app\build\outputs\apk\release\app-rele
 
 ## Troubleshooting
 
-- **The phone cannot reach the PC.** Windows Firewall must allow `decka-agent.exe` on private **and public** networks (a Wi-Fi hotspot, of the PC or of another phone, counts as public: run `netsh advfirewall firewall add rule name="Decka" dir=in action=allow protocol=TCP localport=9247 profile=private,public` as administrator); the phone and PC must be on the same network (guest Wi-Fi and some phone hotspots isolate clients). Try USB mode to rule the network out.
+- **The phone cannot reach the PC.** Windows Firewall must allow `decka-agent.exe` on private **and public** networks (a Wi-Fi hotspot, of the PC or of another phone, counts as public: run `netsh advfirewall firewall add rule name="Aisana" dir=in action=allow protocol=TCP localport=9247 profile=private,public` as administrator); the phone and PC must be on the same network (guest Wi-Fi and some phone hotspots isolate clients). Try USB mode to rule the network out.
 - **`adb unauthorized`.** Unlock the phone and accept the USB debugging prompt; if it does not appear, replug the cable or revoke USB debugging authorizations in Developer options.
 - **Port 9247 is busy.** Another program uses it. Change the port in **Settings** and press **Restart now**, or press **Retry** on the Status tab after closing the other program.
-- **The phone does not find the PC after the PC slept.** Decka reconnects by itself within about 30 seconds; if the PC hibernates instead of sleeping, network and USB links are down until it wakes. Prefer sleep over hibernation.
+- **The phone does not find the PC after the PC slept.** Aisana reconnects by itself within about 30 seconds; if the PC hibernates instead of sleeping, network and USB links are down until it wakes. Prefer sleep over hibernation.
 
 ## Weather
 
@@ -177,7 +179,7 @@ The weather widget gets its data from [Open-Meteo.com](https://open-meteo.com/) 
 
 ## Battery and burn-in notes
 
-- A phone that is always charging at 100% ages its battery and, in the worst case, can swell. Power it from a PC USB port (low current) rather than a fast charger, keep it out of direct sun, check the case now and then, and stop using it at once if it bulges. A smart plug on a schedule helps. Decka cannot limit charging without root.
+- A phone that is always charging at 100% ages its battery and, in the worst case, can swell. Power it from a PC USB port (low current) rather than a fast charger, keep it out of direct sun, check the case now and then, and stop using it at once if it bulges. A smart plug on a schedule helps. Aisana cannot limit charging without root.
 - Pixel shift and dimming slow burn-in but do not remove it; bright static icons can still leave marks. Prefer dark button colors.
 
 ## License

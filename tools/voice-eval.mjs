@@ -88,6 +88,16 @@ export const VALID_TOOLS = new Set([
   "screen_record",
   "open_system",
   "smalltalk",
+  // M52: made by the tables only (TABLE_TOOLS in agent/core/src/voice/tools.rs).
+  "desktop",
+  "info",
+  "audio_device",
+  "app_volume",
+  "radio",
+  "alarm",
+  "stopwatch",
+  "convert",
+  "random",
 ]);
 
 // An expected answer, not a tool: the phrase must end in no command (`agent/core/src/voice/intent_eval.rs`).

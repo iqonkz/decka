@@ -280,7 +280,7 @@ fn create(app: &AppHandle) -> Option<tauri::WebviewWindow> {
         }
     }
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App(url.into()))
-        .title("Decka")
+        .title("Aisana")
         .inner_size(WIDTH, HEIGHT)
         .decorations(false)
         .transparent(true)
@@ -490,7 +490,7 @@ impl Fake {
             music: true,
             lyrics: Some(json!({ "playing": true, "status": "ready", "prev": format!("Line {line} of the test song"), "current": format!("Line {} of the test song", line + 1), "next": format!("Line {} of the test song", line + 2), "firstLineInMs": Value::Null })),
             // A track of an hour that began with the island, so that the track bar runs too.
-            track_info: Some(json!({ "title": "Test song", "artist": "Decka", "durationSec": 3600, "positionSec": 0, "positionAt": now_ms().saturating_sub(at.as_millis() as u64) / 1000 * 1000, "canSeek": true })),
+            track_info: Some(json!({ "title": "Test song", "artist": "Aisana", "durationSec": 3600, "positionSec": 0, "positionAt": now_ms().saturating_sub(at.as_millis() as u64) / 1000 * 1000, "canSeek": true })),
             next_line: Some(Instant::now() + Duration::from_millis(3000 - (at.as_millis() % 3000) as u64)),
             ..Sample::default()
         }

@@ -793,7 +793,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка поставь музыку",
+    "say": "айсана поставь музыку",
     "tool": "media",
     "args": {
       "op": "play"
@@ -817,7 +817,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка давай музыку",
+    "say": "айсана давай музыку",
     "tool": "media",
     "args": {
       "op": "play"
@@ -857,7 +857,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка пауза",
+    "say": "айсана пауза",
     "tool": "media",
     "args": {
       "op": "play_pause"
@@ -889,7 +889,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка поставь песню на паузу",
+    "say": "айсана поставь песню на паузу",
     "tool": "media",
     "args": {
       "op": "play_pause"
@@ -921,7 +921,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка дальше",
+    "say": "айсана дальше",
     "tool": "media",
     "args": {
       "op": "next"
@@ -945,7 +945,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка следующая песня",
+    "say": "айсана следующая песня",
     "tool": "media",
     "args": {
       "op": "next"
@@ -985,7 +985,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка назад",
+    "say": "айсана назад",
     "tool": "media",
     "args": {
       "op": "prev"
@@ -1009,7 +1009,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка прошлый трек",
+    "say": "айсана прошлый трек",
     "tool": "media",
     "args": {
       "op": "prev"
@@ -1049,7 +1049,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка включи шаффл",
+    "say": "айсана включи шаффл",
     "tool": "media",
     "args": {
       "op": "shuffle"
@@ -1073,7 +1073,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка случайный порядок",
+    "say": "айсана случайный порядок",
     "tool": "media",
     "args": {
       "op": "shuffle"
@@ -1113,7 +1113,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка включи повтор",
+    "say": "айсана включи повтор",
     "tool": "media",
     "args": {
       "op": "repeat"
@@ -1137,7 +1137,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка на репит",
+    "say": "айсана на репит",
     "tool": "media",
     "args": {
       "op": "repeat"
@@ -1177,7 +1177,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка прибавь звук",
+    "say": "айсана прибавь звук",
     "tool": "volume",
     "args": {
       "op": "up"
@@ -1201,7 +1201,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка громче",
+    "say": "айсана громче",
     "tool": "volume",
     "args": {
       "op": "up"
@@ -1241,7 +1241,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка убавь звук",
+    "say": "айсана убавь звук",
     "tool": "volume",
     "args": {
       "op": "down"
@@ -1265,7 +1265,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка тише",
+    "say": "айсана тише",
     "tool": "volume",
     "args": {
       "op": "down"
@@ -1305,7 +1305,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка без звука",
+    "say": "айсана без звука",
     "tool": "volume",
     "args": {
       "op": "mute"
@@ -1321,7 +1321,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка мут",
+    "say": "айсана мут",
     "tool": "volume",
     "args": {
       "op": "mute"
@@ -1362,7 +1362,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка поставь звук на 40 процентов",
+    "say": "айсана поставь звук на 40 процентов",
     "tool": "volume",
     "args": {
       "op": "set",
@@ -1389,7 +1389,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка звук 40",
+    "say": "айсана звук 40",
     "tool": "volume",
     "args": {
       "op": "set",
@@ -1425,7 +1425,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка открой слова песни",
+    "say": "айсана открой слова песни",
     "tool": "lyrics_window",
     "args": {
       "show": true
@@ -1449,7 +1449,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка покажи слова",
+    "say": "айсана покажи слова",
     "tool": "lyrics_window",
     "args": {
       "show": true
@@ -1490,7 +1490,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка отмотай трек назад",
+    "say": "айсана отмотай трек назад",
     "tool": "media",
     "args": {
       "op": "seek"
@@ -1513,7 +1513,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка перемотка вперёд",
+    "say": "айсана перемотка вперёд",
     "tool": "media",
     "args": {
       "op": "seek"
@@ -1550,7 +1550,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка покажи рабочий стол",
+    "say": "айсана покажи рабочий стол",
     "tool": "show_desktop",
     "args": {},
     "kind": "positive"
@@ -1568,7 +1568,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка сверни окна",
+    "say": "айсана сверни окна",
     "tool": "show_desktop",
     "args": {},
     "kind": "positive"
@@ -1598,7 +1598,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка перекинь окно на второй экран",
+    "say": "айсана перекинь окно на второй экран",
     "tool": "window_other_monitor",
     "args": {},
     "kind": "positive"
@@ -1616,7 +1616,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка на второй монитор",
+    "say": "айсана на второй монитор",
     "tool": "window_other_monitor",
     "args": {},
     "kind": "positive"
@@ -1646,7 +1646,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка где сейчас это окно",
+    "say": "айсана где сейчас это окно",
     "tool": "which_monitor",
     "args": {},
     "kind": "positive"
@@ -1664,7 +1664,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка какой монитор активен",
+    "say": "айсана какой монитор активен",
     "tool": "which_monitor",
     "args": {},
     "kind": "positive"
@@ -1696,7 +1696,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка перейди в браузер",
+    "say": "айсана перейди в браузер",
     "tool": "switch_app",
     "args": {
       "name": "Google Chrome"
@@ -1720,7 +1720,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка переключи на chrome",
+    "say": "айсана переключи на chrome",
     "tool": "switch_app",
     "args": {
       "name": "Google Chrome"
@@ -1760,7 +1760,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка выйди из блокнота",
+    "say": "айсана выйди из блокнота",
     "tool": "close_app",
     "args": {
       "name": "Notepad"
@@ -1784,7 +1784,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка закрой notepad",
+    "say": "айсана закрой notepad",
     "tool": "close_app",
     "args": {
       "name": "Notepad"
@@ -1824,7 +1824,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка распахни это окно",
+    "say": "айсана распахни это окно",
     "tool": "window",
     "args": {
       "op": "maximize"
@@ -1848,7 +1848,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка разверни на полный экран",
+    "say": "айсана разверни на полный экран",
     "tool": "window",
     "args": {
       "op": "maximize"
@@ -1880,7 +1880,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка запусти калькулятор",
+    "say": "айсана запусти калькулятор",
     "tool": "open_system",
     "args": {
       "target": "calculator"
@@ -1904,7 +1904,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка калькулятор",
+    "say": "айсана калькулятор",
     "tool": "open_system",
     "args": {
       "target": "calculator"
@@ -1944,7 +1944,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка запусти хром",
+    "say": "айсана запусти хром",
     "tool": "open_app",
     "args": {
       "name": "Google Chrome"
@@ -1968,7 +1968,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка хром",
+    "say": "айсана хром",
     "tool": "open_app",
     "args": {
       "name": "Google Chrome"
@@ -2008,7 +2008,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка запусти проводник",
+    "say": "айсана запусти проводник",
     "tool": "open_system",
     "args": {
       "target": "explorer"
@@ -2032,7 +2032,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка проводник",
+    "say": "айсана проводник",
     "tool": "open_system",
     "args": {
       "target": "explorer"
@@ -2072,7 +2072,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка запусти блокнот",
+    "say": "айсана запусти блокнот",
     "tool": "open_system",
     "args": {
       "target": "notepad"
@@ -2096,7 +2096,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка блокнот",
+    "say": "айсана блокнот",
     "tool": "open_system",
     "args": {
       "target": "notepad"
@@ -2136,7 +2136,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка настройки windows",
+    "say": "айсана настройки windows",
     "tool": "open_system",
     "args": {
       "target": "settings"
@@ -2160,7 +2160,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка открой настройки",
+    "say": "айсана открой настройки",
     "tool": "open_app",
     "args": {
       "name": "Settings"
@@ -2200,7 +2200,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка запусти диспетчер задач",
+    "say": "айсана запусти диспетчер задач",
     "tool": "open_system",
     "args": {
       "target": "task_manager"
@@ -2224,7 +2224,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка диспетчер",
+    "say": "айсана диспетчер",
     "tool": "open_app",
     "args": {
       "name": "Task Manager"
@@ -2264,7 +2264,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка запусти телегу",
+    "say": "айсана запусти телегу",
     "tool": "open_app",
     "args": {
       "name": "Telegram"
@@ -2288,7 +2288,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка телеграм",
+    "say": "айсана телеграм",
     "tool": "open_app",
     "args": {
       "name": "Telegram"
@@ -2328,7 +2328,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка запусти spotify",
+    "say": "айсана запусти spotify",
     "tool": "open_app",
     "args": {
       "name": "Spotify"
@@ -2352,7 +2352,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка spotify",
+    "say": "айсана spotify",
     "tool": "open_app",
     "args": {
       "name": "Spotify"
@@ -2392,7 +2392,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка зайди на youtube",
+    "say": "айсана зайди на youtube",
     "tool": "open_site",
     "args": {
       "domain": "youtube.com"
@@ -2416,7 +2416,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка открой сайт youtube",
+    "say": "айсана открой сайт youtube",
     "tool": "open_site",
     "args": {
       "domain": "youtube.com"
@@ -2457,7 +2457,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка погугли рецепт пасты",
+    "say": "айсана погугли рецепт пасты",
     "tool": "web_search",
     "args": {
       "query": "рецепт пасты",
@@ -2484,7 +2484,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка поиск рецепт пасты",
+    "say": "айсана поиск рецепт пасты",
     "tool": "web_search",
     "args": {
       "query": "рецепт пасты",
@@ -2520,7 +2520,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка блокировка экрана",
+    "say": "айсана блокировка экрана",
     "tool": "system",
     "args": {
       "op": "lock"
@@ -2544,7 +2544,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка заблокируй систему",
+    "say": "айсана заблокируй систему",
     "tool": "system",
     "args": {
       "op": "lock"
@@ -2584,7 +2584,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка спящий режим",
+    "say": "айсана спящий режим",
     "tool": "system",
     "args": {
       "op": "sleep"
@@ -2608,7 +2608,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка переведи в сон",
+    "say": "айсана переведи в сон",
     "tool": "system",
     "args": {
       "op": "sleep"
@@ -2640,7 +2640,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка выключение пк",
+    "say": "айсана выключение пк",
     "tool": "system",
     "args": {
       "op": "shutdown"
@@ -2664,7 +2664,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка выруби пк",
+    "say": "айсана выруби пк",
     "tool": "system",
     "args": {
       "op": "shutdown"
@@ -2704,7 +2704,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка рестарт пк",
+    "say": "айсана рестарт пк",
     "tool": "system",
     "args": {
       "op": "restart"
@@ -2728,7 +2728,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка перезапусти систему",
+    "say": "айсана перезапусти систему",
     "tool": "system",
     "args": {
       "op": "restart"
@@ -2760,7 +2760,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка снимок экрана",
+    "say": "айсана снимок экрана",
     "tool": "screenshot",
     "args": {
       "area": "screen"
@@ -2784,7 +2784,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка сделай снимок",
+    "say": "айсана сделай снимок",
     "tool": "screenshot",
     "args": {
       "area": "screen"
@@ -2816,7 +2816,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка поставь тёмную тему",
+    "say": "айсана поставь тёмную тему",
     "tool": "system_theme",
     "args": {
       "mode": "dark",
@@ -2843,7 +2843,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка ночная тема windows",
+    "say": "айсана ночная тема windows",
     "tool": "system_theme",
     "args": {
       "mode": "dark",
@@ -2887,7 +2887,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка отключи микрофон",
+    "say": "айсана отключи микрофон",
     "tool": "mic",
     "args": {
       "op": "mute"
@@ -2911,7 +2911,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка мут микрофона",
+    "say": "айсана мут микрофона",
     "tool": "mic",
     "args": {
       "op": "mute"
@@ -2949,7 +2949,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка убавь яркость",
+    "say": "айсана убавь яркость",
     "tool": "brightness",
     "args": {
       "op": "down"
@@ -2969,7 +2969,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка яркость на половину",
+    "say": "айсана яркость на половину",
     "tool": "none",
     "args": {},
     "kind": "positive"
@@ -3001,7 +3001,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка сколько времени",
+    "say": "айсана сколько времени",
     "tool": "status",
     "args": {
       "topic": "time"
@@ -3025,7 +3025,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка какое время",
+    "say": "айсана какое время",
     "tool": "status",
     "args": {
       "topic": "time"
@@ -3065,7 +3065,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка какая дата",
+    "say": "айсана какая дата",
     "tool": "status",
     "args": {
       "topic": "date"
@@ -3089,7 +3089,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка какое число",
+    "say": "айсана какое число",
     "tool": "status",
     "args": {
       "topic": "date"
@@ -3129,7 +3129,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка что на улице",
+    "say": "айсана что на улице",
     "tool": "status",
     "args": {
       "topic": "weather"
@@ -3153,7 +3153,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка прогноз на сегодня",
+    "say": "айсана прогноз на сегодня",
     "tool": "status",
     "args": {
       "topic": "weather"
@@ -3193,7 +3193,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка прогноз на завтра",
+    "say": "айсана прогноз на завтра",
     "tool": "status",
     "args": {
       "topic": "weather_tomorrow"
@@ -3217,7 +3217,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка погода на завтра",
+    "say": "айсана погода на завтра",
     "tool": "status",
     "args": {
       "topic": "weather_tomorrow"
@@ -3257,7 +3257,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка сколько цп занято",
+    "say": "айсана сколько цп занято",
     "tool": "status",
     "args": {
       "topic": "cpu"
@@ -3281,7 +3281,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка статус цпу",
+    "say": "айсана статус цпу",
     "tool": "status",
     "args": {
       "topic": "cpu"
@@ -3313,7 +3313,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка кто жрёт оперативку",
+    "say": "айсана кто жрёт оперативку",
     "tool": "memory_top",
     "args": {},
     "kind": "positive"
@@ -3331,7 +3331,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка топ по памяти",
+    "say": "айсана топ по памяти",
     "tool": "memory_top",
     "args": {},
     "kind": "positive"
@@ -3361,7 +3361,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка расскажи планы на день",
+    "say": "айсана расскажи планы на день",
     "tool": "day_brief",
     "args": {},
     "kind": "positive"
@@ -3379,7 +3379,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка сводка на сегодня",
+    "say": "айсана сводка на сегодня",
     "tool": "day_brief",
     "args": {},
     "kind": "positive"
@@ -3411,7 +3411,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка что в календаре",
+    "say": "айсана что в календаре",
     "tool": "calendar",
     "args": {
       "when": "today"
@@ -3435,7 +3435,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка календарь на сегодня",
+    "say": "айсана календарь на сегодня",
     "tool": "calendar",
     "args": {
       "when": "today"
@@ -3475,7 +3475,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка сколько будет 25 на 4",
+    "say": "айсана сколько будет 25 на 4",
     "tool": "calc",
     "args": {
       "expr": "25*4"
@@ -3499,7 +3499,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка посчитай 25*4",
+    "say": "айсана посчитай 25*4",
     "tool": "calc",
     "args": {
       "expr": "25*4"
@@ -3531,7 +3531,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка засеки 10 минут",
+    "say": "айсана засеки 10 минут",
     "tool": "timer",
     "args": {
       "minutes": 10
@@ -3555,7 +3555,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка таймер на десять минут",
+    "say": "айсана таймер на десять минут",
     "tool": "timer",
     "args": {
       "minutes": 10
@@ -3596,7 +3596,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка напомни позвонить врачу через 15 минут",
+    "say": "айсана напомни позвонить врачу через 15 минут",
     "tool": "remind",
     "args": {
       "text": "позвонить врачу",
@@ -3623,7 +3623,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка напоминалка через 15 минут позвонить врачу",
+    "say": "айсана напоминалка через 15 минут позвонить врачу",
     "tool": "remind",
     "args": {
       "text": "позвонить врачу",
@@ -3665,7 +3665,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка какие у меня напоминания",
+    "say": "айсана какие у меня напоминания",
     "tool": "reminders_show",
     "args": {},
     "kind": "positive"
@@ -3683,7 +3683,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка открой напоминания",
+    "say": "айсана открой напоминания",
     "tool": "reminders_show",
     "args": {},
     "kind": "positive"
@@ -3716,7 +3716,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка запиши в покупки молоко",
+    "say": "айсана запиши в покупки молоко",
     "tool": "list_add",
     "args": {
       "list": "покупки",
@@ -3743,7 +3743,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка добавь в покупки молоко",
+    "say": "айсана добавь в покупки молоко",
     "tool": "list_add",
     "args": {
       "list": "покупки",
@@ -3787,7 +3787,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка сохрани в память пин код от офиса 4821",
+    "say": "айсана сохрани в память пин код от офиса 4821",
     "tool": "memory_add",
     "args": {
       "text": "пин код от офиса 4821"
@@ -3811,7 +3811,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка запомни это пин код от офиса 4821",
+    "say": "айсана запомни это пин код от офиса 4821",
     "tool": "memory_add",
     "args": {
       "text": "пин код от офиса 4821"
@@ -3851,7 +3851,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка запиши заметку встречи",
+    "say": "айсана запиши заметку встречи",
     "tool": "notes_record",
     "args": {
       "op": "start"
@@ -3875,7 +3875,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка новая заметка",
+    "say": "айсана новая заметка",
     "tool": "notes_record",
     "args": {
       "op": "start"
@@ -3913,7 +3913,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка включи диктовку",
+    "say": "айсана включи диктовку",
     "tool": "dictate",
     "args": {},
     "kind": "positive"
@@ -3931,7 +3931,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка пиши под диктовку",
+    "say": "айсана пиши под диктовку",
     "tool": "dictate",
     "args": {},
     "kind": "positive"
@@ -3955,7 +3955,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка озвучь выделенный текст",
+    "say": "айсана озвучь выделенный текст",
     "tool": "read_aloud",
     "args": {},
     "kind": "positive"
@@ -3973,7 +3973,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка читай вслух",
+    "say": "айсана читай вслух",
     "tool": "read_aloud",
     "args": {},
     "kind": "positive"
@@ -4006,7 +4006,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка перевод на английский",
+    "say": "айсана перевод на английский",
     "tool": "text_transform",
     "args": {
       "op": "translate",
@@ -4033,7 +4033,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка переведи этот текст на английский",
+    "say": "айсана переведи этот текст на английский",
     "tool": "text_transform",
     "args": {
       "op": "translate",
@@ -4077,7 +4077,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка поправь текст",
+    "say": "айсана поправь текст",
     "tool": "text_transform",
     "args": {
       "op": "fix"
@@ -4101,7 +4101,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка вычитай текст",
+    "say": "айсана вычитай текст",
     "tool": "text_transform",
     "args": {
       "op": "fix"
@@ -4141,7 +4141,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка посмотри на экран",
+    "say": "айсана посмотри на экран",
     "tool": "screen_ask",
     "args": {
       "question": "что на экране"
@@ -4165,7 +4165,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка объясни что на экране",
+    "say": "айсана объясни что на экране",
     "tool": "screen_ask",
     "args": {
       "question": "что на экране"
@@ -4197,7 +4197,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка листай вниз",
+    "say": "айсана листай вниз",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
@@ -4221,7 +4221,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка вниз по странице",
+    "say": "айсана вниз по странице",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
@@ -4261,7 +4261,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка открой страницу медиа",
+    "say": "айсана открой страницу медиа",
     "tool": "go_page",
     "args": {
       "name": "Медиа"
@@ -4285,7 +4285,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка вкладка медиа",
+    "say": "айсана вкладка медиа",
     "tool": "go_page",
     "args": {
       "name": "Медиа"
@@ -4317,7 +4317,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка зажги свет в спальне",
+    "say": "айсана зажги свет в спальне",
     "tool": "ha",
     "args": {
       "name": "свет в спальне",
@@ -4344,7 +4344,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка свет спальня",
+    "say": "айсана свет спальня",
     "tool": "ha",
     "args": {
       "name": "свет в спальне",
@@ -4388,7 +4388,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка объясни почему небо голубое",
+    "say": "айсана объясни почему небо голубое",
     "tool": "ask",
     "args": {
       "question": "почему небо голубое"
@@ -4412,7 +4412,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка вопрос почему небо голубое",
+    "say": "айсана вопрос почему небо голубое",
     "tool": "ask",
     "args": {
       "question": "почему небо голубое"
@@ -4450,7 +4450,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка какие у тебя команды",
+    "say": "айсана какие у тебя команды",
     "tool": "help",
     "args": {},
     "kind": "positive"
@@ -4468,7 +4468,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка расскажи что умеешь",
+    "say": "айсана расскажи что умеешь",
     "tool": "help",
     "args": {},
     "kind": "positive"
@@ -4498,7 +4498,7 @@
     "kind": "negative"
   },
   {
-    "say": "декка сверни окна пожалуйста",
+    "say": "айсана сверни окна пожалуйста",
     "tool": "show_desktop",
     "args": {},
     "kind": "negative"
@@ -4510,7 +4510,7 @@
     "kind": "negative"
   },
   {
-    "say": "декка зачитай этот абзац",
+    "say": "айсана зачитай этот абзац",
     "tool": "read_aloud",
     "args": {},
     "kind": "negative"
@@ -4664,9 +4664,11 @@
   },
   {
     "say": "выключи будильник",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "alarm",
+    "args": {
+      "op": "cancel"
+    },
+    "kind": "positive"
   },
   {
     "say": "закрой подсказку на экране",
@@ -5161,15 +5163,19 @@
   },
   {
     "say": "выключи блютуз",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "bluetooth_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "выключи вайфай",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "wifi_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "отключи впн",
@@ -5283,6 +5289,24 @@
   },
   {
     "say": "не очищай корзину пока",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "будильник сегодня опять не сработал",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "блютуз в машине вечно отваливается",
+    "tool": "none",
+    "args": {},
+    "kind": "negative"
+  },
+  {
+    "say": "вайфай у соседей ловит лучше нашего",
     "tool": "none",
     "args": {},
     "kind": "negative"

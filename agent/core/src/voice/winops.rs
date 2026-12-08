@@ -263,7 +263,7 @@ mod win {
             if attached {
                 let _ = AttachThreadInput(me, fore, false);
             }
-            if ok { Ok(()) } else { Err(format!("Windows did not let Decka switch to {name}")) }
+            if ok { Ok(()) } else { Err(format!("Windows did not let Aisana switch to {name}")) }
         }
     }
 

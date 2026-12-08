@@ -12,7 +12,7 @@ pub const MAX_TOKENS: usize = 200;
 /// What the prompt is made of.
 #[derive(Debug, Clone, Default, Hash)]
 pub struct Parts {
-    /// `Table::stt_prompt` of the language: "Decka. Open. Close. ...".
+    /// `Table::stt_prompt` of the language: "Aisana. Open. Close. ...".
     pub commands: String,
     /// Programs of this PC, the frequent ones (with a button) first.
     pub apps: Vec<String>,
@@ -112,7 +112,7 @@ mod tests {
     #[test]
     fn the_prompt_names_the_programs_and_buttons_of_this_pc_after_the_commands() {
         let prompt = build(&ru());
-        assert!(prompt.starts_with("Декка. "), "{prompt}");
+        assert!(prompt.starts_with("Айсана. "), "{prompt}");
         for word in ["Spotify.", "Telegram.", "Visual Studio Code.", "Стрим."] {
             assert!(prompt.contains(word), "{word}: {prompt}");
         }
@@ -140,7 +140,7 @@ mod tests {
     #[test]
     fn the_token_count_is_an_upper_bound() {
         assert_eq!(tokens("Spotify"), 2);
-        assert_eq!(tokens("Декка"), 3);
+        assert_eq!(tokens("Айсана"), 3);
         assert_eq!(tokens("Open. Close."), 1 + 1 + 2 + 1);
         assert_eq!(tokens("打开计算器"), 5);
     }

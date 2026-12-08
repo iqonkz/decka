@@ -777,7 +777,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka spiel musik",
+    "say": "aisana spiel musik",
     "tool": "media",
     "args": {
       "op": "play"
@@ -793,7 +793,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka pause",
+    "say": "aisana pause",
     "tool": "media",
     "args": {
       "op": "play_pause"
@@ -825,7 +825,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka nächstes lied",
+    "say": "aisana nächstes lied",
     "tool": "media",
     "args": {
       "op": "next"
@@ -849,7 +849,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka zurück zum letzten lied",
+    "say": "aisana zurück zum letzten lied",
     "tool": "media",
     "args": {
       "op": "prev"
@@ -873,7 +873,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka shuffle an",
+    "say": "aisana shuffle an",
     "tool": "media",
     "args": {
       "op": "shuffle"
@@ -897,7 +897,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka repeat einschalten",
+    "say": "aisana repeat einschalten",
     "tool": "media",
     "args": {
       "op": "repeat"
@@ -921,7 +921,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ton lauter",
+    "say": "aisana ton lauter",
     "tool": "volume",
     "args": {
       "op": "up"
@@ -953,7 +953,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ton leiser",
+    "say": "aisana ton leiser",
     "tool": "volume",
     "args": {
       "op": "down"
@@ -977,7 +977,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka stummschalten",
+    "say": "aisana stummschalten",
     "tool": "volume",
     "args": {
       "op": "mute"
@@ -1002,7 +1002,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ton auf 40 prozent",
+    "say": "aisana ton auf 40 prozent",
     "tool": "volume",
     "args": {
       "op": "set",
@@ -1028,7 +1028,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka lyrics öffnen",
+    "say": "aisana lyrics öffnen",
     "tool": "lyrics_window",
     "args": {
       "show": true
@@ -1053,7 +1053,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka lied zurückspulen",
+    "say": "aisana lied zurückspulen",
     "tool": "media",
     "args": {
       "op": "seek"
@@ -1075,7 +1075,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka alles minimieren",
+    "say": "aisana alles minimieren",
     "tool": "show_desktop",
     "args": {},
     "kind": "positive"
@@ -1093,7 +1093,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka auf zweiten bildschirm schieben",
+    "say": "aisana auf zweiten bildschirm schieben",
     "tool": "window_other_monitor",
     "args": {},
     "kind": "positive"
@@ -1111,7 +1111,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka wo ist das fenster",
+    "say": "aisana wo ist das fenster",
     "tool": "which_monitor",
     "args": {},
     "kind": "positive"
@@ -1123,7 +1123,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka browser nach vorn",
+    "say": "aisana browser nach vorn",
     "tool": "switch_app",
     "args": {
       "name": "Google Chrome"
@@ -1147,7 +1147,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka editor beenden",
+    "say": "aisana editor beenden",
     "tool": "close_app",
     "args": {
       "name": "Notepad"
@@ -1179,7 +1179,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka vollbild machen",
+    "say": "aisana vollbild machen",
     "tool": "window",
     "args": {
       "op": "maximize"
@@ -1203,7 +1203,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka rechner starten",
+    "say": "aisana rechner starten",
     "tool": "open_system",
     "args": {
       "target": "calculator"
@@ -1235,7 +1235,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka chrome starten",
+    "say": "aisana chrome starten",
     "tool": "open_app",
     "args": {
       "name": "Google Chrome"
@@ -1259,7 +1259,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka dateien anzeigen",
+    "say": "aisana dateien anzeigen",
     "tool": "open_app",
     "args": {
       "name": "Explorer"
@@ -1283,7 +1283,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka notepad starten",
+    "say": "aisana notepad starten",
     "tool": "open_app",
     "args": {
       "name": "Notepad"
@@ -1307,7 +1307,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka einstellungen starten",
+    "say": "aisana einstellungen starten",
     "tool": "open_app",
     "args": {
       "name": "Settings"
@@ -1316,9 +1316,9 @@
   },
   {
     "say": "systemsteuerung öffnen",
-    "tool": "open_app",
+    "tool": "open_system",
     "args": {
-      "name": "Settings"
+      "target": "control_panel"
     },
     "kind": "positive"
   },
@@ -1331,7 +1331,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka prozesse zeigen",
+    "say": "aisana prozesse zeigen",
     "tool": "open_app",
     "args": {
       "name": "Task Manager"
@@ -1355,7 +1355,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka telegram starten",
+    "say": "aisana telegram starten",
     "tool": "open_app",
     "args": {
       "name": "Telegram"
@@ -1379,7 +1379,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka spotify starten",
+    "say": "aisana spotify starten",
     "tool": "open_app",
     "args": {
       "name": "Spotify"
@@ -1403,7 +1403,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka geh auf youtube",
+    "say": "aisana geh auf youtube",
     "tool": "open_site",
     "args": {
       "domain": "youtube.com"
@@ -1428,7 +1428,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka google pasta rezept",
+    "say": "aisana google pasta rezept",
     "tool": "web_search",
     "args": {
       "query": "pasta recipe",
@@ -1446,7 +1446,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka bildschirm sperren",
+    "say": "aisana bildschirm sperren",
     "tool": "system",
     "args": {
       "op": "lock"
@@ -1470,7 +1470,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka energiesparmodus",
+    "say": "aisana energiesparmodus",
     "tool": "system",
     "args": {
       "op": "sleep"
@@ -1494,7 +1494,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka computer ausschalten",
+    "say": "aisana computer ausschalten",
     "tool": "system",
     "args": {
       "op": "shutdown"
@@ -1518,7 +1518,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka neustart machen",
+    "say": "aisana neustart machen",
     "tool": "system",
     "args": {
       "op": "restart"
@@ -1542,7 +1542,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka bildschirmfoto bitte",
+    "say": "aisana bildschirmfoto bitte",
     "tool": "screenshot",
     "args": {
       "area": "screen"
@@ -1575,7 +1575,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka windows dark mode",
+    "say": "aisana windows dark mode",
     "tool": "system_theme",
     "args": {
       "mode": "dark",
@@ -1601,7 +1601,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka mikro aus",
+    "say": "aisana mikro aus",
     "tool": "mic",
     "args": {
       "op": "mute"
@@ -1623,7 +1623,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka helligkeit runter",
+    "say": "aisana helligkeit runter",
     "tool": "brightness",
     "args": {
       "op": "down"
@@ -1645,7 +1645,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka sag mir die uhrzeit",
+    "say": "aisana sag mir die uhrzeit",
     "tool": "status",
     "args": {
       "topic": "time"
@@ -1669,7 +1669,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka welcher tag ist heute",
+    "say": "aisana welcher tag ist heute",
     "tool": "status",
     "args": {
       "topic": "date"
@@ -1693,7 +1693,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka wetter draußen",
+    "say": "aisana wetter draußen",
     "tool": "status",
     "args": {
       "topic": "weather"
@@ -1717,7 +1717,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka wettervorhersage morgen",
+    "say": "aisana wettervorhersage morgen",
     "tool": "status",
     "args": {
       "topic": "weather_tomorrow"
@@ -1741,7 +1741,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka prozessor status",
+    "say": "aisana prozessor status",
     "tool": "status",
     "args": {
       "topic": "cpu"
@@ -1763,7 +1763,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka top ram programme",
+    "say": "aisana top ram programme",
     "tool": "memory_top",
     "args": {},
     "kind": "positive"
@@ -1781,7 +1781,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka mein tag heute",
+    "say": "aisana mein tag heute",
     "tool": "day_brief",
     "args": {},
     "kind": "positive"
@@ -1801,7 +1801,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka zeig meinen kalender",
+    "say": "aisana zeig meinen kalender",
     "tool": "calendar",
     "args": {
       "when": "today"
@@ -1825,7 +1825,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka was ist 25 mal 4",
+    "say": "aisana was ist 25 mal 4",
     "tool": "calc",
     "args": {
       "expr": "25*4"
@@ -1849,7 +1849,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka stell 10 minuten timer",
+    "say": "aisana stell 10 minuten timer",
     "tool": "timer",
     "args": {
       "minutes": 10
@@ -1874,7 +1874,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka erinnerung in 15 min arzt",
+    "say": "aisana erinnerung in 15 min arzt",
     "tool": "remind",
     "args": {
       "text": "call doctor",
@@ -1898,7 +1898,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka meine erinnerungen bitte",
+    "say": "aisana meine erinnerungen bitte",
     "tool": "reminders_show",
     "args": {},
     "kind": "positive"
@@ -1919,7 +1919,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka füge milch zu einkäufe hinzu",
+    "say": "aisana füge milch zu einkäufe hinzu",
     "tool": "list_add",
     "args": {
       "list": "groceries",
@@ -1945,7 +1945,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka speichere büro pin 4821",
+    "say": "aisana speichere büro pin 4821",
     "tool": "memory_add",
     "args": {
       "text": "office pin is 4821"
@@ -1961,7 +1961,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka notiz aufnehmen",
+    "say": "aisana notiz aufnehmen",
     "tool": "notes_record",
     "args": {
       "op": "start"
@@ -1983,7 +1983,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka diktieren bitte",
+    "say": "aisana diktieren bitte",
     "tool": "dictate",
     "args": {},
     "kind": "positive"
@@ -2001,7 +2001,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka lies das vor",
+    "say": "aisana lies das vor",
     "tool": "read_aloud",
     "args": {},
     "kind": "positive"
@@ -2022,7 +2022,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka übersetze auf spanisch",
+    "say": "aisana übersetze auf spanisch",
     "tool": "text_transform",
     "args": {
       "op": "translate",
@@ -2048,7 +2048,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka text korrigieren bitte",
+    "say": "aisana text korrigieren bitte",
     "tool": "text_transform",
     "args": {
       "op": "fix"
@@ -2072,7 +2072,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka erkläre das fenster",
+    "say": "aisana erkläre das fenster",
     "tool": "screen_ask",
     "args": {
       "question": "what is on screen"
@@ -2088,7 +2088,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka runter scrollen bitte",
+    "say": "aisana runter scrollen bitte",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
@@ -2112,7 +2112,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka öffne medien seite",
+    "say": "aisana öffne medien seite",
     "tool": "go_page",
     "args": {
       "name": "Media"
@@ -2137,7 +2137,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka schlafzimmer lampe einschalten",
+    "say": "aisana schlafzimmer lampe einschalten",
     "tool": "ha",
     "args": {
       "name": "bedroom light",
@@ -2163,7 +2163,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka erklär warum der himmel blau ist",
+    "say": "aisana erklär warum der himmel blau ist",
     "tool": "ask",
     "args": {
       "question": "why is the sky blue"
@@ -2185,7 +2185,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka zeig deine befehle",
+    "say": "aisana zeig deine befehle",
     "tool": "help",
     "args": {},
     "kind": "positive"
@@ -2322,9 +2322,11 @@
   },
   {
     "say": "bluetooth ausschalten",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "bluetooth_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "vpn trennen",

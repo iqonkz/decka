@@ -135,6 +135,7 @@ export interface VoiceStatus {
   commandsOnly?: boolean;          // M49: the model is neither downloaded nor started, phrases go to the tables
   speechLangs?: string[];          // M51: the main language of speech, then at most one more; empty: the interface language
   keepPhrases?: boolean;           // M51: the phrase journal of this PC (off by default)
+  nameCheck?: boolean;             // T48.3b: the second check of the wake word by the text (off by default)
 }
 /** T28.2: the reason of a failure of voice control. */
 export type VoiceErrorReason = "vram" | "ram" | "model_file" | "port" | "crash" | "mic" | "stt";
@@ -221,6 +222,7 @@ export interface VoiceSetArgs {
   smartAnswers?: boolean;          // M49: the light model on the processor of a weak PC
   speechLangs?: string[];          // M51: one or two of the 11 codes, the main one first
   keepPhrases?: boolean;           // M51: "Keep phrases to improve recognition"
+  nameCheck?: boolean;             // T48.3b
 }
 
 /** M32 (T32.1): the wake word "Decka". */
@@ -272,6 +274,8 @@ export interface VoiceTrainStatus {
   trained: boolean;
   at: number | null;
   keptRecordings: number;
+  /** T48.3b: tuned for the old name; true once. */
+  retrainAsk?: boolean;
 }
 export interface VoiceTrainStartResult {
   session: string;
@@ -284,7 +288,7 @@ export interface VoiceTrainResult {
 }
 
 export interface IpcCommands {
-  voice_train_status(): { trained: boolean; at: number | null; keptRecordings: number };
+  voice_train_status(): { trained: boolean; at: number | null; keptRecordings: number; retrainAsk?: boolean };
   voice_train_start(): { session: string; phrases: TrainPhrase[] };   // an error string when voice control is not installed
   voice_train_record(args: { session: string; id: number }): void;   // one phrase until the end of speech, at most 8 s
   voice_train_finish(args: { session: string; keepRecordings: boolean }): { before: number; after: number; of: number };

@@ -31,6 +31,8 @@ pub enum Outcome {
     NotUnderstood,
     Cancelled,
     ConfirmedNo,
+    /// T48.3b: the wake word fired, but the text did not start with the name.
+    WakeRejected,
 }
 
 impl Outcome {
@@ -291,12 +293,55 @@ pub struct Pending {
 pub struct Session {
     pub pending: std::sync::Mutex<Option<Pending>>,
     pub recent: std::sync::Mutex<Recent>,
+    /// T48.3f: the last requests of this run, newest first. Memory only.
+    history: std::sync::Mutex<std::collections::VecDeque<Request>>,
+    changed: tokio::sync::watch::Sender<u64>,
+}
+
+/// How many requests "Recent" of the home page shows.
+pub const HISTORY: usize = 5;
+
+/// One line of `voice_recent` (PROTOCOL §9).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Request {
+    pub heard: String,
+    /// `done`, `failed`, `not_understood` or `cancelled`.
+    pub result: &'static str,
+    /// Milliseconds since 1970.
+    pub at: u64,
 }
 
 impl Session {
     /// The recognition gave a phrase.
     pub fn heard(&self, pending: Pending) {
         *self.pending.lock().unwrap() = Some(pending);
+    }
+
+    pub fn history(&self) -> Vec<Request> {
+        self.history.lock().unwrap().iter().cloned().collect()
+    }
+
+    /// Fires after each change of `history`.
+    pub fn changes(&self) -> tokio::sync::watch::Receiver<u64> {
+        self.changed.subscribe()
+    }
+
+    fn remember(&self, heard: &str, outcome: Outcome) {
+        let result = match outcome {
+            Outcome::Done => "done",
+            Outcome::Failed => "failed",
+            Outcome::NotUnderstood => "not_understood",
+            Outcome::Cancelled | Outcome::ConfirmedNo => "cancelled",
+            // Nobody asked for anything.
+            Outcome::WakeRejected => return,
+        };
+        let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
+        {
+            let mut history = self.history.lock().unwrap();
+            history.push_front(Request { heard: heard.to_string(), result, at });
+            history.truncate(HISTORY);
+        }
+        self.changed.send_modify(|n| *n += 1);
     }
 
     /// The model was asked about the phrase.
@@ -313,6 +358,7 @@ impl Session {
         if p.heard.trim().is_empty() {
             return None;
         }
+        self.remember(&p.heard, outcome);
         if outcome == Outcome::NotUnderstood {
             self.recent.lock().unwrap().push(Unheard { at: p.at.clone(), lang: p.lang.clone(), heard: p.heard.clone() });
         }
@@ -476,6 +522,25 @@ mod tests {
         assert_eq!(outcome_of(false, Some("voice.reply.say_otherwise")), Outcome::ConfirmedNo);
         assert_eq!(outcome_of(false, Some("voice.reply.cancelled")), Outcome::Cancelled);
         assert_eq!(outcome_of(true, Some("voice.reply.done")), Outcome::Failed);
+    }
+
+    #[test]
+    fn the_recent_requests_are_a_ring_of_five_newest_first() {
+        let session = Session::default();
+        let changes = session.changes();
+        let ask = |heard: &str, outcome| {
+            session.heard(Pending { at: heard.into(), lang: "en".into(), heard: heard.into(), fixed: None, began: std::time::Instant::now(), ai: false, pcm: None });
+            session.finish(outcome, None, None);
+        };
+        for i in 0..6 {
+            ask(&format!("phrase {i}"), Outcome::Done);
+        }
+        ask("no", Outcome::ConfirmedNo);
+        ask("noise", Outcome::WakeRejected);
+        let list = session.history();
+        assert_eq!(list.iter().map(|r| r.heard.as_str()).collect::<Vec<_>>(), ["no", "phrase 5", "phrase 4", "phrase 3", "phrase 2"]);
+        assert_eq!((list[0].result, list[1].result), ("cancelled", "done"));
+        assert_eq!(*changes.borrow(), 7);
     }
 
     #[test]

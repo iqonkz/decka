@@ -777,7 +777,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka lance la musique",
+    "say": "aisana lance la musique",
     "tool": "media",
     "args": {
       "op": "play"
@@ -801,7 +801,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka pause",
+    "say": "aisana pause",
     "tool": "media",
     "args": {
       "op": "play_pause"
@@ -833,7 +833,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka piste suivante",
+    "say": "aisana piste suivante",
     "tool": "media",
     "args": {
       "op": "next"
@@ -857,7 +857,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka reviens à la piste d'avant",
+    "say": "aisana reviens à la piste d'avant",
     "tool": "media",
     "args": {
       "op": "prev"
@@ -881,7 +881,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka active le shuffle",
+    "say": "aisana active le shuffle",
     "tool": "media",
     "args": {
       "op": "shuffle"
@@ -905,7 +905,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka mets en boucle",
+    "say": "aisana mets en boucle",
     "tool": "media",
     "args": {
       "op": "repeat"
@@ -929,7 +929,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka plus fort",
+    "say": "aisana plus fort",
     "tool": "volume",
     "args": {
       "op": "up"
@@ -961,7 +961,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka moins fort",
+    "say": "aisana moins fort",
     "tool": "volume",
     "args": {
       "op": "down"
@@ -985,7 +985,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka mode muet",
+    "say": "aisana mode muet",
     "tool": "volume",
     "args": {
       "op": "mute"
@@ -1010,7 +1010,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka son à 40 pour cent",
+    "say": "aisana son à 40 pour cent",
     "tool": "volume",
     "args": {
       "op": "set",
@@ -1028,7 +1028,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka montre les paroles",
+    "say": "aisana montre les paroles",
     "tool": "lyrics_window",
     "args": {
       "show": true
@@ -1053,7 +1053,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka recule la chanson",
+    "say": "aisana recule la chanson",
     "tool": "media",
     "args": {
       "op": "seek"
@@ -1073,7 +1073,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka réduis toutes les fenêtres",
+    "say": "aisana réduis toutes les fenêtres",
     "tool": "show_desktop",
     "args": {},
     "kind": "positive"
@@ -1085,7 +1085,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka envoie sur le deuxième moniteur",
+    "say": "aisana envoie sur le deuxième moniteur",
     "tool": "window_other_monitor",
     "args": {},
     "kind": "positive"
@@ -1103,7 +1103,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka quel moniteur est actif",
+    "say": "aisana quel moniteur est actif",
     "tool": "which_monitor",
     "args": {},
     "kind": "positive"
@@ -1123,7 +1123,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka affiche le navigateur",
+    "say": "aisana affiche le navigateur",
     "tool": "switch_app",
     "args": {
       "name": "Google Chrome"
@@ -1147,7 +1147,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka quitte notepad",
+    "say": "aisana quitte notepad",
     "tool": "close_app",
     "args": {
       "name": "Notepad"
@@ -1179,7 +1179,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka mets en plein écran",
+    "say": "aisana mets en plein écran",
     "tool": "window",
     "args": {
       "op": "maximize"
@@ -1195,7 +1195,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka lance la calculette",
+    "say": "aisana lance la calculette",
     "tool": "open_app",
     "args": {
       "name": "Calculator"
@@ -1227,7 +1227,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka lance chrome",
+    "say": "aisana lance chrome",
     "tool": "open_app",
     "args": {
       "name": "Google Chrome"
@@ -1251,7 +1251,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka affiche mes fichiers",
+    "say": "aisana affiche mes fichiers",
     "tool": "open_app",
     "args": {
       "name": "Explorer"
@@ -1275,7 +1275,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka lance notepad",
+    "say": "aisana lance notepad",
     "tool": "open_system",
     "args": {
       "target": "notepad"
@@ -1299,7 +1299,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka réglages windows",
+    "say": "aisana réglages windows",
     "tool": "open_system",
     "args": {
       "target": "settings"
@@ -1323,7 +1323,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka montre les processus",
+    "say": "aisana montre les processus",
     "tool": "open_app",
     "args": {
       "name": "Task Manager"
@@ -1347,7 +1347,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka lance telegram",
+    "say": "aisana lance telegram",
     "tool": "open_app",
     "args": {
       "name": "Telegram"
@@ -1371,7 +1371,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka lance spotify",
+    "say": "aisana lance spotify",
     "tool": "open_app",
     "args": {
       "name": "Spotify"
@@ -1395,7 +1395,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka va sur youtube",
+    "say": "aisana va sur youtube",
     "tool": "open_site",
     "args": {
       "domain": "youtube.com"
@@ -1420,7 +1420,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka google recette de pâtes",
+    "say": "aisana google recette de pâtes",
     "tool": "web_search",
     "args": {
       "query": "pasta recipe",
@@ -1438,7 +1438,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka verrouille l'écran",
+    "say": "aisana verrouille l'écran",
     "tool": "system",
     "args": {
       "op": "lock"
@@ -1454,7 +1454,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka mode veille",
+    "say": "aisana mode veille",
     "tool": "system",
     "args": {
       "op": "sleep"
@@ -1478,7 +1478,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka arrête le pc",
+    "say": "aisana arrête le pc",
     "tool": "system",
     "args": {
       "op": "shutdown"
@@ -1502,7 +1502,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka relance l'ordinateur",
+    "say": "aisana relance l'ordinateur",
     "tool": "system",
     "args": {
       "op": "restart"
@@ -1518,7 +1518,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka screenshot s'il te plaît",
+    "say": "aisana screenshot s'il te plaît",
     "tool": "screenshot",
     "args": {
       "area": "screen"
@@ -1551,7 +1551,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka windows en mode sombre",
+    "say": "aisana windows en mode sombre",
     "tool": "system_theme",
     "args": {
       "mode": "dark",
@@ -1577,7 +1577,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka désactive le microphone",
+    "say": "aisana désactive le microphone",
     "tool": "mic",
     "args": {
       "op": "mute"
@@ -1601,7 +1601,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka baisse la luminosité",
+    "say": "aisana baisse la luminosité",
     "tool": "brightness",
     "args": {
       "op": "down"
@@ -1623,7 +1623,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka il est quelle heure",
+    "say": "aisana il est quelle heure",
     "tool": "status",
     "args": {
       "topic": "time"
@@ -1647,7 +1647,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka on est quel jour",
+    "say": "aisana on est quel jour",
     "tool": "status",
     "args": {
       "topic": "date"
@@ -1671,7 +1671,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka météo du jour",
+    "say": "aisana météo du jour",
     "tool": "status",
     "args": {
       "topic": "weather"
@@ -1695,7 +1695,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka météo de demain",
+    "say": "aisana météo de demain",
     "tool": "status",
     "args": {
       "topic": "weather_tomorrow"
@@ -1719,7 +1719,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka charge cpu s'il te plaît",
+    "say": "aisana charge cpu s'il te plaît",
     "tool": "status",
     "args": {
       "topic": "cpu"
@@ -1741,7 +1741,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka top ram",
+    "say": "aisana top ram",
     "tool": "memory_top",
     "args": {},
     "kind": "positive"
@@ -1759,7 +1759,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka brief du jour",
+    "say": "aisana brief du jour",
     "tool": "day_brief",
     "args": {},
     "kind": "positive"
@@ -1779,7 +1779,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka regarde mon agenda",
+    "say": "aisana regarde mon agenda",
     "tool": "calendar",
     "args": {
       "when": "today"
@@ -1803,7 +1803,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka combien font 25 par 4",
+    "say": "aisana combien font 25 par 4",
     "tool": "calc",
     "args": {
       "expr": "25*4"
@@ -1819,7 +1819,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka chrono 10 minutes",
+    "say": "aisana chrono 10 minutes",
     "tool": "timer",
     "args": {
       "minutes": 10
@@ -1844,7 +1844,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka rappel médecin dans 15 min",
+    "say": "aisana rappel médecin dans 15 min",
     "tool": "remind",
     "args": {
       "text": "call doctor",
@@ -1868,7 +1868,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka quels sont mes rappels",
+    "say": "aisana quels sont mes rappels",
     "tool": "reminders_show",
     "args": {},
     "kind": "positive"
@@ -1889,7 +1889,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka mets lait dans la liste courses",
+    "say": "aisana mets lait dans la liste courses",
     "tool": "list_add",
     "args": {
       "list": "groceries",
@@ -1915,7 +1915,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka mémorise code bureau 4821",
+    "say": "aisana mémorise code bureau 4821",
     "tool": "memory_add",
     "args": {
       "text": "office pin is 4821"
@@ -1939,7 +1939,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka enregistre une note",
+    "say": "aisana enregistre une note",
     "tool": "notes_record",
     "args": {
       "op": "start"
@@ -1961,7 +1961,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka dicte du texte",
+    "say": "aisana dicte du texte",
     "tool": "dictate",
     "args": {},
     "kind": "positive"
@@ -1973,7 +1973,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka lis ce texte",
+    "say": "aisana lis ce texte",
     "tool": "read_aloud",
     "args": {},
     "kind": "positive"
@@ -1994,7 +1994,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka traduction en espagnol",
+    "say": "aisana traduction en espagnol",
     "tool": "text_transform",
     "args": {
       "op": "translate",
@@ -2020,7 +2020,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka relis ce texte",
+    "say": "aisana relis ce texte",
     "tool": "text_transform",
     "args": {
       "op": "fix"
@@ -2044,7 +2044,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka décris l'écran",
+    "say": "aisana décris l'écran",
     "tool": "screen_ask",
     "args": {
       "question": "what is on screen"
@@ -2068,7 +2068,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka descends sur la page",
+    "say": "aisana descends sur la page",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
@@ -2092,7 +2092,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ouvre l'onglet média",
+    "say": "aisana ouvre l'onglet média",
     "tool": "go_page",
     "args": {
       "name": "Media"
@@ -2117,7 +2117,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka éclaire la chambre",
+    "say": "aisana éclaire la chambre",
     "tool": "ha",
     "args": {
       "name": "bedroom light",
@@ -2143,7 +2143,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka explique pourquoi le ciel est bleu",
+    "say": "aisana explique pourquoi le ciel est bleu",
     "tool": "ask",
     "args": {
       "question": "why is the sky blue"
@@ -2165,7 +2165,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka liste tes commandes",
+    "say": "aisana liste tes commandes",
     "tool": "help",
     "args": {},
     "kind": "positive"
@@ -2302,9 +2302,11 @@
   },
   {
     "say": "couper le bluetooth",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "bluetooth_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "déconnecter le vpn",

@@ -769,7 +769,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka حط موسيقى",
+    "say": "aisana حط موسيقى",
     "tool": "media",
     "args": {
       "op": "play"
@@ -793,7 +793,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ايقاف مؤقت",
+    "say": "aisana ايقاف مؤقت",
     "tool": "media",
     "args": {
       "op": "play_pause"
@@ -825,7 +825,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka المقطع التالي",
+    "say": "aisana المقطع التالي",
     "tool": "media",
     "args": {
       "op": "next"
@@ -849,7 +849,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ارجع للاغنية اللي قبل",
+    "say": "aisana ارجع للاغنية اللي قبل",
     "tool": "media",
     "args": {
       "op": "prev"
@@ -873,7 +873,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka فعل الخلط",
+    "say": "aisana فعل الخلط",
     "tool": "media",
     "args": {
       "op": "shuffle"
@@ -897,7 +897,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka عيد المقطع",
+    "say": "aisana عيد المقطع",
     "tool": "media",
     "args": {
       "op": "repeat"
@@ -921,7 +921,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka علي الصوت شوي",
+    "say": "aisana علي الصوت شوي",
     "tool": "volume",
     "args": {
       "op": "up"
@@ -953,7 +953,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka نزل الصوت شوي",
+    "say": "aisana نزل الصوت شوي",
     "tool": "volume",
     "args": {
       "op": "down"
@@ -977,7 +977,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka صامت",
+    "say": "aisana صامت",
     "tool": "volume",
     "args": {
       "op": "mute"
@@ -1002,7 +1002,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka الصوت 40 بالمية",
+    "say": "aisana الصوت 40 بالمية",
     "tool": "volume",
     "args": {
       "op": "set",
@@ -1028,7 +1028,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka افتح كلمات الاغنية",
+    "say": "aisana افتح كلمات الاغنية",
     "tool": "lyrics_window",
     "args": {
       "show": true
@@ -1053,7 +1053,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka رجع المقطع شوي",
+    "say": "aisana رجع المقطع شوي",
     "tool": "media",
     "args": {
       "op": "seek"
@@ -1075,7 +1075,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka صغر كل النوافذ",
+    "say": "aisana صغر كل النوافذ",
     "tool": "show_desktop",
     "args": {},
     "kind": "positive"
@@ -1093,7 +1093,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka حركها للمونيتور الثاني",
+    "say": "aisana حركها للمونيتور الثاني",
     "tool": "window_other_monitor",
     "args": {},
     "kind": "positive"
@@ -1111,7 +1111,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka وين مكان النافذة",
+    "say": "aisana وين مكان النافذة",
     "tool": "which_monitor",
     "args": {},
     "kind": "positive"
@@ -1131,7 +1131,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka افتح المتصفح",
+    "say": "aisana افتح المتصفح",
     "tool": "switch_app",
     "args": {
       "name": "Google Chrome"
@@ -1155,7 +1155,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka اقفل نوت باد",
+    "say": "aisana اقفل نوت باد",
     "tool": "close_app",
     "args": {
       "name": "Notepad"
@@ -1187,7 +1187,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka خليها ملء الشاشة",
+    "say": "aisana خليها ملء الشاشة",
     "tool": "window",
     "args": {
       "op": "maximize"
@@ -1211,7 +1211,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka شغل الالة الحاسبة",
+    "say": "aisana شغل الالة الحاسبة",
     "tool": "open_app",
     "args": {
       "name": "Calculator"
@@ -1243,7 +1243,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka شغل كروم",
+    "say": "aisana شغل كروم",
     "tool": "open_app",
     "args": {
       "name": "Google Chrome"
@@ -1267,7 +1267,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka وريني المجلدات",
+    "say": "aisana وريني المجلدات",
     "tool": "open_app",
     "args": {
       "name": "Explorer"
@@ -1291,7 +1291,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka شغل نوت باد",
+    "say": "aisana شغل نوت باد",
     "tool": "open_app",
     "args": {
       "name": "Notepad"
@@ -1315,7 +1315,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka اعدادات النظام",
+    "say": "aisana اعدادات النظام",
     "tool": "open_app",
     "args": {
       "name": "Settings"
@@ -1339,7 +1339,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka وريني العمليات",
+    "say": "aisana وريني العمليات",
     "tool": "open_app",
     "args": {
       "name": "Task Manager"
@@ -1363,7 +1363,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka شغل تيليجرام",
+    "say": "aisana شغل تيليجرام",
     "tool": "open_app",
     "args": {
       "name": "Telegram"
@@ -1387,7 +1387,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka شغل سبوتيفاي",
+    "say": "aisana شغل سبوتيفاي",
     "tool": "open_app",
     "args": {
       "name": "Spotify"
@@ -1411,7 +1411,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka روح على يوتيوب",
+    "say": "aisana روح على يوتيوب",
     "tool": "open_site",
     "args": {
       "domain": "youtube.com"
@@ -1436,7 +1436,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka دور بجوجل وصفة باستا",
+    "say": "aisana دور بجوجل وصفة باستا",
     "tool": "web_search",
     "args": {
       "query": "pasta recipe",
@@ -1462,7 +1462,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka قفل الشاشة",
+    "say": "aisana قفل الشاشة",
     "tool": "system",
     "args": {
       "op": "lock"
@@ -1486,7 +1486,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka وضع النوم",
+    "say": "aisana وضع النوم",
     "tool": "system",
     "args": {
       "op": "sleep"
@@ -1510,7 +1510,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ايقاف تشغيل الجهاز",
+    "say": "aisana ايقاف تشغيل الجهاز",
     "tool": "system",
     "args": {
       "op": "shutdown"
@@ -1534,7 +1534,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka سوي ريستارت",
+    "say": "aisana سوي ريستارت",
     "tool": "system",
     "args": {
       "op": "restart"
@@ -1558,7 +1558,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka صور الشاشة",
+    "say": "aisana صور الشاشة",
     "tool": "screenshot",
     "args": {
       "area": "screen"
@@ -1591,7 +1591,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ثيم ويندوز الغامق",
+    "say": "aisana ثيم ويندوز الغامق",
     "tool": "system_theme",
     "args": {
       "mode": "dark",
@@ -1617,7 +1617,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka طفي المايك",
+    "say": "aisana طفي المايك",
     "tool": "mic",
     "args": {
       "op": "mute"
@@ -1639,7 +1639,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka خفف السطوع",
+    "say": "aisana خفف السطوع",
     "tool": "none",
     "args": {},
     "kind": "positive"
@@ -1659,7 +1659,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka قولي الوقت",
+    "say": "aisana قولي الوقت",
     "tool": "status",
     "args": {
       "topic": "time"
@@ -1683,7 +1683,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka وش اليوم",
+    "say": "aisana وش اليوم",
     "tool": "status",
     "args": {
       "topic": "date"
@@ -1707,7 +1707,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka حالة الطقس الحين",
+    "say": "aisana حالة الطقس الحين",
     "tool": "status",
     "args": {
       "topic": "weather"
@@ -1731,7 +1731,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka توقعات الطقس غدا",
+    "say": "aisana توقعات الطقس غدا",
     "tool": "status",
     "args": {
       "topic": "weather_tomorrow"
@@ -1755,7 +1755,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka حالة السي بي يو",
+    "say": "aisana حالة السي بي يو",
     "tool": "status",
     "args": {
       "topic": "cpu"
@@ -1777,7 +1777,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka اعلى برامج بالذاكرة",
+    "say": "aisana اعلى برامج بالذاكرة",
     "tool": "memory_top",
     "args": {},
     "kind": "positive"
@@ -1795,7 +1795,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka عطني موجز اليوم",
+    "say": "aisana عطني موجز اليوم",
     "tool": "day_brief",
     "args": {},
     "kind": "positive"
@@ -1815,7 +1815,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka شوف التقويم",
+    "say": "aisana شوف التقويم",
     "tool": "calendar",
     "args": {
       "when": "today"
@@ -1839,7 +1839,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka كم يساوي 25 في 4",
+    "say": "aisana كم يساوي 25 في 4",
     "tool": "calc",
     "args": {
       "expr": "25*4"
@@ -1863,7 +1863,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka تايمر 10 دقائق",
+    "say": "aisana تايمر 10 دقائق",
     "tool": "timer",
     "args": {
       "minutes": 10
@@ -1888,7 +1888,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka تذكير بعد 15 د اتصل بالدكتور",
+    "say": "aisana تذكير بعد 15 د اتصل بالدكتور",
     "tool": "remind",
     "args": {
       "text": "call doctor",
@@ -1912,7 +1912,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka وش تذكيراتي",
+    "say": "aisana وش تذكيراتي",
     "tool": "reminders_show",
     "args": {},
     "kind": "positive"
@@ -1933,7 +1933,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka سجل حليب في التسوق",
+    "say": "aisana سجل حليب في التسوق",
     "tool": "list_add",
     "args": {
       "list": "groceries",
@@ -1959,7 +1959,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka احفظ بالذاكرة بن المكتب 4821",
+    "say": "aisana احفظ بالذاكرة بن المكتب 4821",
     "tool": "memory_add",
     "args": {
       "text": "office pin is 4821"
@@ -1983,7 +1983,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka سجل ملاحظة",
+    "say": "aisana سجل ملاحظة",
     "tool": "notes_record",
     "args": {
       "op": "start"
@@ -2005,7 +2005,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka اكتب اللي اقوله",
+    "say": "aisana اكتب اللي اقوله",
     "tool": "dictate",
     "args": {},
     "kind": "positive"
@@ -2023,7 +2023,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka اقرا لي هذا النص",
+    "say": "aisana اقرا لي هذا النص",
     "tool": "read_aloud",
     "args": {},
     "kind": "positive"
@@ -2044,7 +2044,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka حوله اسباني",
+    "say": "aisana حوله اسباني",
     "tool": "text_transform",
     "args": {
       "op": "translate",
@@ -2070,7 +2070,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka راجع الاملاء",
+    "say": "aisana راجع الاملاء",
     "tool": "text_transform",
     "args": {
       "op": "fix"
@@ -2094,7 +2094,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka اوصف لي الشاشة",
+    "say": "aisana اوصف لي الشاشة",
     "tool": "screen_ask",
     "args": {
       "question": "what is on screen"
@@ -2118,7 +2118,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka مرر للاسفل",
+    "say": "aisana مرر للاسفل",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
@@ -2142,7 +2142,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka افتح تبويب الميديا",
+    "say": "aisana افتح تبويب الميديا",
     "tool": "go_page",
     "args": {
       "name": "Media"
@@ -2167,7 +2167,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka ولع نور الغرفة",
+    "say": "aisana ولع نور الغرفة",
     "tool": "ha",
     "args": {
       "name": "bedroom light",
@@ -2193,7 +2193,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka اشرح لي ليش السماء زرقاء",
+    "say": "aisana اشرح لي ليش السماء زرقاء",
     "tool": "ask",
     "args": {
       "question": "why is the sky blue"
@@ -2215,7 +2215,7 @@
     "kind": "positive"
   },
   {
-    "say": "decka عطني اوامرك",
+    "say": "aisana عطني اوامرك",
     "tool": "help",
     "args": {},
     "kind": "positive"

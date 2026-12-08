@@ -39,6 +39,9 @@ pub enum Match {
 #[derive(Deserialize)]
 struct RawTable {
     lang: String,
+    /// T48.3b: how the recognition writes the name of the assistant.
+    #[serde(default, rename = "wakeForms")]
+    wake_forms: Vec<String>,
     #[serde(default)]
     yes: Vec<String>,
     #[serde(default)]
@@ -153,6 +156,7 @@ struct Compiled {
 #[derive(Debug, Clone)]
 pub struct Table {
     pub lang: String,
+    wake_forms: Vec<String>,
     yes: Vec<Vec<String>>,
     no: Vec<Vec<String>>,
     intents: Vec<(String, Map<String, Value>)>,
@@ -192,12 +196,12 @@ pub struct Table {
 
 // ---- Normalisation ----------------------------------------------------------------------------------------------
 
-fn is_cjk(c: char) -> bool {
+pub(super) fn is_cjk(c: char) -> bool {
     matches!(c, '\u{3040}'..='\u{30ff}' | '\u{3400}'..='\u{4dbf}' | '\u{4e00}'..='\u{9fff}' | '\u{ff66}'..='\u{ff9f}')
 }
 
 /// Combining marks (vowel signs, diacritics) belong to the word they sit in.
-fn is_mark(c: char) -> bool {
+pub(super) fn is_mark(c: char) -> bool {
     matches!(c, '\u{0300}'..='\u{036f}' | '\u{064b}'..='\u{065f}' | '\u{0670}' | '\u{0900}'..='\u{0903}' | '\u{093a}'..='\u{094f}' | '\u{0951}'..='\u{0957}' | '\u{0962}'..='\u{0963}' | '\u{3099}' | '\u{309a}')
 }
 
@@ -443,6 +447,12 @@ fn is_exact_only(tool: &str, args: &Map<String, Value>) -> bool {
 pub(crate) fn is_m50(tool: &str, args: &Map<String, Value>) -> bool {
     let op = args.get("op").or_else(|| args.get("action")).and_then(Value::as_str).unwrap_or_default();
     matches!(tool, "edit_keys" | "browser" | "brightness" | "screen_record" | "open_system" | "smalltalk")
+        // M52 (12.5b).
+        || matches!(tool, "desktop" | "info" | "audio_device" | "app_volume" | "radio" | "alarm" | "stopwatch" | "convert" | "random")
+        || matches!(
+            (tool, op),
+            ("window", "snap_left" | "snap_right") | ("system", "sign_out")
+        )
         || matches!(
             (tool, op),
             ("ui_act", "right_click" | "double_click" | "page_up" | "page_down" | "scroll_top" | "scroll_bottom")
@@ -538,7 +548,13 @@ pub fn joined_prompt(a: &str, b: &str) -> String {
 /// Template slot -> argument name of the tool (DATA_MODEL.md 12.5).
 fn arg_name(tool: &str, slot: &str) -> &'static str {
     match (slot, tool) {
-        ("n", "volume" | "brightness") => "value",
+        ("n", "volume" | "brightness" | "app_volume" | "convert") => "value",
+        ("n", "random") => "max",
+        ("from", _) => "from",
+        ("to", _) => "to",
+        ("at", _) => "at",
+        ("letter", "info") => "drive",
+        ("letter", _) => "letter",
         ("n", "remind") => "inMinutes",
         ("n", "media") => "seconds",
         ("text", "screen_ask") => "question",
@@ -582,6 +598,10 @@ impl Table {
     /// (tool, phrase) of every command that can be said without filling anything in.
     pub fn examples(&self) -> impl Iterator<Item = (&str, &str)> {
         self.examples.iter().map(|(tool, text)| (tool.as_str(), text.as_str()))
+    }
+
+    pub fn wake_forms(&self) -> &[String] {
+        &self.wake_forms
     }
 
     pub fn parse(text: &str) -> Result<Table, String> {
@@ -652,6 +672,7 @@ impl Table {
             known,
             cues,
             lang: raw.lang,
+            wake_forms: raw.wake_forms,
             yes: words(raw.yes),
             no: words(raw.no),
             intents,
@@ -774,7 +795,7 @@ impl Table {
                 // T38.2: the template says the unit and the direction (`-60`: minutes back), the slot how many.
                 let unit = base.get("seconds").and_then(Value::as_i64).unwrap_or(1);
                 args.insert(name.into(), json!(i64::from(toks.first()?.parse::<u32>().ok()?).checked_mul(unit)?));
-            } else if name == "minutes" || name == "value" || name == "inMinutes" {
+            } else if name == "minutes" || name == "value" || name == "inMinutes" || name == "max" {
                 args.insert(name.into(), json!(toks.first()?.parse::<u32>().ok()?));
             } else {
                 args.insert(name.into(), json!(join(toks)));
@@ -1139,7 +1160,7 @@ impl Table {
     /// Each is a sentence of its own: given a list with commas, the recognition wrote commands with commas and said parts
     /// of the list back on silence.
     pub fn stt_prompt(&self) -> String {
-        let mut words: Vec<String> = vec![if matches!(self.lang.as_str(), "ru" | "kk") { "Декка" } else { "Decka" }.to_string()];
+        let mut words: Vec<String> = vec![if matches!(self.lang.as_str(), "ru" | "kk") { "Айсана" } else { "Aisana" }.to_string()];
         let mut length = words[0].chars().count();
         let leads: Vec<Vec<String>> = PROMPT_TOOLS
             .iter()
@@ -1476,7 +1497,7 @@ mod tests {
             assert!(prompt.chars().count() <= PROMPT_CHARS && prompt.split(". ").count() >= 8, "{lang}: {prompt}");
         }
         let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap().stt_prompt();
-        for word in ["Декка.", "Открой.", "Закрой.", "Громче.", "Тише.", "Переведи"] {
+        for word in ["Айсана.", "Открой.", "Закрой.", "Громче.", "Тише.", "Переведи"] {
             assert!(ru.contains(word), "{word}: {ru}");
         }
     }
@@ -1790,8 +1811,8 @@ mod tests {
         for (say, mode) in [("Dark mode", "dark"), ("switch to light theme", "light"), ("toggle theme", "toggle")] {
             assert_eq!(theme(&en, say), (mode.to_string(), None), "{say}");
         }
-        assert_eq!(theme(&ru, "смени тему декки").1.as_deref(), Some("decka"));
-        assert_eq!(theme(&en, "decka theme").1.as_deref(), Some("decka"));
+        assert_eq!(theme(&ru, "смени тему айсаны").1.as_deref(), Some("decka"));
+        assert_eq!(theme(&en, "aisana theme").1.as_deref(), Some("decka"));
     }
 
     #[test]

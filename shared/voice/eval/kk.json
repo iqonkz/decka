@@ -769,7 +769,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка ән ойнат",
+    "say": "айсана ән ойнат",
     "tool": "media",
     "args": {
       "op": "play"
@@ -793,7 +793,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка әнді тоқтат",
+    "say": "айсана әнді тоқтат",
     "tool": "media",
     "args": {
       "op": "play_pause"
@@ -817,7 +817,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка келесі ән",
+    "say": "айсана келесі ән",
     "tool": "media",
     "args": {
       "op": "next"
@@ -849,7 +849,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка артқа",
+    "say": "айсана артқа",
     "tool": "media",
     "args": {
       "op": "prev"
@@ -873,7 +873,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка шаффл қос",
+    "say": "айсана шаффл қос",
     "tool": "media",
     "args": {
       "op": "shuffle"
@@ -897,7 +897,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка тректі қайтала",
+    "say": "айсана тректі қайтала",
     "tool": "media",
     "args": {
       "op": "repeat"
@@ -921,7 +921,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка даусын көтер",
+    "say": "айсана даусын көтер",
     "tool": "volume",
     "args": {
       "op": "up"
@@ -953,7 +953,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка ақырын қыл",
+    "say": "айсана ақырын қыл",
     "tool": "volume",
     "args": {
       "op": "down"
@@ -977,7 +977,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка дыбыссыз қыл",
+    "say": "айсана дыбыссыз қыл",
     "tool": "volume",
     "args": {
       "op": "mute"
@@ -1002,7 +1002,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка громкость 40 пайыз",
+    "say": "айсана громкость 40 пайыз",
     "tool": "volume",
     "args": {
       "op": "set",
@@ -1020,7 +1020,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка сөздерін аш",
+    "say": "айсана сөздерін аш",
     "tool": "lyrics_window",
     "args": {
       "show": true
@@ -1044,7 +1044,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка тректі артқа шегіндір",
+    "say": "айсана тректі артқа шегіндір",
     "tool": "media",
     "args": {
       "op": "seek"
@@ -1067,7 +1067,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка жұмыс үстелін көрсет",
+    "say": "айсана жұмыс үстелін көрсет",
     "tool": "show_desktop",
     "args": {},
     "kind": "positive"
@@ -1085,7 +1085,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка екінші экранға жібер",
+    "say": "айсана екінші экранға жібер",
     "tool": "window_other_monitor",
     "args": {},
     "kind": "positive"
@@ -1103,7 +1103,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка қай экранда тұр",
+    "say": "айсана қай экранда тұр",
     "tool": "which_monitor",
     "args": {},
     "kind": "positive"
@@ -1123,7 +1123,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка браузерге өт",
+    "say": "айсана браузерге өт",
     "tool": "switch_app",
     "args": {
       "name": "Google Chrome"
@@ -1147,7 +1147,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка notepad жауып таста",
+    "say": "айсана notepad жауып таста",
     "tool": "close_app",
     "args": {
       "name": "Notepad"
@@ -1179,7 +1179,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка экранды жай",
+    "say": "айсана экранды жай",
     "tool": "window",
     "args": {
       "op": "maximize"
@@ -1203,7 +1203,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка калькуляторды қос",
+    "say": "айсана калькуляторды қос",
     "tool": "open_system",
     "args": {
       "target": "calculator"
@@ -1235,7 +1235,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка хромды қос",
+    "say": "айсана хромды қос",
     "tool": "open_app",
     "args": {
       "name": "Google Chrome"
@@ -1259,7 +1259,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка бумаларды аш",
+    "say": "айсана бумаларды аш",
     "tool": "open_app",
     "args": {
       "name": "Explorer"
@@ -1283,7 +1283,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка notepad қос",
+    "say": "айсана notepad қос",
     "tool": "open_app",
     "args": {
       "name": "Notepad"
@@ -1307,7 +1307,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка windows баптаулары",
+    "say": "айсана windows баптаулары",
     "tool": "open_app",
     "args": {
       "name": "Settings"
@@ -1331,7 +1331,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка диспетчер задач",
+    "say": "айсана диспетчер задач",
     "tool": "open_app",
     "args": {
       "name": "Task Manager"
@@ -1355,7 +1355,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка telegram қос",
+    "say": "айсана telegram қос",
     "tool": "open_app",
     "args": {
       "name": "Telegram"
@@ -1379,7 +1379,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка spotify қос",
+    "say": "айсана spotify қос",
     "tool": "open_app",
     "args": {
       "name": "Spotify"
@@ -1403,7 +1403,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка youtube кір",
+    "say": "айсана youtube кір",
     "tool": "open_site",
     "args": {
       "domain": "youtube.com"
@@ -1428,7 +1428,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка паста рецепті тап",
+    "say": "айсана паста рецепті тап",
     "tool": "web_search",
     "args": {
       "query": "pasta recipe",
@@ -1446,7 +1446,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка экранды бұғатта",
+    "say": "айсана экранды бұғатта",
     "tool": "system",
     "args": {
       "op": "lock"
@@ -1462,7 +1462,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка ұйқы режимі",
+    "say": "айсана ұйқы режимі",
     "tool": "system",
     "args": {
       "op": "sleep"
@@ -1486,7 +1486,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка пк өшір",
+    "say": "айсана пк өшір",
     "tool": "system",
     "args": {
       "op": "shutdown"
@@ -1510,7 +1510,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка рестарт жаса",
+    "say": "айсана рестарт жаса",
     "tool": "system",
     "args": {
       "op": "restart"
@@ -1526,7 +1526,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка экран суреті",
+    "say": "айсана экран суреті",
     "tool": "screenshot",
     "args": {
       "area": "screen"
@@ -1559,7 +1559,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка тёмная тема windows",
+    "say": "айсана тёмная тема windows",
     "tool": "system_theme",
     "args": {
       "mode": "dark",
@@ -1585,7 +1585,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка микрофонды қос",
+    "say": "айсана микрофонды қос",
     "tool": "mic",
     "args": {
       "op": "unmute"
@@ -1607,7 +1607,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка жарықты азайт",
+    "say": "айсана жарықты азайт",
     "tool": "none",
     "args": {},
     "kind": "positive"
@@ -1627,7 +1627,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка уақыт қанша",
+    "say": "айсана уақыт қанша",
     "tool": "status",
     "args": {
       "topic": "time"
@@ -1651,7 +1651,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка бүгінгі күн",
+    "say": "айсана бүгінгі күн",
     "tool": "status",
     "args": {
       "topic": "date"
@@ -1675,7 +1675,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка далада не боп тұр",
+    "say": "айсана далада не боп тұр",
     "tool": "status",
     "args": {
       "topic": "weather"
@@ -1699,7 +1699,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка ертеңгі болжам",
+    "say": "айсана ертеңгі болжам",
     "tool": "status",
     "args": {
       "topic": "weather_tomorrow"
@@ -1723,7 +1723,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка цп қанша пайыз",
+    "say": "айсана цп қанша пайыз",
     "tool": "status",
     "args": {
       "topic": "cpu"
@@ -1739,7 +1739,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка озу кім алып тұр",
+    "say": "айсана озу кім алып тұр",
     "tool": "memory_top",
     "args": {},
     "kind": "positive"
@@ -1757,7 +1757,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка бүгінгі жоспар",
+    "say": "айсана бүгінгі жоспар",
     "tool": "day_brief",
     "args": {},
     "kind": "positive"
@@ -1777,7 +1777,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка күнтізбені көрсет",
+    "say": "айсана күнтізбені көрсет",
     "tool": "calendar",
     "args": {
       "when": "today"
@@ -1801,7 +1801,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка 25 пен 4 көбейт",
+    "say": "айсана 25 пен 4 көбейт",
     "tool": "calc",
     "args": {
       "expr": "25*4"
@@ -1825,7 +1825,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка 10 минут белгіле",
+    "say": "айсана 10 минут белгіле",
     "tool": "timer",
     "args": {
       "minutes": 10
@@ -1850,7 +1850,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка 15 мин кейін еске сал дәрігер",
+    "say": "айсана 15 мин кейін еске сал дәрігер",
     "tool": "remind",
     "args": {
       "text": "call doctor",
@@ -1874,7 +1874,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка не еске салу керек",
+    "say": "айсана не еске салу керек",
     "tool": "reminders_show",
     "args": {},
     "kind": "positive"
@@ -1895,7 +1895,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка тізімге сүт жаз",
+    "say": "айсана тізімге сүт жаз",
     "tool": "list_add",
     "args": {
       "list": "groceries",
@@ -1921,7 +1921,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка жадыңа сақта пин 4821",
+    "say": "айсана жадыңа сақта пин 4821",
     "tool": "memory_add",
     "args": {
       "text": "office pin is 4821"
@@ -1945,7 +1945,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка жазба жаз",
+    "say": "айсана жазба жаз",
     "tool": "notes_record",
     "args": {
       "op": "start"
@@ -1967,7 +1967,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка айтқанымды жаз",
+    "say": "айсана айтқанымды жаз",
     "tool": "dictate",
     "args": {},
     "kind": "positive"
@@ -1985,7 +1985,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка осыны оқып бер",
+    "say": "айсана осыны оқып бер",
     "tool": "read_aloud",
     "args": {},
     "kind": "positive"
@@ -2006,7 +2006,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка аудар испан тіліне",
+    "say": "айсана аудар испан тіліне",
     "tool": "text_transform",
     "args": {
       "op": "translate",
@@ -2032,7 +2032,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка тексеріп бер",
+    "say": "айсана тексеріп бер",
     "tool": "text_transform",
     "args": {
       "op": "fix"
@@ -2056,7 +2056,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка экранды сипатта",
+    "say": "айсана экранды сипатта",
     "tool": "screen_ask",
     "args": {
       "question": "what is on screen"
@@ -2072,7 +2072,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка төмен түс",
+    "say": "айсана төмен түс",
     "tool": "ui_act",
     "args": {
       "action": "scroll_down"
@@ -2096,7 +2096,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка медиа қойындысы",
+    "say": "айсана медиа қойындысы",
     "tool": "go_page",
     "args": {
       "name": "Media"
@@ -2121,7 +2121,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка шамды жақ",
+    "say": "айсана шамды жақ",
     "tool": "ha",
     "args": {
       "name": "bedroom light",
@@ -2147,7 +2147,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка аспан неге көгілдір",
+    "say": "айсана аспан неге көгілдір",
     "tool": "ask",
     "args": {
       "question": "why is the sky blue"
@@ -2169,7 +2169,7 @@
     "kind": "positive"
   },
   {
-    "say": "декка қандай командалар бар",
+    "say": "айсана қандай командалар бар",
     "tool": "help",
     "args": {},
     "kind": "positive"
@@ -2302,15 +2302,19 @@
   },
   {
     "say": "блютузды өшір",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "bluetooth_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "вайфайды өшір",
-    "tool": "none",
-    "args": {},
-    "kind": "negative"
+    "tool": "radio",
+    "args": {
+      "op": "wifi_off"
+    },
+    "kind": "positive"
   },
   {
     "say": "нұсқаулықты тоқтат",

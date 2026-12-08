@@ -10,7 +10,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
 fn agent(app: &AppHandle) -> Result<Agent, String> {
-    app.try_state::<Agent>().map(|s| s.inner().clone()).ok_or_else(|| "the Decka agent did not start".to_string())
+    app.try_state::<Agent>().map(|s| s.inner().clone()).ok_or_else(|| "the Aisana agent did not start".to_string())
 }
 
 #[derive(Serialize)]
@@ -457,7 +457,7 @@ pub fn set_can_approve(app: AppHandle, device_id: String, allowed: bool) -> Resu
 #[tauri::command]
 pub fn send_test_notification(app: AppHandle) -> Result<(), String> {
     agent(&app)?.push_notification(NotifyReq {
-        title: "Decka test".to_string(),
+        title: "Aisana test".to_string(),
         body: None,
         level: Some(NotifLevel::Info),
         source: Some("decka".to_string()),
@@ -792,6 +792,11 @@ pub struct TrainStarted {
 }
 
 #[tauri::command]
+pub fn voice_recent(app: AppHandle) -> Result<Vec<decka_core::voice::phrases::Request>, String> {
+    Ok(voice_host(&app)?.recent_requests())
+}
+
+#[tauri::command]
 pub fn voice_commands(app: AppHandle, query: Option<String>) -> Result<Vec<decka_core::voice::host::CommandSample>, String> {
     Ok(voice_host(&app)?.commands(query.as_deref()))
 }
@@ -1053,9 +1058,10 @@ pub fn voice_set(
     smart_answers: Option<bool>,
     speech_langs: Option<Vec<String>>,
     keep_phrases: Option<bool>,
+    name_check: Option<bool>,
 ) -> Result<decka_core::ai::service::VoiceStatus, String> {
     // Flat camelCase keys like every other command (shared/src/ipc.ts `VoiceSetArgs`); tools/check-ipc.mjs guards the names.
-    voice(&app)?.set(decka_core::ai::service::VoiceSetArgs { model, hotkey, keep_loaded, unload_after_min, speak, follow_up_sec, start_sound, speech_percent, phone_button, mic, light_stt, accurate_stt, smart_answers, speech_langs, keep_phrases })
+    voice(&app)?.set(decka_core::ai::service::VoiceSetArgs { model, hotkey, keep_loaded, unload_after_min, speak, follow_up_sec, start_sound, speech_percent, phone_button, mic, light_stt, accurate_stt, smart_answers, speech_langs, keep_phrases, name_check })
 }
 
 /// The Yes/No of the voice pill (oice_confirm of shared/src/ipc.ts); an unknown id is ignored by the pipeline.

@@ -66,7 +66,7 @@ export function sidebarGroups(updateAvailable?: boolean): SidebarGroupDef[] {
 
 export interface SidebarProps {
   activePage: SearchTargetPage;
-  onNavigate: (target: { tab: "deck" | "look" | "phone" | "more"; section?: "actions" | "integrations" | "settings" | "voice" | "screen_help" | "notes" | "reminders" | "about" }) => void;
+  onNavigate: (target: { tab: "home" | "deck" | "look" | "phone" | "more"; section?: "actions" | "integrations" | "settings" | "voice" | "screen_help" | "notes" | "reminders" | "about" }) => void;
   updateAvailable?: boolean;
 }
 

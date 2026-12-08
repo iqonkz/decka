@@ -173,7 +173,7 @@ pub async fn fix_firewall() -> Result<(), String> {
     {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?.display().to_string();
         let rule = format!(
-            "/c netsh advfirewall firewall delete rule name=\"Decka\" & netsh advfirewall firewall add rule name=\"Decka\" dir=in action=allow program=\"{exe}\" enable=yes profile=private,public"
+            "/c netsh advfirewall firewall delete rule name=\"Decka\" & netsh advfirewall firewall delete rule name=\"Aisana\" & netsh advfirewall firewall add rule name=\"Aisana\" dir=in action=allow program=\"{exe}\" enable=yes profile=private,public"
         );
         let script = format!("Start-Process -FilePath cmd.exe -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList '{}'", rule.replace('\'', "''"));
         run_powershell(script).await.map(drop).ok_or_else(|| "PowerShell did not answer".to_string())

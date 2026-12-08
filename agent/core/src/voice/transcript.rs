@@ -229,9 +229,9 @@ mod tests {
     #[test]
     fn the_prompt_said_back_is_noise_and_a_command_is_not() {
         use super::echoes_prompt;
-        let prompt = "Декка. Открой. Закрой. Переключись на. Выключи звук.";
+        let prompt = "Айсана. Открой. Закрой. Переключись на. Выключи звук.";
         assert!(echoes_prompt("открой, закрой, переключись на", prompt));
-        assert!(echoes_prompt("Декка открой закрой", prompt));
+        assert!(echoes_prompt("Айсана открой закрой", prompt));
         for said in ["выключи звук", "переключись на хром", "открой закрой", "закрой", ""] {
             assert!(!echoes_prompt(said, prompt), "{said}");
         }

@@ -1,7 +1,7 @@
 //! T32.1: the worker process of the wake word (`decka-agent --wake-worker ...`). It loads the sherpa-onnx C API of the
 //! downloaded runtime (version pinned by the hash of the manifest, so the layout of its structs is fixed), listens to the
 //! microphone and prints `ready`, `wake` or `error <text>`. A fault inside the native library ends this process only.
-//! It ends when its standard input closes, that is, when the agent is gone. Nothing it hears is stored.
+//! It ends when its standard input closes, that is, when the agent is gone. Nothing it hears is stored: the last 1.5 s stay in memory and go to the agent with `wake`.
 
 use std::path::PathBuf;
 
@@ -108,7 +108,7 @@ mod engine {
     use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_WITH_ALTERED_SEARCH_PATH};
 
     use super::WorkerArgs;
-    use crate::voice::wake::{self, Gate, Gated, Keyword, Meter, REPORT_EVERY};
+    use crate::voice::wake::{self, Gate, Gated, Keyword, Meter, PreRoll, REPORT_EVERY};
 
     // The structs of `c-api.h`, sherpa-onnx v2.0.3, field by field.
     #[repr(C)]
@@ -354,11 +354,13 @@ mod engine {
         };
         say("ready");
         let mut gate = Gate::default();
+        let mut roll = PreRoll::default();
         let (mut meter, mut reported) = (Meter::default(), Instant::now());
         loop {
             match rx.recv_timeout(Duration::from_millis(500)) {
                 Ok(Heard::Chunk(pcm, rms)) => {
                     meter.chunk(rms);
+                    roll.push(&pcm);
                     match gate.feed(pcm, rms) {
                         Gated::Skip => {}
                         Gated::Close => spotter.reset(),
@@ -367,8 +369,9 @@ mod engine {
                             // Every chunk goes in, even after a hit.
                             let hits: Vec<Keyword> = chunks.iter().filter_map(|c| spotter.feed(c)).collect();
                             meter.hits += hits.len() as u32;
-                            for word in [Keyword::Stop, Keyword::Enough, Keyword::Decka] {
-                                if hits.contains(&word) && !say(word.line()) {
+                            for word in [Keyword::Stop, Keyword::Enough, Keyword::Name] {
+                                let line = || if word == Keyword::Name { roll.line() } else { word.line().to_string() };
+                                if hits.contains(&word) && !say(&line()) {
                                     return 0;
                                 }
                             }
@@ -413,7 +416,7 @@ mod engine {
             let mut caught = 0;
             for sound in &sounds {
                 spotter.reset();
-                let heard = sound.chunks(1_600).chain(tail.chunks(1_600)).filter_map(|c| spotter.feed(c)).any(|k| k == Keyword::Decka);
+                let heard = sound.chunks(1_600).chain(tail.chunks(1_600)).filter_map(|c| spotter.feed(c)).any(|k| k == Keyword::Name);
                 caught += usize::from(heard);
             }
             if !say(&format!("caught {threshold:.2} {caught}")) {

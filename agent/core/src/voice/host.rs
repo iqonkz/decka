@@ -26,7 +26,7 @@ use super::tools::{ActionRef, AppRef, ButtonRef, Context, MicOp, PageRef, RawCal
 use crate::actions::ActionRunner;
 use crate::agent::Agent;
 use crate::ai::failure::{Reason, Server};
-use crate::ai::service::{Correction, VoiceProfile, VoiceService, VoiceSetArgs, VoiceState, VoiceStatus};
+use crate::ai::service::{Correction, VoiceProfile, VoiceService, VoiceSetArgs, VoiceState, VoiceStatus, WAKE_NAME};
 use crate::ai::supervisor::SupState;
 use crate::installed::InstalledApp;
 use crate::model::{Action, ActionsFile, LayoutFile, LayoutItem, MediaOp, VarValue};
@@ -173,6 +173,15 @@ fn is_active(p: &Phase) -> bool {
     matches!(p, Phase::Listening | Phase::Transcribing | Phase::Loading | Phase::Thinking | Phase::Executing)
 }
 
+/// T48.3b: a detection of the wake word whose text does not start with the name: it only goes to the journal.
+fn rejected(phrases: &super::phrases::Session, lang: &str, heard: String, journal: Option<&std::path::Path>) -> String {
+    let at = super::training::trained_at(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64));
+    phrases.heard(super::phrases::Pending { at, lang: lang.to_string(), heard, fixed: None, began: Instant::now(), ai: false, pcm: None });
+    phrases.finish(super::phrases::Outcome::WakeRejected, None, journal);
+    mic::log_line("wake rejected: the text does not start with the name");
+    super::pipeline::WAKE_REJECTED.to_string()
+}
+
 /// The hotkey: start, or end the recording, or cancel what is thinking. `id` is used for a new request.
 pub fn press_event(state: &State, id: String) -> Option<Event> {
     // T43.2: the key while a continuation is waited for starts a request of its own.
@@ -311,6 +320,13 @@ pub fn run_quick(runner: &dyn ActionRunner, q: super::quick::Quick, timers: &sup
         hotkey(&["win", "alt", "r"])?;
         return Ok(if start { answer("voice.reply.record_start", "Recording the screen", &[]) } else { answer("voice.reply.record_stop", "Recording stopped", &[]) });
     }
+    // M52: a new folder only where Explorer is in front; a line is selected from its start to its end.
+    if q == Quick::Edit(qk::EditKey::NewFolder) && !front.is_some_and(|f| f.to_ascii_lowercase().ends_with("explorer.exe")) {
+        return Ok(answer("voice.reply.open_explorer", "Open a folder in Explorer first", &[]));
+    }
+    if q == Quick::Edit(qk::EditKey::SelectLine) {
+        hotkey(&["home"])?;
+    }
     if let Some(keys) = q.keys() {
         return hotkey(keys).map(|_| String::new());
     }
@@ -349,8 +365,60 @@ pub fn run_quick(runner: &dyn ActionRunner, q: super::quick::Quick, timers: &sup
             Ok(answer("voice.reply.shutdown_cancelled", "Shutdown cancelled", &[]))
         }
         Quick::Talk(t) => Ok(qk::talk_answer(t)),
-        Quick::Edit(_) | Quick::Page(_) | Quick::WindowSwitch | Quick::ScreenRecord { .. } => Err("not an action of its own".into()),
+        Quick::Edit(_) | Quick::Page(_) | Quick::WindowSwitch | Quick::Snap { .. } | Quick::ScreenRecord { .. } => Err("not an action of its own".into()),
     }
+}
+
+/// M52 (DATA_MODEL.md 12.5b): what the third wave of commands does on this PC.
+pub fn run_extra(runner: &dyn ActionRunner, call: &super::extra::Extra, alarms: &super::extra::Alarms, watch: &super::extra::Stopwatch) -> Result<String, String> {
+    use super::extra::{self, AlarmOp, Extra};
+    use super::quick::answer;
+    let hotkey = |keys: &[&str]| runner.run("voice", &Action::Hotkey { name: "voice".into(), toggle_var: None, keys: keys.iter().map(|s| (*s).to_string()).collect() });
+    let explorer = |what: String| runner.run("voice", &Action::Launch { name: "voice".into(), toggle_var: None, program: crate::installed::explorer(), args: Some(vec![what]), cwd: None, hidden: None });
+    match call {
+        Extra::Desktop(op) => hotkey(op.keys()).map(|_| String::new()),
+        Extra::Info(what) => Ok(extra::info(*what)),
+        Extra::AudioList => {
+            let names = extra::output_names().join(", ");
+            Ok(if names.is_empty() { extra::unavailable() } else { answer("voice.reply.audio_list", &format!("Sound outputs: {names}"), &[("names", names.clone())]) })
+        }
+        Extra::AudioOutput => {
+            explorer("ms-settings:sound".into())?;
+            Ok(answer("voice.reply.audio_settings", "Choose the sound output in the settings that opened", &[]))
+        }
+        Extra::AppVolume { name, program, op } => Ok(match extra::app_volume(name, program, *op)? {
+            Some(v) => answer("voice.reply.app_volume", &format!("{name}: {v}%"), &[("name", name.clone()), ("value", v.to_string())]),
+            None => answer("voice.reply.app_silent", &format!("{name} is not playing any sound"), &[("name", name.clone())]),
+        }),
+        Extra::Radio(op) => {
+            if extra::set_radio(op.wifi(), op.on()) {
+                return Ok(String::new());
+            }
+            explorer(if op.wifi() { "ms-settings:network-wifi" } else { "ms-settings:bluetooth" }.into()).map(|_| String::new())
+        }
+        Extra::Alarm(AlarmOp::At { hour, minute, label }) => {
+            let now_ms = unix_ms();
+            let alarm = extra::Alarm { at: extra::alarm_at(&crate::assistant::Local::now(), now_ms, *hour, *minute), hour: *hour, minute: *minute, label: label.clone() };
+            let time = alarm.clock();
+            Ok(if alarms.add(alarm) { answer("voice.reply.alarm_set", &format!("Alarm set for {time}"), &[("time", time.clone())]) } else { answer("voice.reply.alarms_full", "Too many alarms are set", &[]) })
+        }
+        Extra::Alarm(AlarmOp::List) => {
+            let times = alarms.list().iter().map(extra::Alarm::clock).collect::<Vec<_>>().join(", ");
+            Ok(if times.is_empty() { answer("voice.reply.alarms_none", "No alarms are set", &[]) } else { answer("voice.reply.alarms", &format!("Alarms: {times}"), &[("times", times.clone())]) })
+        }
+        Extra::Alarm(AlarmOp::Cancel) => Ok(match alarms.cancel_next() {
+            Some(a) => answer("voice.reply.alarm_cancelled", &format!("Alarm for {} cancelled", a.clock()), &[("time", a.clock())]),
+            None => answer("voice.reply.alarms_none", "No alarms are set", &[]),
+        }),
+        Extra::Stopwatch(op) => Ok(watch.run(*op, Instant::now())),
+        Extra::Convert { value, from, to } => Ok(extra::converted(*value, from, to)),
+        Extra::Chance(c) => Ok(extra::chance(*c, rand::random())),
+        Extra::Drive(letter) => explorer(format!("{letter}:\\")).map(|_| String::new()),
+    }
+}
+
+fn unix_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
 
 /// How long "dictate" waits for the phrase to type; later the next phrase is an ordinary command again.
@@ -895,6 +963,9 @@ struct Inner {
     slow_since: Arc<Mutex<Option<Instant>>>,
     /// Timers that are running now (at most `winops::MAX_TIMERS`).
     timers: Arc<super::quick::TimerBook>,
+    /// M52: alarms (kept on the disk) and the stopwatch.
+    alarms: Arc<super::extra::Alarms>,
+    stopwatch: Arc<super::extra::Stopwatch>,
     goto_seq: Arc<AtomicU64>,
     agent: Agent,
     service: VoiceService,
@@ -911,6 +982,8 @@ struct Inner {
     /// Dictation (DATA_MODEL.md 13.1): the settings and whether the running request is a dictation.
     dictation: Mutex<DictationSettings>,
     dictation_request: AtomicBool,
+    /// T48.3b: the request that began with the wake word, and how many bytes of its sound are from before the recording.
+    named: Mutex<Option<(String, usize)>>,
     /// The chord of dictation that is registered now.
     dictation_chord: Mutex<Option<hotkey::Chord>>,
     #[cfg(windows)]
@@ -1008,6 +1081,8 @@ impl Host {
             slow: Arc::new(Mutex::new(super::slowpath::Tracker::load(&config_dir))),
             slow_since: Arc::new(Mutex::new(None)),
             timers: Arc::new(super::quick::TimerBook::default()),
+            alarms: Arc::new(super::extra::Alarms::load(&config_dir)),
+            stopwatch: Arc::default(),
             goto_seq: Arc::new(AtomicU64::new(0)),
             agent,
             service,
@@ -1021,6 +1096,7 @@ impl Host {
             tracker: Mutex::new(Tracker::default()),
             dictation: Mutex::new(dictation),
             dictation_request: AtomicBool::new(false),
+            named: Mutex::new(None),
             dictation_chord: Mutex::new(None),
             #[cfg(windows)]
             ctrl_hook: Mutex::new(None),
@@ -1387,7 +1463,7 @@ impl Host {
     pub fn train_status(&self) -> TrainStatus {
         let profile = self.inner.service.settings().profile;
         let dir = training::recordings_dir(self.inner.agent.config_dir());
-        TrainStatus { trained: profile.is_some(), at: profile.and_then(|p| training::trained_ms(&p.trained_at)), kept_recordings: training::kept_recordings(&dir) }
+        TrainStatus { trained: profile.is_some(), at: profile.and_then(|p| training::trained_ms(&p.trained_at)), kept_recordings: training::kept_recordings(&dir), retrain_ask: self.inner.service.take_retrain_ask() }
     }
 
     /// A new session (one at a time: an older one is cancelled). The wake word and the voice commands wait until it ends.
@@ -1505,7 +1581,7 @@ impl Host {
         let scores = tokio::task::spawn_blocking(move || wake.score(wake_files)).await.ok().flatten().unwrap_or_default();
         let kws_threshold = training::kws_threshold(&scores, if scores.is_empty() { 0 } else { total }, default);
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
-        inner.service.set_profile(Some(VoiceProfile { trained_at: training::trained_at(now), noise_floor, end_silence_ms, kws_threshold, corrections, keep_recordings }));
+        inner.service.set_profile(Some(VoiceProfile { trained_at: training::trained_at(now), noise_floor, end_silence_ms, kws_threshold, corrections, keep_recordings, wake_name: WAKE_NAME.into(), retrain_ask: false }));
         mic::log_line(&format!("voice training: {of} phrases, understood {before} -> {after}, floor={noise_floor:.4} end={end_silence_ms} kws={kws_threshold:.2}"));
         Ok(TrainResult { before, after, of })
     }
@@ -1538,6 +1614,8 @@ impl Host {
             noise_floor: 0.0,
             end_silence_ms: super::endpoint::END_SILENCE_MS,
             kws_threshold: self.inner.wake.default_threshold(),
+            wake_name: WAKE_NAME.into(),
+            retrain_ask: false,
             corrections: Vec::new(),
             keep_recordings: false,
         });
@@ -1550,6 +1628,15 @@ impl Host {
             let _ = super::phrases::teach(&dir, at, meant);
         }
         Ok(())
+    }
+
+    /// T48.3f: the last requests of this run, and a signal that they changed.
+    pub fn recent_requests(&self) -> Vec<super::phrases::Request> {
+        self.inner.phrases.history()
+    }
+
+    pub fn recent_changes(&self) -> tokio::sync::watch::Receiver<u64> {
+        self.inner.phrases.changes()
     }
 
     /// `voice_commands`: one sample of each command of the table of the interface language that holds `query`.
@@ -1729,8 +1816,20 @@ impl Host {
     /// A detection is the same request as the voice key, but it never ends a recording that runs. Twice a second the
     /// wake word hears what is going on (a note, a full-screen game, "Check voice").
     fn start_wake(&self) {
+        // M52: the alarms of this PC ring, also one that came while the agent was starting.
         let weak = Arc::downgrade(&self.inner);
-        self.inner.wake.on_wake(Arc::new(move || {
+        self.inner.handle.spawn(async move {
+            loop {
+                tokio::time::sleep(Duration::from_secs(2)).await;
+                let Some(inner) = weak.upgrade() else { break };
+                for alarm in inner.alarms.due(unix_ms()) {
+                    let body = alarm.label.clone().unwrap_or_else(|| alarm.clock());
+                    inner.agent.push_notification(crate::proto::NotifyReq { title: "Alarm".into(), body: Some(body), level: Some(crate::model::NotifLevel::Info), source: Some("voice".into()) });
+                }
+            }
+        });
+        let weak = Arc::downgrade(&self.inner);
+        self.inner.wake.on_wake(Arc::new(move |sound| {
             let Some(inner) = weak.upgrade() else { return };
             // T43.2: while a continuation is waited for the name is part of what is being recorded: starting again
             // would cut off the beginning of the command.
@@ -1738,6 +1837,10 @@ impl Host {
                 mic::log_line("wake word");
                 inner.dictation_request.store(false, Ordering::SeqCst);
                 inner.pressed(Pressed::Main);
+                // T48.3b: the sound with the name goes in front of the command and is recognised with it.
+                if inner.service.settings().name_check && !sound.is_empty() && inner.driver().prepend(&sound) {
+                    *inner.named.lock().unwrap() = inner.driver().state().id.map(|id| (id, sound.len()));
+                }
             }
         }));
         let weak = Arc::downgrade(&self.inner);
@@ -2397,6 +2500,10 @@ impl Ports for Inner {
         let chosen = self.speech_lang.clone();
         // M51: the journal keeps the recording only while it is on.
         let (phrases, keep) = (self.phrases.clone(), self.service.settings().keep_phrases);
+        // T48.3b: only the first recording of a request of the wake word begins with the name (not the answer to a question).
+        let named = self.named.lock().unwrap().take().filter(|(id, _)| driver.state().id.as_ref() == Some(id)).map(|(_, len)| len);
+        let forms: Vec<String> = main_table.wake_forms().iter().chain(extra_table.iter().flat_map(|t| t.wake_forms())).cloned().collect();
+        let journal = keep.then(|| super::phrases::dir(self.agent.config_dir()));
         // M47 (T47.2): what this voice is steadily heard as is put right (a command only, never a dictation).
         let corrections = self.service.settings().profile.map(|p| p.corrections).unwrap_or_default();
         Box::pin(async move {
@@ -2416,9 +2523,15 @@ impl Ports for Inner {
             if !dictating {
                 let (heard, found) = sup.transcribe_two(&pcm, &main, extra.as_deref(), Some(&words)).await.map_err(reason)?;
                 let heard = super::transcript::collapse_command(&heard);
-                if super::transcript::echoes_prompt(&heard, &words) {
-                    return Ok(String::new());
-                }
+                let echo = super::transcript::echoes_prompt(&heard, &words);
+                let heard = match named {
+                    Some(_) => match super::namecheck::strip(&heard, &forms).filter(|_| !echo) {
+                        Some(command) => command,
+                        None => return Err(rejected(&phrases, &main, heard, journal.as_deref())),
+                    },
+                    None if echo => return Ok(String::new()),
+                    None => heard,
+                };
                 // M51: the fast path tries the table of the language found first, then the other one.
                 let of = |l: &str| if l == main { Some(main_table.clone()) } else { extra_table.clone() };
                 let other = if found == main { extra.clone() } else { Some(main.clone()) };
@@ -2432,13 +2545,18 @@ impl Ports for Inner {
                     fixed: (fixed != heard).then(|| fixed.clone()),
                     began: Instant::now(),
                     ai: false,
-                    pcm: keep.then(|| pcm.clone()),
+                    // T48.3b: what was heard before the recording began never reaches the disk.
+                    pcm: keep.then(|| pcm[named.unwrap_or(0).min(pcm.len())..].to_vec()),
                 });
                 return Ok(fixed);
             }
             *chosen.lock().unwrap() = Some(main.clone());
             let prompt = dictation::whisper_prompt(&settings.dictionary);
             let raw = sup.transcribe_prompted(&pcm, lang, prompt.as_deref()).await.map(|t| super::transcript::collapse_repeats(&t)).map_err(reason)?;
+            let raw = match named {
+                Some(_) => super::namecheck::strip(&raw, &forms).ok_or_else(|| rejected(&phrases, &main, raw.clone(), journal.as_deref()))?,
+                None => raw,
+            };
             if settings.mode == Mode::Clean && !raw.is_empty() {
                 Ok(super::assist::clean_dictation(&sup, lang, &raw, &settings.dictionary).await)
             } else {
@@ -2483,6 +2601,7 @@ impl Ports for Inner {
         }
         let agent = self.agent.clone();
         let (dictate, timers, goto_seq) = (self.dictate_until.clone(), self.timers.clone(), self.goto_seq.clone());
+        let (alarms, stopwatch) = (self.alarms.clone(), self.stopwatch.clone());
         let answers = self.answers.clone();
         let (slow, slow_since, slow_dir) = (self.slow.clone(), self.slow_since.clone(), self.agent.config_dir().to_path_buf());
         let handle = self.handle.clone();
@@ -2644,7 +2763,7 @@ impl Ports for Inner {
                         .map_err(|e| format!("The action did not finish: {e}"))?;
                 }
                 ToolCall::Help => {
-                    let Some(open) = settings else { return Err("Open Decka settings to see what you can say".into()) };
+                    let Some(open) = settings else { return Err("Open Aisana settings to see what you can say".into()) };
                     open("voice-commands");
                     let text = "You can open programs, change the sound, set timers and ask questions. The full list is on the screen";
                     return Ok(super::status::encode(&super::status::Answer { key: "voice.reply.help", args: Default::default(), text: text.into() }));
@@ -2798,11 +2917,17 @@ impl Ports for Inner {
                     });
                     return Ok(winops::timer_set_text(minutes));
                 }
+                ToolCall::Extra(extra) => {
+                    let (runner, extra) = (agent.runner().clone(), extra.clone());
+                    return tokio::task::spawn_blocking(move || run_extra(runner.as_ref(), &extra, &alarms, &stopwatch))
+                        .await
+                        .map_err(|e| format!("The action did not finish: {e}"))?;
+                }
                 ToolCall::Quick(q) => {
                     let (runner, q) = (agent.runner().clone(), *q);
                     return tokio::task::spawn_blocking(move || {
                         // The program in front decides whether a browser command may be sent; read only for those.
-                        let front = if matches!(q, super::quick::Quick::Browser(_)) { crate::collectors::focus::foreground_app() } else { None };
+                        let front = if matches!(q, super::quick::Quick::Browser(_) | super::quick::Quick::Edit(super::quick::EditKey::NewFolder)) { crate::collectors::focus::foreground_app() } else { None };
                         run_quick(runner.as_ref(), q, &timers, front.as_deref())
                     })
                     .await
@@ -2824,12 +2949,12 @@ impl Ports for Inner {
                     return Ok(super::status::encode(&super::status::Answer { key, args: Default::default(), text: text.into() }));
                 }
                 ToolCall::AppearanceSettings => {
-                    let Some(open) = settings else { return Err("Open Decka settings to change its theme".into()) };
+                    let Some(open) = settings else { return Err("Open Aisana settings to change its theme".into()) };
                     open("appearance");
-                    return Ok(super::status::encode(&super::status::Answer { key: "voice.reply.theme_decka", args: Default::default(), text: "The theme of Decka is chosen in its settings".into() }));
+                    return Ok(super::status::encode(&super::status::Answer { key: "voice.reply.theme_decka", args: Default::default(), text: "The theme of Aisana is chosen in its settings".into() }));
                 }
                 ToolCall::SetupButton { catalog_id } => {
-                    let Some(open) = settings else { return Err("Open Decka settings to add this button".into()) };
+                    let Some(open) = settings else { return Err("Open Aisana settings to add this button".into()) };
                     let name = super::addbutton::catalog(lang).into_iter().find(|e| e.id == *catalog_id).map(|e| e.name).unwrap_or_default();
                     open(&format!("keys:catalog:{catalog_id}"));
                     return Ok(super::status::encode(&super::status::Answer { key: "voice.reply.setup_button", args: [("name".to_string(), name.clone())].into(), text: format!("Finish the button {name} in the settings") }));
@@ -2998,6 +3123,11 @@ impl Ports for Inner {
             let intent = state.done.first().or(state.doing.as_ref()).and_then(|c| format!("{c:?}").split([' ', '(', '{']).next().map(str::to_string));
             let journal = self.service.settings().keep_phrases.then(|| super::phrases::dir(self.agent.config_dir()));
             self.phrases.finish(outcome, intent, journal.as_deref());
+        }
+        // A request that was given up goes straight back to idle.
+        if state.phase == Phase::Idle {
+            let journal = self.service.settings().keep_phrases.then(|| super::phrases::dir(self.agent.config_dir()));
+            self.phrases.finish(super::phrases::Outcome::Cancelled, None, journal.as_deref());
         }
         // T29.1: where the user is as the request begins: text is read from and typed into this place.
         if info.state == "listening" && !was_listening {

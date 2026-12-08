@@ -120,7 +120,7 @@ pub fn validate_actions(file: &ActionsFile) -> Vec<ValidationIssue> {
             if !is_var_name(v) {
                 out.push(issue(format!("{base}/toggleVar"), "invalid variable name"));
             } else if is_reserved_var(v) {
-                out.push(issue(format!("{base}/toggleVar"), format!("toggleVar: \"{v}\" is set by Decka itself — remove it")));
+                out.push(issue(format!("{base}/toggleVar"), format!("toggleVar: \"{v}\" is set by Aisana itself — remove it")));
             }
         }
         match action {
@@ -663,7 +663,7 @@ pub fn validate_config(c: &ConfigFile) -> Vec<ValidationIssue> {
             out.push(issue("/youtube/clientId", "clientId has characters that a client id does not have"));
         }
         if [&yt.secret, &yt.tokens].iter().any(|s| s.as_deref().is_some_and(|v| !v.starts_with("dpapi:") || chars(v) > 8000)) {
-            out.push(issue("/youtube/tokens", "the secret and the tokens are written by Decka only"));
+            out.push(issue("/youtube/tokens", "the secret and the tokens are written by Aisana only"));
         }
     }
     if let Some(w) = &c.windows_notifications {

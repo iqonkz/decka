@@ -101,10 +101,10 @@ test("the script refuses a dirty working tree and works on a clean one (tag incl
 
 test("a release has the phone app only when it is asked for (T38.G)", async () => {
   const { installBlock, releaseNames } = await import("./collect-release.mjs");
-  assert.deepEqual(releaseNames("1.2.3"), ["Decka-Setup-1.2.3.exe"]);
-  assert.deepEqual(releaseNames("1.2.3", { apk: true }), ["Decka-Setup-1.2.3.exe", "Decka-1.2.3.apk"]);
-  assert.doesNotMatch(installBlock("1.2.3"), /Decka-1\.2\.3\.apk/);
-  assert.match(installBlock("1.2.3", { apk: true }), /Decka-1\.2\.3\.apk/);
+  assert.deepEqual(releaseNames("1.2.3"), ["Aisana-Setup-1.2.3.exe"]);
+  assert.deepEqual(releaseNames("1.2.3", { apk: true }), ["Aisana-Setup-1.2.3.exe", "Aisana-1.2.3.apk"]);
+  assert.doesNotMatch(installBlock("1.2.3"), /Aisana-1\.2\.3\.apk/);
+  assert.match(installBlock("1.2.3", { apk: true }), /Aisana-1\.2\.3\.apk/);
 });
 
 test("SHA256SUMS.txt has one `<hash>  <name>` line per release file", async () => {
