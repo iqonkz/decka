@@ -375,7 +375,7 @@ if (scene === "deck" || scene === "settings") {
       reminders_get: M22_REMINDERS.map((r, i) => ({ ...r, done: i === 99 })).concat([{ id: "3000000000000009", text: "Old one", at: "2026-11-24T09:00", done: true }]),
       lists_get: M22_LISTS,
       memory_get: [{ id: "4000000000000001", text: "Aigerim is my wife", createdAt: 1 }, { id: "4000000000000002", text: "My project folder is on drive D", createdAt: 2 }],
-      voice_dictation_get: { trigger: { kind: "doubleCtrl" }, mode: "clean", dictionary: ["Decka", "Qwen", "Almaty"] },
+      voice_dictation_get: { trigger: { kind: "doubleCtrl" }, mode: "clean", dictionary: ["Aisana", "Qwen", "Almaty"] },
       voice_context_get: q.get("context") !== "0",
       voice_context_set: true,
       voice_notices_get: true,
@@ -384,7 +384,21 @@ if (scene === "deck" || scene === "settings") {
       notes_keep_audio_get: false,
       mail_status: [],
       ha_get: { url: "http://homeassistant.local:8123", hasToken: true, connected: true, entities: [{ id: "light.bedroom", name: "Свет в спальне", enabled: true }, { id: "switch.desk", name: "Розетка стола", enabled: true }, { id: "scene.movie", name: "Сцена «Кино»", enabled: false }] },
-      notes_list: [
+      notes_list: (q.get("lang") || "ru") !== "ru" ? [
+        {
+          id: "n1",
+          title: "Release sync 0.60.0",
+          date: "2026-11-27 10:30",
+          durationSec: 14 * 60,
+          markdown: "# Release sync 0.60.0\n\n2026-11-27 10:30 · 14 min\n\n## Summary\nWe talked about meeting notes, PC memory and Home Assistant.\n## Decisions\n- Run the tests in every workspace\n- Publish the 0.60.0 draft\n## Tasks\n- Take screenshots in both themes\n## Transcript\nAlex: Let's start with the builds and the screenshots of every screen.\nMaria: The token table and the contrast tests are already green.",
+        },
+        {
+          id: "n2",
+          title: "Voice ideas",
+          date: "2026-11-26 17:15",
+          markdown: "# Summary\nA fast path without the model for common commands.",
+        },
+      ] : [
         {
           id: "n1",
           title: "Синк по релизу 0.60.0",
@@ -806,7 +820,7 @@ if (scene === "deck" || scene === "settings") {
               goal: isRu ? "Сохранить документ как PDF" : "Save document as PDF",
               step: 2,
               total: 4,
-              text: isRu ? "Нажмите «Экспорт», затем выберите PDF." : "Click Export, then select Create PDF/XPS.",
+              text: isRu ? "Нажми «Экспорт», затем выбери PDF." : "Click Export, then select Create PDF/XPS.",
               active: true,
             }}
             onBack={() => {}}
@@ -818,7 +832,7 @@ if (scene === "deck" || scene === "settings") {
           viewport={{ width: 960, height: 540 }}
           highlight={{
             rect: { x: 180, y: 240, width: 160, height: 42 },
-            text: isRu ? "Нажмите «Экспорт»" : "Click Export",
+            text: isRu ? "Нажми «Экспорт»" : "Click Export",
             step: 2,
             total: 4,
           }}

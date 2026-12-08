@@ -247,6 +247,7 @@ function audit2Shots() {
     out[`a2-isl-confirm-${scheme}`] = [isl, `scene=island&mode=expanded&state=confirm&lang=ru&theme=${scheme}`];
     out[`a2-isl-error-${scheme}`] = [isl, `scene=island&mode=expanded&state=error&lang=ru&theme=${scheme}`];
     out[`a2-isl-guide-${scheme}`] = [{ w: 960, h: 540, scale: 1 }, `scene=m27&part=overlay&theme=${scheme}&scheme=${scheme}&lang=ru`];
+    out[`a2-isl-guide-en-${scheme}`] = [{ w: 960, h: 540, scale: 1 }, `scene=m27&part=overlay&theme=${scheme}&scheme=${scheme}&lang=en`];
   }
   for (const lang of ["ru", "en"]) {
     out[`a2-ph-grid-${lang}`] = [land, `scene=deck&theme=studio&lang=${lang}`];
@@ -268,6 +269,7 @@ function m31Shots() {
     out[`m31-settings-voice-ru-${scheme}`] = [{ w: 1100, h: 1200, scale: 1 }, `scene=settings&theme=studio&lang=ru&scheme=${scheme}&go=voice`];
     out[`m31-settings-integrations-ru-${scheme}`] = [pc, `scene=settings&theme=studio&lang=ru&scheme=${scheme}&go=integrations`];
     out[`m31-settings-notes-ru-${scheme}`] = [pc, `scene=settings&theme=studio&lang=ru&scheme=${scheme}&go=notes`];
+    out[`m31-settings-notes-en-${scheme}`] = [pc, `scene=settings&theme=studio&lang=en&scheme=${scheme}&go=notes`];
     out[`m31-island-reply-${scheme}`] = [isl, `scene=island&mode=expanded&state=done&reply=1&lang=ru&theme=${scheme}`];
     out[`m31-island-error-${scheme}`] = [isl, `scene=island&mode=expanded&state=error&lang=ru&theme=${scheme}`];
     out[`m31-island-confirm-${scheme}`] = [isl, `scene=island&mode=expanded&state=confirm&lang=ru&theme=${scheme}`];
