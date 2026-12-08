@@ -4,6 +4,15 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+### Changed
+- **Decka is now called Aisana**: new name and icon on the PC and on the phone. The installer moves the old installation over.
+- The name that wakes it is "Aisana".
+- The PC window is now the home of the assistant: a "Home" page, a new side menu, a "Commands" page, new colours and a new first run.
+- The tray panel shows the assistant ring and its answer, with buttons for the microphone, listening for the name and settings.
+
+### Added
+- Voice commands for virtual desktops, PC information, the volume of one program, alarms, a stopwatch, unit conversion and random numbers.
+
 ## 0.79.0 — 2026-12-07
 
 ### Added
