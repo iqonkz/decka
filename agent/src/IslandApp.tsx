@@ -180,6 +180,7 @@ export default function IslandApp() {
         onSeek={(positionSec) => void call("island_media_seek", { positionSec }).catch(() => {})}
         onLyricsMode={(mode) => void call("island_lyrics_mode", { mode }).catch(() => {})}
         onAction={(kind) => void call("voice_action", { kind: kind as never }).catch(() => {})}
+        onRetry={() => void call("voice_listen").catch(() => {})}
         onChipClick={(command) => void call("voice_chip", { command: command as never }).catch(() => {})}
         onStopSlow={() => void call("voice_cancel").catch(() => {})}
         onConfirm={(id, yes) => {

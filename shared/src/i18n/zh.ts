@@ -1325,6 +1325,7 @@ export const zh: Dictionary = {
   "island.insert": "插入",
   "island.speak": "朗读",
   "island.again": "换一个",
+  "island.retry": "重试",
   "island.language": "语言",
   "island.stop": "停止",
   "island.slow_eta": "正在查看屏幕… 约 {s} 秒",

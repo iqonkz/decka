@@ -1332,6 +1332,7 @@ export const kk: Dictionary = {
   "island.insert": "Кірістіру",
   "island.speak": "Дыбыстау",
   "island.again": "Басқа нұсқа",
+  "island.retry": "Қайталау",
   "island.language": "Тіл",
   "island.stop": "Тоқтату",
   "island.slow_eta": "Экранды қарап жатырмын… ~{s} с",

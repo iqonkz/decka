@@ -1325,6 +1325,7 @@ export const hi: Dictionary = {
   "island.insert": "डालें",
   "island.speak": "बोलकर सुनाएं",
   "island.again": "फिर कोशिश करें",
+  "island.retry": "फिर से कोशिश करें",
   "island.language": "भाषा",
   "island.stop": "रोकें",
   "island.slow_eta": "स्क्रीन देख रहा हूँ… ~{s} से",

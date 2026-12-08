@@ -9,6 +9,7 @@ import {
   onRingPointerDown,
   onRingPointerMove,
   renderRingFrame,
+  ringFrameSize,
   snapRingRuntime,
   stepRingRuntime,
   type RingState,
@@ -196,12 +197,12 @@ export default function RingFace({
       if (!ctx) return;
       const p = propsRef.current;
       const lv = clamp(p.levelSource ? p.levelSource() : p.level, 0, 1);
+      // renderRingFrame takes CSS pixels and scales by dpr itself, exactly once.
       renderRingFrame(ctx, rtRef.current, {
         variant: p.variant,
         theme: p.theme,
         glow: p.glow,
-        width: canvas.width,
-        height: canvas.height,
+        ...ringFrameSize(canvas, dpr),
         dpr,
         level: lv,
         ringDiameterPx: p.ringDiameterPx,

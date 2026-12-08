@@ -321,6 +321,7 @@ export interface IpcCommands {
   voice_recent(): { heard: string; result: "done" | "failed" | "not_understood" | "cancelled"; at: number }[]; // DESIGN §10.4; then the event `voice_recent_changed`
   voice_enable(): VoiceStatus;                                 // Turn on voice control / Retry
   voice_cancel(): VoiceStatus;
+  voice_listen(): void;                                        // island "Retry" after "Heard nothing": as if the hotkey were pressed
   voice_redownload(): VoiceStatus;                             // T28.2: removes the damaged model file and downloads it again
   voice_self_check(): VoiceCheckStep[];                        // T28.3: microphone, recognition, model, dry run; nothing is executed
   voice_confirm(args: { id: string; yes: boolean }): void;     // the Yes/No of the PC pill (the pill window arrives with C2)

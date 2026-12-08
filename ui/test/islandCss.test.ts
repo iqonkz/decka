@@ -1,19 +1,16 @@
 /// <reference types="node" />
-// T35.1b: the island background is ~0.8 translucent without blur; text and cover stay opaque.
+// Owner 2026-12-08 (replaces T35.1b ~0.8): without blur the island background is opaque, DESIGN §10.1 `--panel`,
+// so the text of the window behind never shows through; only the acrylic variant (system blur) stays tinted.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("../src/island/island.css", import.meta.url), "utf8");
 
-describe("island panel opacity (T35.1b)", () => {
-  it("theme backgrounds have alpha ~0.8 (acrylic variant excluded) and no backdrop-filter blur", () => {
+describe("island panel opacity", () => {
+  it("theme backgrounds are the opaque §10.1 panel colours (acrylic variant excluded), no css blur", () => {
     const base = css.split("T26.F.3: acrylic")[0] ?? "";
-    const alphas = [...base.matchAll(/--island-bg:\s*rgba\([^)]*,\s*([\d.]+)\)/g)].map((m) => Number(m[1]));
-    expect(alphas.length).toBe(2);
-    for (const a of alphas) {
-      expect(a).toBeGreaterThanOrEqual(0.75);
-      expect(a).toBeLessThanOrEqual(0.85);
-    }
+    const bgs = [...base.matchAll(/--island-bg:\s*([^;]+);/g)].map((m) => m[1]?.trim());
+    expect(bgs).toEqual(["#181b21", "#ffffff"]);
     expect(css).toContain("backdrop-filter: none");
   });
 

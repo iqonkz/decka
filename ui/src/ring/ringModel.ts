@@ -565,12 +565,18 @@ export interface RenderRingOptions {
   variant: RingVariant;
   theme?: RingTheme;
   glow?: number;
+  /** CSS pixels; the frame multiplies width and height by `dpr` once, to match `canvas.width` / `canvas.height`. */
   width: number;
   height: number;
   dpr: number;
   level: number;
   ringDiameterPx?: number;
   reducedMotion?: boolean;
+}
+
+/** CSS size of a canvas already sized in device pixels: what `renderRingFrame` takes as `width` / `height`. */
+export function ringFrameSize(canvas: { width: number; height: number }, dpr: number): { width: number; height: number } {
+  return { width: canvas.width / dpr, height: canvas.height / dpr };
 }
 
 export function renderRingFrame(

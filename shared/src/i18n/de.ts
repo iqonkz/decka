@@ -1325,6 +1325,7 @@ export const de: Dictionary = {
   "island.insert": "Einfügen",
   "island.speak": "Vorlesen",
   "island.again": "Nochmal",
+  "island.retry": "Wiederholen",
   "island.language": "Sprache",
   "island.stop": "Stopp",
   "island.slow_eta": "Bildschirm wird geprüft… ~{s} s",

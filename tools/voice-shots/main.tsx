@@ -680,6 +680,10 @@ if (scene === "deck" || scene === "settings") {
             heard: isRu ? "Перезагрузить компьютер" : "Restart the computer",
             confirmId: "demo-confirm",
             confirm: { text: isRu ? "Перезагрузить компьютер?" : "Restart the computer?" },
+          } : q.get("noSpeech") === "1" ? {
+            // Owner 2026-12-08: the "Heard nothing" error, as the PC sends it.
+            reply: isRu ? "Ничего не услышал" : "I didn't hear anything",
+            replyKey: "voice.reply.no_speech",
           } : isSolo ? {} : {
             heard: q.get("heard") ?? (isRu ? "Что на экране?" : "What is on my screen?"),
             reply: hasReply ? (q.get("replyText") ?? (isRu ? "На экране открыт список задач и терминал." : "A task list and terminal window are open on your screen.")) : undefined,
@@ -689,8 +693,15 @@ if (scene === "deck" || scene === "settings") {
           }),
         },
       };
+      // `wall=1`: text of a window behind the island, to see that none of it shows through.
+      const wallText = q.get("wall") === "1" ? (isRu ? "Текст окна позади острова. " : "Text of the window behind the island. ").repeat(80) : "";
       root.render(
-        <div style={{ display: "flex", justifyContent: "center", paddingTop: mode === "tab" || mode === "compact" ? 0 : 28 }}>
+        <div style={{ display: "flex", justifyContent: "center", paddingTop: mode === "tab" || mode === "compact" ? 0 : 28, position: "relative" }}>
+          {wallText && (
+            <div aria-hidden="true" style={{ position: "fixed", inset: 0, padding: 8, fontSize: 15, lineHeight: 1.4, color: themeMode === "light" ? "#14161c" : "#e8ebf2", overflow: "hidden" }}>
+              {wallText}
+            </div>
+          )}
           <Island
             event={evt}
             theme={themeMode}

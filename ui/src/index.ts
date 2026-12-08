@@ -57,6 +57,7 @@ export {
   createRingRuntime,
   stepRingRuntime,
   renderRingFrame,
+  ringFrameSize,
   snapRingRuntime,
   onRingPointerMove,
   onRingPointerDown,

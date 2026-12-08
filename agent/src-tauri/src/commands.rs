@@ -976,6 +976,13 @@ pub fn voice_cancel(app: AppHandle) -> Result<decka_core::ai::service::VoiceStat
     Ok(voice(&app)?.cancel())
 }
 
+/// `Retry` on the island after "Heard nothing": starts a PC voice request, as if the hotkey were pressed.
+#[tauri::command]
+pub fn voice_listen(app: AppHandle) -> Result<(), String> {
+    wake(&app)?.trigger();
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn voice_remove(app: AppHandle) -> Result<decka_core::ai::service::VoiceStatus, String> {
     // T33.1: the process of the neural voice holds files of the folder that goes away.

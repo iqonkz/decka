@@ -1325,6 +1325,7 @@ export const ja: Dictionary = {
   "island.insert": "挿入",
   "island.speak": "読み上げ",
   "island.again": "別の案",
+  "island.retry": "もう一度",
   "island.language": "言語",
   "island.stop": "停止",
   "island.slow_eta": "画面を確認中… ~{s} 秒",

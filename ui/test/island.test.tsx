@@ -68,7 +68,7 @@ describe("T26.5b ParticlesOrb & Island", () => {
     });
   });
 
-  it("distinguishes solo (260x230, 140px orb) vs content (520, 72px orb) expanded layouts", () => {
+  it("distinguishes solo (260x230, 140px orb) vs content (520, 44px orb) expanded layouts", () => {
     setLanguage("ru");
     expect(hasVoiceContent({ mode: "expanded", voice: { active: true, phase: "listening" } })).toBe(false);
     expect(hasVoiceContent({ mode: "expanded", voice: { active: true, phase: "listening", heard: "Привет" } })).toBe(true);
@@ -109,9 +109,20 @@ describe("T26.5b ParticlesOrb & Island", () => {
     );
     expect(contentHtml).toContain("island-expanded is-content");
     expect(contentHtml).toContain("island-orb-slot is-content");
-    expect(contentHtml).toContain("width:72px;height:72px");
+    // DESIGN §10.7: the ring next to the cards is 44 px.
+    expect(contentHtml).toContain("width:44px;height:44px");
     expect(contentHtml).toContain("island-content-col");
     expect(contentHtml).toContain("Что на экране?");
+
+    // Owner 2026-12-08: "Heard nothing" offers "Retry" (listen again), not another variant.
+    const noSpeech = renderToString(
+      <Island event={{ mode: "expanded", voice: { active: false, phase: "error", reply: "Ничего не услышал", replyKey: "voice.reply.no_speech" } }} />,
+    );
+    expect(noSpeech).toContain("island-error-card");
+    expect(noSpeech).toContain(">Повторить<");
+    expect(noSpeech).not.toContain("Ещё вариант");
+    const otherError = renderToString(<Island event={{ mode: "expanded", voice: { active: false, phase: "error", reply: "Сбой" } }} />);
+    expect(otherError).toContain("Ещё вариант");
 
     const midHtml = renderToString(
       <Island

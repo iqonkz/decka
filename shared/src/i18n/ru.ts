@@ -1359,6 +1359,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "island.insert": "Вставить",
   "island.speak": "Озвучить",
   "island.again": "Ещё вариант",
+  "island.retry": "Повторить",
   "island.language": "Язык",
   "island.stop": "Стоп",
   "island.slow_eta": "Смотрю на экран… ~{s} с",

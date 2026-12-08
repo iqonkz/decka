@@ -1369,6 +1369,7 @@ export const ar: Dictionary = {
   "island.insert": "إدراج",
   "island.speak": "قراءة",
   "island.again": "خيار آخر",
+  "island.retry": "إعادة المحاولة",
   "island.language": "اللغة",
   "island.stop": "إيقاف",
   "island.slow_eta": "أفحص الشاشة… ~{s} ث",

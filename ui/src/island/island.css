@@ -6,7 +6,8 @@
   width: 100%;
   box-sizing: border-box;
   font-family: "Segoe UI Variable", system-ui, -apple-system, sans-serif;
-  --island-bg: rgba(14, 14, 18, 0.8);
+  /* DESIGN §10.1 `--panel`: opaque, text of the window behind must not show through (no blur in the css glass). */
+  --island-bg: #181b21;
   --island-solid: #0e0e12;
   --island-text: #ffffff;
   --island-muted: rgba(255, 255, 255, 0.72);
@@ -24,7 +25,7 @@
 }
 
 .island-host[data-island-theme="light"] {
-  --island-bg: rgba(248, 248, 250, 0.8);
+  --island-bg: #ffffff;
   --island-solid: #f8f8fa;
   --island-divider: rgba(0, 0, 0, 0.06);
   --island-btn-hover: rgba(0, 0, 0, 0.05);
@@ -703,8 +704,8 @@
 }
 
 .island-orb-slot.is-content {
-  width: 72px;
-  height: 72px;
+  width: 44px;
+  height: 44px;
   align-self: flex-start;
 }
 

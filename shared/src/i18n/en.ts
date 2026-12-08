@@ -1335,6 +1335,7 @@ export const en = {
   "island.insert": "Insert",
   "island.speak": "Speak",
   "island.again": "Try again",
+  "island.retry": "Retry",
   "island.language": "Language",
   "island.stop": "Stop",
   "island.slow_eta": "Looking at the screen… ~{s} s",

@@ -15,6 +15,7 @@ import {
   onRingPointerDown,
   onRingPointerMove,
   renderRingFrame,
+  ringFrameSize,
   ringStateFromIsland,
   snapRingRuntime,
   stepRingRuntime,
@@ -201,5 +202,45 @@ describe("T48.5 RingFace component and island/tray integration", () => {
     snapRingRuntime(rtMuted, "muted", 1.2, 0);
     renderRingFrame(fakeCtx, rtMuted, { variant: "phone", width: 680, height: 1280, dpr: 2, level: 0, theme: "light" });
     expect(strokes.some((c) => typeof c === "string" && /^hsla\(2(15|2[0-7])\./.test(c))).toBe(true);
+  });
+
+  // Owner 2026-12-08 (Windows 125 %): the canvas size was multiplied by dpr twice, the ring left its card.
+  it.each([1, 1.25, 1.5, 2])("dpr %s: ring is centred on the canvas and fits it with its glow", (dpr) => {
+    for (const [css, state] of [[44, "idle"], [44, "listen"], [44, "think"], [44, "error"], [140, "idle"], [28, "muted"]] as const) {
+      // Sized the way RingFace sizes it: device pixels.
+      const canvas = { width: Math.round(css * dpr), height: Math.round(css * dpr) };
+      const arcs: { x: number; y: number; r: number; lw: number }[] = [];
+      let lineWidth = 1;
+      // Eyes are drawn in local coordinates after translate(): follow the offset (rotation is around their own centre).
+      let off = { x: 0, y: 0 };
+      const stack: { x: number; y: number }[] = [];
+      const ctx = new Proxy(
+        {
+          get lineWidth() { return lineWidth; },
+          set lineWidth(v: number) { lineWidth = v; },
+          save: () => { stack.push({ ...off }); },
+          restore: () => { off = stack.pop() ?? { x: 0, y: 0 }; },
+          translate: (x: number, y: number) => { off = { x: off.x + x, y: off.y + y }; },
+          arc: (x: number, y: number, r: number) => { arcs.push({ x: x + off.x, y: y + off.y, r, lw: lineWidth }); },
+          createRadialGradient: () => ({ addColorStop: () => {} }),
+          createLinearGradient: () => ({ addColorStop: () => {} }),
+          measureText: () => ({ width: 0 }),
+        } as Record<string, unknown>,
+        { get: (o, k) => (k in o ? o[k as string] : () => {}), set: (o, k, v) => { o[k as string] = v; return true; } },
+      ) as unknown as CanvasRenderingContext2D;
+      const rt = createRingRuntime(state);
+      snapRingRuntime(rt, state, 3, 0);
+      renderRingFrame(ctx, rt, { variant: "mini", ...ringFrameSize(canvas, dpr), dpr, level: state === "listen" ? 0.65 : 0 });
+      const ring = arcs.reduce((a, b) => (b.r > a.r ? b : a));
+      expect(Math.abs(ring.x - canvas.width / 2), `${state} ${css}px x`).toBeLessThan(0.5);
+      expect(Math.abs(ring.y - canvas.height / 2), `${state} ${css}px y`).toBeLessThan(0.5);
+      for (const a of arcs) {
+        const reach = a.r + a.lw / 2;
+        expect(a.x - reach, `${state} ${css}px left`).toBeGreaterThanOrEqual(-0.5);
+        expect(a.y - reach, `${state} ${css}px top`).toBeGreaterThanOrEqual(-0.5);
+        expect(a.x + reach, `${state} ${css}px right`).toBeLessThanOrEqual(canvas.width + 0.5);
+        expect(a.y + reach, `${state} ${css}px bottom`).toBeLessThanOrEqual(canvas.height + 0.5);
+      }
+    }
   });
 });

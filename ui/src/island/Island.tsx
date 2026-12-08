@@ -61,6 +61,8 @@ export interface IslandProps {
   copiedPreview?: boolean;
   langMenuOpenPreview?: boolean;
   onAction?: (kind: string) => void;
+  /** "Retry" of the "Heard nothing" error: the PC starts listening again. */
+  onRetry?: () => void;
   onChipClick?: (command: string) => void;
   onMediaControl?: (action: IslandMediaKind) => void;
   onSeek?: (positionSec: number) => void;
@@ -259,7 +261,13 @@ export const COMPACT_ORB_FPS = 5;
 const FLIP_MS = 320;
 const COPY_FEEDBACK_MS = 1200;
 const ORB_SOLO_SIZE = 140;
-const ORB_CONTENT_SIZE = 72;
+/** Reply key of the "Heard nothing" error (`voice.reply.no_speech`). */
+const NO_SPEECH_KEY = "voice.reply.no_speech";
+// DESIGN §10.7: the ring next to the island's cards is 44 px.
+const ORB_CONTENT_SIZE = 44;
+// Fallback distance from the solo orb centre to the content orb centre (panel padding 17, solo 260 wide, top 22).
+const FLIP_DX = 130 - 17 - ORB_CONTENT_SIZE / 2;
+const FLIP_DY = 22 + ORB_SOLO_SIZE / 2 - 17 - ORB_CONTENT_SIZE / 2;
 
 export function hasVoiceContent(event: IslandEvent): boolean {
   const v = event.voice;
@@ -348,6 +356,7 @@ export default function Island({
   copiedPreview = false,
   langMenuOpenPreview = false,
   onAction,
+  onRetry,
   onChipClick,
   onMediaControl,
   onSeek,
@@ -502,8 +511,8 @@ export default function Island({
     const slotRect = slotEl.getBoundingClientRect();
     const firstRect = prevSoloOrbRectRef.current;
 
-    let dx = 74;
-    let dy = 40;
+    let dx = FLIP_DX;
+    let dy = FLIP_DY;
     if (firstRect && firstRect.width > 0 && slotRect.width > 0) {
       dx = firstRect.left + firstRect.width / 2 - (slotRect.left + slotRect.width / 2);
       dy = firstRect.top + firstRect.height / 2 - (slotRect.top + slotRect.height / 2);
@@ -864,7 +873,7 @@ export default function Island({
     : undefined;
   const previewOrbWrapStyle = isPreviewMid
     ? {
-        transform: `translate(${(74 * (1 - previewEase)).toFixed(1)}px, ${(40 * (1 - previewEase)).toFixed(1)}px) scale(${(1 + (ORB_CONTENT_SIZE / ORB_SOLO_SIZE - 1) * previewEase).toFixed(4)})`,
+        transform: `translate(${(FLIP_DX * (1 - previewEase)).toFixed(1)}px, ${(FLIP_DY * (1 - previewEase)).toFixed(1)}px) scale(${(1 + (ORB_CONTENT_SIZE / ORB_SOLO_SIZE - 1) * previewEase).toFixed(4)})`,
       }
     : undefined;
   const previewContentStyle = isPreviewMid
@@ -968,13 +977,20 @@ export default function Island({
               <div className="island-error-card" role="alert">
                 <div className="island-error-text">{voice.reply ?? statusLabel}</div>
                 <div>
-                  <button
-                    type="button"
-                    className="island-text-action"
-                    onClick={() => onAction?.("again")}
-                  >
-                    {t("island.again")}
-                  </button>
+                  {voice.replyKey === NO_SPEECH_KEY ? (
+                    // Nothing was heard: listen again instead of asking for another variant of nothing.
+                    <button type="button" className="island-text-action" onClick={() => onRetry?.()}>
+                      {t("island.retry")}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="island-text-action"
+                      onClick={() => onAction?.("again")}
+                    >
+                      {t("island.again")}
+                    </button>
+                  )}
                 </div>
               </div>
             ) : (

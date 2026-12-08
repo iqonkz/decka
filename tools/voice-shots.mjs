@@ -480,6 +480,17 @@ const SHOTS = {
   "t48f-mini-confirm-light": [{ w: 360, h: 430, scale: 1 }, "scene=service&screen=tray&lang=ru&theme=light&faceState=ask&replyMode=confirm&replyText=%D0%92%D1%8B%D0%BA%D0%BB%D1%8E%D1%87%D0%B8%D1%82%D1%8C+%D0%9F%D0%9A%3F"],
   "t48f-mini-error-dark": [{ w: 360, h: 430, scale: 1 }, "scene=service&screen=tray&lang=ru&theme=dark&faceState=error&replyMode=error&replyText=%D0%9D%D0%B5+%D1%81%D0%BB%D1%8B%D1%88%D1%83+%D0%BC%D0%B8%D0%BA%D1%80%D0%BE%D1%84%D0%BE%D0%BD"],
   "t48f-mini-off-dark": [{ w: 360, h: 430, scale: 1 }, "scene=service&screen=tray&lang=ru&theme=dark&voiceEnabled=0&wakeEnabled=0&micMuted=1"],
+  // Owner 2026-12-08: Windows scale 125 % and 150 % (not baselines: the baseline run draws at scale 1).
+  ...Object.fromEntries([1.25, 1.5].flatMap((scale) => {
+    const p = Math.round(scale * 100);
+    return [
+      [`dpr${p}-home-dark`, [{ w: 1100, h: 760, scale }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=home"]],
+      [`dpr${p}-island-listening-dark`, [{ w: 400, h: 320, scale }, "scene=island&mode=expanded&state=listening&solo=1&lang=ru&theme=dark&wall=1"]],
+      [`dpr${p}-island-nospeech-dark`, [{ w: 600, h: 260, scale }, "scene=island&mode=expanded&state=error&noSpeech=1&lang=ru&theme=dark&wall=1"]],
+      [`dpr${p}-island-nospeech-light`, [{ w: 600, h: 260, scale }, "scene=island&mode=expanded&state=error&noSpeech=1&lang=ru&theme=light&wall=1"]],
+      [`dpr${p}-mini-dark`, [{ w: 360, h: 430, scale }, "scene=service&screen=tray&lang=ru&theme=dark&faceState=listen&replyMode=listen"]],
+    ];
+  })),
   "phone-idle": [PHONE, "scene=phone&state=idle"],
   "phone-listening": [PHONE, "scene=phone&state=listening"],
   "phone-done": [PHONE, "scene=phone&state=done&heard=turn+the+volume+up&reply=Done"],

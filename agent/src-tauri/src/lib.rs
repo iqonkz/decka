@@ -167,6 +167,7 @@ pub fn run() {
             commands::wake_set,
             commands::wake_test,
             commands::voice_cancel,
+            commands::voice_listen,
             commands::voice_remove,
             commands::voice_redownload,
             commands::voice_self_check,
