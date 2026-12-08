@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/decka-logo.svg" width="96" height="96" alt="Aisana logo"></p>
+<p align="center"><img src="docs/assets/aisana-logo.svg" width="96" height="96" alt="Aisana logo"></p>
 
 # Aisana
 
@@ -6,7 +6,7 @@
 
 ## Download
 
-Get both files from the [latest release](https://github.com/madiseit/aisana/releases/latest). Their names carry the version: `Aisana-Setup-<version>.exe` for Windows and `Aisana-<version>.apk` for Android.
+Get the Windows installer from the [latest release](https://github.com/madiseit/aisana/releases/latest) and the Android app from the [latest release that includes an APK](https://github.com/madiseit/aisana/releases). Their names carry the version: `Aisana-Setup-<version>.exe` for Windows and `Aisana-<version>.apk` for Android.
 
 1. Windows: run `Aisana-Setup-<version>.exe`. SmartScreen may warn because the installer is not code-signed: More info → Run anyway.
 2. Android: open the release page on the phone, download `Aisana-<version>.apk`, allow installing from this source, open it.
@@ -25,11 +25,13 @@ The `Hash` column must equal the hash on the line of the same file in `SHA256SUM
 
 ## What is Aisana
 
+![Aisana desktop window: Home with the assistant ring](tools/visual-baseline/t48f-home-1280-dark.png)
+
 Aisana turns an old Android phone into a desk panel for a Windows PC: a customizable grid (7×4 by default) of buttons that launch programs, send hotkeys, open URLs and control media, plus live widgets for PC state, upcoming calendar meetings, AI coding limits, service statuses and webhook notifications. A lightweight agent runs in the Windows tray (with a 320×420 mini-panel); the phone shows the deck and only ever tells the agent *which button* (`actionId`) was pressed.
 
 ![Aisana on a phone: 7x4 Studio layout with live widgets and keys](tools/visual-baseline/m31-phone-20x9-en.png)
 
-![Aisana desktop settings window: Integrations hub](tools/visual-baseline/m31-settings-integrations-ru-dark.png)
+![Aisana desktop settings window: Integrations hub](tools/visual-baseline/a2-integrations-en-dark.png)
 
 ## Why
 
@@ -87,7 +89,7 @@ In **Layout** the preview is the real deck in the chosen look: drag a program, a
 
 Say what you want: *turn the volume down*, *open Spotify*, *what's eating memory?*, *summarize this meeting*, *what's on my calendar tomorrow?*, *turn on bedroom lights*. Activate hands-free with the **experimental** wake word **"Aisana" / «Айсана»** (off by default, configurable sensitivity, audio never leaves your PC), press **Ctrl+Alt+Space** on the PC, use **Double Ctrl** for dictation, or hold the round microphone button on the phone.
 
-![The floating Voice Island with answer and quick actions](tools/visual-baseline/m31-island-reply-dark.png)
+![The floating Voice Island with answer and quick actions](tools/visual-baseline/a2-isl-reply-dark.png)
 
 - **Off until you turn it on.** **Voice → Turn on voice control** downloads speech recognition and Qwen3.5 local models (Light 2B, Standard 4B, or Strong 9B) once, each file verified against a fixed SHA-256 checksum, into `%LOCALAPPDATA%\Aisana\ai`.
 - **Floating Voice Island & Song Lyrics.** When idle, the Island tucks neatly into a thin top bar showing a live equalizer during music playback, expanding smoothly for voice responses, synced song lyrics, high-RAM process cleanup, or Yes/No confirmations.
