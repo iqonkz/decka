@@ -470,6 +470,8 @@ const SHOTS = {
   "t51-voice-unheard-dark": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=voice&unheardDemo=1&scrollTo=%23section-voice-unheard"],
   "t48f-home-1280-light": [{ w: 1280, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=home"],
   "t48f-home-1280-dark": [{ w: 1280, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=home"],
+  "t48f-home-1280-en-light": [{ w: 1280, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=en&scheme=light&go=home"],
+  "t48f-home-1280-en-dark": [{ w: 1280, h: 860, scale: 1 }, "scene=settings&theme=studio&lang=en&scheme=dark&go=home"],
   "t48f-home-900-light": [{ w: 900, h: 800, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=home"],
   "t48f-home-900-dark": [{ w: 900, h: 800, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=dark&go=home"],
   "t48f-about-light": [{ w: 1100, h: 760, scale: 1 }, "scene=settings&theme=studio&lang=ru&scheme=light&go=about"],
