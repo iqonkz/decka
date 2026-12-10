@@ -17,6 +17,7 @@ type Ws = WebSocketStream<MaybeTlsStream<TcpStream>>;
 struct Env {
     agent: Agent,
     ws: Ws,
+    token: String,
     _dir: tempfile::TempDir,
 }
 
@@ -44,9 +45,36 @@ async fn env(runner: Arc<RecordingRunner>) -> Env {
     let mut ws = connect_async(format!("ws://127.0.0.1:{port}/ws")).await.unwrap().0;
     let client = json!({ "name": "test", "app": "web", "version": "0.0.0" });
     send(&mut ws, json!({ "t": "pair", "v": 1, "code": "TESTCDE2", "client": client })).await;
-    assert_eq!(recv(&mut ws).await["t"], "paired");
+    let paired = recv(&mut ws).await;
+    assert_eq!(paired["t"], "paired");
+    let token = paired["token"].as_str().unwrap().to_string();
     assert_eq!(recv(&mut ws).await["t"], "welcome");
-    Env { agent, ws, _dir: dir }
+    Env { agent, ws, token, _dir: dir }
+}
+
+/// T53.2: the phone comes back (a restart, another network) with the token of its pairing, without the code, and its
+/// press by `actionId` runs the action; a socket without that token runs nothing.
+#[tokio::test]
+async fn a_phone_that_comes_back_with_its_token_presses_and_a_stranger_cannot() {
+    let runner = Arc::new(RecordingRunner::new());
+    let e = env(runner.clone()).await;
+    let port = e.agent.status().listening.unwrap().port;
+    drop(e.ws);
+    let mut ws = connect_async(format!("ws://127.0.0.1:{port}/ws")).await.unwrap().0;
+    let client = json!({ "name": "test", "app": "web", "version": "0.0.0" });
+    send(&mut ws, json!({ "t": "hello", "v": 1, "token": e.token, "client": client })).await;
+    assert_eq!(recv(&mut ws).await["t"], "welcome");
+    send(&mut ws, json!({ "t": "press", "id": 7, "actionId": "media-play" })).await;
+    assert_eq!(recv(&mut ws).await, json!({ "t": "press_result", "id": 7, "ok": true }));
+    assert_eq!(runner.calls(), ["media-play"]);
+
+    let mut stranger = connect_async(format!("ws://127.0.0.1:{port}/ws")).await.unwrap().0;
+    send(&mut stranger, json!({ "t": "hello", "v": 1, "token": "x".repeat(43), "client": client })).await;
+    send(&mut stranger, json!({ "t": "press", "id": 8, "actionId": "media-play" })).await;
+    // Refused and closed, whatever comes first; the action did not run again.
+    let _ = timeout(Duration::from_secs(2), async { while let Some(Ok(_)) = stranger.next().await {} }).await;
+    assert_eq!(runner.calls(), ["media-play"]);
+    e.agent.shutdown().await;
 }
 
 async fn send(ws: &mut Ws, v: Value) {
