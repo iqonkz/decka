@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import ColorPicker from "../src/ui/ColorPicker";
@@ -31,5 +34,23 @@ describe("T25.N shared controls", () => {
     expect(html).not.toMatch(/type="(radio|time|color)"/);
     expect(html).toContain('role="radiogroup"');
     expect(html).toContain("22:00");
+  });
+
+  it("has no native radio/time/color input outside agent/src/ui", () => {
+    const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+    const shared = join(root, "agent", "src", "ui");
+    const found: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) {
+          if (path !== shared && name !== "node_modules") walk(path);
+        } else if (/\.(tsx|ts)$/.test(name) && /type(=\{?|:\s*)["'`](radio|time|color)["'`]/.test(readFileSync(path, "utf8"))) {
+          found.push(relative(root, path));
+        }
+      }
+    };
+    for (const dir of ["agent/src", "client/src", "ui/src"]) walk(join(root, dir));
+    expect(found).toEqual([]);
   });
 });
