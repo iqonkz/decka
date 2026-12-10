@@ -4,6 +4,11 @@ All notable changes to Decka. The format follows [Keep a Changelog](https://keep
 
 ## Unreleased
 
+### Changed
+- Aisana now speaks to you informally ("ты" instead of "вы") in every language that has the difference, on the PC and on the phone.
+- The on-screen help hint and the highlights follow the accent colour you chose.
+- Small visual fixes.
+
 ## 0.80.0 — 2026-12-08
 
 ### Changed
