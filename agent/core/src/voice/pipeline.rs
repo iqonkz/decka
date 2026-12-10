@@ -1288,6 +1288,9 @@ pub trait Ports: Send + Sync + 'static {
     }
     /// The PC microphone on (`true`) or off.
     fn capture(&self, on: bool);
+    /// T54.2: a new request begins to listen (the wake word, the key, a phone): the recognition may load meanwhile, so
+    /// a model that was unloaded is ready about when the phrase ends (default: nothing to do).
+    fn hearing_started(&self) {}
     /// T43.F: a continuation that was waited for has begun (default: nothing to do).
     fn speech_heard(&self) {}
     /// T44.2: the request that was done last; it is forgotten when another command starts to run (default: not kept).
@@ -1411,7 +1414,7 @@ impl Driver {
             // The error of the servers, not the words of the user.
             super::mic::log_line(&format!("transcript error: {e}"));
         }
-        let (info, effects, pcm) = {
+        let (info, effects, pcm, begins) = {
             let mut sh = self.shared.lock().unwrap();
             let before = phase_name(&sh.state.phase);
             let event = match event {
@@ -1428,16 +1431,20 @@ impl Driver {
                 super::mic::log_line(&format!("event {name}{} t={now_ms}ms {before} -> {}{reply}", tag(&next), phase_name(&next.phase)));
             }
             let changed = next != sh.state;
+            let begins = next.is_hearing() && !sh.state.is_hearing();
             // A new recording starts empty (a phone request has no capture of its own).
-            if effects.contains(&Effect::StartCapture) || (next.is_hearing() && !sh.state.is_hearing()) {
+            if effects.contains(&Effect::StartCapture) || begins {
                 sh.audio.clear();
                 sh.speech_ms = None;
                 sh.signal = None;
             }
             let pcm = if effects.contains(&Effect::Transcribe) { std::mem::take(&mut sh.audio) } else { Vec::new() };
             sh.state = next;
-            (changed.then(|| sh.state.info()), effects, pcm)
+            (changed.then(|| sh.state.info()), effects, pcm, begins)
         };
+        if begins {
+            self.ports.hearing_started();
+        }
         if let Some(info) = info {
             self.ports.publish(info);
         }

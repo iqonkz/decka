@@ -1878,6 +1878,7 @@ export const kk: Dictionary = {
   "voice.hotkey_hold_desc": "Сөйлеп тұрғанда {hotkey} ұстап тұр, жіберсең — дайын. Қысқа басу бұрынғыдай жұмыс істейді",
   "dict.trigger_hold": "Пернелерді ұстап тұру",
   "dict.trigger_hold_hint": "Сөйлеп тұрғанда {keys} ұстап тұр, жіберсең — дайын",
+  "voice.accurate_stt_commands": "Жеңіл модельдің орнына толық тану моделі: жақсырақ естиді, шамамен 0,4 ГБ көп жад алады",
   "voice.check.open_sound_settings": "Дыбыс параметрлерін ашу",
   "voice.what_i_can_do": "Не істей аламын",
   "voice.help_cat_edit": "Өңдеу",

@@ -1871,6 +1871,7 @@ export const zh: Dictionary = {
   "voice.hotkey_hold_desc": "说话时按住 {hotkey}，松开即结束。短按和以前一样",
   "dict.trigger_hold": "按住按键",
   "dict.trigger_hold_hint": "说话时按住 {keys}，松开即结束",
+  "voice.accurate_stt_commands": "用完整识别模型代替轻量模型：听得更准，大约多占 0.4 GB 内存",
   "voice.check.open_sound_settings": "打开声音设置",
   "voice.what_i_can_do": "我能做什么",
   "voice.help_cat_edit": "编辑",

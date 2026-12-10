@@ -1915,6 +1915,7 @@ export const ar: Dictionary = {
   "voice.hotkey_hold_desc": "اضغط {hotkey} مطولًا وأنت تتكلم، وأفلته لتنهي. الضغطة القصيرة تعمل كما من قبل",
   "dict.trigger_hold": "إبقاء المفاتيح مضغوطة",
   "dict.trigger_hold_hint": "اضغط {keys} مطولًا وأنت تتكلم، وأفلته لتنهي",
+  "voice.accurate_stt_commands": "نموذج التعرّف الكامل بدل الخفيف: يسمع أفضل ويأخذ نحو 0.4 غيغابايت ذاكرة إضافية",
   "voice.check.open_sound_settings": "فتح إعدادات الصوت",
   "voice.what_i_can_do": "ما الذي يمكنني فعله",
   "voice.help_cat_edit": "تحرير",

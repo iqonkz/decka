@@ -1871,6 +1871,7 @@ export const ja: Dictionary = {
   "voice.hotkey_hold_desc": "話す間は {hotkey} を押したままにして、離すと終わり。短く押すと今までどおり",
   "dict.trigger_hold": "キーを押したままにする",
   "dict.trigger_hold_hint": "話す間は {keys} を押したままにして、離すと終わり",
+  "voice.accurate_stt_commands": "軽量モデルの代わりに完全な認識モデル：よく聞き取れるけど、メモリを約 0.4 GB 多く使うよ",
   "voice.check.open_sound_settings": "サウンド設定を開く",
   "voice.what_i_can_do": "できること",
   "voice.help_cat_edit": "編集",

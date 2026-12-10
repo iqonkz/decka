@@ -1882,6 +1882,7 @@ export const en = {
   "voice.hotkey_hold_desc": "Hold {hotkey} while you speak, let go to finish. A quick press works as before",
   "dict.trigger_hold": "Hold the keys",
   "dict.trigger_hold_hint": "Hold {keys} while you speak, let go to finish",
+  "voice.accurate_stt_commands": "The full recognition model instead of the light one: hears better, takes about 0.4 GB more memory",
   "voice.check.open_sound_settings": "Open sound settings",
   "voice.what_i_can_do": "What I can do",
   "voice.help_cat_edit": "Edit",

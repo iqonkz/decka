@@ -1906,6 +1906,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.hotkey_hold_desc": "Держи {hotkey}, пока говоришь, отпусти — и готово. Короткое нажатие работает как раньше",
   "dict.trigger_hold": "Удерживать клавиши",
   "dict.trigger_hold_hint": "Держи {keys}, пока говоришь, отпусти — и готово",
+  "voice.accurate_stt_commands": "Полная модель распознавания вместо лёгкой: слышит лучше, занимает примерно на 0,4 ГБ больше памяти",
   "voice.check.open_sound_settings": "Открыть настройки звука",
   "voice.what_i_can_do": "Что я умею",
   "voice.help_cat_edit": "Правка",

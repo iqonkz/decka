@@ -1,0 +1,194 @@
+//! T54.2: commands understood without AI, by recognition model. The phrases of `shared/voice/eval/<lang>.json`, said by
+//! Piper voices (`tools/stt-eval/commands.mjs` makes the WAV files and `list.json`), go through the agent's own
+//! recognition path (`Supervisor::transcribe_prompted` with the prompt of the phrase table, whisper on the processor)
+//! and then through the phrase table, as a phrase of the mode `commands` does. Prints one row per language: the share of
+//! correct commands, the average time of recognition and the time the model took to load.
+//!
+//!   cargo run --release -p decka-core --example stt_commands -- --whisper <whisper-server.exe> --model <ggml .bin>
+//!       --list <list.json> [--verbose]
+//!   cargo run -p decka-core --example stt_commands -- --list <list.json> --text   (the table on the written phrase)
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::time::{Duration, Instant};
+
+use decka_core::ai::supervisor::{Supervisor, SupervisorConfig};
+use decka_core::voice::host::table_text;
+use decka_core::voice::matcher::{Match, Table};
+use decka_core::voice::tools::{validate, RawCall, Resolved};
+use serde_json::Value;
+
+/// The same comparison as `voice_eval`: every expected argument is there; text without case and by containment.
+fn args_match(expected: &Value, actual: &Value) -> bool {
+    let Some(exp) = expected.as_object() else { return true };
+    exp.iter().all(|(k, v)| match (v, actual.get(k)) {
+        (Value::String(a), Some(Value::String(b))) => {
+            let (a, b) = (a.to_lowercase(), b.to_lowercase());
+            a == b || (!a.is_empty() && !b.is_empty() && (a.contains(&b) || b.contains(&a)))
+        }
+        (a, Some(b)) => a == b,
+        _ => false,
+    })
+}
+
+/// A PCM16 WAV of any rate as 16 kHz mono PCM16 bytes, what the recording of the agent hands to the recognition.
+fn pcm16k(path: &std::path::Path) -> Vec<u8> {
+    let buf = std::fs::read(path).expect("wav");
+    let (mut at, mut rate, mut channels, mut data) = (12usize, 16_000u32, 1u16, &buf[0..0]);
+    while at + 8 <= buf.len() {
+        let size = u32::from_le_bytes(buf[at + 4..at + 8].try_into().unwrap()) as usize;
+        let body = &buf[at + 8..(at + 8 + size).min(buf.len())];
+        match &buf[at..at + 4] {
+            b"fmt " => {
+                channels = u16::from_le_bytes([body[2], body[3]]);
+                rate = u32::from_le_bytes(body[4..8].try_into().unwrap());
+            }
+            b"data" => data = body,
+            _ => {}
+        }
+        at += 8 + size + (size & 1);
+    }
+    let frames = data.len() / (2 * channels as usize);
+    let mono: Vec<f64> = (0..frames)
+        .map(|i| (0..channels as usize).map(|c| i16::from_le_bytes([data[(i * channels as usize + c) * 2], data[(i * channels as usize + c) * 2 + 1]]) as f64).sum::<f64>() / channels as f64)
+        .collect();
+    let n = frames * 16_000 / rate as usize;
+    let mut out = Vec::with_capacity(n * 2);
+    for i in 0..n {
+        let x = i as f64 * rate as f64 / 16_000.0;
+        let k = x as usize;
+        let v = mono[k] + (mono[(k + 1).min(frames - 1)] - mono[k]) * (x - k as f64);
+        out.extend_from_slice(&(v.round().clamp(-32768.0, 32767.0) as i16).to_le_bytes());
+    }
+    out
+}
+
+#[tokio::main]
+async fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let get = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned();
+    let verbose = args.iter().any(|a| a == "--verbose");
+    // `--text`: the table reads the written phrase instead of the recognised one: the ceiling of the table path, the
+    // share any recognition can reach on this list (some phrases of the eval list are for the model, not the table).
+    let text_only = args.iter().any(|a| a == "--text");
+    let list: Vec<Value> = serde_json::from_str(&std::fs::read_to_string(get("--list").expect("--list <list.json>")).expect("list")).expect("list parses");
+    if text_only {
+        let rows = score(&list, verbose, None).await;
+        println!("written text, no recognition");
+        print_rows(rows);
+        return;
+    }
+    let model = PathBuf::from(get("--model").expect("--model <ggml .bin>"));
+    let sup = Supervisor::new(tokio::runtime::Handle::current()).expect("supervisor");
+    sup.configure(Some(SupervisorConfig {
+        llama_exe: PathBuf::from("none"),
+        llama_model: PathBuf::from("none"),
+        mmproj: None,
+        ngl: 0,
+        whisper_exe: PathBuf::from(get("--whisper").expect("--whisper <whisper-server.exe>")),
+        whisper_model: model.clone(),
+        unload_after_ms: 0,
+        whisper_gpu: false,
+        commands_only: true,
+        no_card: true,
+    }));
+    let t = Instant::now();
+    sup.ensure_stt().await.expect("the recognition starts");
+    let load = t.elapsed();
+    let rows = score(&list, verbose, Some(&sup)).await;
+    let size = std::fs::metadata(&model).map_or(0, |m| m.len());
+    println!("model {} ({:.0} MB), loaded in {:.2} s", model.file_name().unwrap().to_string_lossy(), size as f64 / 1e6, load.as_secs_f64());
+    print_rows(rows);
+}
+
+/// lang -> (phrases, correct, time of recognition)
+type Rows = BTreeMap<String, (u32, u32, Duration)>;
+
+/// Every phrase of the list through the recognition (`sup`) or as written (`None`), then the table.
+async fn score(list: &[Value], verbose: bool, sup: Option<&Supervisor>) -> Rows {
+    let mut tables: BTreeMap<String, (Table, String)> = BTreeMap::new();
+    let mut rows = Rows::new();
+    for item in list {
+        let lang = item["lang"].as_str().unwrap_or("en").to_string();
+        let (table, prompt) = tables.entry(lang.clone()).or_insert_with(|| {
+            let table = Table::parse(table_text(&lang)).expect("the phrase table parses");
+            let prompt = table.stt_prompt();
+            (table, prompt)
+        });
+        let t = Instant::now();
+        let heard = match sup {
+            Some(sup) => {
+                let pcm = pcm16k(std::path::Path::new(item["wav"].as_str().expect("wav")));
+                sup.transcribe_prompted(&pcm, &lang, Some(prompt)).await.unwrap_or_default()
+            }
+            None => item["say"].as_str().unwrap_or_default().to_string(),
+        };
+        let took = t.elapsed();
+        let tool = item["tool"].as_str().unwrap_or_default();
+        let mut ctx = decka_core::voice::tools::Context { lang: lang.clone(), ..eval_context() };
+        if lang == "ru" {
+            ctx.ha = vec![("light.bedroom".into(), "Свет в спальне".into()), ("light.kitchen".into(), "Свет на кухне".into())];
+        }
+        let got = match table.matches(&heard) {
+            Match::Hit(i) => {
+                let raw = RawCall { tool: i.tool, args: Value::Object(i.args) };
+                (!matches!(validate(&raw, &ctx), Resolved::Reject(_))).then_some(raw)
+            }
+            _ => None,
+        };
+        let got = got.map(|mut c| {
+            if let Value::Object(m) = &c.args {
+                c.args = Value::Object(decka_core::voice::tools::normalize(&c.tool, m, &decka_core::assistant::Local::now()));
+            }
+            c
+        });
+        let ok = got.as_ref().is_some_and(|c| c.tool == tool && args_match(&item["args"], &c.args));
+        if !ok && verbose {
+            eprintln!("[{lang}] said {:?} heard {heard:?}: expected {tool}, got {:?}", item["say"], got.map(|c| c.tool));
+        }
+        let row = rows.entry(lang).or_default();
+        row.0 += 1;
+        row.1 += u32::from(ok);
+        row.2 += took;
+    }
+    rows
+}
+
+fn print_rows(rows: Rows) {
+    println!("| lang | phrases | correct | share | recognition, ms |");
+    println!("|---|---|---|---|---|");
+    for (lang, (n, ok, time)) in rows {
+        println!("| {lang} | {n} | {ok} | {:.1}% | {:.0} |", ok as f64 * 100.0 / n.max(1) as f64, time.as_secs_f64() * 1000.0 / n.max(1) as f64);
+    }
+}
+
+/// The context of the eval PC of `voice_eval` (programs, pages, devices the eval phrases name).
+fn eval_context() -> decka_core::voice::tools::Context {
+    use decka_core::voice::tools::{ActionRef, AppRef, ButtonRef, Context, PageRef};
+    let app = |n: &str| AppRef { name: n.into(), program: format!("C:\\Apps\\{}.exe", n.to_lowercase().replace(' ', "")) };
+    Context {
+        lang: String::new(),
+        actions: vec![ActionRef { id: "mute-mic".into(), name: "Mute mic".into() }],
+        buttons: vec![ButtonRef { label: "Mute mic".into(), action_id: "mute-mic".into() }],
+        apps: ["Calculator", "Spotify", "Discord", "Google Chrome", "Notepad", "Steam", "Telegram"].iter().map(|n| app(n)).collect(),
+        pages: ["Main", "Streaming", "Media"].iter().map(|n| PageRef { id: n.to_lowercase(), name: (*n).into() }).collect(),
+        confirm_actions: vec![],
+        vision_ready: false,
+        vision_off: false,
+        ha: vec![("light.bedroom".into(), "Bedroom light".into()), ("light.kitchen".into(), "Kitchen light".into())],
+        no_reply: true,
+        heavy: vec![],
+        memory: vec![],
+        weather_place: None,
+        guide_running: false,
+        lyrics_open: false,
+        speech_interrupted: false,
+        full_pages: vec![],
+        current_page: None,
+        guarded: Vec::new(),
+        show_desktop: None,
+        without: None,
+        lists: Vec::new(),
+        last_done: None,
+    }
+}

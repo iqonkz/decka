@@ -1871,6 +1871,7 @@ export const hi: Dictionary = {
   "voice.hotkey_hold_desc": "बोलते समय {hotkey} दबाए रखो, छोड़ो तो खत्म। छोटा दबाना पहले जैसा काम करता है",
   "dict.trigger_hold": "कुंजियाँ दबाए रखो",
   "dict.trigger_hold_hint": "बोलते समय {keys} दबाए रखो, छोड़ो तो खत्म",
+  "voice.accurate_stt_commands": "हल्के मॉडल की जगह पूरा पहचान मॉडल: बेहतर सुनता है, लगभग 0.4 GB ज़्यादा मेमोरी लेता है",
   "voice.check.open_sound_settings": "ध्वनि सेटिंग्स खोलें",
   "voice.what_i_can_do": "मैं क्या कर सकती हूँ",
   "voice.help_cat_edit": "संपादन",

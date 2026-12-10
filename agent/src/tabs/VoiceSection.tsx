@@ -399,15 +399,18 @@ export default function VoiceSection({
       {/* T29.P: a PC with little memory is offered the small recognition model; the choice is always here. */}
       {status.state !== "downloading" && (
         <Group>
-          <Row
-            id="section-voice-light-stt"
-            title={t("voice.light_stt")}
-            description={t(status.autoLightStt ? "voice.light_stt_cpu" : status.suggestLightStt ? "voice.light_stt_suggest" : "voice.light_stt_hint")}
-          >
-            <Switch checked={status.lightStt === true} onChange={(val) => void setConfig({ lightStt: val })} />
-          </Row>
+          {/* T54.2: in "commands" the light model is the rule; only "More accurate" is a choice. */}
+          {voiceMode(status) !== "commands" && (
+            <Row
+              id="section-voice-light-stt"
+              title={t("voice.light_stt")}
+              description={t(status.autoLightStt ? "voice.light_stt_cpu" : status.suggestLightStt ? "voice.light_stt_suggest" : "voice.light_stt_hint")}
+            >
+              <Switch checked={status.lightStt === true} onChange={(val) => void setConfig({ lightStt: val })} />
+            </Row>
+          )}
           {/* T47.3: the larger recognition model, off by default; offered only where the video card can carry it. */}
-          <Row id="section-voice-accurate-stt" title={t("voice.accurate_stt")} description={t(status.accurateSttOk ? "voice.accurate_stt_hint" : "voice.accurate_stt_unavailable")}>
+          <Row id="section-voice-accurate-stt" title={t("voice.accurate_stt")} description={t(voiceMode(status) === "commands" ? "voice.accurate_stt_commands" : status.accurateSttOk ? "voice.accurate_stt_hint" : "voice.accurate_stt_unavailable")}>
             <Switch checked={status.accurateStt === true} disabled={!status.accurateSttOk && status.accurateStt !== true} onChange={(val) => void setConfig({ accurateStt: val })} />
           </Row>
         </Group>
@@ -436,13 +439,13 @@ export default function VoiceSection({
               <ChordField compact keys={status.hotkey}onChange={(keys) => void setConfig({ hotkey: keys })} />
             </Row>
 
-            <Row id="section-voice-mic" title={t("voice.mic")}>
-              <Select
-                aria-label={t("voice.mic")}
             <Row id="section-voice-hold" title={t("voice.hotkey_hold")} description={t("voice.hotkey_hold_desc", { hotkey: formatChord(status.hotkey) })}>
               <Switch checked={status.hotkeyHold === true} onChange={(val) => void setConfig({ hotkeyHold: val })} />
             </Row>
 
+            <Row id="section-voice-mic" title={t("voice.mic")}>
+              <Select
+                aria-label={t("voice.mic")}
                 value={status.mic ?? ""}
                 options={[
                   { value: "", label: t("voice.mic_default") },

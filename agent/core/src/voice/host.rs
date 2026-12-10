@@ -1306,12 +1306,8 @@ impl Host {
                         Ok(h) => *slot = Some(h),
                         Err(e) => tracing::warn!("dictation keyboard hook: {e}"),
                     }
-                })) {
-                    Ok(h) => *slot = Some(h),
-                    Err(e) => tracing::warn!("dictation keyboard hook: {e}"),
                 }
-            } else if !want && slot.is_some() {
-                *slot = None;
+                *watched = want;
             }
         }
         let chord = match (trigger.chord_keys(), on) {
@@ -2117,6 +2113,10 @@ impl Inner {
     fn ctrl_pressed(&self, c: super::winkeys::Ctrl) {
         use super::winkeys::Ctrl;
         let state = self.driver().state();
+        let listening_dictation = state.phase == Phase::Listening && state.source == Some(Source::Pc) && self.dictation_request.load(Ordering::SeqCst);
+        match c {
+            Ctrl::Double if !listening_dictation => self.start_dictation(),
+            Ctrl::Tap if listening_dictation && !too_early() => self.driver().handle_event(Event::AudioEnd),
             // T54.6: a held chord let go: the recording ends now; a short press stays an ordinary press.
             Ctrl::HoldUp(which, held) => {
                 let recording = state.phase == Phase::Listening
@@ -2129,10 +2129,6 @@ impl Inner {
                     self.driver().handle_event(Event::AudioEnd);
                 }
             }
-        let listening_dictation = state.phase == Phase::Listening && state.source == Some(Source::Pc) && self.dictation_request.load(Ordering::SeqCst);
-        match c {
-            Ctrl::Double if !listening_dictation => self.start_dictation(),
-            Ctrl::Tap if listening_dictation && !too_early() => self.driver().handle_event(Event::AudioEnd),
             _ => {}
         }
     }
@@ -3041,6 +3037,16 @@ impl Ports for Inner {
 
     fn speech_heard(&self) {
         self.ducker.heard_speech(self.agent.voice_duck_enabled());
+    }
+
+    fn hearing_started(&self) {
+        // T54.2: the recognition loads while the phrase is said; the recording keeps every word until it is ready.
+        let sup = self.service.supervisor().clone();
+        if sup.can_start(Server::Stt) && !sup.is_up(Server::Stt) {
+            self.handle.spawn(async move {
+                let _ = sup.ensure_stt().await;
+            });
+        }
     }
 
     fn capture(&self, on: bool) {

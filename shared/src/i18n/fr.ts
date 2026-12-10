@@ -1871,6 +1871,7 @@ export const fr: Dictionary = {
   "voice.hotkey_hold_desc": "Maintiens {hotkey} pendant que tu parles, relâche pour terminer. Un appui bref fonctionne comme avant",
   "dict.trigger_hold": "Maintenir les touches",
   "dict.trigger_hold_hint": "Maintiens {keys} pendant que tu parles, relâche pour terminer",
+  "voice.accurate_stt_commands": "Le modèle de reconnaissance complet au lieu du léger : entend mieux, prend environ 0,4 Go de mémoire en plus",
   "voice.check.open_sound_settings": "Ouvrir les paramètres audio",
   "voice.what_i_can_do": "Ce que je sais faire",
   "voice.help_cat_edit": "Édition",

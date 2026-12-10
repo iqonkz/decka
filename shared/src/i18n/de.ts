@@ -1871,6 +1871,7 @@ export const de: Dictionary = {
   "voice.hotkey_hold_desc": "Halte {hotkey}, während du sprichst, und lass los, wenn du fertig bist. Ein kurzer Druck funktioniert wie bisher",
   "dict.trigger_hold": "Tasten halten",
   "dict.trigger_hold_hint": "Halte {keys}, während du sprichst, und lass los, wenn du fertig bist",
+  "voice.accurate_stt_commands": "Das volle Erkennungsmodell statt des leichten: hört besser, braucht etwa 0,4 GB mehr Speicher",
   "voice.check.open_sound_settings": "Toneinstellungen öffnen",
   "voice.what_i_can_do": "Was ich kann",
   "voice.help_cat_edit": "Bearbeiten",

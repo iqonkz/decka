@@ -278,6 +278,14 @@ impl VoiceSettings {
 pub const SPEECH_LANGS: [&str; 11] = ["en", "zh", "hi", "es", "ar", "fr", "pt", "ru", "de", "ja", "kk"];
 
 pub const DEFAULT_UNLOAD_MIN: u32 = 10;
+
+/// T54.2: in `commands` the recognition leaves the memory this long after the last speech.
+pub const COMMANDS_STT_UNLOAD_MS: u64 = 60_000;
+
+/// T54.2: the recognition model of `commands`, by the measurement of T54.2 (docs/BLOCKERS.md, the table): the smallest
+/// one whose share of correct commands is within 5 points of turbo on ru and en. Measured 2026-12-10 (300 synthetic
+/// phrases, CPU): base en 46 / ru 16 / kk 2, small 51 / 16 / 1, turbo 39 / 16 / 5 → base (60 MB).
+pub const COMMANDS_STT: &str = "stt-base";
 pub const MAX_UNLOAD_MIN: u32 = 240;
 
 /// T43.2: three seconds are too few, the first one goes on the end of the answer.
@@ -312,6 +320,8 @@ impl Default for VoiceSettings {
             accurate_stt: false,
             smart_answers: false,
             mode: None,
+            stt_keep_loaded: None,
+            hotkey_hold: false,
             speech_langs: Vec::new(),
             keep_phrases: false,
             // The measurement of T48.3b lost 4.2 points of catches, over the 3 the task allows: off until it is better.
@@ -319,8 +329,6 @@ impl Default for VoiceSettings {
         }
     }
 }
-            stt_keep_loaded: None,
-            hotkey_hold: false,
 
 // ---- Hardware (detection and the 12.2 rule live in `hardware.rs`) ------------------------------------------------
 
@@ -349,7 +357,7 @@ pub fn recommend(hw: &HardwareInfo) -> ModelChoice {
 
 /// The manifest entries one install needs: both runtimes, the chosen model, the speech model.
 pub fn plan(manifest: &[ManifestEntry], model: ModelChoice, gpu: bool, light_stt: bool) -> Vec<&ManifestEntry> {
-    plan_with(manifest, model, gpu, if light_stt { "stt-light" } else { "stt" })
+    plan_with(manifest, model, gpu, if light_stt { "stt-small" } else { "stt" })
 }
 
 /// `plan` with the recognition model named by its id (T47.3: `stt-accurate` too).
@@ -611,11 +619,11 @@ impl VoiceService {
         }
         let entry = |id: &str| self.inner.manifest.iter().find(|e| e.id == id);
         let on_disk = |id: &str| entry(id).is_some_and(|e| is_present(&self.inner.root, e));
-        if entry("stt-light").is_none() {
+        if entry("stt-small").is_none() {
             return false;
         }
         let wanted = !self.whisper_gpu();
-        let (this, other) = if wanted { ("stt-light", "stt") } else { ("stt", "stt-light") };
+        let (this, other) = if wanted { ("stt-small", "stt") } else { ("stt", "stt-small") };
         if !on_disk(this) && on_disk(other) {
             !wanted
         } else {
@@ -659,6 +667,18 @@ impl VoiceService {
         self.mode() == VoiceMode::Commands
     }
 
+    /// T54.2: the quiet time of the supervisor in ms. In `commands` (only the recognition runs) it leaves the memory a
+    /// minute after the last speech unless `sttKeepLoaded` or "Keep the model loaded" is on.
+    pub fn quiet_ms(&self) -> u64 {
+        let commands = self.commands_only();
+        let st = self.inner.state.lock().unwrap();
+        if commands && !st.settings.keep_loaded && !st.settings.stt_keep_loaded.unwrap_or(false) {
+            COMMANDS_STT_UNLOAD_MS
+        } else {
+            st.settings.unload_after_ms()
+        }
+    }
+
     /// T54.1: the mode in force on this PC.
     pub fn mode(&self) -> VoiceMode {
         let weak = self.hardware().weak();
@@ -679,10 +699,16 @@ impl VoiceService {
         self.inner.manifest.iter().any(|e| e.id == "stt-accurate") && self.whisper_gpu() && self.hardware().vram_gb.is_some_and(|v| v >= Self::ACCURATE_STT_VRAM_GB)
     }
 
-    /// The recognition model in use: the small one, the larger one (T47.3) or the usual one.
+    /// The recognition model in use: the small one, the larger one (T47.3) or the usual one. T54.2: in `commands` the
+    /// light one of `COMMANDS_STT`, or the usual one (turbo) when "More accurate" is on.
     fn stt_id(&self) -> &'static str {
+        if self.commands_only() {
+            let accurate = self.inner.state.lock().unwrap().settings.accurate_stt;
+            let has = |id: &str| self.inner.manifest.iter().any(|e| e.id == id);
+            return if accurate { "stt" } else { [COMMANDS_STT, "stt-small"].into_iter().find(|id| has(id)).unwrap_or("stt") };
+        }
         if self.light_stt() {
-            return "stt-light";
+            return "stt-small";
         }
         let wanted = self.inner.state.lock().unwrap().settings.accurate_stt;
         if wanted && self.accurate_ok() {
@@ -710,7 +736,7 @@ impl VoiceService {
         let root = &self.inner.root;
         let llama_exe = find_file(&target_of(root, files[0]), "llama-server.exe")?;
         let whisper_exe = find_file(&target_of(root, files[1]), "whisper-server.exe")?;
-        let unload_after_ms = self.inner.state.lock().unwrap().settings.unload_after_ms();
+        let unload_after_ms = self.quiet_ms();
         let llama_model = target_of(root, files[2]);
         // About 0.8 GB of memory: loaded only while Screen help is switched on (T29.P2).
         let mmproj = self.vision_entry().filter(|e| (self.inner.screen_help)() && is_present(root, e)).map(|e| target_of(root, e));
@@ -923,7 +949,8 @@ impl VoiceService {
         let remaining = if installed { total } else { self.needed().iter().map(|e| left_of(&self.inner.root, e)).sum() };
         let (weak_pc, commands_only) = (hw.weak(), self.commands_only());
         let light_stt = self.light_stt();
-        let (accurate_stt, accurate_stt_ok) = (self.stt_id() == "stt-accurate", self.accurate_ok());
+        // T54.2: in `commands` "More accurate" is turbo instead of the light model, and any PC can have it.
+        let (accurate_stt, accurate_stt_ok) = if commands_only { (self.stt_id() == "stt", true) } else { (self.stt_id() == "stt-accurate", self.accurate_ok()) };
         let st = self.inner.state.lock().unwrap();
         let mut failure = None;
         let (state, progress, error) = if let Some(d) = &st.download {
@@ -949,7 +976,7 @@ impl VoiceService {
             exit_code: failure.as_ref().and_then(|f| f.code),
             suggest_light: model == ModelChoice::Standard && hw.ram_gb < LIGHT_UNDER_RAM_GB,
             light_stt,
-            suggest_light_stt: !light_stt && hw.ram_gb <= LIGHT_STT_UP_TO_RAM_GB && self.inner.manifest.iter().any(|e| e.id == "stt-light"),
+            suggest_light_stt: !light_stt && hw.ram_gb <= LIGHT_STT_UP_TO_RAM_GB && self.inner.manifest.iter().any(|e| e.id == "stt-small"),
             auto_light_stt: light_stt && !st.settings.light_stt_chosen && !st.settings.light_stt,
             accurate_stt,
             accurate_stt_ok,
@@ -957,6 +984,8 @@ impl VoiceService {
             smart_answers: !commands_only,
             commands_only,
             mode: if commands_only { VoiceMode::Commands } else { VoiceMode::Ai },
+            stt_keep_loaded: st.settings.stt_keep_loaded.unwrap_or(!commands_only),
+            hotkey_hold: st.settings.hotkey_hold,
             speech_langs: st.settings.speech_langs.clone(),
             keep_phrases: st.settings.keep_phrases,
             name_check: st.settings.name_check,
@@ -983,8 +1012,6 @@ impl VoiceService {
     /// The result of registering the hotkey: `Some(text)` shows it as `VoiceStatus.error`, `None` clears it.
     pub fn set_hotkey_error(&self, error: Option<String>) {
         {
-            stt_keep_loaded: st.settings.stt_keep_loaded.unwrap_or(!commands_only),
-            hotkey_hold: st.settings.hotkey_hold,
             let mut st = self.inner.state.lock().unwrap();
             if st.hotkey_error == error {
                 return;
@@ -1155,7 +1182,8 @@ impl VoiceService {
         let light_before = self.light_stt();
         let only_before = self.commands_only();
         let stt_before = self.stt_id();
-        if args.accurate_stt == Some(true) && !self.accurate_ok() {
+        // T54.2: in `commands` "More accurate" is the usual model (turbo) on the processor, possible on any PC.
+        if args.accurate_stt == Some(true) && !self.accurate_ok() && !self.commands_only() && args.mode != Some(VoiceMode::Commands) {
             return Err(format!("The accurate recognition needs the recognition on a video card with {} GB of memory", Self::ACCURATE_STT_VRAM_GB));
         }
         {
@@ -1243,6 +1271,12 @@ impl VoiceService {
             }
             self.inner.state.lock().unwrap().settings.speech_langs = clean;
         }
+        if let Some(keep) = args.stt_keep_loaded {
+            self.inner.state.lock().unwrap().settings.stt_keep_loaded = Some(keep);
+        }
+        if let Some(on) = args.hotkey_hold {
+            self.inner.state.lock().unwrap().settings.hotkey_hold = on;
+        }
         if let Some(on) = args.name_check {
             self.inner.state.lock().unwrap().settings.name_check = on;
         }
@@ -1251,7 +1285,7 @@ impl VoiceService {
         }
         switch_model |= self.stt_id() != stt_before || self.commands_only() != only_before;
         self.save_settings();
-        let unload_after_ms = self.inner.state.lock().unwrap().settings.unload_after_ms();
+        let unload_after_ms = self.quiet_ms();
         self.inner.supervisor.set_unload_after(unload_after_ms);
         if switch_model {
             let sup = self.inner.supervisor.clone();
@@ -1270,12 +1304,6 @@ impl VoiceService {
         self.emit();
         Ok(self.status())
     }
-        if let Some(keep) = args.stt_keep_loaded {
-            self.inner.state.lock().unwrap().settings.stt_keep_loaded = Some(keep);
-        }
-        if let Some(on) = args.hotkey_hold {
-            self.inner.state.lock().unwrap().settings.hotkey_hold = on;
-        }
 
     /// True when the runtimes and one of the two models are there, i.e. the user had voice control turned on and now
     /// switched the other one.
@@ -1308,7 +1336,7 @@ mod tests {
         assert_eq!(ids, ["llama-runtime", "whisper-runtime", "llm-extended", "stt"]);
         // T29.P: the lightweight recognition is the small model of the same publisher, checked by its hash.
         let light = plan(&manifest, ModelChoice::Standard, false, true)[3];
-        assert!(light.id == "stt-light" && light.kind == "stt" && light.url.ends_with("/ggml-small-q5_1.bin") && light.sha256.len() == 64 && light.license == "MIT");
+        assert!(light.id == "stt-small" && light.kind == "stt" && light.url.ends_with("/ggml-small-q5_1.bin") && light.sha256.len() == 64 && light.license == "MIT");
         let hw = |vram: Option<f64>, ram: f64| HardwareInfo { gpu: None, vram_gb: vram, ram_gb: ram };
         assert!(hw(None, 16.0).extended_ok() && hw(Some(8.0), 8.0).extended_ok());
         assert!(!hw(Some(6.0), 8.0).extended_ok() && !hw(None, 15.9).extended_ok());
@@ -1457,9 +1485,9 @@ mod tests {
     async fn the_light_recognition_is_offered_up_to_8_gb_and_changes_the_plan() {
         let dir = tempfile::tempdir().unwrap();
         let mut with_light = manifest();
-        with_light.push(entry("stt-light", "stt", "http://127.0.0.1:1/ggml-small-q5_1.bin", b"gg"));
+        with_light.push(entry("stt-small", "stt", "http://127.0.0.1:1/ggml-small-q5_1.bin", b"gg"));
         let ids: Vec<_> = plan(&with_light, ModelChoice::Light, false, true).iter().map(|e| e.id.clone()).collect();
-        assert_eq!(ids, ["llama-runtime", "whisper-runtime", "llm-light", "stt-light"]);
+        assert_eq!(ids, ["llama-runtime", "whisper-runtime", "llm-light", "stt-small"]);
         let (svc, _) = service(dir.path(), hw(None, 7.8));
         assert!(!svc.status().light_stt && !svc.status().suggest_light_stt, "nothing to offer without the model in the list");
         std::fs::create_dir_all(dir.path().join("a")).unwrap();
@@ -1481,7 +1509,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut files = manifest();
         files.push(entry("whisper-runtime-cuda", "runtime", "http://127.0.0.1:1/whisper-cuda.zip", b"cu"));
-        files.push(entry("stt-light", "stt", "http://127.0.0.1:1/ggml-small-q5_1.bin", b"gg"));
+        files.push(entry("stt-small", "stt", "http://127.0.0.1:1/ggml-small-q5_1.bin", b"gg"));
         files.push(entry("stt-accurate", "stt", "http://127.0.0.1:1/ggml-large-v3-q5_0.bin", b"ac"));
         let ids = |s: &VoiceService| s.files().iter().map(|e| e.id.clone()).collect::<Vec<_>>();
         std::fs::create_dir_all(dir.path().join("gpu")).unwrap();
@@ -1515,7 +1543,7 @@ mod tests {
     async fn without_a_video_card_the_light_recognition_is_the_default_until_the_user_chooses() {
         let dir = tempfile::tempdir().unwrap();
         let mut files = manifest();
-        files.push(entry("stt-light", "stt", "http://127.0.0.1:1/ggml-small-q5_1.bin", b"gg"));
+        files.push(entry("stt-small", "stt", "http://127.0.0.1:1/ggml-small-q5_1.bin", b"gg"));
         std::fs::create_dir_all(dir.path().join("cpu")).unwrap();
         let (cpu, _) = service_of(&dir.path().join("cpu"), hw(None, 16.0), Arc::new(Kept::default()), files.clone());
         let status = cpu.status();
@@ -1626,8 +1654,14 @@ mod tests {
         assert_eq!((s.mode, s.commands_only, s.weak_pc), (VoiceMode::Commands, true, false));
         assert!((s.download_gb - 6.0 / 1e9).abs() < 1e-12, "no model to fetch: {}", s.download_gb);
         assert_eq!(strong.settings().mode, Some(VoiceMode::Commands), "saved");
+        // T54.2: the recognition of `commands` leaves after a minute unless it is kept.
+        assert_eq!((strong.quiet_ms(), s.stt_keep_loaded), (COMMANDS_STT_UNLOAD_MS, false));
+        let s = strong.set(VoiceSetArgs { stt_keep_loaded: Some(true), ..Default::default() }).unwrap();
+        assert_eq!((strong.quiet_ms(), s.stt_keep_loaded), (u64::from(DEFAULT_UNLOAD_MIN) * 60_000, true));
+        strong.set(VoiceSetArgs { stt_keep_loaded: Some(false), ..Default::default() }).unwrap();
         let s = strong.set(VoiceSetArgs { mode: Some(VoiceMode::Ai), ..Default::default() }).unwrap();
         assert_eq!((s.mode, s.commands_only), (VoiceMode::Ai, false));
+        assert_eq!(strong.quiet_ms(), u64::from(DEFAULT_UNLOAD_MIN) * 60_000, "in ai it leaves with the model");
     }
 
     #[tokio::test]

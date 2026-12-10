@@ -29,7 +29,8 @@ pub const START_LIMIT: Duration = Duration::from_secs(600);
 pub const RETRY_GAP: Duration = Duration::from_secs(60);
 /// This many starts in a row on which the card failed with an error (not by time) keep the model on the processor.
 const CARD_FAILURES_TO_REMEMBER: u32 = 2;
-const IDLE_CHECK: Duration = Duration::from_secs(30);
+/// T54.2: often enough that the 60 s of the recognition in `commands` end within 65 s.
+const IDLE_CHECK: Duration = Duration::from_secs(5);
 const MAX_LOG_LINES: usize = 50;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -824,16 +825,22 @@ impl Supervisor {
             loop {
                 tokio::time::sleep(IDLE_CHECK).await;
                 let Some(inner) = inner.upgrade() else { return };
-                let me = Supervisor { inner, handle: handle.clone() };
-                let after = me.inner.cfg.lock().unwrap().as_ref().map_or(IDLE_MS, |c| c.unload_after_ms);
-                let last = *me.inner.last_used_ms.lock().unwrap();
-                // Never in the middle of a start: stopping waits for it and would throw the fresh server away.
-                let starting = me.inner.llm.starting.load(Ordering::SeqCst) || me.inner.stt.starting.load(Ordering::SeqCst);
-                if !starting && idle_expired(last, me.now_ms(), after, me.is_up(Server::Llm) || me.is_up(Server::Stt)) {
-                    me.stop().await;
-                }
+                Supervisor { inner, handle: handle.clone() }.unload_if_idle().await;
             }
         });
+    }
+
+    /// Stops the servers when the quiet time of the settings has gone by; `true` when it did.
+    async fn unload_if_idle(&self) -> bool {
+        let after = self.inner.cfg.lock().unwrap().as_ref().map_or(IDLE_MS, |c| c.unload_after_ms);
+        let last = *self.inner.last_used_ms.lock().unwrap();
+        // Never in the middle of a start: stopping waits for it and would throw the fresh server away.
+        let starting = self.inner.llm.starting.load(Ordering::SeqCst) || self.inner.stt.starting.load(Ordering::SeqCst);
+        let idle = !starting && idle_expired(last, self.now_ms(), after, self.is_up(Server::Llm) || self.is_up(Server::Stt));
+        if idle {
+            self.stop().await;
+        }
+        idle
     }
 }
 
@@ -1552,6 +1559,28 @@ mod tests {
         assert!(sup.ensure_started().await.is_err());
         assert!(!sup.is_up(Server::Llm) && sup.failure_of(Server::Llm).is_none());
         assert!(!sup.can_start(Server::Llm));
+    }
+
+    /// T54.2: in `commands` the recognition leaves the memory after 60 s without speech, and the next command starts it
+    /// again: its phrase is recognised, nothing of it is lost.
+    #[tokio::test]
+    async fn the_recognition_unloads_after_a_minute_and_the_next_command_loads_it() {
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        // The minute itself is the service's (`VoiceService` test); here a short one stands for it.
+        sup.configure(Some(SupervisorConfig { commands_only: true, unload_after_ms: 300, ..card() }));
+        let script = Script::install(&sup, vec![Behaviour::Ready(Duration::ZERO), Behaviour::Ready(Duration::from_millis(1600))]);
+        sup.ensure_stt().await.expect("the first command");
+        assert!(!sup.unload_if_idle().await, "not before the quiet time");
+        tokio::time::sleep(Duration::from_millis(350)).await;
+        assert!(sup.unload_if_idle().await && !sup.is_up(Server::Stt), "unloaded");
+        // The command right after: the recognition loads again (here longer than the 1.5 s of the wake buffer) and answers.
+        let began = Instant::now();
+        let heard = sup.transcribe_prompted(&vec![0u8; 32_000], "ru", None).await;
+        // The stand-in answers like a chat server: the request reached a ready recognition (no failure to start).
+        assert_eq!(heard, Err("Speech recognition answered without text".to_string()));
+        assert!(began.elapsed() >= Duration::from_millis(1500), "the phrase waited for the model");
+        assert!(sup.is_up(Server::Stt) && !sup.is_up(Server::Llm));
+        assert_eq!(script.layers(), Vec::<u32>::new(), "no model was started");
     }
 
     /// T37.5: "Quit" while the recognition is still starting returns at once.
