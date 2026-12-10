@@ -5,7 +5,41 @@
 
 Здесь только открытые пункты. Закрытые (DONE) — в [archive/MANUAL_CHECKS-2026-11-15.md](archive/MANUAL_CHECKS-2026-11-15.md). Закрытый пункт удаляется отсюда.
 
+## Приёмка 0.81.0 (ПК и телефон; каждая проверка меньше минуты)
+
+Этот список заменяет все старые `PENDING` ниже. Сделай → должно быть:
+1. PENDING (owner): поставь черновик 0.81.0 поверх 0.80.1 → Aisana запускается, в «Ещё → О программе» версия 0.81.0, твои кнопки и настройки на месте.
+2. PENDING (owner, после публикации выпуска): на ПК с 0.80.1 открой «Ещё → О программе», нажми «Проверить сейчас» и обнови → Aisana перезапускается с версией 0.81.0.
+3. PENDING (owner): на телефоне выйди из сопряжения и отсканируй QR-код из окна Aisana на ПК → телефон показывает твою сетку кнопок.
+4. PENDING (owner): нажми на телефоне любую свою кнопку (например, «Калькулятор») → на ПК происходит её действие.
+5. PENDING (owner): посмотри на виджеты на телефоне 10 секунд → часы и загрузка ПК меняются; включи музыку на ПК → виджет плеера показывает песню.
+6. PENDING (owner): включи «Слушать имя» и скажи «Айсана, открой калькулятор» → калькулятор открывается.
+7. PENDING (owner): нажми на телефоне «Поговорить» и скажи «сколько времени» → ответ слышно и видно текстом.
+8. PENDING (owner): в «Голос → Режим» выбери «Только команды», нажми Ctrl+Alt+Space и скажи «громче» → звук громче; спроси «сколько лететь до Луны» → Aisana сразу говорит, что это работает в умном режиме.
+9. PENDING (owner): верни «Умный (ИИ)» и скажи «напомни через две минуты попить воды» → напоминание появляется в списке.
+10. PENDING (owner): скажи «выключи компьютер» → Aisana переспрашивает; ответь «нет» → ничего не происходит.
+11. PENDING (owner): включи «Удерживать, чтобы говорить», держи Ctrl+Alt+Space, скажи «тише» и отпусти → команда выполняется сразу после отпускания, без паузы.
+12. PENDING (owner): в режиме «Только команды» открой Блокнот, дважды нажми Ctrl и скажи «э-э ну давай встретимся завтра» → в Блокноте «Давай встретимся завтра.»
+13. PENDING (owner): скажи любую команду → вверху экрана на миг появляется остров; открой панель у часов → видно поле ответа.
+14. PENDING (owner): нажми правой кнопкой на значок Aisana в трее → меню на твоём языке; «Открыть» открывает окно.
+15. PENDING (owner): в «Настройки» выбери светлую тему и другой цвет акцента → окно и телефон меняются сразу; смени язык на English → окно на английском без перезапуска.
+
+### Редкие пути — приёмка их не заменяет
+
+| Путь | Автотест (без сети и учётных записей) | Что остаётся человеку |
+|---|---|---|
+| OBS Studio | `agent/core/tests/obs.rs`: поддельный OBS WebSocket — пароль, действие, событие, отказ, OBS не запущен | PENDING (owner, rare): подключиться к настоящему OBS и записать 5 секунд |
+| Twitch | `agent/core/tests/twitch.rs`: поддельный Twitch — вход по коду, обновление токена, клип, объявление, выход | PENDING (owner, rare): вход настоящей учётной записью |
+| YouTube | `agent/core/tests/youtube.rs`: поддельные Google и YouTube — вход, трансляция, чат, выход | PENDING (owner, rare): вход настоящей учётной записью |
+| Календарь ICS | `agent/core/tests/ics_fake.rs`: поддельный сервер — файл читается, прошедшее скрыто, ошибки без ссылки; разбор — `calendar.rs` | — (автотест) |
+| Почта IMAP | `agent/core/src/mail.rs`: поддельный сервер IMAP — вход, непрочитанные, отказ, без TLS, тишина | PENDING (owner, rare): настоящий ящик с паролем приложения (TLS настоящего сервера тестом не проверить) |
+| USB | `agent/core/tests/usb.rs`: поддельный `adb` — телефон подключён, не разрешён, `adb` нет | PENDING (owner, rare): настоящий телефон по кабелю |
+| Сопряжение и нажатие | `agent/core/tests/ws.rs`, `press.rs`: настоящий сервер на случайном порту — код, токен, возврат телефона с токеном, только `actionId` | — (автотест; пункт 3–4 приёмки — на настоящем телефоне) |
+| Обновление | `tools/latest.test.mjs`: `latest.json` ↔ адрес обновлений ↔ имя установщика, подпись, только новее | пункт 2 приёмки |
+
 ## 0.80.1 (ПК и телефон; поставь черновик поверх 0.80.0 и новый APK)
+
+SUPERSEDED by 0.81.0
 
 Сделай → должно быть:
 1. PENDING (owner, после публикации выпуска): в «Настройки» → «Обновления» на ПК с 0.80.0 нажми «Проверить» и обнови → Aisana перезапускается, в окне версия 0.80.1.
@@ -14,6 +48,8 @@
 4. PENDING (owner): выбери в настройках другой цвет акцента и снова вызови подсказку по экрану → она этого цвета.
 
 ## T48.R3 — 0.80.0 (ПК и телефон)
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): 1. Поставь 0.80.0 поверх 0.79.0. На рабочем столе и в «Пуске» — один ярлык Aisana, ярлыка Decka нет; в списке программ Windows — одна запись с кнопкой «Удалить».
 - PENDING (owner): 2. Включи «Слушать имя» и скажи «Айсана» — Aisana просыпается и слушает.
@@ -24,6 +60,8 @@
 - PENDING (owner): 7. Открой окно Aisana — первой видна «Главная»; в «Недавно» есть твоя последняя фраза.
 
 ## T49.R — 0.79.0 (только ПК; лучше на рабочем ПК)
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): 1. Поставьте 0.79.0. Скажите с ПК и с телефона «открой калькулятор» — калькулятор открывается оба раза.
 - PENDING (owner): 2. На слабом ПК спросите «сколько лететь до Луны» — Декка сразу отвечает, что понимает только команды, и не думает минуту.
@@ -37,59 +75,87 @@
 
 ## T4.4 — сетка, страницы, свайп
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): то же пальцем на телефоне (Galaxy S9, альбомная ориентация): плитки на своих местах из `layout.default.json`, свайп срабатывает уверенно.
 
 ## T4.5 — кнопки
+
+SUPERSEDED by 0.81.0
 
 - DONE (автоматически): нажатие `Play` даёт состояния pressed → pending → ok, в `.tmp\headless.log` строка `DRY media-play media`; короткое касание `Lock` ничего не отправляет, удержание 800 мс с круговым индикатором отправляет `DRY lock system`; `Mute` после нажатия меняет иконку на `volume-x` и цвет на `#b45309`.
 - PENDING (owner): зелёная рамка и пульсация видны на реальном экране; размер иконок и подписей на телефоне читаем.
 
 ## T4.6 — индикатор соединения, тосты, выход из сопряжения
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): тост с ошибкой действия (например, удалить действие из `actions.json` и нажать его кнопку: `Action is not defined on the PC`, красная полоса слева, закрывается тапом, не более трёх сразу). В автоматическом сценарии тосты не проверялись.
 - T4.5: error toast when an action errors — PENDING (owner)
 
 ## T5.5 — виджеты clock и sys
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): на телефоне часы идут по секундам с `seconds: true`; полоса меняет цвет при ≥ 85% и ≥ 95%; вид 2×2 (диск и сеть `↓ ↑`) на экране читаем.
 
 ## T5.6 — виджеты statuses и status
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): плитка `status` (один сервис) на реальной раскладке; вид и читаемость на телефоне.
 
 ## T5.7 — уведомления
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): прокрутка длинной ленты пальцем на телефоне (`touch-action: pan-y`); читаемость тоста и ленты.
 
 ## T6.1–T6.2 — оболочка Tauri, трей
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): визуально — иконка `D` в трее с подсказкой `Decka`; левый клик по иконке показывает окно; пункты меню `Open settings`, `Pair a device`, `Quit` работают, `Quit` завершает процесс; закрытие окна крестиком прячет его (а не только оставляет процесс); при `--minimized` окно при старте не видно, при первом запуске (без `config.json`) видно всегда.
 
 ## T6.3–T6.4 — IPC и вкладка Status
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): внешний вид окна (светлая и тёмная темы Windows), кнопки `Retry` при занятом порте, `Open` (открывает Проводник), `Copy` в блоке Firewall.
 
 ## T6.5 — вкладка Pairing
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): QR из окна сканируется настоящей камерой телефона и открывает клиент; по истечении 120 с блок скрывается и показывается `Code expired`.
 
 ## T6.6 — вкладка Actions
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): внешний вид формы и удобство ввода (ручной ввод в настоящие поля, а не программная подстановка значений).
 
 ## T6.7 — вкладка Layout
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): внешний вид сетки и форм при ручной работе мышью; редактор привязки состояния (`State binding`) и выбор цвета/иконки руками; блок `Display` (время вида `23:00`).
 
 ## T6.8 — вкладки Integrations и Settings
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): внешний вид вкладок и работа руками (набор в полях, кнопки `Copy` с реальным буфером обмена); `Start with Windows` (запись автозапуска в реестр) не проверялась намеренно, чтобы не менять настройки системы; режим `USB only` и поля `USB mode` без телефона (`adb` — M7).
 
 ## T7.4 — USB-режим в агенте (adb reverse)
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): телефон с отладкой по USB, `adb` в PATH, `USB mode` включён: `adb reverse --list` показывает `tcp:9247 tcp:9247` в течение 10 с после подключения кабеля.
 
 ## T7.1–T7.3, T7.5 — Android (устройство проверки: Galaxy A57, R5GL364260L; целевой S9 не подключён)
+
+SUPERSEDED by 0.81.0
 
 - T7.1: DONE (A57 only — S9 PENDING (owner)): `adb install -r app-debug.apk` → Success; приложение открывается в альбомной ориентации (`ROTATION_90`) на экране сопряжения.
 - T7.2: DONE (A57 only — S9 PENDING (owner)): нет статус-бара и навигационной панели (снимок экрана); при системном таймауте 15 с экран остался включённым через 40 с (`mWakefulness=Awake`). Полные 5 минут при 30 с на S9 — PENDING (owner).
@@ -102,13 +168,19 @@
 
 ## T10.3 — Browse… и New action…
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): `npm run tauri dev` или установленный агент → Actions → тип `Launch a program` → `Browse…` → `C:\Windows\System32\charmap.exe` → `Name` = `charmap`, `Working directory` = `C:\Windows\System32` → `Save` → `Test` открывает «Таблицу символов». Проверить `New action…` в форме кнопки на вкладке Layout (переключает на Actions с формой нового действия; несохранённые правки формы кнопки теряются). Я не смог проверить окно: во время работы уже был запущен `target\release\decka-agent.exe` (запущен не мной в 22:27), а single-instance передаёт запуск dev-версии ему; системный диалог выбора файла CDP не управляется.
 
 ## T11.3–T11.4 — сборщики `focus` и `media`
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): обложка у источников с маленькой картинкой (браузер, другие плееры); вкладка Status показывает `Active app: …` при переключении окон.
 
 ## T11.4b–T11.7 — обложка, контекстные страницы, виджет, окно настроек
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): T11.4b — при играющем Spotify `ws-smoke state` показывает `media.art`, начинающийся с `data:image/jpeg;base64,`.
 - PENDING (owner): T11.5 — на телефоне: страница `VS Code` открывается при фокусе VS Code, подсказка с именем 2 с, возврат при уходе; касание откладывает на 5 с; затемнённый экран не просыпается от переключения.
@@ -117,6 +189,8 @@
 
 ## T11.9–T12.5 — понятные ошибки, лог, стиль деки, иконки программ
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): T11.9 — клик по замечанию в редакторе выделяет элемент; новая кнопка получает первое действие.
 - PENDING (owner): T11.10 — вид клавиш на телефоне (снимок `.tmp\keys-deck.png` сделан, шеврон `›` на кнопке `navigate` на нём не виден: на видимой странице таких кнопок нет).
 - PENDING (owner): T11.11 — лог: `Open logs` на вкладке Status открывает `%APPDATA%\Decka\logs\decka.log`, строки `press …` попадают в файл. Нажатие `media-play` доходит до агента и возвращает ok, но Spotify на этом ПК состояние не меняет (ни через enigo, ни через сырой `keybd_event`) — проверить на ПК владельца по логу.
@@ -124,41 +198,59 @@
 
 ## T12.0, T13.1–T13.5 — сессия Windows, @decka/ui, темы
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): T12.0 — то же на живом Spotify (во время проверки Spotify не был запущен).
 - PENDING (owner): T13.5 — телефон был отключён (`adb devices` пуст). Нужно: открыть `client/dev/glass-probe.html?mode=url` и `?mode=plain` на A57 (`adb reverse` + Chrome, `adb logcat -s chromium | Select-String GLASSPROBE`) и записать `supportsUrl`, видимое искажение (`?bg=stripes`) и `fps`; затем тема Glass на телефоне: средняя частота кадров, режим `reduced`, обои `album` при играющей музыке (`glass-album.png`).
 
 ## T13.6–T13.11 — движение, вибрация, группы, Phosphor, редактор, вид окна, меню
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): всё это на телефоне A57 (отключён во время работы): вид и частота кадров четырёх тем, вибрация (APK установить не удалось — нет `adb`-устройства), жест удержания 1,2 с пальцем, свайп «за пальцем», группы, `album` при играющей музыке (`glass-album.png`), заставка (`final-saver.png`).
 - PENDING (owner): окно настроек в `npm run tauri dev` или из установщика: перетаскивание в редакторе (проверено в Chrome с подменой IPC: превью, наложение ячеек, выбор, ручка размера; сам drag мышью — не проверен), диалог мастера на чистом `DECKA_CONFIG_DIR`, вкладка Phosphor.
 
 ## T10.5 — настраиваемая сетка и обводка клавиш
 
+SUPERSEDED by 0.81.0
+
 - DONE (A57 only — S9 PENDING (owner)): свежий агент с конфигурацией по умолчанию → снимок `.tmp\grid74.png`: 7 столбцов × 4 строки, у клавиш тонкая обводка, `Lock` с цветной подложкой и обводкой.
 - PENDING (owner): в окне настроек (установленный агент или `npm run tauri dev`) вкладка Layout → `Columns` = 5 → `Save` → сетка на телефоне перестраивается ≤ 1 с (если элементы помещаются); при уменьшении сетки лишние элементы подсвечиваются красным и `Save` заблокирован. Окно я не проверял: запущен `target\release\decka-agent.exe` владельца.
 
 ## T9.4 — итоговая приёмка MVP
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): установка агента из `Decka_0.1.0_x64-setup.exe` на чистый профиль (переименование `%APPDATA%\Decka` в `Decka.bak`) — установка в систему и перенос реальной папки конфигурации не выполнялись.
 - PENDING (owner): прохождение чек-листа `docs/TESTING.md` §3 целиком на Galaxy S9 (на A57 пройдены только пункты, отмеченные выше как `A57 only`).
 
 ## T8.1–T8.3 — затемнение, pixel shift, заставка
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): на телефоне — внешний вид (яркость затемнения на AMOLED, серый цвет часов), смена места часов каждые 30 с с плавным исчезновением, `PC offline` на заставке после остановки агента на минуту, видимое смещение pixel shift (раз в минуту на 1–4 px).
 
 ## T13.12 — Glass contrast, readableFace, A57 (2026-11-15)
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): popup groups on the phone (the owner's layout has none), `album` wallpaper with music, screensaver, perception of the vibration strength/pattern.
 
 ## T13.13 — светлые клавиши, клавиши media, к/с reduced (2026-11-15)
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): виджет media на экране приложения с твоей раскладки (3×1 — без клавиш; 4×1 — одна `pause`; клавиши `prev/next` появляются с `w ≥ 5`).
 
 ## T14.0–T14.4 — Glass perf, drag, quick picker, autosave, onboarding (2026-11-15)
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): right-click menus of a widget, an empty cell and a page tab (built and unit-tested, only the key menu was seen in the window); `Esc` cancel of a drag; `Ctrl+C`/`Ctrl+V`/`Ctrl+D`; the shortcut recorder and the `Website…` / `Browse…` rows of the picker; `Change action…`; `Run setup again` (About card in Settings) and the empty-page buttons; the result of all this on the phone (the phone is paired with the owner's agent; the new buttons were saved only in the copies); the Esc key hid the window once during automation, not reproduced by hand.
 
 ## T14.4a–T14.6 — key preview, big icons, S9, simpler window (2026-11-15)
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): **S9 (`232512e0080c7ece`) is locked** (the screen is off and the PIN screen `Bouncer` is up), so the APK was installed but nothing could be run on it. Unlock it and turn on "stay awake" (Developer options) or remove the lock for the time of the check; then T14.5a can be done: pairing, the `A57 only - S9 PENDING` items (T7.1, T7.2, T7.4, T7.5, 7×4 grid), `s9-<theme>.png`, `s9-full.png`, fps per theme with `gfxinfo`, labels at a key side of ~80 px, the media widget title.
 - PENDING (owner): A57 is not plugged in: `a57-full-<theme>.png` of T14.5 (use the headless snapshots above meanwhile).
@@ -167,18 +259,26 @@
 
 ## T14.6a — leftovers (2026-11-15)
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): in the real window (not automated — no way to click it from the session): `Choose…` in the action form (a program from the list and a `.lnk` through `Browse…`), `Forget` of a paired phone (on a test device in a copy of the config), `Add check` with `https://example.com` (the status must show on the phone / in `ws-smoke state`).
 - PENDING (owner): `Sharpen` once in `Look` on the real layout: icons made before processing version 2 (trim, 6% margin, Shell frame cut) are redone; 7-Zip in the `Big icon` mode should now fill the key (checked on a stored PNG in `.tmp\icons-check`, not on the phone).
 ## T14.7 — Russian (2026-11-15)
+
+SUPERSEDED by 0.81.0
 
 - PENDING (owner): the tray menu in Russian (`Открыть настройки`, `Подключить телефон`, `Выход`) and its switch after `More → Settings → Language` (unit-tested, not seen: the tray of a test copy was not inspected).
 - PENDING (owner): the pairing screen of a real unpaired phone in Russian (the shot `phone-ru-pairing.png` is headless Chrome at the S9 size with a Russian `Accept-Language`; the S9 is paired with the owner's agent and was not unpaired).
 - Left in English on purpose: names of the four looks (AMOLED, Studio, Material, Glass), `Phosphor`, key names in shortcuts (`Ctrl`, `Alt`, `Shift`, `Win`), `USB`, `Wi-Fi`, `QR`, `CPU`, `RAM`; text that comes from the PC — validation messages (`ValidationIssue.message`), `press_result.error`, built-in page template names and their buttons (Rust, DATA_MODEL.md 7); the default page `Main` of a new layout; the weights of Phosphor icons in the picker.
 ## T14.9 — portrait orientation (2026-11-16)
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner / S9 later): the S9 was not reachable over `adb` any more (`adb devices` empty, no `192.168.10.9:5555`) when the phone part was due. Not done on a phone: `phone-portrait-<theme>.png` (4 looks), `phone-portrait-popup.png`, `phone-portrait-menu.png`, `mCurrentRotation` right after a restart in portrait, the safe-area bottom padding on a gesture-bar phone. Done and seen in the real window: `Look → Orientation` (cards, the turn dialog with the preview and the counter, `Rotate`, `Ctrl+Z` handler), `m14-orientation.png`, `m14-orientation-deck.png`. Recipe for the phone: a test copy `DECKA_CONFIG_DIR` with `display.orientation: "portrait"` listening on `127.0.0.1:9247` (the second agent does not take part in the single-instance lock), `adb reverse tcp:9247 tcp:9247`, the phone takes the USB candidate with the token copied in `devices.json`.
 - PENDING (owner): `Ctrl+Z` after `Rotate` in the real window (the handler is on `Look`; checked by reading, not pressed).
 ## T14.10 — S9 acceptance before v0.2.0 (2026-11-16)
+
+SUPERSEDED by 0.81.0
 
 - DONE (S9 `232512e0080c7ece`, SM-G960F, 1080x2220; APK built from this tree, test agent on a copy of `.tmp\cfg-ru` -> `.tmp\cfg-s9`, `127.0.0.1:9247`, `adb reverse`; the owner's configuration was not touched): the phone connects over USB, live widgets (media with cover, clock, CPU/RAM) work.
 - DONE portrait (3x8): `.tmp\phone-portrait-glass.png`, `-amoled.png`, `-studio.png`, `-material.png`, `phone-portrait-popup.png`, `phone-portrait-menu.png` (menu shows "App 0.1.0 · PC 0.1.0"); `mCurrentRotation=ROTATION_0` right after an app restart in portrait. The popup group of the copy has no children (the owner's layout has none), so it shows an empty popup that fits the screen.
@@ -190,6 +290,8 @@
 
 ## T15.2 — sound, player, sequences
 
+SUPERSEDED by 0.81.0
+
 - DONE (headless without `--dry-run`, copy of the config in `.tmp\cfg-t152`): `ws-smoke press mic-toggle` twice gave `mic.muted` true, then false in `ws-smoke watch` (the microphone is back as it was); the first `vars` patch carried `audio.volume`, `audio.muted`, `mic.muted`, `media.playing`.
 - PENDING (owner): `shuffle` / `repeat` on a real player (Spotify, a browser tab): the key changes the player and `media.shuffle` / `media.repeat` follow; with a player that does not support it the key shows the error `The player does not support this`. Not pressed here, to leave the owner's player as it was.
 - PENDING (owner): `out_mute_toggle` (`out-mute`): the sound goes off and `audio.muted` becomes true; `audio.volume` follows the system volume slider within about a second.
@@ -197,27 +299,37 @@
 
 ## T15.4 — library, sets, sequence editor
 
+SUPERSEDED by 0.81.0
+
 - DONE (real Tauri window, `npm run tauri dev` with `DECKA_CONFIG_DIR=.tmp\cfg-t154`, WebView2 driven over CDP): Library tab with categories, Sets tab with cards; `Add` on Media remote, Sound and Windows tools put 20 keys on an empty page and saved `actions.json` / `layout.json` of the copy; the sequence editor made a sequence of 2 actions and a pause and a key for it. Snapshots `.tmp\design\m15-library.png`, `m15-sets.png`, `m15-sets-added.png`, `m15-sequence.png`.
 - PENDING (owner): drag a library item / set card onto a cell with a real mouse (only `Add` and double-click were driven); the ask dialogs (website, shortcut, page, group); the first-run guide cards (`Media remote` / `Sound` ticked, `Streaming` only with OBS found); the cell picker categories.
 - PENDING (owner): the OBS items (`Set up OBS` until T15.6) and `Set up weather` (until T15.5) lead to More -> Integrations.
 
 ## T15.5 — weather
 
+SUPERSEDED by 0.81.0
+
 - DONE (real Tauri window with `DECKA_CONFIG_DIR=.tmp\cfg-t154`, real Open-Meteo): searched "Almaty", picked it, switched weather on, `Refresh now` answered `Updated.`; the weather widget placed from the library showed -5° / 1° and the place on the phone page (web client, 740x360). Snapshots `.tmp\design\m15-weather-settings.png`, `m15-weather.png`.
 - PENDING (owner): `°F` units on the phone, and the widget in 3x2 / 4x2 with three days (not placed here).
 
 ## T15.6 — OBS Studio
+
+SUPERSEDED by 0.81.0
 
 - Not checked against a real OBS (not installed on the executor's PC); the protocol is covered by a stand-in server in `agent/core/tests/obs.rs`.
 - PENDING (owner): OBS -> Tools -> WebSocket Server Settings -> Enable; Decka -> More -> Integrations -> OBS Studio -> switch on, `Set password…`; the status line shows `Connected`; Library -> Sets -> Streaming -> `Add`; from the phone: Record starts a recording (the key turns red, `REC` runs in the widget), a scene key switches the scene, with a wrong password the status says `Wrong password` and a notification appears once.
 
 ## T15.7 — M15 acceptance
 
+SUPERSEDED by 0.81.0
+
 - DONE (web client in headless Chrome 740x360 against a stand-in agent with the M15 state; not the phone): the Streaming set keys, volume, timer, weather, OBS and the graph on one page in 4 themes `.tmp\design\m15-final-<theme>.png`, portrait 4x7 `m15-portrait.png` (the volume slider turns vertical), Russian library `m15-ru-library.png` (the settings window runs in Russian here).
 - PENDING (owner): fps on the A57 for a page with volume + sys graph + obs (not lower than the same theme without them minus 10 %): no A57 was connected, and the S9 stayed locked (PIN), so no `gfxinfo` table was made.
 - PENDING (owner): `release:agent`, `release:apk` and `adb install` were not run; the same check on a real phone (T14.5a items stay open for the same reason: S9 locked).
 
 ## T15.8 / T15.10 / T15.9 (final run, 0.3.0)
+
+SUPERSEDED by 0.81.0
 - DONE: T15.8 — `fitWidgetSize`, dimmed keys only for reserved variables (never in the editor preview), `previewSet` and the set drag shadow, drag of sequence steps: all unit-tested; the set also lands where it is dropped (`InsertContext.at`).
 - DONE: T15.10 — `tools/render-logo.mjs` renders every PNG from `docs/assets/*.svg` in headless Chrome (alpha checked: the tile corners are transparent); Tauri icon set, Android adaptive icon (gradient background, glyph foreground + monochrome), legacy icons, splash, favicon, manifest icons, UI, README, NOTICE; the placeholder (`make-icon.ps1`, `icon-source.png`) removed by `git rm`.
 - PENDING (owner): the logo in the real window and the tray at 16 px (not clicked or photographed from the session); the set drag shadow and the sequence step drag with a real mouse in the Tauri window (`m15-set-drag.png`).
@@ -225,17 +337,23 @@
 - PENDING (owner): T15.9 was skipped: the S9 (`232512e0080c7ece`) is connected but locked (`mWakefulness=Dozing`, lock screen), no A57. Everything listed above for M15 and T14.5a stays open: the volume slider and `Mic` by finger, `phone-m15-*.png`, the fps table per theme.
 
 ## Twitch (owner request, 2026-11-17)
+
+SUPERSEDED by 0.81.0
 - DONE (tests against a local stand-in of Twitch, no account): sign-in by code, polling, refresh of an expired token, clip, announcement, sign-out; no token in the section, the window or `config.json` in plain text; action and widget rules; the library item that asks for the text.
 - PENDING (owner): register an application on dev.twitch.tv/console (Client Type: Public), paste the Client ID in More → Integrations → Twitch, `Sign in`, type the code on twitch.tv/activate: the channel name shows as signed in. Needs the real Twitch (not run from the session).
 - PENDING (owner): the Twitch widget on the phone while live and offline (viewers, followers, title, game, time on air), `Clip` while live (and the message when offline), `Chat post` with a text, the red dot, the four themes.
 - PENDING (owner): that Twitch accepts `scopes` in the device flow for a public client as built (`moderator:read:followers clips:edit moderator:manage:announcements`).
 
 ## YouTube (owner request, 2026-11-17)
+
+SUPERSEDED by 0.81.0
 - DONE (tests against a local stand-in of Google and YouTube, no account): the client secret (DPAPI), sign-in by code, polling (channel, live broadcast, viewers), refresh of an expired token, a chat message, sign-out; neither the secret nor a token in the section, the window or `config.json` in plain text; action and widget rules; the library item that asks for the text.
 - PENDING (owner): make the Google project and the OAuth client of the type "TVs and Limited Input devices", paste the Client ID, `Set client secret…`, `Sign in`, type the code on google.com/device: the channel title shows as signed in. Needs the real Google (not run from the session). Google may show the application as unverified; add yourself as a test user in the consent screen.
 - PENDING (owner): the YouTube widget on the phone live and offline, `YT chat` while live (and the message when not live), the quota (one look a minute is about 4 300 units in a day of continuous live stream).
 
 ## M16 — AI limits and approvals
+
+SUPERSEDED by 0.81.0
 - DONE (tests, no real Claude Code): statusline parsing, summaries per tool, permission allow / deny / pc / timeout / no phone / hang-up / second answer, loopback and hook-token checks, Codex fixtures (new and old format), install and remove on a temporary home (foreign keys, hooks and a foreign status line stay, one `.decka-bak`), `burnEta`, the permission sheet in the store.
 - PENDING (owner): `Install` in More → Integrations → AI coding, restart Claude Code: the line `Decka · 5h …` shows in the terminal and the limits appear in the AI limits widget on the phone.
 - PENDING (owner): a `Bash` request in Claude Code: the sheet opens on the phone (also with the screen dimmed); `Allow`, `Deny`, `Answer on PC` and the wait running out (60 s is easiest to try) all behave; `Allow` and `Deny` do not react in the first 0.4 s.
@@ -248,6 +366,8 @@
 - PENDING (owner): the installer's firewall rule (`installer/hooks.nsh`): the UAC prompt appears once at the end of the installation, `netsh advfirewall firewall show rule name=Decka` then lists the rule for private and public; a refused prompt does not stop the installation; the uninstaller removes the rule. Then pairing over a PC hotspot and over a phone hotspot on a PC that was blocked before.
 - PENDING (owner): `curl.exe` as the hook command under Codex on Windows (quotes, stdin) — not run against a real Codex.
 ## Since 0.6.0 (not released yet)
+
+SUPERSEDED by 0.81.0
 - DONE (tests): the connection check (statuses, firewall verdicts for Allow / Block / missing profile, the reach test against a real local port); the real PowerShell probe was run once on this PC (`cargo test -p decka-core --lib diag -- --ignored`).
 - PENDING (owner): Phone tab → Check the connection on the second PC: the lines are right; with the installer's rule removed the check says which network is not covered and `Fix the firewall` (UAC) repairs it.
 - DONE (tests): the rules of Always allow (what is offered, what a rule covers, the history order and its limit, a rule answers with no phone, removing a rule brings the question back).
@@ -262,6 +382,8 @@
 - PENDING (owner): Teams and Chrome/Edge keys (Teams `ms-teams.exe`; shortcuts from Microsoft's own table).
 
 ## M17 — owner's list 2026-11-19
+
+SUPERSEDED by 0.81.0
 - DONE (tests): the collectors a layout needs (`needed_collectors`), `patch sys` keeps the references of the data of the keys, the shortcut state functions, the system operations and their programs, the app strip (`strip_for`, a strip key runs only for the strip shown), `orientationLock` for the six combinations, the battery list (dedupe by name, PC first, ≤ 8, variables, device icon by name), IMAP (quoting, `STATUS`, `NO`/`BAD`, a dialog on text), the Windows toast texts from a `ToastGeneric` fixture, the exception list, `notif_open` with an unknown id launches nothing.
 - DONE (measured): the tree of `decka-agent.exe` with the settings window closed: 235.8 MB private before (agent 21 MB + 6 WebView2 processes), 13.8 MB after (debug build, own copy on port 19247, window not created because of `--minimized`).
 - DONE (probe, 2026-11-19): `UserNotificationListener` works in an unpackaged exe (`Current()` ok, access `Allowed`, `GetNotificationsAsync(Toast)` answered; only the count was read, no text).
@@ -275,6 +397,8 @@
 - PENDING (owner): Mail: a mailbox with an app password (Gmail, Yandex, Mail.ru, iCloud) shows its unread count in the widget within two minutes and at once after `Check now`; a wrong password shows `Sign-in failed` and is not tried again until a new password is set; a tap on the row opens the page chosen as the open action. Not run against any real mailbox from the session.
 - PENDING (owner): Windows notifications: switch on in More → Integrations → Windows notifications (Windows asks its own question the first time), a new toast shows on the phone as a 4 s toast (or in the Notifications widget), the exception list hides an app, a tap opens the program, a toast read in Windows goes from the phone.
 ## M18 — security (2026-11-20)
+
+SUPERSEDED by 0.81.0
 - DONE (tests): the vectors of `shared/fixtures/crypto-v2.json` (`K_dev`, `S_code`, the three `okm`, both MACs, frames with counter 0 and 1) in Rust and TS; a wrong MAC → 4401; a forged `auth_ok` ends the client; a replayed, skipped or changed frame → 4400 (both sides); plain text after the handshake → 4400; `hello` v1 from another address → 4426, from loopback works; `pair_qr` once, `pair_code`, then device login; an old `devices.json` with `tokenHash` logs in with the old token; `policy(category, request)` for all combinations and the end-to-end run with a forced category; `allowPublic: false` closes at once; 5 handshakes a minute on a public network; `perm_answer` of a phone without the right is ignored; `allow_always` for a whole tool is a single allow; a phone rule belongs to its session and ends after 8 h; shutdown 10 s after connecting and a second one 5 s later are refused; a messenger notification goes out without its text; plain secrets in `config.json` are encrypted at load; no secret in the log after pairing, login, `perm_answer`, OBS and mail.
 - DONE (live, headless): `ws-smoke` pairs by code, reads the state and presses over v2; `devices.json` holds no token.
 - PENDING (owner): update the phone and the PC to this version together. A phone with 0.8.x shows `Update the Decka app to continue.` and does not connect; after updating, the paired phone connects **without** pairing again.
@@ -288,10 +412,14 @@
 - PENDING (owner): the release has `SHA256SUMS.txt`; `Get-FileHash` of the installer and the APK equal their lines.
 
 ## T17.8 — library panel (2026-11-21)
+
+SUPERSEDED by 0.81.0
 - DONE (screenshots, Chrome with a mock IPC, `node tools/ui-shots.mjs all`): `ui-library-ru.png`, `ui-sets-ru.png`, `ui-apps-ru.png` at 1000 px and `ui-library-ru-min.png` at 760 px: nothing cut off, the head does not scroll, the segments fit, rows show `+` on hover.
 - PENDING (owner): in the real Tauri window (WebView2): the thin scrollbar, `+` on a row adds the key to the first free cell (`No free cell on this page` when the page is full), `Esc` clears the search, `↓` goes from the field to the list, `Enter` on a row adds it.
 
 ## M19 — 11 languages (2026-11-21)
+
+SUPERSEDED by 0.81.0
 - DONE (tests): every dictionary has every key of `en.ts`, no empty text, the same `{placeholders}`, at most 20% of the texts equal to English (names excepted); plural forms for every language by `Intl.PluralRules` (Arabic has all six); `auto`: `zh-TW`→`zh`, `pt-PT`→`pt`, `kk-KZ`→`kk`, `sw`→`en`; every text of the catalog, the sets and the template captions in all 11 languages (labels ≤ 12 characters); tray texts and `GetUserDefaultUILanguage` ids; `display.language` accepts the 11 codes.
 - DONE (screenshots, Chrome with a mock IPC, `node tools/ui-shots.mjs all`): `.tmp\shots\i18n-de.png`, `i18n-ar.png`, `i18n-kk.png`, `i18n-ja.png` (and `i18n-de-more.png`, `i18n-ar-more.png`): Arabic mirrors the window but not the grid; no tofu in Chinese/Japanese/Kazakh; long German names are cut with an ellipsis.
 - PENDING (owner): Kazakh and Russian read by a native speaker; the other nine are machine translations.
@@ -299,6 +427,8 @@
 - PENDING (owner): the tray menu in a Windows with another UI language (`auto`), for example German.
 
 ## M20 — flip, limits widget, one-click updates (2026-11-21)
+
+SUPERSEDED by 0.81.0
 - PENDING (owner): T20.1 on the phone: with `Turn → Auto`, put it on its other side (charging port up, then down): the screen flips within a second and stays; the layout orientation (portrait/landscape) never changes. With a phone on USB: `adb shell dumpsys window | findstr mCurrentAppOrientation` changes between `0` and `8` (landscape). No phone was connected when this was written.
 - DONE (screenshots, headless Chrome, `node tools/ai-shots.mjs`): `.tmp\shots\ai-2x1.png`, `ai-2x2.png`, `ai-4x2.png` (AMOLED) and `ai-2x2-material.png` on an 800x360 phone-sized deck: no cut text, nothing below 11 px; long session names and the `ctx` part are left out when they do not fit.
 - PENDING (owner): the limits widget on the phone at 2x1, 2x2, 3x2 and 4x2 (ring colours at 70% / 90%, the `↻` and `⚠` lines, the details sheet on a tap).
@@ -306,6 +436,8 @@
 - PENDING (owner): update of the phone app from the PC, also on 0.11.1: the phone menu shows `Update Decka to 0.11.1`, the progress, then Android's installer (the first time: allow installing from Decka). The pairing stays because the APK has the same signature.
 
 ## M21 — voice control, PC side (C2, 2026-11-22)
+
+SUPERSEDED by 0.81.0
 Everything below needs a PC with a microphone and the voice models installed (`More → Voice → Turn on`); nothing of it could run without them.
 - PENDING (owner): hotkey from the PC. With voice control `Ready`, press `Ctrl+Alt+Space` in any program: the pill appears at the top centre of the screen with the mouse cursor and says `Listening…`. Press the hotkey again: the recording ends. Change the hotkey in the window (for example `Ctrl+F9`): the old one stops working at once, the new one works without a restart. Turn voice control off: the hotkey does nothing.
 - PENDING (owner): busy hotkey. Set a chord another program uses (for example one of a screenshot tool): the window shows an error under the hotkey (`The hotkey … is used by another program`), voice control still works from the phone; after choosing a free chord the error goes away.
@@ -350,6 +482,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 
 ## 0.51.0 (M29)
 
+SUPERSEDED by 0.81.0
+
 - PENDING (owner): 0.51 (1) Диктовка в Блокноте: поставь курсор в текст, начни диктовку, скажи «раз, два, три» → у курсора маленький орб (большого острова нет), текст напечатан в этом же поле, Блокнот остаётся активным.
 - PENDING (owner): 0.51 (2) Диктовка в поле на сайте; пока идёт распознавание, щёлкни по пустому месту страницы → пузырь «Скопировано: вставь Ctrl+V», `Ctrl+V` вставляет сказанное.
 - PENDING (owner): 0.51 (3) Раскладка русская: выдели фразу, скажи «переведи выделенный текст на английский» → выделение заменяется переводом (не словами «this text»), прежний буфер обмена на месте.
@@ -368,6 +502,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 
 ## 0.51.1 (T29.P)
 
+SUPERSEDED by 0.81.0
+
 Обнови и ПК, и APK на телефоне.
 
 - PENDING (owner): 0.51.1 (1) Открой на телефоне вторую страницу, скажи ПК или телефону «добавь кнопку блокировки», затем «да» → кнопка появилась на этой странице.
@@ -382,6 +518,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 - PENDING (owner): 0.51.1 (10) Выгрузка «Через 1 мин», подожди, затем в Блокноте «где кнопка Файл» → остров «Загружаю модель… ~N с», после этого рамка вокруг «Файл».
 
 ## 0.60.0 (T29.P2, M30)
+
+SUPERSEDED by 0.81.0
 
 Обнови и ПК, и APK на телефоне.
 
@@ -402,6 +540,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 - PENDING (owner): 0.60.0 (T30.8) Голосом «включи свет в <комната>» (только отмеченные); «открой замок/ворота» спрашивает «да?»; неверный токен → понятная ошибка на кнопке.
 
 ## 0.61.0 (M31)
+
+SUPERSEDED by 0.81.0
 
 Обнови и ПК, и APK на телефоне.
 
@@ -427,6 +567,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 
 ## M32 — 0.70.0 (T32.R)
 
+SUPERSEDED by 0.81.0
+
 «Декка» (не замерена и не запускалась с моделью, см. BLOCKERS T32.1):
 - PENDING (owner): Настройки → Голос → «Слово-пробуждение» включить → идёт «Скачивается N %» (около 38 МБ), потом «Проверить „Декка“» доступна; на значке в трее красная точка; в диспетчере задач второй процесс decka-agent — записать его память (цель ≤ 80 МБ) и ЦП в тишине и под музыку (цель ≤ 3 % одного ядра).
 - PENDING (owner): «Проверить „Декка“» → сказать «Декка» → «Сработало», запрос не начинается. 10 раз подряд по «Декка» / «Эй, Декка» / «Decka» → открывается голос; записать, сколько раз из 10.
@@ -450,6 +592,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 
 ## 0.70.1 (T32.F, T32.G, T32.H)
 
+SUPERSEDED by 0.81.0
+
 Сделай → должно быть:
 1. PENDING (owner): обнови приложение на телефоне до 0.70.1, нажми микрофон, скажи «открой калькулятор» → калькулятор открылся на ПК, в пузыре на телефоне ответ.
 2. PENDING (owner): выключи на ПК голосовое управление, на телефоне нажми клавишу «Голос» на сетке (плавающую кнопку тоже выключи) → пузырь «На ПК выключено голосовое управление»; выключи Wi-Fi телефона и повтори → «Нет связи с ПК».
@@ -462,6 +606,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 9. PENDING (owner): «Декка» включена: 10 раз подряд «Декка» → не меньше 8 срабатываний; 30 минут музыки без этого слова → не больше 1 ложного; запиши ЦП и память второго процесса.
 
 ## 0.71.0 (T33.2, T33.R; голоса Windows)
+
+SUPERSEDED by 0.81.0
 
 Сделай → должно быть:
 1. PENDING (owner): Настройки → Голос → «Отвечать голосом» включить, спросить «какая погода» → ответ читается: числа и градусы словами, без «звёздочек» и адресов.
@@ -476,6 +622,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 
 ## 0.71.1 (M34)
 
+SUPERSEDED by 0.81.0
+
 Сделай → должно быть:
 1. PENDING (owner): включи «Декка», помолчи 2 минуты, скажи «Декка» 10 раз с паузами по 5 с, на гарнитуре MCHOSE → сколько раз сработало из 10 (запиши); в Настройки → Голос под переключателем «Слушает…» или «…микрофон передаёт тишину», не «Не запущено».
 2. PENDING (owner): выключи гарнитуру на минуту и включи снова → в настройках «Не запущено: …», не позже чем через минуту после включения снова «Слушает», «Декка» срабатывает.
@@ -489,6 +637,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 10. PENDING (owner): окно настроек в светлой теме → угол содержимого у боковой панели прямой.
 
 ## 0.71.2 (M35)
+
+SUPERSEDED by 0.81.0
 
 Первый черновик проверен владельцем 2026-11-29: установка, APK, тишина на гарнитуре, «Проверить голос», чтение вслух, остров, запрос разрешения из VS Code — пройдены. Найденное исправлено (T35.9, T35.10, T35.2c). Ниже — проверки нового черновика.
 
@@ -506,6 +656,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 
 ## 0.72.0 (M33, M36)
 
+SUPERSEDED by 0.81.0
+
 Сначала поставь черновик на ПК и новый APK на телефон.
 
 Сделай → должно быть:
@@ -520,6 +672,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 
 ## 0.73.0 (M37)
 
+SUPERSEDED by 0.81.0
+
 Сначала поставь черновик на ПК и новый APK на телефон. Пункты 1 и 3 — только там, где Decka или голос ставятся впервые.
 
 Сделай → должно быть:
@@ -532,6 +686,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 7. PENDING (owner): переключи язык на казахский, потом на немецкий, пролистай окно на ПК и меню на телефоне → нет английских строк, подписи не обрезаны и не вылезают.
 
 ## 0.74.0 (M38)
+
+SUPERSEDED by 0.81.0
 
 Сначала поставь черновик на ПК и новый APK на телефон.
 
@@ -547,6 +703,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 
 ## T38.F — исправления 0.74.0 (каждая проверка меньше минуты)
 
+SUPERSEDED by 0.81.0
+
 Сначала поставь новый черновик 0.74.0 на ПК.
 
 Сделай → должно быть:
@@ -555,6 +713,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 3. PENDING (owner): включи песню с текстом, скажи «скрой текст песни», потом «покажи текст песни» → в острове происходит то же, что от кнопки «Текст»: слова пропадают и возвращаются, плеер остаётся.
 
 ## 0.75.0 (M43; каждая проверка меньше минуты)
+
+SUPERSEDED by 0.81.0
 
 Сначала поставь черновик 0.75.0 на ПК. На телефоне — приложение из пересобранного черновика 0.74.0.
 
@@ -570,6 +730,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 
 ## 0.76.0 (M44 и хвосты 0.75.0; черновик с APK; каждая проверка меньше минуты)
 
+SUPERSEDED by 0.81.0
+
 Сделай → должно быть:
 1. PENDING (owner): подключи телефон со старым приложением (0.74 или 0.75) к ПК 0.76.0 → на телефоне надпись «Обновите приложение телефона»; обнови → на телефоне 0.76.0, надписи больше нет.
 2. PENDING (owner): в окне Decka открой кнопку в редакторе → под «Действие» есть «Ещё жесты»; выбери «Двойное нажатие» → «Калькулятор». На телефоне нажми кнопку дважды быстро → открывается Калькулятор; один раз → её обычное действие; в углу кнопки маленькая точка.
@@ -581,6 +743,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 8. PENDING (owner): включи музыку, скажи «Декка, который час», дослушай ответ и молчи → во время ожидания музыка не становится тише; скажи без «Декка» «следующий трек» → музыка тише, только пока ты говоришь, трек переключается.
 
 ## 0.77.0 (лицо «Кольцо» и тренировка голоса; черновик с APK; каждая проверка меньше минуты)
+
+SUPERSEDED by 0.81.0
 
 Сделай → должно быть:
 1. PENDING (owner): подключи телефон с приложением 0.76.0 к ПК 0.77.0 → на телефоне надпись «Обновите приложение телефона»; обнови → на телефоне 0.77.0, надписи больше нет.
@@ -594,6 +758,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 
 ## 0.78.0 (виджет «Помощник», выключатель, свечение лица, лицо на светлом фоне; черновик с APK; каждая проверка меньше минуты)
 
+SUPERSEDED by 0.81.0
+
 Сделай → должно быть:
 1. PENDING (owner): подключи телефон с приложением 0.77.0 к ПК 0.78.0 → на телефоне надпись «Обновите приложение телефона»; обнови → на телефоне 0.78.0, надписи больше нет.
 2. PENDING (owner): в окне Decka открой редактор страницы, добавь из каталога виджет «Помощник» → он встаёт размером 3×2 (в книжной ориентации — 2×3). Попробуй добавить второй на ту же страницу → не даёт.
@@ -604,6 +770,8 @@ Everything below needs a PC with a microphone and the voice models installed (`M
 7. PENDING (owner): включи светлую тему Windows → лицо на острове и в мини-панели тёмное, хорошо видно на светлом, без размытого свечения; верни тему.
 
 ## 0.80.0 (новые команды Windows и «Недавно»; каждая проверка меньше минуты)
+
+SUPERSEDED by 0.81.0
 
 Сделай → должно быть:
 1. PENDING (owner): скажи «Айсана, выключи блютуз» → блютуз в Windows выключился. Скажи «Айсана, включи блютуз» → включился.
