@@ -1095,6 +1095,8 @@ export const ja: Dictionary = {
   "voice.reply.cancelled": "キャンセルしました",
   "voice.reply.wont": "わかりました、やめておきます",
   "voice.reply.commands_only": "この PC では アイサナ はコマンドだけを理解します",
+
+  "voice.reply.smart_only": "これはスマートモードで使えるよ：音声 → モード で切り替えて",
   "voice.check.mic_too_quiet": "マイクの音が小さすぎます。Windows でレベルを上げてください",
   "voice.status.mic_silent": "マイクから無音しか届きません。オンになっているか、Windows のプライバシー設定で許可されているか確認してください",
   "voice.confirm.guess": "{what}？",
@@ -1859,6 +1861,12 @@ export const ja: Dictionary = {
   "voice.hw_summary_commands_only": "この PC：{details} — コマンドのみ（高速）",
   "voice.smart_answers": "スマート応答（この PC では低速・最大 1 分）",
   "voice.smart_answers_desc": "自由な質問に答えるため、CPU 上で軽量 AI モデルを動かします",
+
+  "voice.mode": "モード",
+
+  "voice.mode_ai": "スマート（AI）",
+
+  "voice.mode_commands": "コマンドのみ",
   "voice.check.open_sound_settings": "サウンド設定を開く",
   "voice.what_i_can_do": "できること",
   "voice.help_cat_edit": "編集",

@@ -1139,6 +1139,8 @@ export const ar: Dictionary = {
   "voice.reply.cancelled": "تم الإلغاء",
   "voice.reply.wont": "حسنًا، لن أفعل",
   "voice.reply.commands_only": "على هذا الحاسوب تفهم آيسانا الأوامر فقط",
+
+  "voice.reply.smart_only": "هذا يعمل في الوضع الذكي: غيّره من الصوت ← الوضع",
   "voice.check.mic_too_quiet": "الميكروفون منخفض جدًا — ارفع مستواه في Windows",
   "voice.status.mic_silent": "الميكروفون لا يعطي إلا الصمت — تحقّق من أنه مشغّل ومسموح به في إعدادات الخصوصية في Windows",
   "voice.confirm.guess": "{what}؟",
@@ -1903,6 +1905,12 @@ export const ar: Dictionary = {
   "voice.hw_summary_commands_only": "هذا الكمبيوتر: {details} — أوامر فقط (أسرع)",
   "voice.smart_answers": "إجابات ذكية (بطيء على هذا الكمبيوتر، حتى دقيقة)",
   "voice.smart_answers_desc": "يشغّل نموذج الذكاء الاصطناعي الخفيف على المعالج للأسئلة الحرة",
+
+  "voice.mode": "الوضع",
+
+  "voice.mode_ai": "ذكي (ذكاء اصطناعي)",
+
+  "voice.mode_commands": "الأوامر فقط",
   "voice.check.open_sound_settings": "فتح إعدادات الصوت",
   "voice.what_i_can_do": "ما الذي يمكنني فعله",
   "voice.help_cat_edit": "تحرير",

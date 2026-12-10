@@ -743,6 +743,13 @@ fn change_reply_voice(service: &VoiceService, lang: &str, change: super::tools::
 }
 
 /// What to do with the answer that was just shown (T26.3), for a phrase ("insert it") and for the buttons of the PC window.
+/// T54.1: the commands that only the model can answer: a free question, a question about the screen, a rewrite of a
+/// text and its continuations "another variant" and "in another language". Copy, insert and read aloud need no model.
+pub fn needs_model(call: &ToolCall) -> bool {
+    use super::followup::Kind;
+    matches!(call, ToolCall::Ask { .. } | ToolCall::ScreenAsk { .. } | ToolCall::TextTransform { .. } | ToolCall::ReplyAction { kind: Kind::Again | Kind::Lang(_) })
+}
+
 async fn reply_action(sup: &crate::ai::supervisor::Supervisor, focus: &FocusMemory, answers: &Answers, kind: &super::followup::Kind, style: super::speak::Style) -> Result<String, String> {
     use super::followup::Kind;
     use super::textops;
@@ -2614,6 +2621,10 @@ impl Ports for Inner {
         let focus_timer = self.focus_timer.clone();
         let driver = self.driver().clone();
         Box::pin(async move {
+            // T54.1: in the mode `commands` what needs the model says so and starts nothing (no model, no screen pack).
+            if sup.commands_only() && needs_model(&call) {
+                return Err(super::pipeline::msg::SMART_ONLY.to_string());
+            }
             // T29.P: while the model loads, the PC is busy and a window is read only in part ("did not find it"): the
             // search on the screen waits for the model, and the island says so.
             if matches!(call, ToolCall::FindOnScreen { .. } | ToolCall::UiAct { .. }) && !sup.is_up(Server::Llm) && sup.can_start(Server::Llm) {
@@ -3257,6 +3268,26 @@ impl Ports for Inner {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// T54.1: what reaches the model in `commands` answers "This works in Smart mode"; copy, insert, read aloud do not.
+    #[test]
+    fn in_commands_the_paths_of_the_model_are_known() {
+        use super::super::followup::Kind;
+        use super::super::textops::Op;
+        for call in [
+            ToolCall::Ask { question: "why".into() },
+            ToolCall::ScreenAsk { question: "what is this".into() },
+            ToolCall::TextTransform { op: Op::Explain, lang: None, text: None },
+            ToolCall::ReplyAction { kind: Kind::Again },
+            ToolCall::ReplyAction { kind: Kind::Lang("en".into()) },
+        ] {
+            assert!(needs_model(&call), "{call:?}");
+        }
+        for call in [ToolCall::ReplyAction { kind: Kind::Copy }, ToolCall::ReplyAction { kind: Kind::Insert }, ToolCall::ReplyAction { kind: Kind::Speak }, ToolCall::MediaPlay] {
+            assert!(!needs_model(&call), "{call:?}");
+        }
+        assert_eq!(super::super::pipeline::executor_key(super::super::pipeline::msg::SMART_ONLY), Some(super::super::pipeline::key::SMART_ONLY));
+    }
 
     /// M51 (DATA_MODEL.md 12.4b): with Russian first and English second, an English phrase goes by the English table,
     /// also when whisper took it for Russian; a phrase neither table knows stays in the language found.

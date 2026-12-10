@@ -613,6 +613,8 @@ impl Supervisor {
     async fn launch(&self, server: Server, port: u16, key: &str) -> Result<Running, Failure> {
         let Some(cfg) = self.inner.cfg.lock().unwrap().clone() else { return Err(plain_failure(server, NOT_INSTALLED)) };
         match server {
+            // T54.1: the last gate: neither a request nor a restart after a crash starts the model in `commands`.
+            Server::Llm if cfg.commands_only => Err(plain_failure(server, COMMANDS_ONLY)),
             Server::Llm => {
                 let (running, _, card) = with_cpu_fallback(cfg.ngl, |ngl| {
                     let spec = Spec { server, exe: cfg.llama_exe.clone(), args: llama_args(&cfg.llama_model, cfg.mmproj.as_deref(), port, key, ngl, cfg.no_card), port, health: "/health" };
@@ -1535,6 +1537,21 @@ mod tests {
         assert_eq!(refused.detail, COMMANDS_ONLY);
         assert_eq!((sup.failure_of(Server::Llm), sup.state()), (None, SupState::Idle), "nothing started, nothing failed");
         assert!(!sup.can_start(Server::Llm) && sup.can_start(Server::Stt));
+    }
+
+    /// T54.1: in `commands` every way to the model stops at the gate before a process is made: a request, the start of
+    /// both servers, the restart after a crash (`launch`). The program is a real one, so a start would fail otherwise.
+    #[tokio::test]
+    async fn in_commands_no_path_starts_the_model() {
+        let sup = Supervisor::new(tokio::runtime::Handle::current()).unwrap();
+        let real = PathBuf::from(std::env::var("ComSpec").unwrap_or_else(|_| r"C:\Windows\System32\cmd.exe".into()));
+        sup.configure(Some(SupervisorConfig { llama_exe: real, commands_only: true, ..missing() }));
+        assert_eq!(sup.ensure_llm().await.expect_err("a request").detail, COMMANDS_ONLY);
+        assert_eq!(sup.launch(Server::Llm, 1, "k").await.err().expect("a restart").detail, COMMANDS_ONLY);
+        // Both servers: the recognition fails on its missing file, the model is never asked for.
+        assert!(sup.ensure_started().await.is_err());
+        assert!(!sup.is_up(Server::Llm) && sup.failure_of(Server::Llm).is_none());
+        assert!(!sup.can_start(Server::Llm));
     }
 
     /// T37.5: "Quit" while the recognition is still starting returns at once.

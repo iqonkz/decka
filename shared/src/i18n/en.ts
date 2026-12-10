@@ -1104,6 +1104,8 @@ export const en = {
   "voice.reply.cancelled": "Cancelled",
   "voice.reply.wont": "Okay, I won't",
   "voice.reply.commands_only": "On this PC Aisana understands commands only",
+
+  "voice.reply.smart_only": "This works in Smart mode: switch it in Voice → Mode",
   "voice.check.mic_too_quiet": "Microphone is too quiet — raise its level in Windows",
   "voice.status.mic_silent": "The microphone gives silence — check that it is on and allowed in Windows privacy settings",
   "voice.confirm.guess": "{what}?",
@@ -1870,6 +1872,12 @@ export const en = {
   "voice.hw_summary_commands_only": "This PC: {details} — commands only (faster)",
   "voice.smart_answers": "Smart answers (slow on this PC, up to a minute)",
   "voice.smart_answers_desc": "Runs the light AI model on the processor for open-ended questions",
+
+  "voice.mode": "Mode",
+
+  "voice.mode_ai": "Smart (AI)",
+
+  "voice.mode_commands": "Commands only",
   "voice.check.open_sound_settings": "Open sound settings",
   "voice.what_i_can_do": "What I can do",
   "voice.help_cat_edit": "Edit",

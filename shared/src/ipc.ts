@@ -103,6 +103,9 @@ export interface YoutubeStatus {
   pending?: { userCode: string; verificationUri: string; expiresAt: number };   // a sign-in in progress: type the code on google.com/device
 }
 
+/** T54.1 (DATA_MODEL.md 12.2 "С 0.81.0"): `ai` — the model answers; `commands` — tables only, no `llama-server`. */
+export type VoiceMode = "ai" | "commands";
+
 /** M21: the voice package as the settings window sees it (DATA_MODEL.md 12.7). Window event `voice-status` carries it on every change. */
 export interface VoiceStatus {
   state: "off" | "downloading" | "ready" | "loading" | "error";
@@ -133,6 +136,7 @@ export interface VoiceStatus {
   weakPc?: boolean;                // M49: no 4 GB video card and less than 16 GB of RAM (DATA_MODEL.md 12.2)
   smartAnswers?: boolean;          // M49: the model answers; off only on a weak PC
   commandsOnly?: boolean;          // M49: the model is neither downloaded nor started, phrases go to the tables
+  mode?: VoiceMode;                // T54.1: the mode in force on this PC (commandsOnly = mode "commands")
   speechLangs?: string[];          // M51: the main language of speech, then at most one more; empty: the interface language
   keepPhrases?: boolean;           // M51: the phrase journal of this PC (off by default)
   nameCheck?: boolean;             // T48.3b: the second check of the wake word by the text (off by default)
@@ -220,6 +224,7 @@ export interface VoiceSetArgs {
   lightStt?: boolean;
   accurateStt?: boolean;
   smartAnswers?: boolean;          // M49: the light model on the processor of a weak PC
+  mode?: VoiceMode;                // T54.1: "Voice → Mode"
   speechLangs?: string[];          // M51: one or two of the 11 codes, the main one first
   keepPhrases?: boolean;           // M51: "Keep phrases to improve recognition"
   nameCheck?: boolean;             // T48.3b

@@ -101,6 +101,8 @@ pub struct VoiceStatus {
     pub smart_answers: bool,
     /// M49: the model is neither downloaded nor started; phrases go to the tables only.
     pub commands_only: bool,
+    /// T54.1: the mode in force (`commands_only` is `mode == commands`).
+    pub mode: VoiceMode,
     /// M51 (DATA_MODEL.md 12.4b): the main language of speech and at most one more; empty: the language of the interface.
     pub speech_langs: Vec<String>,
     /// M51: "Keep phrases to improve recognition" (off by default).
@@ -126,10 +128,31 @@ pub struct VoiceSetArgs {
     pub light_stt: Option<bool>,
     pub accurate_stt: Option<bool>,
     pub smart_answers: Option<bool>,
+    /// T54.1: "Voice → Mode".
+    pub mode: Option<VoiceMode>,
     /// M51: one or two codes of the 11 languages, the main one first; an empty list: the language of the interface.
     pub speech_langs: Option<Vec<String>>,
     pub keep_phrases: Option<bool>,
     pub name_check: Option<bool>,
+}
+
+/// T54.1: "Voice → Mode": `Smart (AI)` or `Commands only`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum VoiceMode {
+    Ai,
+    Commands,
+}
+
+impl VoiceSettings {
+    /// T54.1: the mode in force: the chosen one, else what the earlier "Smart answers" of a weak PC said.
+    pub fn mode_for(&self, weak_pc: bool) -> VoiceMode {
+        match self.mode {
+            Some(m) => m,
+            None if weak_pc && !self.smart_answers => VoiceMode::Commands,
+            None => VoiceMode::Ai,
+        }
+    }
 }
 
 /// Persisted in `<config dir>/voice.json`. `model: None` = the recommendation for this PC.
@@ -163,8 +186,12 @@ pub struct VoiceSettings {
     pub profile: Option<VoiceProfile>,
     /// M47 (T47.3): the larger recognition model.
     pub accurate_stt: bool,
-    /// M49: "Smart answers" on a weak PC (off: commands only). A strong PC always has them.
+    /// M49: "Smart answers" on a weak PC (off: commands only). Read only while `mode` is `None` (T54.1 migration).
     pub smart_answers: bool,
+    /// T54.1 (DATA_MODEL.md 12.2 "С 0.81.0"): `mode`: `ai` or `commands`, on any PC. `None`: chosen by the PC —
+    /// `commands` on a weak PC without "Smart answers", `ai` otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mode: Option<VoiceMode>,
     /// M51 (DATA_MODEL.md 12.4b): `speechLangs`: the main language of speech, then at most one more.
     pub speech_langs: Vec<String>,
     /// M51: `keepPhrases`: the phrase journal of this PC, off by default.
@@ -269,6 +296,7 @@ impl Default for VoiceSettings {
             profile: None,
             accurate_stt: false,
             smart_answers: false,
+            mode: None,
             speech_langs: Vec::new(),
             keep_phrases: false,
             // The measurement of T48.3b lost 4.2 points of catches, over the 3 the task allows: off until it is better.
@@ -609,9 +637,15 @@ impl VoiceService {
         plan_with(&self.inner.manifest, self.model(), self.whisper_gpu(), self.stt_id())
     }
 
-    /// M49: a weak PC without "Smart answers": the model is neither downloaded nor started.
+    /// T54.1: the mode `commands`: the model is neither downloaded nor started (a downloaded one stays on the disk).
     pub fn commands_only(&self) -> bool {
-        self.hardware().weak() && !self.inner.state.lock().unwrap().settings.smart_answers
+        self.mode() == VoiceMode::Commands
+    }
+
+    /// T54.1: the mode in force on this PC.
+    pub fn mode(&self) -> VoiceMode {
+        let weak = self.hardware().weak();
+        self.inner.state.lock().unwrap().settings.mode_for(weak)
     }
 
     /// What has to be on the disk: `files` without the model in commands-only mode.
@@ -905,6 +939,7 @@ impl VoiceService {
             weak_pc,
             smart_answers: !commands_only,
             commands_only,
+            mode: if commands_only { VoiceMode::Commands } else { VoiceMode::Ai },
             speech_langs: st.settings.speech_langs.clone(),
             keep_phrases: st.settings.keep_phrases,
             name_check: st.settings.name_check,
@@ -1162,11 +1197,14 @@ impl VoiceService {
                 }
             }
         }
-        // M49: "Smart answers" fetches the model (or stops using it); a download that runs keeps its plan.
-        if let Some(smart) = args.smart_answers {
+        // T54.1: the mode (and the earlier "Smart answers", which is the same choice) fetches the model or stops
+        // using it; a download that runs keeps its plan.
+        let wanted = args.mode.or(args.smart_answers.map(|smart| if smart { VoiceMode::Ai } else { VoiceMode::Commands }));
+        if let Some(mode) = wanted {
             let mut st = self.inner.state.lock().unwrap();
             if st.download.is_none() {
-                st.settings.smart_answers = smart;
+                st.settings.mode = Some(mode);
+                st.settings.smart_answers = mode == VoiceMode::Ai;
             }
         }
         // M51: the languages of speech: known codes only, the main one first, at most two, none twice.
@@ -1548,6 +1586,23 @@ mod tests {
         let (strong, _) = service(other.path(), hw(Some(8.0), 16.0));
         let s = strong.status();
         assert_eq!((s.weak_pc, s.commands_only, s.smart_answers), (false, false, true));
+    }
+
+    /// T54.1: the mode on any PC; the earlier "Smart answers" of a weak PC carries over; a downloaded model stays.
+    #[tokio::test]
+    async fn the_mode_is_chosen_on_any_pc_and_the_old_flag_carries_over() {
+        let old = |smart: bool| VoiceSettings { smart_answers: smart, ..Default::default() };
+        assert_eq!((old(false).mode_for(true), old(true).mode_for(true), old(false).mode_for(false)), (VoiceMode::Commands, VoiceMode::Ai, VoiceMode::Ai));
+        let saved: VoiceSettings = serde_json::from_str(r#"{"smartAnswers":true}"#).unwrap();
+        assert_eq!((saved.mode, saved.mode_for(true)), (None, VoiceMode::Ai), "a file of 0.80 keeps its choice");
+        let dir = tempfile::tempdir().unwrap();
+        let (strong, _) = service(dir.path(), hw(Some(8.0), 16.0));
+        let s = strong.set(VoiceSetArgs { mode: Some(VoiceMode::Commands), ..Default::default() }).unwrap();
+        assert_eq!((s.mode, s.commands_only, s.weak_pc), (VoiceMode::Commands, true, false));
+        assert!((s.download_gb - 6.0 / 1e9).abs() < 1e-12, "no model to fetch: {}", s.download_gb);
+        assert_eq!(strong.settings().mode, Some(VoiceMode::Commands), "saved");
+        let s = strong.set(VoiceSetArgs { mode: Some(VoiceMode::Ai), ..Default::default() }).unwrap();
+        assert_eq!((s.mode, s.commands_only), (VoiceMode::Ai, false));
     }
 
     #[tokio::test]

@@ -1095,6 +1095,8 @@ export const pt: Dictionary = {
   "voice.reply.cancelled": "Cancelado",
   "voice.reply.wont": "Tudo bem, não vou fazer",
   "voice.reply.commands_only": "Neste PC a Aisana entende apenas comandos",
+
+  "voice.reply.smart_only": "Isso funciona no modo inteligente: muda em Voz → Modo",
   "voice.check.mic_too_quiet": "O microfone está baixo demais — aumente o nível dele no Windows",
   "voice.status.mic_silent": "O microfone só dá silêncio — verifique se ele está ligado e permitido na privacidade do Windows",
   "voice.confirm.guess": "{what}?",
@@ -1859,6 +1861,12 @@ export const pt: Dictionary = {
   "voice.hw_summary_commands_only": "Este PC: {details} — só comandos (mais rápido)",
   "voice.smart_answers": "Respostas inteligentes (lento neste PC, até um minuto)",
   "voice.smart_answers_desc": "Executa o modelo leve de IA no processador para perguntas livres",
+
+  "voice.mode": "Modo",
+
+  "voice.mode_ai": "Inteligente (IA)",
+
+  "voice.mode_commands": "Só comandos",
   "voice.check.open_sound_settings": "Abrir definições de som",
   "voice.what_i_can_do": "O que eu sei fazer",
   "voice.help_cat_edit": "Edição",

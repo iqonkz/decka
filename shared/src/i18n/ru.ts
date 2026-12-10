@@ -1128,6 +1128,8 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.reply.cancelled": "Отменено",
   "voice.reply.wont": "Хорошо, не буду",
   "voice.reply.commands_only": "На этом ПК Aisana понимает только команды",
+
+  "voice.reply.smart_only": "Это работает в умном режиме: переключи в «Голос → Режим»",
   "voice.check.mic_too_quiet": "Микрофон слишком тихий — подними уровень в Windows",
   "voice.status.mic_silent": "Микрофон молчит — проверьте, что он включён и разрешён в настройках конфиденциальности Windows",
   "voice.confirm.guess": "{what}?",
@@ -1894,6 +1896,12 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.hw_summary_commands_only": "Этот ПК: {details} — только команды (быстрее)",
   "voice.smart_answers": "Умные ответы (медленно на этом ПК, до минуты)",
   "voice.smart_answers_desc": "Запускает лёгкую модель ИИ на процессоре для свободных вопросов",
+
+  "voice.mode": "Режим",
+
+  "voice.mode_ai": "Умный (ИИ)",
+
+  "voice.mode_commands": "Только команды",
   "voice.check.open_sound_settings": "Открыть настройки звука",
   "voice.what_i_can_do": "Что я умею",
   "voice.help_cat_edit": "Правка",

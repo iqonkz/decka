@@ -1102,6 +1102,8 @@ export const kk: Dictionary = {
   "voice.reply.cancelled": "Бас тартылды",
   "voice.reply.wont": "Жақсы, істемеймін",
   "voice.reply.commands_only": "Бұл компьютерде Aisana тек командаларды түсінеді",
+
+  "voice.reply.smart_only": "Бұл ақылды режимде істейді: «Дауыс → Режим» бөлімінде ауыстыр",
   "voice.check.mic_too_quiet": "Микрофон тым ақырын — Windows-та оның деңгейін көтер",
   "voice.status.mic_silent": "Микрофон үнсіз — оның қосулы екенін және Windows құпиялылық баптауларында рұқсат етілгенін тексер",
   "voice.confirm.guess": "{what}?",
@@ -1866,6 +1868,12 @@ export const kk: Dictionary = {
   "voice.hw_summary_commands_only": "Бұл ДК: {details} — тек пәрмендер (жылдамырақ)",
   "voice.smart_answers": "Ақылды жауаптар (бұл ДК-де баяу, бір минутқа дейін)",
   "voice.smart_answers_desc": "Еркін сұрақтар үшін процессорда жеңіл ЖИ моделін қосады",
+
+  "voice.mode": "Режим",
+
+  "voice.mode_ai": "Ақылды (ЖИ)",
+
+  "voice.mode_commands": "Тек командалар",
   "voice.check.open_sound_settings": "Дыбыс параметрлерін ашу",
   "voice.what_i_can_do": "Не істей аламын",
   "voice.help_cat_edit": "Өңдеу",

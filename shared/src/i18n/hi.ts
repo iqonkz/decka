@@ -1095,6 +1095,8 @@ export const hi: Dictionary = {
   "voice.reply.cancelled": "रद्द किया गया",
   "voice.reply.wont": "ठीक है, नहीं करूँगा",
   "voice.reply.commands_only": "इस PC पर आइसाना केवल कमांड समझती है",
+
+  "voice.reply.smart_only": "यह स्मार्ट मोड में चलता है: आवाज़ → मोड में बदलो",
   "voice.check.mic_too_quiet": "माइक्रोफ़ोन बहुत धीमा है — Windows में इसका स्तर बढ़ाएँ",
   "voice.status.mic_silent": "माइक्रोफ़ोन से केवल सन्नाटा आ रहा है — जाँचें कि यह चालू है और Windows की गोपनीयता सेटिंग में अनुमति है",
   "voice.confirm.guess": "{what}?",
@@ -1859,6 +1861,12 @@ export const hi: Dictionary = {
   "voice.hw_summary_commands_only": "यह पीसी: {details} — केवल कमांड (तेज़)",
   "voice.smart_answers": "स्मार्ट जवाब (इस पीसी पर धीमा, एक मिनट तक)",
   "voice.smart_answers_desc": "खुले प्रश्नों के लिए प्रोसेसर पर हल्का AI मॉडल चलाता है",
+
+  "voice.mode": "मोड",
+
+  "voice.mode_ai": "स्मार्ट (AI)",
+
+  "voice.mode_commands": "केवल कमांड",
   "voice.check.open_sound_settings": "ध्वनि सेटिंग्स खोलें",
   "voice.what_i_can_do": "मैं क्या कर सकती हूँ",
   "voice.help_cat_edit": "संपादन",

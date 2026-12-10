@@ -56,6 +56,8 @@ pub mod msg {
     pub const WONT: &str = "Okay, I won't";
     /// M49: a weak PC without "Smart answers": what the tables did not understand is not asked of a model.
     pub const COMMANDS_ONLY: &str = "On this PC Aisana understands commands only";
+    /// T54.1: what needs the model (another variant, a question about the screen, a rewrite) in the mode `commands`.
+    pub const SMART_ONLY: &str = "This works in Smart mode: switch it in Voice → Mode";
     pub use crate::voice::calc::{DIV_ZERO, NOT_NUMBER};
     pub use crate::voice::textops::{NO_ANSWER, NO_CONTEXT, SELECT_FIRST, TOO_LONG};
 }
@@ -68,6 +70,7 @@ pub mod key {
     pub const SAY_OTHERWISE: &str = "voice.reply.say_otherwise";
     pub const WONT: &str = "voice.reply.wont";
     pub const COMMANDS_ONLY: &str = "voice.reply.commands_only";
+    pub const SMART_ONLY: &str = "voice.reply.smart_only";
     pub const GUESS: &str = "voice.confirm.guess";
     pub const DONE: &str = "voice.reply.done";
     pub const WHICH: &str = "voice.reply.which";
@@ -229,6 +232,7 @@ pub(crate) fn executor_key(text: &str) -> Option<&'static str> {
         msg::FAIL_STT => Some(key::FAIL_STT),
         msg::MIC_UNAVAILABLE => Some(key::MIC_UNAVAILABLE),
         msg::COMMANDS_ONLY => Some(key::COMMANDS_ONLY),
+        msg::SMART_ONLY => Some(key::SMART_ONLY),
         _ => None,
     }
 }

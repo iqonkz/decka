@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getLanguage, LANGUAGE_NAMES, languageOrder, t, type IslandSettings, type VoiceSetArgs, type VoiceStatus, type VoiceTrainStatus, type WakeStatus } from "@decka/shared";
+import { getLanguage, LANGUAGE_NAMES, languageOrder, t, type IslandSettings, type VoiceMode, type VoiceSetArgs, type VoiceStatus, type VoiceTrainStatus, type WakeStatus } from "@decka/shared";
 import type { SavedGuide, VoiceModelTier, WorkMode } from "@decka/ui";
 import { call, onVoiceStatus } from "../ipc";
 import Button from "../ui/Button";
@@ -25,6 +25,7 @@ import { Group, PageHeader, Row, SectionHeader } from "../ui/SettingsGroup";
 import Disclosure from "../ui/Disclosure";
 import Select from "../ui/Select";
 import Switch from "../ui/Switch";
+import Segmented from "../ui/Segmented";
 import { enableLabel, useDownloadEta } from "./downloadEta";
 
 const MODEL_9B_GB = "6.4";
@@ -41,6 +42,11 @@ const DEFAULT_STATUS: VoiceStatus = {
   speechPercent: 105, phoneButton: true,
   mics: [],
 };
+
+/** T54.1: the mode in force; an older agent without `mode` says it with `commandsOnly`. */
+export function voiceMode(status: Pick<VoiceStatus, "mode" | "commandsOnly">): VoiceMode {
+  return status.mode ?? (status.commandsOnly ? "commands" : "ai");
+}
 
 export function supports9bModel(hw: { vramGb?: number; ramGb: number }): boolean {
   return hw.ramGb >= 16 || (hw.vramGb ?? 0) >= 8;
@@ -248,6 +254,22 @@ export default function VoiceSection({
       {error && <Banner kind="error">{error}</Banner>}
 
       <SectionHeader id="voice-status" title={t("voice.title")} />
+      {/* T54.1: the mode is chosen on any PC; "commands" never starts the AI model. */}
+      {status.state !== "downloading" && (
+        <Group>
+          <Row id="section-voice-mode" title={t("voice.mode")}>
+            <Segmented
+              aria-label={t("voice.mode")}
+              value={voiceMode(status)}
+              options={[
+                { value: "ai", label: t("voice.mode_ai") },
+                { value: "commands", label: t("voice.mode_commands") },
+              ]}
+              onChange={(mode) => void setConfig({ mode })}
+            />
+          </Row>
+        </Group>
+      )}
       {status.state === "off" && (
         <Group>
           <div style={{ padding: "14px 0" }}>
@@ -580,19 +602,6 @@ export default function VoiceSection({
 
           <Disclosure title={t("voice.advanced")} defaultOpen={openAdvanced} style={{ marginTop: 16 }}>
             <Group>
-              {status.weakPc && (
-                <Row
-                  id="section-voice-smart-answers"
-                  title={t("voice.smart_answers")}
-                  description={t("voice.smart_answers_desc")}
-                >
-                  <Switch
-                    checked={status.smartAnswers === true}
-                    disabled={busy}
-                    onChange={(val) => void setConfig({ smartAnswers: val })}
-                  />
-                </Row>
-              )}
               {!status.commandsOnly && !status.weakPc && (
                 <Row
                   title={t("voice.model")}
