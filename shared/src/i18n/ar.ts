@@ -272,6 +272,7 @@ export const ar: Dictionary = {
   "dict.mode_clean": "منقّح",
   "dict.mode_raw": "خام",
   "dict.mode_clean_hint": "تُحذف الكلمات الحشو وتُضاف علامات الترقيم؛ ولا تتغير الكلمات.",
+  "dict.mode_clean_no_ai": "بدون ذكاء اصطناعي — تنظيف بسيط: يحذف «امم» و«آه»، ويطبّق «أقصد، …» والفواصل والأسطر المنطوقة",
   "dict.mode_raw_hint": "يُكتب النص كما تم التعرف عليه تمامًا.",
   "dict.dictionary": "القاموس",
   "dict.dictionary_hint": "كلمة أو عبارة في كل سطر، حتى 500. الآن: {n}.",

@@ -1673,5 +1673,45 @@
       {"tool": "open_app", "args": {}, "need": ["open|launch|start|run|fire up"], "name": true},
       {"tool": "switch_app", "args": {}, "need": ["switch to|switch over to|jump to|go to|alt tab to"], "name": true}
     ]
+  },
+  "dictation": {
+    "fillers": [
+      "um",
+      "umm",
+      "uh",
+      "uhh",
+      "uhm",
+      "er",
+      "erm",
+      "ah",
+      "hmm",
+      "mm",
+      "you know",
+      "sort of",
+      "kind of"
+    ],
+    "corrections": [
+      "I mean",
+      "no wait",
+      "sorry",
+      "or rather",
+      "rather",
+      "scratch that",
+      "no"
+    ],
+    "punctWords": {
+      "period": ".",
+      "full stop": ".",
+      "comma": ",",
+      "question mark": "?",
+      "exclamation mark": "!",
+      "exclamation point": "!",
+      "colon": ":",
+      "semicolon": ";",
+      "new line": "\n",
+      "next line": "\n",
+      "bullet": "\n- ",
+      "bullet point": "\n- "
+    }
   }
 }

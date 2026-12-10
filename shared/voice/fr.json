@@ -1418,5 +1418,38 @@
       {"tool": "open_app", "args": {}, "need": ["ouvre|ouvrir|lance|démarre|exécute"], "name": true},
       {"tool": "switch_app", "args": {}, "need": ["passe sur|passe à|bascule sur|va sur"], "name": true}
     ]
+  },
+  "dictation": {
+    "fillers": [
+      "euh",
+      "euhm",
+      "heu",
+      "bah",
+      "ben",
+      "hum",
+      "hmm",
+      "mmh",
+      "genre",
+      "du coup",
+      "en fait",
+      "tu vois"
+    ],
+    "corrections": [
+      "enfin",
+      "je veux dire",
+      "plutôt",
+      "non"
+    ],
+    "punctWords": {
+      "point": ".",
+      "virgule": ",",
+      "point d'interrogation": "?",
+      "point d'exclamation": "!",
+      "deux points": ":",
+      "point-virgule": ";",
+      "nouvelle ligne": "\n",
+      "à la ligne": "\n",
+      "puce": "\n- "
+    }
   }
 }

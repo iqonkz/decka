@@ -16,9 +16,11 @@ export const toLines = (items: string[]): string => items.join("\n");
 export const fromLines = (text: string): string[] => text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== "");
 
 /** `More -> Voice -> Dictation` (DATA_MODEL.md 13.7): what starts a dictation, the mode and the dictionary. */
-export default function DictationBlock() {
-  const [settings, setSettings] = useState<DictationSettings | null>(null);
-  const [dictionary, setDictionary] = useState("");
+/** T54.5: `noAi`: the mode "commands": Clean works by rules on the PC, without the model. */
+/** `initialSettings`: shown before `voice_dictation_get` answers (tests render it without the agent). */
+export default function DictationBlock({ noAi = false, initialSettings = null }: { noAi?: boolean; initialSettings?: DictationSettings | null }) {
+  const [settings, setSettings] = useState<DictationSettings | null>(initialSettings);
+  const [dictionary, setDictionary] = useState(initialSettings ? toLines(initialSettings.dictionary) : "");
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     call("voice_dictation_get").then(
@@ -68,7 +70,7 @@ export default function DictationBlock() {
             <ChordField compact keys={settings.trigger.keys} onChange={(keys) => void save({ ...settings, trigger: { kind: "chord", keys } })} />
           </Row>
         )}
-        <Row title={t("dict.mode")} description={t(settings.mode === "clean" ? "dict.mode_clean_hint" : "dict.mode_raw_hint")}>
+        <Row title={t("dict.mode")} description={t(settings.mode === "clean" ? (noAi ? "dict.mode_clean_no_ai" : "dict.mode_clean_hint") : "dict.mode_raw_hint")}>
           <Segmented
             options={[
               { value: "clean", label: t("dict.mode_clean") },

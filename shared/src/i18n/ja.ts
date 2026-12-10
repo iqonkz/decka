@@ -272,6 +272,7 @@ export const ja: Dictionary = {
   "dict.mode_clean": "整形",
   "dict.mode_raw": "そのまま",
   "dict.mode_clean_hint": "言いよどみを除き句読点を付けます。言葉は変わりません。",
+  "dict.mode_clean_no_ai": "AI なし — 基本の整形：「えーと」「あのー」を消して、「じゃなくて、…」の言い直しと読点・改行を反映するよ",
   "dict.mode_raw_hint": "認識結果をそのまま入力します。",
   "dict.dictionary": "辞書",
   "dict.dictionary_hint": "1行に1語またはフレーズ、最大500件。現在：{n}件。",

@@ -1431,5 +1431,38 @@
       {"tool": "open_app", "args": {}, "need": ["öffne|starte|öffnen|starten"], "name": true},
       {"tool": "switch_app", "args": {}, "need": ["wechsle zu|wechsel zu|geh zu|spring zu"], "name": true}
     ]
+  },
+  "dictation": {
+    "fillers": [
+      "äh",
+      "ähm",
+      "öh",
+      "öhm",
+      "hm",
+      "hmm",
+      "mhm",
+      "sozusagen",
+      "quasi",
+      "irgendwie",
+      "naja",
+      "tja"
+    ],
+    "corrections": [
+      "ich meine",
+      "besser gesagt",
+      "nein",
+      "quatsch"
+    ],
+    "punctWords": {
+      "Punkt": ".",
+      "Komma": ",",
+      "Fragezeichen": "?",
+      "Ausrufezeichen": "!",
+      "Doppelpunkt": ":",
+      "Semikolon": ";",
+      "neue Zeile": "\n",
+      "Zeilenumbruch": "\n",
+      "Aufzählungspunkt": "\n- "
+    }
   }
 }

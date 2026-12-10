@@ -272,6 +272,7 @@ export const de: Dictionary = {
   "dict.mode_clean": "Bereinigt",
   "dict.mode_raw": "Unverändert",
   "dict.mode_clean_hint": "Füllwörter fallen weg, Satzzeichen kommen hinzu; die Wörter bleiben.",
+  "dict.mode_clean_no_ai": "Ohne KI — einfache Bereinigung: entfernt „äh“ und „ähm“, übernimmt „ich meine, …“, gesprochene Kommas und Zeilen",
   "dict.mode_raw_hint": "Der Text wird genau so getippt, wie er erkannt wurde.",
   "dict.dictionary": "Wörterbuch",
   "dict.dictionary_hint": "Ein Wort oder eine Wendung pro Zeile, höchstens 500. Jetzt: {n}.",

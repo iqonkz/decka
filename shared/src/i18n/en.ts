@@ -274,6 +274,7 @@ export const en = {
   "dict.mode_clean": "Clean",
   "dict.mode_raw": "Raw",
   "dict.mode_clean_hint": "Filler words are removed and punctuation is added; the words are not changed.",
+  "dict.mode_clean_no_ai": "Without AI — basic cleanup: removes um and uh, applies \"no, …\" corrections, spoken commas and new lines",
   "dict.mode_raw_hint": "The text is typed exactly as recognised.",
   "dict.dictionary": "Dictionary",
   "dict.dictionary_hint": "One word or phrase per line, up to 500. Now: {n}.",

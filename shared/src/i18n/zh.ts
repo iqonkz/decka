@@ -272,6 +272,7 @@ export const zh: Dictionary = {
   "dict.mode_clean": "整理",
   "dict.mode_raw": "原文",
   "dict.mode_clean_hint": "去掉语气词并添加标点，不改变原词。",
+  "dict.mode_clean_no_ai": "不用 AI — 基础整理：去掉「嗯」「呃」，处理「不对，…」的改口，以及口述的逗号和换行",
   "dict.mode_raw_hint": "按识别结果原样输入。",
   "dict.dictionary": "词典",
   "dict.dictionary_hint": "每行一个词或短语，最多 500 个。现有：{n}。",

@@ -272,6 +272,7 @@ export const pt: Dictionary = {
   "dict.mode_clean": "Limpo",
   "dict.mode_raw": "Bruto",
   "dict.mode_clean_hint": "Hesitações são removidas e a pontuação é adicionada; as palavras não mudam.",
+  "dict.mode_clean_no_ai": "Sem IA — limpeza básica: tira «hã» e «hum», aplica «quer dizer, …», vírgulas e linhas ditadas",
   "dict.mode_raw_hint": "O texto é digitado exatamente como reconhecido.",
   "dict.dictionary": "Dicionário",
   "dict.dictionary_hint": "Uma palavra ou frase por linha, até 500. Agora: {n}.",

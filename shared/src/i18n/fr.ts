@@ -272,6 +272,7 @@ export const fr: Dictionary = {
   "dict.mode_clean": "Nettoyé",
   "dict.mode_raw": "Brut",
   "dict.mode_clean_hint": "Les mots de remplissage sont retirés et la ponctuation ajoutée ; les mots ne changent pas.",
+  "dict.mode_clean_no_ai": "Sans IA — nettoyage simple : retire « euh », applique « enfin, … », virgules et retours à la ligne dictés",
   "dict.mode_raw_hint": "Le texte est saisi tel que reconnu.",
   "dict.dictionary": "Dictionnaire",
   "dict.dictionary_hint": "Un mot ou une expression par ligne, 500 au plus. Actuellement : {n}.",

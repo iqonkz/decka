@@ -276,6 +276,7 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "dict.mode_clean": "Очищенный",
   "dict.mode_raw": "Как сказано",
   "dict.mode_clean_hint": "Убираются слова-паразиты и ставится пунктуация; слова не меняются.",
+  "dict.mode_clean_no_ai": "Без ИИ — базовая чистка: убирает «э-э» и «ну», исправления «нет, …», голосовые запятые и новые строки",
   "dict.mode_raw_hint": "Текст вводится ровно так, как распознан.",
   "dict.dictionary": "Словарь",
   "dict.dictionary_hint": "Одно слово или фраза в строке, до 500. Сейчас: {n}.",

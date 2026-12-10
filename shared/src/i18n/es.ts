@@ -272,6 +272,7 @@ export const es: Dictionary = {
   "dict.mode_clean": "Limpio",
   "dict.mode_raw": "Sin procesar",
   "dict.mode_clean_hint": "Se quitan muletillas y se añade puntuación; las palabras no cambian.",
+  "dict.mode_clean_no_ai": "Sin IA — limpieza básica: quita «eh» y «em», aplica «digo, …», comas y saltos de línea dictados",
   "dict.mode_raw_hint": "El texto se escribe tal como se reconoce.",
   "dict.dictionary": "Diccionario",
   "dict.dictionary_hint": "Una palabra o frase por línea, hasta 500. Ahora: {n}.",

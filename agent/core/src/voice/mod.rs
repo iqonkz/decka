@@ -40,6 +40,7 @@ pub mod piper_host;
 pub mod phrases;
 pub mod pipeline;
 pub mod screen;
+pub mod plainclean;
 pub mod textops;
 pub mod wake;
 pub mod wake_engine;

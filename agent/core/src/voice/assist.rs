@@ -37,8 +37,13 @@ pub async fn chat_text(sup: &Supervisor, body: &Value, timeout: Duration) -> Opt
     answer
 }
 
-/// The `clean` pass of a dictation: the text of the model when it passes the guard, else the raw text.
+/// The `clean` pass of a dictation: the text of the model when it passes the guard, else the raw text. T54.5: without
+/// the model (the mode `commands`, or a model that cannot start) the rules of the language clean it on the PC.
 pub async fn clean_dictation(sup: &Supervisor, lang: &str, raw: &str, dictionary: &[String]) -> String {
+    use crate::ai::failure::Server;
+    if sup.commands_only() || (!sup.is_up(Server::Llm) && !sup.can_start(Server::Llm)) {
+        return super::plainclean::clean(raw, &super::plainclean::rules(lang));
+    }
     let body = dictation::clean_request_body(raw, lang, dictionary);
     let started = Instant::now();
     let answer = chat_text(sup, &body, dictation::CLEAN_TIMEOUT).await;

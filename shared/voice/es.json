@@ -1507,5 +1507,38 @@
       {"tool": "open_app", "args": {}, "need": ["abre|abrir|inicia|lanza|ejecuta"], "name": true},
       {"tool": "switch_app", "args": {}, "need": ["cambia a|cambia al|salta a|pasa a|ve a"], "name": true}
     ]
+  },
+  "dictation": {
+    "fillers": [
+      "eh",
+      "ehm",
+      "em",
+      "emm",
+      "mmm",
+      "hmm",
+      "este",
+      "pues nada",
+      "o sea",
+      "digamos",
+      "tipo",
+      "en plan"
+    ],
+    "corrections": [
+      "digo",
+      "mejor dicho",
+      "quiero decir",
+      "no"
+    ],
+    "punctWords": {
+      "punto": ".",
+      "coma": ",",
+      "signo de interrogación": "?",
+      "signo de exclamación": "!",
+      "dos puntos": ":",
+      "punto y coma": ";",
+      "nueva línea": "\n",
+      "nuevo párrafo": "\n",
+      "viñeta": "\n- "
+    }
   }
 }
