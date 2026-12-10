@@ -97,7 +97,19 @@ impl DoubleCtrl {
 pub enum Trigger {
     DoubleCtrl,
     Chord { keys: Vec<String> },
+    /// T54.6: the chord held: it listens while it is down, its release ends the recording.
+    Hold { keys: Vec<String> },
     Off,
+}
+
+impl Trigger {
+    /// The chord of a `Chord` or a `Hold` trigger.
+    pub fn chord_keys(&self) -> Option<&[String]> {
+        match self {
+            Trigger::Chord { keys } | Trigger::Hold { keys } => Some(keys),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

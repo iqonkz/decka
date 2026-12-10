@@ -1,4 +1,4 @@
-//! The low-level keyboard hook for the double Ctrl of dictation (DATA_MODEL.md 13.1). The hook only looks: every key goes on
+//! The low-level keyboard hook for the double Ctrl of dictation and the release of a held chord (T54.6, DATA_MODEL.md 13.1). The hook only looks: every key goes on
 //! to the program that has the focus. Keys that Decka sends itself (`Ctrl+C` of a selection, typed text) are marked as
 //! injected and are not counted. Which presses make a double Ctrl is `dictation::DoubleCtrl`.
 
@@ -16,6 +16,7 @@ mod win {
     };
 
     use crate::voice::dictation::{DoubleCtrl, Key};
+    use crate::voice::hold::HoldWatch;
 
     const LLKHF_INJECTED: u32 = 0x10;
     const VK_CONTROL: u32 = 0x11;
@@ -29,10 +30,23 @@ mod win {
         Double,
         /// One short Ctrl tap (the end of a dictation).
         Tap,
+        /// T54.6: a chord watched for "Hold" was let go after this many ms.
+        HoldUp(Held, u64),
+    }
+
+    /// T54.6: which chord was held.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum Held {
+        /// The voice hotkey of commands.
+        Main,
+        /// The chord of dictation.
+        Dictate,
     }
 
     struct Shared {
-        detector: DoubleCtrl,
+        /// `None`: the double Ctrl is not the trigger of dictation, only held chords are watched.
+        detector: Option<DoubleCtrl>,
+        holds: Vec<(Held, HoldWatch)>,
         t0: Instant,
         on: Arc<dyn Fn(Ctrl) + Send + Sync>,
     }
@@ -49,20 +63,31 @@ mod win {
                 let up = matches!(wparam.0 as u32, WM_KEYUP | WM_SYSKEYUP);
                 if down || up {
                     let key = if matches!(info.vkCode, VK_CONTROL | VK_LCONTROL | VK_RCONTROL) { Key::Ctrl } else { Key::Other };
-                    let mut event = None;
+                    let mut events = Vec::new();
+                    let mut on = None;
                     if let Some(Ok(mut guard)) = SHARED.get().map(|m| m.lock()) {
                         if let Some(s) = guard.as_mut() {
                             let t = s.t0.elapsed().as_millis() as u64;
-                            if s.detector.feed(key, down, t) {
-                                event = Some((Ctrl::Double, s.on.clone()));
-                            } else if key == Key::Ctrl && up && s.detector.take_tap() {
-                                event = Some((Ctrl::Tap, s.on.clone()));
+                            on = Some(s.on.clone());
+                            if let Some(detector) = s.detector.as_mut() {
+                                if detector.feed(key, down, t) {
+                                    events.push(Ctrl::Double);
+                                } else if key == Key::Ctrl && up && detector.take_tap() {
+                                    events.push(Ctrl::Tap);
+                                }
+                            }
+                            for (which, watch) in s.holds.iter_mut() {
+                                if let Some(held) = watch.feed(info.vkCode, down, t) {
+                                    events.push(Ctrl::HoldUp(*which, held));
+                                }
                             }
                         }
                     }
                     // The callback runs outside the lock and must not block the keyboard: it only sends a message on.
-                    if let Some((e, on)) = event {
-                        on(e);
+                    if let Some(on) = on {
+                        for e in events {
+                            on(e);
+                        }
                     }
                 }
             }
@@ -78,7 +103,8 @@ mod win {
     }
 
     impl CtrlHook {
-        pub fn start(on: Arc<dyn Fn(Ctrl) + Send + Sync>) -> Result<CtrlHook, String> {
+        /// `double`: the double Ctrl starts dictation; `holds`: the chords whose release is reported (T54.6).
+        pub fn start(double: bool, holds: Vec<(Held, HoldWatch)>, on: Arc<dyn Fn(Ctrl) + Send + Sync>) -> Result<CtrlHook, String> {
             let (id_tx, id_rx) = mpsc::channel();
             let join = std::thread::Builder::new()
                 .name("decka-ctrl-hook".into())
@@ -86,7 +112,7 @@ mod win {
                     let mut msg = MSG::default();
                     // SAFETY: touching the queue creates it, so that the quit message is not lost.
                     let _ = unsafe { PeekMessageW(&mut msg, None, 0, 0, PM_NOREMOVE) };
-                    *SHARED.get_or_init(|| Mutex::new(None)).lock().unwrap() = Some(Shared { detector: DoubleCtrl::default(), t0: Instant::now(), on });
+                    *SHARED.get_or_init(|| Mutex::new(None)).lock().unwrap() = Some(Shared { detector: double.then(DoubleCtrl::default), holds, t0: Instant::now(), on });
                     // SAFETY: a low-level hook needs no module handle; the procedure is a plain function.
                     let hook = unsafe { SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), None, 0) };
                     // SAFETY: a plain query.
@@ -124,4 +150,4 @@ mod win {
 }
 
 #[cfg(windows)]
-pub use win::{Ctrl, CtrlHook};
+pub use win::{Ctrl, CtrlHook, Held};

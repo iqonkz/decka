@@ -44,9 +44,13 @@ export default function DictationBlock({ noAi = false, initialSettings = null }:
   }
   const kind = settings.trigger.kind;
   const setTrigger = (k: DictationTrigger["kind"]) => {
-    const trigger: DictationTrigger = k === "chord" ? { kind: "chord", keys: settings.trigger.kind === "chord" ? settings.trigger.keys : DEFAULT_CHORD } : { kind: k };
+    const prev = settings.trigger;
+    const keys = prev.kind === "chord" || prev.kind === "hold" ? prev.keys : DEFAULT_CHORD;
+    // T54.6: "Hold" keeps the chord of "Chord" and the other way round.
+    const trigger: DictationTrigger = k === "chord" || k === "hold" ? { kind: k, keys } : { kind: k };
     void save({ ...settings, trigger });
   };
+  const chordOf = settings.trigger.kind === "chord" || settings.trigger.kind === "hold" ? settings.trigger : null;
   const lines = fromLines(dictionary);
   return (
     <div id="voice-dictation" style={{ marginTop: 24 }}>
@@ -60,14 +64,18 @@ export default function DictationBlock({ noAi = false, initialSettings = null }:
             options={[
               { value: "doubleCtrl", label: t("dict.trigger_double") },
               { value: "chord", label: t("dict.trigger_chord") },
+              { value: "hold", label: t("dict.trigger_hold") },
               { value: "off", label: t("dict.trigger_off") },
             ]}
             onChange={(val) => setTrigger(val as DictationTrigger["kind"])}
           />
         </Row>
-        {settings.trigger.kind === "chord" && (
-          <Row title={t("dict.trigger_chord")} description={formatChord(settings.trigger.keys)}>
-            <ChordField compact keys={settings.trigger.keys} onChange={(keys) => void save({ ...settings, trigger: { kind: "chord", keys } })} />
+        {chordOf && (
+          <Row
+            title={t(chordOf.kind === "hold" ? "dict.trigger_hold" : "dict.trigger_chord")}
+            description={chordOf.kind === "hold" ? t("dict.trigger_hold_hint", { keys: formatChord(chordOf.keys) }) : formatChord(chordOf.keys)}
+          >
+            <ChordField compact keys={chordOf.keys} onChange={(keys) => void save({ ...settings, trigger: { kind: chordOf.kind, keys } })} />
           </Row>
         )}
         <Row title={t("dict.mode")} description={t(settings.mode === "clean" ? (noAi ? "dict.mode_clean_no_ai" : "dict.mode_clean_hint") : "dict.mode_raw_hint")}>

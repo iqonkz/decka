@@ -743,6 +743,10 @@ fn change_reply_voice(service: &VoiceService, lang: &str, change: super::tools::
 }
 
 /// What to do with the answer that was just shown (T26.3), for a phrase ("insert it") and for the buttons of the PC window.
+/// T54.6: the double Ctrl on or off, and the held chords (which one, modifiers, key).
+#[cfg(windows)]
+type HookWatch = (bool, Vec<(super::winkeys::Held, (u32, u32))>);
+
 /// T54.1: the commands that only the model can answer: a free question, a question about the screen, a rewrite of a
 /// text and its continuations "another variant" and "in another language". Copy, insert and read aloud need no model.
 pub fn needs_model(call: &ToolCall) -> bool {
@@ -995,6 +999,9 @@ struct Inner {
     dictation_chord: Mutex<Option<hotkey::Chord>>,
     #[cfg(windows)]
     ctrl_hook: Mutex<Option<super::winkeys::CtrlHook>>,
+    /// T54.6: what the hook watches now: the double Ctrl, and the held chords with their modifiers and key.
+    #[cfg(windows)]
+    hook_watch: Mutex<Option<HookWatch>>,
     #[cfg(windows)]
     hotkeys: Mutex<Option<hotkey::Hotkeys>>,
     #[cfg(windows)]
@@ -1107,6 +1114,8 @@ impl Host {
             dictation_chord: Mutex::new(None),
             #[cfg(windows)]
             ctrl_hook: Mutex::new(None),
+            #[cfg(windows)]
+            hook_watch: Mutex::new(None),
             #[cfg(windows)]
             hotkeys: Mutex::new(None),
             #[cfg(windows)]
@@ -1249,7 +1258,7 @@ impl Host {
     /// Saves new settings of dictation and applies them (the trigger is registered or removed at once).
     pub fn set_dictation_settings(&self, mut settings: DictationSettings) -> Result<(), String> {
         settings.dictionary = dictation::normalize_dictionary(&settings.dictionary);
-        if let Trigger::Chord { keys } = &settings.trigger {
+        if let Some(keys) = settings.trigger.chord_keys() {
             hotkey::parse_chord(keys)?;
         }
         settings.save(self.inner.agent.config_dir())?;
@@ -1264,13 +1273,38 @@ impl Host {
         let inner = &self.inner;
         let trigger = inner.dictation.lock().unwrap().trigger.clone();
         {
+            use super::hold::HoldWatch;
+            use super::winkeys::Held;
+            // T54.6: the hook also watches the chords that are held: the voice hotkey with "Hold", the chord of a
+            // dictation of `Hold`. It is started again when what it watches changes.
+            let settings = inner.service.settings();
+            let mut holds: Vec<(Held, (u32, u32))> = Vec::new();
+            if settings.hotkey_hold {
+                if let Ok(c) = hotkey::parse_chord(&settings.hotkey) {
+                    holds.push((Held::Main, (c.mods, c.vk)));
+                }
+            }
+            if let Trigger::Hold { keys } = &trigger {
+                if let Ok(c) = hotkey::parse_chord(keys) {
+                    holds.push((Held::Dictate, (c.mods, c.vk)));
+                }
+            }
+            let double = trigger == Trigger::DoubleCtrl;
+            let want = (on && (double || !holds.is_empty())).then(|| (double, holds.clone()));
+            let mut watched = inner.hook_watch.lock().unwrap();
             let mut slot = inner.ctrl_hook.lock().unwrap();
-            let want = on && trigger == Trigger::DoubleCtrl;
-            if want && slot.is_none() {
-                let weak: Weak<Inner> = Arc::downgrade(inner);
-                match super::winkeys::CtrlHook::start(Arc::new(move |c| {
-                    if let Some(inner) = weak.upgrade() {
-                        inner.ctrl_pressed(c);
+            if want != *watched || (want.is_some() && slot.is_none()) {
+                *slot = None;
+                if let Some((double, holds)) = &want {
+                    let weak: Weak<Inner> = Arc::downgrade(inner);
+                    let watches = holds.iter().map(|(which, (mods, vk))| (*which, HoldWatch::new(*mods, *vk))).collect();
+                    match super::winkeys::CtrlHook::start(*double, watches, Arc::new(move |c| {
+                        if let Some(inner) = weak.upgrade() {
+                            inner.ctrl_pressed(c);
+                        }
+                    })) {
+                        Ok(h) => *slot = Some(h),
+                        Err(e) => tracing::warn!("dictation keyboard hook: {e}"),
                     }
                 })) {
                     Ok(h) => *slot = Some(h),
@@ -1280,16 +1314,13 @@ impl Host {
                 *slot = None;
             }
         }
-        let chord = match (&trigger, on) {
-            (Trigger::Chord { keys }, true) => hotkey::parse_chord(keys).ok(),
+        let chord = match (trigger.chord_keys(), on) {
+            (Some(keys), true) => hotkey::parse_chord(keys).ok(),
             _ => None,
         };
         let mut current = inner.dictation_chord.lock().unwrap();
         if *current != chord {
-            let shown = match &trigger {
-                Trigger::Chord { keys } => keys.clone(),
-                _ => Vec::new(),
-            };
+            let shown = trigger.chord_keys().map(<[String]>::to_vec).unwrap_or_default();
             let result = self.hotkeys().and_then(|h| h.as_ref().map_or(Ok(()), |h| h.set_dictation(chord, &shown)));
             if let Err(e) = result {
                 tracing::warn!("dictation hotkey: {e}");
@@ -2086,6 +2117,18 @@ impl Inner {
     fn ctrl_pressed(&self, c: super::winkeys::Ctrl) {
         use super::winkeys::Ctrl;
         let state = self.driver().state();
+            // T54.6: a held chord let go: the recording ends now; a short press stays an ordinary press.
+            Ctrl::HoldUp(which, held) => {
+                let recording = state.phase == Phase::Listening
+                    && state.source == Some(Source::Pc)
+                    && match which {
+                        super::winkeys::Held::Dictate => listening_dictation,
+                        super::winkeys::Held::Main => !self.dictation_request.load(Ordering::SeqCst),
+                    };
+                if super::hold::on_release(held, recording) == super::hold::Release::EndRecording {
+                    self.driver().handle_event(Event::AudioEnd);
+                }
+            }
         let listening_dictation = state.phase == Phase::Listening && state.source == Some(Source::Pc) && self.dictation_request.load(Ordering::SeqCst);
         match c {
             Ctrl::Double if !listening_dictation => self.start_dictation(),

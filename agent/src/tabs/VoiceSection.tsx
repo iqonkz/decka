@@ -439,6 +439,10 @@ export default function VoiceSection({
             <Row id="section-voice-mic" title={t("voice.mic")}>
               <Select
                 aria-label={t("voice.mic")}
+            <Row id="section-voice-hold" title={t("voice.hotkey_hold")} description={t("voice.hotkey_hold_desc", { hotkey: formatChord(status.hotkey) })}>
+              <Switch checked={status.hotkeyHold === true} onChange={(val) => void setConfig({ hotkeyHold: val })} />
+            </Row>
+
                 value={status.mic ?? ""}
                 options={[
                   { value: "", label: t("voice.mic_default") },

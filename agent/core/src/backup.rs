@@ -18,7 +18,7 @@ use crate::ai::service::{VoiceSettings, MAX_UNLOAD_MIN};
 use crate::assistant::Local;
 use crate::model::{Action, ActionsFile, ConfigFile, LayoutFile, ValidationIssue};
 use crate::SaveResult;
-use crate::voice::dictation::{self, DictationSettings, Trigger};
+use crate::voice::dictation::{self, DictationSettings};
 use crate::voice::guides::{Guides, Recipe};
 use crate::voice::modes::{self, Mode};
 
@@ -527,7 +527,7 @@ fn plan(agent: &Agent, bytes: &[u8]) -> Result<Plan, String> {
     let dictation = match backup.dictation {
         Some(mut d) => {
             d.dictionary = dictation::normalize_dictionary(&d.dictionary);
-            if let Trigger::Chord { keys } = &d.trigger {
+            if let Some(keys) = d.trigger.chord_keys() {
                 crate::voice::hotkey::parse_chord(keys).map_err(|e| format!("dictation.json: {e}"))?;
             }
             Some(d).filter(|d| *d != current_dictation)

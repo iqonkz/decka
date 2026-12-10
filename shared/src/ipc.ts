@@ -137,6 +137,8 @@ export interface VoiceStatus {
   smartAnswers?: boolean;          // M49: the model answers; off only on a weak PC
   commandsOnly?: boolean;          // M49: the model is neither downloaded nor started, phrases go to the tables
   mode?: VoiceMode;                // T54.1: the mode in force on this PC (commandsOnly = mode "commands")
+  sttKeepLoaded?: boolean;         // T54.2: off in "commands" by default: the recognition leaves after 60 s without speech
+  hotkeyHold?: boolean;            // T54.6: hold the voice chord to talk, release to end the recording
   speechLangs?: string[];          // M51: the main language of speech, then at most one more; empty: the interface language
   keepPhrases?: boolean;           // M51: the phrase journal of this PC (off by default)
   nameCheck?: boolean;             // T48.3b: the second check of the wake word by the text (off by default)
@@ -179,7 +181,7 @@ export interface MemoryFact {
   createdAt: number;
 }
 /** `dictation.json`: what starts a dictation, whether the text is tidied, and the words whisper should know (at most 500 of 60 characters). */
-export type DictationTrigger = { kind: "doubleCtrl" } | { kind: "chord"; keys: string[] } | { kind: "off" };
+export type DictationTrigger = { kind: "doubleCtrl" } | { kind: "chord"; keys: string[] } | { kind: "hold"; keys: string[] } | { kind: "off" };
 /** `media.lyrics.pcOverlay` (DESIGN.md 4.17): the window of the words on the PC. Unknown values read as `auto`. */
 export type LyricsPcOverlay = "off" | "auto" | "always";
 export interface LyricsStatus {
@@ -225,6 +227,8 @@ export interface VoiceSetArgs {
   accurateStt?: boolean;
   smartAnswers?: boolean;          // M49: the light model on the processor of a weak PC
   mode?: VoiceMode;                // T54.1: "Voice → Mode"
+  sttKeepLoaded?: boolean;         // T54.2: keep the recognition loaded between commands
+  hotkeyHold?: boolean;            // T54.6: "Hold to talk"
   speechLangs?: string[];          // M51: one or two of the 11 codes, the main one first
   keepPhrases?: boolean;           // M51: "Keep phrases to improve recognition"
   nameCheck?: boolean;             // T48.3b

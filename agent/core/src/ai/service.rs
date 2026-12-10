@@ -103,6 +103,10 @@ pub struct VoiceStatus {
     pub commands_only: bool,
     /// T54.1: the mode in force (`commands_only` is `mode == commands`).
     pub mode: VoiceMode,
+    /// T54.2: the recognition stays in the memory between commands.
+    pub stt_keep_loaded: bool,
+    /// T54.6: holding the voice chord talks, releasing it ends the recording.
+    pub hotkey_hold: bool,
     /// M51 (DATA_MODEL.md 12.4b): the main language of speech and at most one more; empty: the language of the interface.
     pub speech_langs: Vec<String>,
     /// M51: "Keep phrases to improve recognition" (off by default).
@@ -130,6 +134,10 @@ pub struct VoiceSetArgs {
     pub smart_answers: Option<bool>,
     /// T54.1: "Voice → Mode".
     pub mode: Option<VoiceMode>,
+    /// T54.2: `sttKeepLoaded`.
+    pub stt_keep_loaded: Option<bool>,
+    /// T54.6: `hotkeyHold`.
+    pub hotkey_hold: Option<bool>,
     /// M51: one or two codes of the 11 languages, the main one first; an empty list: the language of the interface.
     pub speech_langs: Option<Vec<String>>,
     pub keep_phrases: Option<bool>,
@@ -192,6 +200,13 @@ pub struct VoiceSettings {
     /// `commands` on a weak PC without "Smart answers", `ai` otherwise.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mode: Option<VoiceMode>,
+    /// T54.2: `sttKeepLoaded`: the recognition stays in the memory between commands. `None`: off in `commands`
+    /// (it leaves after `COMMANDS_STT_UNLOAD_MS` without speech), on in `ai` (it leaves with the model).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stt_keep_loaded: Option<bool>,
+    /// T54.6 (DATA_MODEL.md 13.1 "Удержание клавиши"): `hotkeyHold`: holding `hotkey` talks, releasing it ends
+    /// the recording; a release before `hold::HOLD_TAP_MS` is the usual press. Off by default.
+    pub hotkey_hold: bool,
     /// M51 (DATA_MODEL.md 12.4b): `speechLangs`: the main language of speech, then at most one more.
     pub speech_langs: Vec<String>,
     /// M51: `keepPhrases`: the phrase journal of this PC, off by default.
@@ -304,6 +319,8 @@ impl Default for VoiceSettings {
         }
     }
 }
+            stt_keep_loaded: None,
+            hotkey_hold: false,
 
 // ---- Hardware (detection and the 12.2 rule live in `hardware.rs`) ------------------------------------------------
 
@@ -966,6 +983,8 @@ impl VoiceService {
     /// The result of registering the hotkey: `Some(text)` shows it as `VoiceStatus.error`, `None` clears it.
     pub fn set_hotkey_error(&self, error: Option<String>) {
         {
+            stt_keep_loaded: st.settings.stt_keep_loaded.unwrap_or(!commands_only),
+            hotkey_hold: st.settings.hotkey_hold,
             let mut st = self.inner.state.lock().unwrap();
             if st.hotkey_error == error {
                 return;
@@ -1251,6 +1270,12 @@ impl VoiceService {
         self.emit();
         Ok(self.status())
     }
+        if let Some(keep) = args.stt_keep_loaded {
+            self.inner.state.lock().unwrap().settings.stt_keep_loaded = Some(keep);
+        }
+        if let Some(on) = args.hotkey_hold {
+            self.inner.state.lock().unwrap().settings.hotkey_hold = on;
+        }
 
     /// True when the runtimes and one of the two models are there, i.e. the user had voice control turned on and now
     /// switched the other one.
