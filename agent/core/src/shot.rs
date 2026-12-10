@@ -429,7 +429,7 @@ mod win {
             };
             // A second registration fails harmlessly: the class is there.
             RegisterClassW(&definition);
-            let window = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, class, w!("Decka screenshot"), WS_POPUP, left, top, w, h, None, None, Some(instance.into()), None)
+            let window = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, class, w!("Aisana screenshot"), WS_POPUP, left, top, w, h, None, None, Some(instance.into()), None)
                 .map_err(|e| e.to_string());
             let result = window.map(|window| {
                 let _ = ShowWindow(window, SW_SHOW);

@@ -1052,7 +1052,7 @@ fn run(tool: &str, args: &serde_json::Map<String, Value>, ctx: &Context) -> Resu
             only(args, &["mode", "target"])?;
             match args.get("target").and_then(Value::as_str) {
                 None | Some("windows") => {}
-                Some("decka") => return Ok(ready(ToolCall::AppearanceSettings, false, "The theme of Decka")),
+                Some("decka") => return Ok(ready(ToolCall::AppearanceSettings, false, "The theme of Aisana")),
                 Some(_) => return Err(reject("unknown theme target")),
             }
             let mode = match args.get("mode").and_then(Value::as_str) {

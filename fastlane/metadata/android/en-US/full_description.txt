@@ -1,10 +1,10 @@
-Decka turns your phone into a fast, customizable touch deck and voice remote for your Windows PC — with zero cloud accounts and zero telemetry.
+Aisana turns your phone into a fast, customizable touch deck and voice remote for your Windows PC — with zero cloud accounts and zero telemetry.
 
 Key features:
 • Touch Deck over Wi-Fi or USB: launch apps, send hotkeys, open websites, run multi-step sequences, and trigger webhooks.
 • Live Widgets: monitor PC CPU, RAM, GPU, network speed, battery, weather, timers, Pomodoro, and upcoming ICS calendar meetings.
 • Media & Streaming Controls: control playback with album art, lyrics, volume mixer, OBS Studio, Twitch, YouTube, and Home Assistant.
-• Local Voice Assistant: push-to-talk from your phone or hands-free "Decka" wake word on PC — runs locally on your hardware with no cloud tracking.
+• Local Voice Assistant: push-to-talk from your phone or hands-free "Aisana" wake word on PC — runs locally on your hardware with no cloud tracking.
 • Dictation & Meeting Notes: dictate text directly into the active Windows field or record local Markdown meeting notes.
 • Custom Looks: 4 themes (AMOLED, Studio, Material, Glass), portrait and landscape layouts, custom icons, and 11 interface languages.
 • Private by Design: pairs directly with your PC via QR code over your local network.
@@ -15,4 +15,4 @@ What goes online (and zero telemetry):
 • Voice models and espeak-ng phonemizer (downloaded only when you explicitly click Download).
 • Zero telemetry, analytics, or cloud accounts.
 
-Requires the free Decka desktop agent running on Windows 10/11.
+Requires the free Aisana desktop app running on Windows 10/11.

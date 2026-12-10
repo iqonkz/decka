@@ -11,7 +11,7 @@ const WORDS = new Set([
   "USB", // technology name, DESIGN.md 6
   "Wi-Fi", // technology name
   "QR", // technology name
-  "Decka", // product name
+  "Aisana", // product name (the old name Decka is reported below, T53.3)
   "adb", // the Android tool, a program name
   "PowerShell", // program name
   "CPU", // hardware term shown on the sys widget the same in both languages
@@ -97,6 +97,36 @@ for (const [lang, stop] of Object.entries(ADDRESS_STOP)) {
     if (!hit || ADDRESS_EXCEPTIONS[lang]?.has(key)) continue;
     findings.push(`${relative(ROOT, file)}  ${key}: formal address «${hit[1].trim()}» (T48.3: informal)`);
   }
+}
+
+// T53.3: the old name is not visible anywhere. Paths of data, `@decka/*`, `decka-core` and the `.decka` backup
+// extension are not visible text and are not in these files; the one intended mention is «Formerly Decka».
+const OLD_NAME = /Decka|Декк\p{L}*/u;
+const OLD_NAME_KEYS = new Set(["about.formerly"]);
+const listed = (dir, ext) => readdirSync(join(ROOT, dir)).filter((n) => n.endsWith(ext)).map((n) => join(dir, n));
+for (const file of listed("shared/src/i18n", ".ts")) {
+  const source = readFileSync(join(ROOT, file), "utf8");
+  for (const m of source.matchAll(/^\s*"([^"]+)":\s*("(?:[^"\\]|\\.)*")/gm)) {
+    if (OLD_NAME.test(JSON.parse(m[2])) && !OLD_NAME_KEYS.has(m[1])) findings.push(`${file}  ${m[1]}: the old name (T53.3)`);
+  }
+}
+const visibleFiles = [
+  ...listed("shared/catalog/i18n", ".json"),
+  "client/android/app/src/main/res/values/strings.xml",
+  "client/public/manifest.webmanifest",
+  "client/index.html",
+  "agent/index.html",
+  "fastlane/metadata/android/en-US/title.txt",
+  "fastlane/metadata/android/en-US/short_description.txt",
+  "fastlane/metadata/android/en-US/full_description.txt",
+  "fastlane/metadata/android/ru-RU/title.txt",
+  "fastlane/metadata/android/ru-RU/short_description.txt",
+  "fastlane/metadata/android/ru-RU/full_description.txt",
+];
+for (const file of visibleFiles) {
+  let source;
+  try { source = readFileSync(join(ROOT, file), "utf8"); } catch { continue; }
+  source.split("\n").forEach((line, i) => { if (OLD_NAME.test(line)) findings.push(`${file}:${i + 1}  the old name (T53.3)`); });
 }
 
 if (findings.length > 0) {

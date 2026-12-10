@@ -284,7 +284,7 @@ export function validateActions(actions: ActionsFile): ValidationIssue[] {
     if (!ID_RE.test(id)) issues.push({ path: `/actions/${esc(id)}`, message: `invalid action id '${id}'` });
     const base = `/actions/${esc(id)}`;
     if (action.toggleVar !== undefined && isReservedVar(action.toggleVar)) {
-      issues.push({ path: `${base}/toggleVar`, message: `toggleVar: "${action.toggleVar}" is set by Decka itself — remove it` });
+      issues.push({ path: `${base}/toggleVar`, message: `toggleVar: "${action.toggleVar}" is set by Aisana itself — remove it` });
     }
     if (action.type === "hotkey") {
       const seen = new Set<string>();

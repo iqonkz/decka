@@ -7,7 +7,7 @@ import Banner from "../ui/Banner";
 import Button from "../ui/Button";
 import { Group, Row, SectionHeader } from "../ui/SettingsGroup";
 
-const FILTERS = [{ name: "Decka", extensions: ["decka"] }];
+const FILTERS = [{ name: "Aisana", extensions: ["decka"] }];
 
 const SETTING_NAMES: Record<string, TranslationKey> = {
   display: "backup.set_display",

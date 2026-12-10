@@ -99,7 +99,7 @@ describe("reserved variables", () => {
 
   test("toggleVar on a reserved name is refused with the text of PROTOCOL.md", () => {
     const a: Action = { name: "Mute", type: "media", op: "mute", toggleVar: "audio.muted" };
-    expect(problems(withAction("m", a))).toEqual([["/actions/m/toggleVar", 'toggleVar: "audio.muted" is set by Decka itself — remove it']]);
+    expect(problems(withAction("m", a))).toEqual([["/actions/m/toggleVar", 'toggleVar: "audio.muted" is set by Aisana itself — remove it']]);
     expect(problems(withAction("m", { ...a, toggleVar: "my.flag" }))).toEqual([]);
   });
 });

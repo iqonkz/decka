@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Decka. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/). One number covers the PC agent, the phone app and the APK.
+All notable changes to Aisana (called Decka before 0.80.0). The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/). One number covers the PC agent, the phone app and the APK.
 
 ## Unreleased
 

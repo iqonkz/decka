@@ -16,7 +16,7 @@ export default function Tabs<Id extends string>({ tabs, active, onSelect }: { ta
     <nav className="tabs" role="tablist" aria-orientation="vertical">
       <div className="brand">
         <img src={logoUrl} width={24} height={24} alt="" />
-        <span>Decka</span>
+        <span>Aisana</span>
       </div>
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={t.id === active} className={t.id === active ? "tab active" : "tab"} onClick={() => onSelect(t.id)}>

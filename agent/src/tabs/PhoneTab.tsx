@@ -53,7 +53,7 @@ export default function PhoneTab() {
 
   const port = status.listening?.port ?? 9247;
   const summary = phoneSummary(status);
-  const firewallCommand = `netsh advfirewall firewall add rule name="Decka" dir=in action=allow protocol=TCP localport=${port} profile=private,public`;
+  const firewallCommand = `netsh advfirewall firewall add rule name="Aisana" dir=in action=allow protocol=TCP localport=${port} profile=private,public`;
   // A hotspot (of the PC or of a phone) is a "public" network for Windows, so the rule covers both kinds of network.
   const firewallProblem = status.listening?.bind === "0.0.0.0" && waited && !everConnected.current;
 
