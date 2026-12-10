@@ -198,7 +198,11 @@ export default function HomeTab({
         ? t("voice.model_9b")
         : t("voice.model_standard");
 
-  const voiceTileValue = voice?.model
+  // T54.4: the mode "commands" says what runs instead of the AI model.
+  const commandsOnly = voice?.mode === "commands" || (voice?.mode === undefined && voice?.commandsOnly === true);
+  const voiceTileValue = voice?.model && commandsOnly && voice.state !== "off"
+    ? t(voice.accurateStt ? "home.tile.voice_commands_accurate" : "home.tile.voice_commands_light")
+    : voice?.model
     ? `${modelName} · ${langName}`
     : t(`home.state.${mode === "ready" ? "ready" : mode === "off" ? "off" : mode === "no_mic" ? "no_mic" : "no_model"}`);
 

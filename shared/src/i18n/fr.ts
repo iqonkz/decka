@@ -214,6 +214,8 @@ export const fr: Dictionary = {
   "home.tile.phone_online": "En ligne",
   "home.tile.phone_connect": "Connecter",
   "home.tile.voice": "Voix",
+  "home.tile.voice_commands_light": "Commandes uniquement · Reconnaissance légère",
+  "home.tile.voice_commands_accurate": "Commandes uniquement · Reconnaissance précise",
   "home.tile.updates": "Mises à jour",
   "home.tile.latest": "À jour",
   "home.tile.update": "Mettre à jour",
@@ -1095,7 +1097,6 @@ export const fr: Dictionary = {
   "voice.reply.cancelled": "Annulé",
   "voice.reply.wont": "D’accord, je ne le fais pas",
   "voice.reply.commands_only": "Sur ce PC, Aisana ne comprend que les commandes",
-
   "voice.reply.smart_only": "Ça marche en mode intelligent : change-le dans Voix → Mode",
   "voice.check.mic_too_quiet": "Le micro est trop faible — monte son niveau dans Windows",
   "voice.status.mic_silent": "Le micro ne donne que du silence — vérifie qu’il est allumé et autorisé dans la confidentialité de Windows",
@@ -1861,12 +1862,10 @@ export const fr: Dictionary = {
   "voice.hw_summary_commands_only": "Ce PC : {details} — commandes uniquement (plus rapide)",
   "voice.smart_answers": "Réponses intelligentes (lent sur ce PC, jusqu’à une minute)",
   "voice.smart_answers_desc": "Lance le modèle d’IA léger sur le processeur pour les questions libres",
-
   "voice.mode": "Mode",
-
   "voice.mode_ai": "Intelligent (IA)",
-
   "voice.mode_commands": "Commandes uniquement",
+  "voice.mode_commands_desc": "Sans IA : comprend les commandes de la liste, prend très peu de mémoire",
   "voice.check.open_sound_settings": "Ouvrir les paramètres audio",
   "voice.what_i_can_do": "Ce que je sais faire",
   "voice.help_cat_edit": "Édition",

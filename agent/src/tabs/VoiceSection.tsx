@@ -257,7 +257,7 @@ export default function VoiceSection({
       {/* T54.1: the mode is chosen on any PC; "commands" never starts the AI model. */}
       {status.state !== "downloading" && (
         <Group>
-          <Row id="section-voice-mode" title={t("voice.mode")}>
+          <Row id="section-voice-mode" title={t("voice.mode")} description={voiceMode(status) === "commands" ? t("voice.mode_commands_desc") : undefined}>
             <Segmented
               aria-label={t("voice.mode")}
               value={voiceMode(status)}

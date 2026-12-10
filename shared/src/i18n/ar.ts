@@ -214,6 +214,8 @@ export const ar: Dictionary = {
   "home.tile.phone_online": "متصل",
   "home.tile.phone_connect": "اتصال",
   "home.tile.voice": "الصوت",
+  "home.tile.voice_commands_light": "الأوامر فقط · تعرّف خفيف",
+  "home.tile.voice_commands_accurate": "الأوامر فقط · تعرّف دقيق",
   "home.tile.updates": "التحديثات",
   "home.tile.latest": "محدّث",
   "home.tile.update": "تحديث",
@@ -1139,7 +1141,6 @@ export const ar: Dictionary = {
   "voice.reply.cancelled": "تم الإلغاء",
   "voice.reply.wont": "حسنًا، لن أفعل",
   "voice.reply.commands_only": "على هذا الحاسوب تفهم آيسانا الأوامر فقط",
-
   "voice.reply.smart_only": "هذا يعمل في الوضع الذكي: غيّره من الصوت ← الوضع",
   "voice.check.mic_too_quiet": "الميكروفون منخفض جدًا — ارفع مستواه في Windows",
   "voice.status.mic_silent": "الميكروفون لا يعطي إلا الصمت — تحقّق من أنه مشغّل ومسموح به في إعدادات الخصوصية في Windows",
@@ -1905,12 +1906,10 @@ export const ar: Dictionary = {
   "voice.hw_summary_commands_only": "هذا الكمبيوتر: {details} — أوامر فقط (أسرع)",
   "voice.smart_answers": "إجابات ذكية (بطيء على هذا الكمبيوتر، حتى دقيقة)",
   "voice.smart_answers_desc": "يشغّل نموذج الذكاء الاصطناعي الخفيف على المعالج للأسئلة الحرة",
-
   "voice.mode": "الوضع",
-
   "voice.mode_ai": "ذكي (ذكاء اصطناعي)",
-
   "voice.mode_commands": "الأوامر فقط",
+  "voice.mode_commands_desc": "بدون ذكاء اصطناعي: يفهم أوامر القائمة ولا يكاد يأخذ ذاكرة",
   "voice.check.open_sound_settings": "فتح إعدادات الصوت",
   "voice.what_i_can_do": "ما الذي يمكنني فعله",
   "voice.help_cat_edit": "تحرير",

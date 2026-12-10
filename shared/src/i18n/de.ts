@@ -214,6 +214,8 @@ export const de: Dictionary = {
   "home.tile.phone_online": "Online",
   "home.tile.phone_connect": "Verbinden",
   "home.tile.voice": "Sprache",
+  "home.tile.voice_commands_light": "Nur Befehle · Leichte Erkennung",
+  "home.tile.voice_commands_accurate": "Nur Befehle · Genaue Erkennung",
   "home.tile.updates": "Updates",
   "home.tile.latest": "Aktuell",
   "home.tile.update": "Aktualisieren",
@@ -1095,7 +1097,6 @@ export const de: Dictionary = {
   "voice.reply.cancelled": "Abgebrochen",
   "voice.reply.wont": "Okay, mache ich nicht",
   "voice.reply.commands_only": "Auf diesem PC versteht Aisana nur Befehle",
-
   "voice.reply.smart_only": "Das geht im smarten Modus: stell ihn unter Stimme → Modus um",
   "voice.check.mic_too_quiet": "Das Mikrofon ist zu leise — erhöhe seinen Pegel in Windows",
   "voice.status.mic_silent": "Das Mikrofon liefert nur Stille — prüfe, ob es eingeschaltet und in den Datenschutzeinstellungen von Windows erlaubt ist",
@@ -1861,12 +1862,10 @@ export const de: Dictionary = {
   "voice.hw_summary_commands_only": "Dieser PC: {details} — nur Befehle (schneller)",
   "voice.smart_answers": "Kluge Antworten (auf diesem PC langsam, bis zu einer Minute)",
   "voice.smart_answers_desc": "Startet das leichte KI-Modell auf dem Prozessor für freie Fragen",
-
   "voice.mode": "Modus",
-
   "voice.mode_ai": "Smart (KI)",
-
   "voice.mode_commands": "Nur Befehle",
+  "voice.mode_commands_desc": "Ohne KI: versteht die Befehle der Liste, braucht kaum Speicher",
   "voice.check.open_sound_settings": "Toneinstellungen öffnen",
   "voice.what_i_can_do": "Was ich kann",
   "voice.help_cat_edit": "Bearbeiten",

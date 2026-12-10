@@ -214,6 +214,8 @@ export const zh: Dictionary = {
   "home.tile.phone_online": "在线",
   "home.tile.phone_connect": "连接",
   "home.tile.voice": "语音",
+  "home.tile.voice_commands_light": "仅命令 · 轻量识别",
+  "home.tile.voice_commands_accurate": "仅命令 · 精确识别",
   "home.tile.updates": "更新",
   "home.tile.latest": "最新版",
   "home.tile.update": "更新",
@@ -1095,7 +1097,6 @@ export const zh: Dictionary = {
   "voice.reply.cancelled": "已取消",
   "voice.reply.wont": "好的，不做",
   "voice.reply.commands_only": "在这台电脑上 艾萨娜 只能理解命令",
-
   "voice.reply.smart_only": "这在智能模式下才能用：到 语音 → 模式 里切换",
   "voice.check.mic_too_quiet": "麦克风音量太小——请在 Windows 中调高它的音量",
   "voice.status.mic_silent": "麦克风只传来静音——请检查它是否已打开，并在 Windows 隐私设置中被允许",
@@ -1861,12 +1862,10 @@ export const zh: Dictionary = {
   "voice.hw_summary_commands_only": "此电脑：{details} — 仅命令（更快）",
   "voice.smart_answers": "智能回答（在此电脑上较慢，最多约一分钟）",
   "voice.smart_answers_desc": "在处理器上运行轻量级 AI 模型以回答自由问题",
-
   "voice.mode": "模式",
-
   "voice.mode_ai": "智能（AI）",
-
   "voice.mode_commands": "仅命令",
+  "voice.mode_commands_desc": "不用 AI：能听懂列表里的命令，几乎不占内存",
   "voice.check.open_sound_settings": "打开声音设置",
   "voice.what_i_can_do": "我能做什么",
   "voice.help_cat_edit": "编辑",
