@@ -1,9 +1,11 @@
-// T54.3: the memory of Aisana by process (Private Bytes): at rest, during a command and 70 s after it, in the mode
-// `commands` or `ai` (DATA_MODEL.md 12.2 "С 0.81.0": the budget of `commands` is <= 300 MB at rest, <= 700 MB in all
-// during a command and at most rest + 50 MB 70 s after it; M54: the recognition of `commands` runs on the processor). A test copy (docs/TESTING.md 4) with its own folders; no key is pressed: the command goes through
+// T54.3: the memory of Aisana by process (Working Set and Private Bytes): at rest, during a command and 70 s after it, in the mode
+// `commands` or `ai` (DATA_MODEL.md 12.2 "С 0.81.0": the budget of `commands` is counted by Working Set: <= 300 MB at rest,
+// <= 850 MB in all during a command and at most rest + 50 MB 70 s after it; M54: the recognition of `commands` runs on
+// the processor). Then the command is given once more: the window of the island is made anew, and the log says in how
+// many ms it drew the ring. A test copy (docs/TESTING.md 4) with its own folders; no key is pressed: the command goes through
 // the test hook of the copy (`DECKA_TEST_PRESS`, the file `test-press`) with a WAV instead of the microphone.
 //
-//   node tools/mem-probe.mjs --mode commands|ai --profile <folder> --wav <16 kHz mono wav> [--lang ru] [--port 19281] [--rest 40]
+//   node tools/mem-probe.mjs --mode commands|ai --profile <folder> --wav <16 kHz mono wav> [--lang ru] [--port 19281] [--rest 40] [--stt small|base]
 //
 // The profile holds `AppData\Local\Decka\ai\` (a copy of the voice files) and gets `config\` here. Only processes of
 // the built exe (`target\release\decka-agent.exe`) and their children are measured and stopped.
@@ -21,14 +23,20 @@ export function group(p) {
   return p.name.replace(/\.exe$/, "");
 }
 
-/** MB per group, and `total`. */
+/**
+ * MB per group, and `total`: `ws` the Working Set (pages in memory, the budget of 12.2), `private` the Private Bytes
+ * (for information: whisper.cpp commits buffers it never touches).
+ */
 export function sum(list) {
-  const by = {};
-  for (const p of list) by[group(p)] = (by[group(p)] ?? 0) + p.mb;
-  by.total = list.reduce((s, p) => s + p.mb, 0);
-  // Pages actually in memory: whisper.cpp commits buffers it never touches, Private Bytes count them, this does not.
-  by["working set"] = list.reduce((s, p) => s + (p.ws ?? 0), 0);
-  return by;
+  const ws = {};
+  const own = {};
+  for (const p of list) {
+    ws[group(p)] = (ws[group(p)] ?? 0) + (p.ws ?? 0);
+    own[group(p)] = (own[group(p)] ?? 0) + p.mb;
+  }
+  ws.total = list.reduce((s, p) => s + (p.ws ?? 0), 0);
+  own.total = list.reduce((s, p) => s + p.mb, 0);
+  return { ws, private: own };
 }
 
 async function main() {
@@ -66,7 +74,7 @@ async function main() {
   // The voice on in the mode asked for, the wake word on (it always runs), a hotkey nobody presses. No follow-up
   // listening: the test copy would hear its WAV again after every answer and never fall quiet.
   writeFileSync(join(config, "config.json"), JSON.stringify({ port: Number(port), bind: "127.0.0.1" }));
-  writeFileSync(join(config, "voice.json"), JSON.stringify({ mode, hotkey: ["ctrl", "alt", "shift", "f11"], keepLoaded: false, unloadAfterMin: 10, speak: false, followUpSec: 0, speechLangs: [option("--lang", "ru")] }));
+  writeFileSync(join(config, "voice.json"), JSON.stringify({ mode, hotkey: ["ctrl", "alt", "shift", "f11"], keepLoaded: false, unloadAfterMin: 10, speak: false, followUpSec: 0, lighterStt: option("--stt", "small") === "base", speechLangs: [option("--lang", "ru")] }));
   writeFileSync(join(config, "wake.json"), JSON.stringify({ enabled: true, sensitivity: "medium" }));
   const env = {
     ...process.env,
@@ -97,6 +105,7 @@ $all | Where-Object { $ids.Contains([int]$_.ProcessId) } | ForEach-Object { "$($
       });
   };
 
+  const started = Date.now();
   const child = spawn(exe, ["--minimized"], { env, detached: true, stdio: "ignore" });
   child.unref();
   for (let i = 0; i < 150 && !(await healthy()); i++) await sleep(200);
@@ -108,11 +117,11 @@ $all | Where-Object { $ids.Contains([int]$_.ProcessId) } | ForEach-Object { "$($
     const mark = voiceLog().length;
     const began = Date.now();
     writeFileSync(join(config, "test-press"), "");
-    let peak = { total: 0 };
+    let peak = { ws: { total: 0 }, private: {} };
     let end = null;
     while (end === null && Date.now() - began < 180_000) {
       const now = sum(tree());
-      if (now.total > peak.total) peak = now;
+      if (now.ws.total > peak.ws.total) peak = now;
       const added = voiceLog().slice(mark);
       if (/-> Done/.test(added)) end = "done";
       else if (/-> Failed/.test(added)) end = "failed";
@@ -121,16 +130,26 @@ $all | Where-Object { $ids.Contains([int]$_.ProcessId) } | ForEach-Object { "$($
     rows.push([`during the command (${end ?? "no end"}, ${((Date.now() - began) / 1000).toFixed(1)} s)`, peak]);
     await sleep(70_000);
     rows.push(["70 s after", sum(tree())]);
+    // The window of the island is gone by now: the next request makes it anew.
+    const again = voiceLog().length;
+    writeFileSync(join(config, "test-press"), "");
+    for (let i = 0; i < 240 && !/-> (Done|Failed)/.test(voiceLog().slice(again)); i++) await sleep(250);
+    await sleep(2000);
   } finally {
     for (const p of tree()) ps(`Stop-Process -Id ${p.pid} -Force -Confirm:$false -ErrorAction SilentlyContinue`);
   }
+  const agentLog = join(config, "logs", "decka.log");
+  const drawn = existsSync(agentLog) ? readFileSync(agentLog, "utf8").split(/\r?\n/).filter((l) => l.includes("island: drawn") && Date.parse(`${l.slice(0, 19)}Z`) >= started - 1000) : [];
   const groups = ["agent", "webview2", "wake word", "recognition", "llama-server", "voice reply"];
-  const extra = [...new Set(rows.flatMap(([, r]) => Object.keys(r)))].filter((k) => k !== "total" && k !== "working set" && !groups.includes(k));
-  const columns = [...groups, ...extra, "total", "working set"];
-  console.log(`mode ${mode}: Private Bytes, MB; "working set" = all processes, pages in memory`);
-  console.log(`| moment | ${columns.join(" | ")} |`);
-  console.log(`|---|${columns.map(() => "---").join("|")}|`);
-  for (const [moment, r] of rows) console.log(`| ${moment} | ${columns.map((c) => r[c] ?? 0).join(" | ")} |`);
+  for (const [kind, title] of [["ws", "Working Set"], ["private", "Private Bytes"]]) {
+    const extra = [...new Set(rows.flatMap(([, r]) => Object.keys(r[kind])))].filter((k) => k !== "total" && !groups.includes(k));
+    const columns = [...groups, ...extra, "total"];
+    console.log(`mode ${mode}: ${title}, MB`);
+    console.log(`| moment | ${columns.join(" | ")} |`);
+    console.log(`|---|${columns.map(() => "---").join("|")}|`);
+    for (const [moment, r] of rows) console.log(`| ${moment} | ${columns.map((c) => r[kind][c] ?? 0).join(" | ")} |`);
+  }
+  for (const l of drawn) console.log(l.slice(l.indexOf("island: drawn")));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

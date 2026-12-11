@@ -133,6 +133,7 @@ export interface VoiceStatus {
   autoLightStt?: boolean;          // T29.P2: on by itself: recognition runs on the processor on this PC
   accurateStt?: boolean;           // T47.3: the larger recognition model is in use
   accurateSttOk?: boolean;         // T47.3: the recognition runs on a video card with enough memory for it
+  lighterStt?: boolean;            // M54: "Lighter" in "commands": stt-base instead of stt-small
   weakPc?: boolean;                // M49: no 4 GB video card and less than 16 GB of RAM (DATA_MODEL.md 12.2)
   smartAnswers?: boolean;          // M49: the model answers; off only on a weak PC
   commandsOnly?: boolean;          // M49: the model is neither downloaded nor started, phrases go to the tables
@@ -225,6 +226,7 @@ export interface VoiceSetArgs {
   mic?: string;
   lightStt?: boolean;
   accurateStt?: boolean;
+  lighterStt?: boolean;            // M54: stt-base in "commands"
   smartAnswers?: boolean;          // M49: the light model on the processor of a weak PC
   mode?: VoiceMode;                // T54.1: "Voice → Mode"
   sttKeepLoaded?: boolean;         // T54.2: keep the recognition loaded between commands

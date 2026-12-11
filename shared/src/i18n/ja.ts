@@ -1867,6 +1867,8 @@ export const ja: Dictionary = {
   "voice.mode_ai": "スマート（AI）",
   "voice.mode_commands": "コマンドのみ",
   "voice.mode_commands_desc": "AI なし：リストのコマンドがわかって、メモリはほとんど使わないよ",
+  "voice.lighter_stt": "もっと軽く",
+  "voice.lighter_stt_desc": "小さめの認識モデル：メモリが約 0.2 GB 少なくて済むけど、聞き取りは少し弱くなるよ",
   "voice.hotkey_hold": "押している間だけ話す",
   "voice.hotkey_hold_desc": "話す間は {hotkey} を押したままにして、離すと終わり。短く押すと今までどおり",
   "dict.trigger_hold": "キーを押したままにする",

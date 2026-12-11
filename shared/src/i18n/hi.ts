@@ -1867,6 +1867,8 @@ export const hi: Dictionary = {
   "voice.mode_ai": "स्मार्ट (AI)",
   "voice.mode_commands": "केवल कमांड",
   "voice.mode_commands_desc": "AI के बिना: सूची की कमांड समझता है, लगभग कोई मेमोरी नहीं लेता",
+  "voice.lighter_stt": "हल्का",
+  "voice.lighter_stt_desc": "छोटा पहचान मॉडल: लगभग 0.2 GB कम मेमोरी, पर तुम्हें थोड़ा कम अच्छा सुनता है",
   "voice.hotkey_hold": "बोलने के लिए दबाए रखो",
   "voice.hotkey_hold_desc": "बोलते समय {hotkey} दबाए रखो, छोड़ो तो खत्म। छोटा दबाना पहले जैसा काम करता है",
   "dict.trigger_hold": "कुंजियाँ दबाए रखो",

@@ -1902,6 +1902,8 @@ export const ru: Record<Base | ExtraPlural, string> = {
   "voice.mode_ai": "Умный (ИИ)",
   "voice.mode_commands": "Только команды",
   "voice.mode_commands_desc": "Без ИИ: понимает команды из списка, почти не занимает память",
+  "voice.lighter_stt": "Легче",
+  "voice.lighter_stt_desc": "Меньшая модель распознавания: примерно на 0,2 ГБ меньше памяти, но слышит тебя чуть хуже",
   "voice.hotkey_hold": "Удерживать, чтобы говорить",
   "voice.hotkey_hold_desc": "Держи {hotkey}, пока говоришь, отпусти — и готово. Короткое нажатие работает как раньше",
   "dict.trigger_hold": "Удерживать клавиши",

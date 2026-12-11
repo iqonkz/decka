@@ -1907,6 +1907,13 @@ impl Host {
         });
     }
 
+    /// M54: in `commands` the hidden window of the island is destroyed after this quiet time, together with the
+    /// recognition. `None`: it stays (the mode `ai`, or the model is kept loaded for good).
+    pub fn island_close_after_ms(&self) -> Option<u64> {
+        let service = &self.inner.service;
+        service.commands_only().then(|| service.quiet_ms()).filter(|ms| *ms > 0)
+    }
+
     /// The download that a question waits for, in percent, for the island.
     pub fn download_progress(&self) -> Option<u8> {
         *self.inner.download.lock().unwrap()

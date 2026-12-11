@@ -1878,6 +1878,8 @@ export const en = {
   "voice.mode_ai": "Smart (AI)",
   "voice.mode_commands": "Commands only",
   "voice.mode_commands_desc": "Without AI: understands the commands of the list, takes almost no memory",
+  "voice.lighter_stt": "Lighter",
+  "voice.lighter_stt_desc": "A smaller recognition model: about 0.2 GB less memory, hears a bit worse",
   "voice.hotkey_hold": "Hold to talk",
   "voice.hotkey_hold_desc": "Hold {hotkey} while you speak, let go to finish. A quick press works as before",
   "dict.trigger_hold": "Hold the keys",

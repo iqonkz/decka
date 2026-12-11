@@ -1911,6 +1911,8 @@ export const ar: Dictionary = {
   "voice.mode_ai": "ذكي (ذكاء اصطناعي)",
   "voice.mode_commands": "الأوامر فقط",
   "voice.mode_commands_desc": "بدون ذكاء اصطناعي: يفهم أوامر القائمة ولا يكاد يأخذ ذاكرة",
+  "voice.lighter_stt": "أخف",
+  "voice.lighter_stt_desc": "نموذج تعرّف أصغر: ذاكرة أقل بنحو 0.2 غيغابايت، لكنه يسمعك أضعف قليلاً",
   "voice.hotkey_hold": "اضغط مطولًا لتتكلم",
   "voice.hotkey_hold_desc": "اضغط {hotkey} مطولًا وأنت تتكلم، وأفلته لتنهي. الضغطة القصيرة تعمل كما من قبل",
   "dict.trigger_hold": "إبقاء المفاتيح مضغوطة",

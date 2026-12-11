@@ -1867,6 +1867,8 @@ export const zh: Dictionary = {
   "voice.mode_ai": "智能（AI）",
   "voice.mode_commands": "仅命令",
   "voice.mode_commands_desc": "不用 AI：能听懂列表里的命令，几乎不占内存",
+  "voice.lighter_stt": "更轻量",
+  "voice.lighter_stt_desc": "更小的识别模型：大约少占 0.2 GB 内存，听你说话稍差一点",
   "voice.hotkey_hold": "按住说话",
   "voice.hotkey_hold_desc": "说话时按住 {hotkey}，松开即结束。短按和以前一样",
   "dict.trigger_hold": "按住按键",

@@ -1874,6 +1874,8 @@ export const kk: Dictionary = {
   "voice.mode_ai": "Ақылды (ЖИ)",
   "voice.mode_commands": "Тек командалар",
   "voice.mode_commands_desc": "ЖИ-сіз: тізімдегі командаларды түсінеді, жадты аз алады",
+  "voice.lighter_stt": "Жеңілірек",
+  "voice.lighter_stt_desc": "Кішірек тану моделі: жадты шамамен 0,2 ГБ аз алады, бірақ сені сәл нашарлау естиді",
   "voice.hotkey_hold": "Сөйлеу үшін ұстап тұр",
   "voice.hotkey_hold_desc": "Сөйлеп тұрғанда {hotkey} ұстап тұр, жіберсең — дайын. Қысқа басу бұрынғыдай жұмыс істейді",
   "dict.trigger_hold": "Пернелерді ұстап тұру",

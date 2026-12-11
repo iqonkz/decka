@@ -1867,6 +1867,8 @@ export const de: Dictionary = {
   "voice.mode_ai": "Smart (KI)",
   "voice.mode_commands": "Nur Befehle",
   "voice.mode_commands_desc": "Ohne KI: versteht die Befehle der Liste, braucht kaum Speicher",
+  "voice.lighter_stt": "Leichter",
+  "voice.lighter_stt_desc": "Kleineres Erkennungsmodell: etwa 0,2 GB weniger Speicher, hört dich etwas schlechter",
   "voice.hotkey_hold": "Zum Sprechen halten",
   "voice.hotkey_hold_desc": "Halte {hotkey}, während du sprichst, und lass los, wenn du fertig bist. Ein kurzer Druck funktioniert wie bisher",
   "dict.trigger_hold": "Tasten halten",

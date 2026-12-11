@@ -1867,6 +1867,8 @@ export const pt: Dictionary = {
   "voice.mode_ai": "Inteligente (IA)",
   "voice.mode_commands": "Só comandos",
   "voice.mode_commands_desc": "Sem IA: entende os comandos da lista, quase não ocupa memória",
+  "voice.lighter_stt": "Mais leve",
+  "voice.lighter_stt_desc": "Modelo de reconhecimento menor: cerca de 0,2 GB a menos de memória, te ouve um pouco pior",
   "voice.hotkey_hold": "Segure para falar",
   "voice.hotkey_hold_desc": "Segure {hotkey} enquanto fala e solte para terminar. Um toque rápido funciona como antes",
   "dict.trigger_hold": "Segurar as teclas",

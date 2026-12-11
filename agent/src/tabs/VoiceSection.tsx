@@ -268,6 +268,11 @@ export default function VoiceSection({
               onChange={(mode) => void setConfig({ mode })}
             />
           </Row>
+          {voiceMode(status) === "commands" && (
+            <Row id="section-voice-lighter-stt" title={t("voice.lighter_stt")} description={t("voice.lighter_stt_desc")}>
+              <Switch checked={status.lighterStt === true} onChange={(val) => void setConfig({ lighterStt: val })} />
+            </Row>
+          )}
         </Group>
       )}
       {status.state === "off" && (

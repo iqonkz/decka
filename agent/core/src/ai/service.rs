@@ -95,6 +95,8 @@ pub struct VoiceStatus {
     pub accurate_stt: bool,
     /// T47.3: this PC can carry it (the recognition on a video card with enough memory).
     pub accurate_stt_ok: bool,
+    /// M54: "Lighter" in "Voice -> Mode": `stt-base` instead of `stt-small` in `commands`.
+    pub lighter_stt: bool,
     /// M49 (DATA_MODEL.md 12.2 "Weak PC"): no 4 GB video card and less than 16 GB of RAM.
     pub weak_pc: bool,
     /// M49: "Smart answers" in `Advanced`: the light model on the processor of a weak PC.
@@ -131,6 +133,8 @@ pub struct VoiceSetArgs {
     pub mic: Option<String>,
     pub light_stt: Option<bool>,
     pub accurate_stt: Option<bool>,
+    /// M54: "Lighter".
+    pub lighter_stt: Option<bool>,
     pub smart_answers: Option<bool>,
     /// T54.1: "Voice → Mode".
     pub mode: Option<VoiceMode>,
@@ -194,6 +198,8 @@ pub struct VoiceSettings {
     pub profile: Option<VoiceProfile>,
     /// M47 (T47.3): the larger recognition model.
     pub accurate_stt: bool,
+    /// M54: `stt-base` in `commands`; never together with `accurate_stt`.
+    pub lighter_stt: bool,
     /// M49: "Smart answers" on a weak PC (off: commands only). Read only while `mode` is `None` (T54.1 migration).
     pub smart_answers: bool,
     /// T54.1 (DATA_MODEL.md 12.2 "С 0.81.0"): `mode`: `ai` or `commands`, on any PC. `None`: chosen by the PC —
@@ -319,6 +325,7 @@ impl Default for VoiceSettings {
             light_stt_chosen: false,
             profile: None,
             accurate_stt: false,
+            lighter_stt: false,
             smart_answers: false,
             mode: None,
             stt_keep_loaded: None,
@@ -707,9 +714,13 @@ impl VoiceService {
     /// light one of `COMMANDS_STT`, or the usual one (turbo) when "More accurate" is on.
     fn stt_id(&self) -> &'static str {
         if self.commands_only() {
-            let accurate = self.inner.state.lock().unwrap().settings.accurate_stt;
+            let (accurate, lighter) = {
+                let st = self.inner.state.lock().unwrap();
+                (st.settings.accurate_stt, st.settings.lighter_stt)
+            };
             let has = |id: &str| self.inner.manifest.iter().any(|e| e.id == id);
-            return if accurate { "stt" } else { [COMMANDS_STT, "stt-base"].into_iter().find(|id| has(id)).unwrap_or("stt") };
+            let light = if lighter { ["stt-base", COMMANDS_STT] } else { [COMMANDS_STT, "stt-base"] };
+            return if accurate { "stt" } else { light.into_iter().find(|id| has(id)).unwrap_or("stt") };
         }
         if self.light_stt() {
             return "stt-small";
@@ -984,6 +995,7 @@ impl VoiceService {
             auto_light_stt: light_stt && !st.settings.light_stt_chosen && !st.settings.light_stt,
             accurate_stt,
             accurate_stt_ok,
+            lighter_stt: st.settings.lighter_stt,
             weak_pc,
             smart_answers: !commands_only,
             commands_only,
@@ -1242,9 +1254,16 @@ impl VoiceService {
                     st.settings.accurate_stt = accurate;
                     // The larger model replaces the small one.
                     if accurate {
+                        st.settings.lighter_stt = false;
                         st.settings.light_stt = false;
                         st.settings.light_stt_chosen = true;
                     }
+                }
+            }
+            if let Some(lighter) = args.lighter_stt {
+                if st.download.is_none() {
+                    st.settings.lighter_stt = lighter;
+                    st.settings.accurate_stt &= !lighter;
                 }
             }
         }
@@ -1554,6 +1573,26 @@ mod tests {
         assert_eq!((runtime(&svc), svc.files()[3].id.as_str()), ("whisper-runtime-cuda".to_string(), "stt"), "More accurate: the card and turbo");
         svc.set(VoiceSetArgs { accurate_stt: Some(false), ..Default::default() }).unwrap();
         assert_eq!(runtime(&svc), "whisper-runtime");
+    }
+
+    /// M54: `commands` takes `stt-small`; "Lighter" is `stt-base`, and it and "More accurate" exclude each other.
+    #[tokio::test]
+    async fn lighter_recognition_is_base_and_replaces_more_accurate() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut files = manifest();
+        files.push(entry("stt-base", "stt", "http://127.0.0.1:1/ggml-base-q5_1.bin", b"bb"));
+        files.push(entry("stt-small", "stt", "http://127.0.0.1:1/ggml-small-q5_1.bin", b"gg"));
+        let (svc, _) = service_of(dir.path(), hw(Some(8.0), 16.0), Arc::new(Kept::default()), files);
+        svc.set(VoiceSetArgs { mode: Some(VoiceMode::Commands), ..Default::default() }).unwrap();
+        let stt = |s: &VoiceService| s.files()[3].id.clone();
+        assert_eq!(stt(&svc), "stt-small");
+        let s = svc.set(VoiceSetArgs { lighter_stt: Some(true), ..Default::default() }).unwrap();
+        assert_eq!((stt(&svc), s.lighter_stt, s.accurate_stt), ("stt-base".to_string(), true, false));
+        let s = svc.set(VoiceSetArgs { accurate_stt: Some(true), ..Default::default() }).unwrap();
+        assert_eq!((stt(&svc), s.lighter_stt, s.accurate_stt), ("stt".to_string(), false, true));
+        let s = svc.set(VoiceSetArgs { lighter_stt: Some(true), ..Default::default() }).unwrap();
+        assert_eq!((stt(&svc), s.accurate_stt), ("stt-base".to_string(), false));
+        assert!(svc.settings().lighter_stt, "saved");
     }
 
     #[test]
