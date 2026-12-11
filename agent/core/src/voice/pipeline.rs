@@ -431,7 +431,7 @@ impl State {
             id: self.id.clone().filter(|_| !idle),
             source: self.source.filter(|_| !idle),
             heard: self.heard.as_deref().map(cut),
-            reply: waiting.map(|f| cut(&f.reply)).or(reply),
+            reply: waiting.map_or(reply, |f| Some(cut(&f.reply)).filter(|r| !r.is_empty())),
             reply_key: key.map(|k| k.key),
             reply_args: key.map(|k| k.args.clone()).unwrap_or_default(),
             confirm,
@@ -967,10 +967,15 @@ fn advance(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<E
         }
         // T43.2: the answer stays on show and the microphone opens again.
         (Phase::Done(reply) | Phase::Failed(reply), Event::FollowUp { id, window_ms }) if state.source == Some(Source::Pc) => {
-            let follow = Follow { window_ms, speaking: false, reply: reply.clone(), reply_key: s.reply_key.clone(), actions: s.actions };
+            // 0.81.0: the list of "what uses the memory" is long and stale by now: the microphone opens on a clean island.
+            let follow = match s.doing {
+                Some(ToolCall::MemoryTop) => Follow { window_ms, speaking: false, reply: String::new(), reply_key: None, actions: false },
+                _ => Follow { window_ms, speaking: false, reply: reply.clone(), reply_key: s.reply_key.clone(), actions: s.actions },
+            };
             (State { phase: Phase::Listening, id: Some(id), source: Some(Source::Pc), follow: Some(follow), ..State::idle() }, vec![Effect::StartCapture])
         }
-        // The voice key or the wake word while a continuation is waited for: a new request.
+        // The voice key or the wake word while a continuation is waited for: a new request. (After the memory list the
+        // island is already clean here.)
         (Phase::Listening, Event::Start { id, source }) if state.follow.as_ref().is_some_and(|f| !f.speaking) => {
             let mut effects = vec![Effect::StopCapture];
             effects.extend((source == Source::Pc).then_some(Effect::StartCapture));

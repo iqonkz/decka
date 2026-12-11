@@ -477,10 +477,10 @@ fn fresh_heavy(list: &Mutex<Option<HeavyList>>) -> Vec<super::heavy::Heavy> {
     list.lock().unwrap().as_ref().filter(|l| l.at.elapsed() < HEAVY_FRESH).map(|l| l.list.clone()).unwrap_or_default()
 }
 
-/// 0.81.0: a new request starts clean: the list of the answer before it leaves the island. An answer that waits for a
-/// continuation (T43.2) keeps it. The list itself is kept: "close <name>" still knows its programs.
+/// 0.81.0: whenever the microphone opens, by the key or by itself for a continuation, the list of programs leaves the
+/// island. The list itself is kept: "close <name>" still knows its programs.
 fn clear_shown_list(list: &Mutex<Option<HeavyList>>, info: &VoiceInfo) {
-    if info.state != "listening" || info.reply.is_some() {
+    if info.state != "listening" {
         return;
     }
     if let Some(l) = list.lock().unwrap().as_mut() {
@@ -3346,12 +3346,24 @@ mod tests {
         let list = shown();
         clear_shown_list(&list, &State { phase: Phase::Done("list".into()), ..State::idle() }.info());
         assert!(is_shown(&list), "the answer itself keeps its list");
-        let mut waiting = listening.clone();
-        waiting.reply = Some("list".into());
-        clear_shown_list(&list, &waiting);
-        assert!(is_shown(&list), "a wait for a continuation keeps it (T43.2)");
         clear_shown_list(&list, &listening);
         assert!(!is_shown(&list) && list.lock().unwrap().is_some(), "hidden, not forgotten");
+
+        // The owner's path: the memory list, the microphone opens by itself, the hotkey (the window of the island is
+        // made ahead, so all it can show is what these states and `memory_shown` give it).
+        let table = Table::parse(table_text("ru")).unwrap();
+        let ctx = crate::voice::tools::Context::default();
+        let env = super::super::pipeline::Env { table: &table, ctx: &ctx, confirm_ms: 8000, dictate: false };
+        let step = |s: &State, e: Event| super::super::pipeline::step(s, e, 100, &env).0;
+        let answered = State { phase: Phase::Done("chrome 900 MB".into()), id: Some("1".into()), source: Some(Source::Pc), doing: Some(ToolCall::MemoryTop), actions: true, ..State::idle() };
+        let waiting = step(&answered, Event::FollowUp { id: "2".into(), window_ms: 4000 });
+        let pressed = step(&waiting, press_event(&waiting, "3".into()).expect("the key starts a request"));
+        for info in [waiting.info(), pressed.info()] {
+            assert_eq!((info.state, info.reply.as_ref(), info.reply_key, info.actions.len()), ("listening", None, None, 0));
+            let list = shown();
+            clear_shown_list(&list, &info);
+            assert!(!is_shown(&list));
+        }
     }
 
     /// T54.1: what reaches the model in `commands` answers "This works in Smart mode"; copy, insert, read aloud do not.
