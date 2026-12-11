@@ -606,7 +606,11 @@ mod tests {
         let (mixer, path) = (m.clone(), file.clone());
         let thread = std::thread::spawn(move || work(rx, Box::new(mixer), path, 99));
         tx.send(Order::Duck).unwrap();
-        std::thread::sleep(Duration::from_millis(500));
+        // Wait for the event itself (ducked and remembered), not for a fixed time; a loaded machine only makes it later.
+        let until = std::time::Instant::now() + Duration::from_secs(5);
+        while !(close(m.at("music"), 0.18) && file.exists()) && std::time::Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(5));
+        }
         assert!(close(m.at("music"), 0.18) && file.exists(), "ducked and remembered");
         let (done, wait) = mpsc::channel();
         tx.send(Order::Quit(done)).unwrap();
