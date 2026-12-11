@@ -160,6 +160,11 @@ pub fn pill_payload(info: &VoiceInfo, hotkey: &[String], level: f32) -> Value {
     v
 }
 
+/// 0.81.0: the program that is opened for "play music" when Windows has no media session at all.
+fn player_to_open(outcome: crate::media_control::SessionOutcome, installed: &Option<(String, String)>) -> Option<(&str, &str)> {
+    installed.as_ref().filter(|_| outcome == crate::media_control::SessionOutcome::NoSession).map(|(name, program)| (name.as_str(), program.as_str()))
+}
+
 /// The pill belongs to requests of the PC; a phone shows its own sheet. `idle` takes the window away.
 pub fn pill_cmd(info: &VoiceInfo, hotkey: &[String], level: f32) -> Option<PillCmd> {
     match (info.state, info.source) {
@@ -2663,6 +2668,7 @@ impl Ports for Inner {
             *self.last_done.lock().unwrap() = None;
         }
         let agent = self.agent.clone();
+        let player = self.installed.lock().unwrap().iter().find(|a| a.name.eq_ignore_ascii_case("spotify")).map(|a| (a.name.clone(), a.voice_target().to_string()));
         let (dictate, timers, goto_seq) = (self.dictate_until.clone(), self.timers.clone(), self.goto_seq.clone());
         let (alarms, stopwatch) = (self.alarms.clone(), self.stopwatch.clone());
         let answers = self.answers.clone();
@@ -2862,8 +2868,13 @@ impl Ports for Inner {
                 ToolCall::MediaPlay => {
                     let runner = agent.runner().clone();
                     return tokio::task::spawn_blocking(move || {
-                        if crate::media_control::resume() == crate::media_control::SessionOutcome::Done {
+                        let outcome = crate::media_control::resume();
+                        if outcome == crate::media_control::SessionOutcome::Done {
                             return Ok(String::new());
+                        }
+                        // 0.81.0: with no player open the key presses nothing: the player is opened and plays.
+                        if let Some((name, program)) = player_to_open(outcome, &player) {
+                            return super::play::app_play(runner.as_ref(), name, program, None);
                         }
                         // No session, or it refused: the key, as for a button of the deck.
                         runner.run("voice", &Action::Media { name: "voice".into(), toggle_var: None, op: MediaOp::PlayPause }).map(|_| String::new())
@@ -3335,6 +3346,17 @@ impl Ports for Inner {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn play_music_opens_the_player_only_when_there_is_none() {
+        use crate::media_control::SessionOutcome as O;
+        let spotify = Some(("Spotify".to_string(), "C:\\Spotify.exe".to_string()));
+        assert_eq!(player_to_open(O::NoSession, &spotify), Some(("Spotify", "C:\\Spotify.exe")));
+        assert_eq!(player_to_open(O::NoSession, &None), None, "no player installed: the media key");
+        for other in [O::Refused, O::Error, O::Done] {
+            assert_eq!(player_to_open(other, &spotify), None, "{other:?}");
+        }
+    }
 
     /// 0.81.0: two requests in a row: nothing of the first is under the "Listening" of the second.
     #[test]

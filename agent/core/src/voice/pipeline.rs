@@ -2745,6 +2745,19 @@ mod tests {
         assert_eq!(run(vec![start(Source::Pc), Event::AudioEnd, said("volume up")]).0.phase, Phase::Executing);
     }
 
+    /// 0.81.0: the owner's "включи музыку", with the endings and the verb a recognition gets wrong, is one command.
+    #[test]
+    fn play_music_said_a_little_wrong_is_the_same_command() {
+        let table = Table::parse(crate::voice::host::table_text("ru")).unwrap();
+        let ctx = pc("ru");
+        let env = Env { table: &table, ctx: &ctx, confirm_ms: 8000, dictate: false };
+        let s = State { phase: Phase::Transcribing, id: Some("1".into()), source: Some(Source::Pc), ..State::idle() };
+        for say in ["включи музыку", "Включите музыку.", "включи музыка", "вклучи музыку", "ключи музыку", "музыку включи"] {
+            let (_, effects) = step(&s, Event::Transcript(Ok(say.into())), 100, &env);
+            assert_eq!(effects.first(), Some(&Effect::Execute(ToolCall::MediaPlay)), "{say}");
+        }
+    }
+
     /// M49: commands only: a question the tables do not know is answered with where it works, from the PC and from a
     /// phone; a command said a little wrong is still asked about (T47.4).
     #[test]
