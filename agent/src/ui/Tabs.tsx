@@ -1,4 +1,4 @@
-import logoUrl from "../../../docs/assets/decka-logo.svg";
+import logoUrl from "../assets/aisana-logo-96.png";
 import PhIcon from "./PhIcon";
 
 export interface TabDef<Id extends string> {

@@ -1,0 +1,114 @@
+{
+    "comment":  "T57.3: every file that shows the logo. kind: tile = whole picture is the tile master; moon = the moon (no tile) sits in `crop` (x, y, w, h as fractions of the file); ico = every frame is the tile master; silhouette = made from aisana-glyph.svg, no pixel check. Made by tools/render-aisana-icons.mjs, render-android-icons.mjs, make-installer-art.ps1.",
+    "places":  [
+                   { "file": "agent/src/assets/aisana-logo-96.png", "kind": "tile" },
+                   {
+                       "file":  "agent/src-tauri/icons/icon.ico",
+                       "kind":  "ico"
+                   },
+                   {
+                       "file":  "agent/src-tauri/icons/icon.png",
+                       "kind":  "tile"
+                   },
+                   {
+                       "file":  "agent/src-tauri/icons/32x32.png",
+                       "kind":  "tile"
+                   },
+                   {
+                       "file":  "agent/src-tauri/icons/64x64.png",
+                       "kind":  "tile"
+                   },
+                   {
+                       "file":  "agent/src-tauri/icons/128x128.png",
+                       "kind":  "tile"
+                   },
+                   {
+                       "file":  "agent/src-tauri/icons/128x128@2x.png",
+                       "kind":  "tile"
+                   },
+                   {
+                       "file":  "client/public/favicon.png",
+                       "kind":  "tile"
+                   },
+                   {
+                       "file":  "client/public/icon-192.png",
+                       "kind":  "tile"
+                   },
+                   {
+                       "file":  "client/public/icon-512.png",
+                       "kind":  "tile"
+                   },
+                   {
+                       "file":  "fastlane/metadata/android/en-US/images/icon.png",
+                       "kind":  "tile"
+                   },
+                   {
+                       "file":  "fastlane/metadata/android/ru-RU/images/icon.png",
+                       "kind":  "tile"
+                   },
+                   {
+                       "file":  "agent/src-tauri/installer/sidebar.bmp",
+                       "kind":  "moon",
+                       "crop":  [
+                                    0.1646,
+                                    0.1433,
+                                    0.6707,
+                                    0.3503
+                                ]
+                   },
+                   {
+                       "file":  "agent/src-tauri/installer/header.bmp",
+                       "kind":  "moon",
+                       "crop":  [
+                                    0.64,
+                                    0.1404,
+                                    0.2733,
+                                    0.7193
+                                ]
+                   },
+                   {
+                       "match":  "^client/android/app/src/main/res/mipmap-[a-z]+/ic_launcher\\.png$",
+                       "kind":  "tile"
+                   },
+                   {
+                       "match":  "^client/android/app/src/main/res/mipmap-[a-z]+/ic_launcher_round\\.png$",
+                       "kind":  "moon",
+                       "crop":  [
+                                    0.05,
+                                    0.05,
+                                    0.9,
+                                    0.9
+                                ]
+                   },
+                   {
+                       "match":  "^client/android/app/src/main/res/mipmap-[a-z]+/ic_launcher_foreground\\.png$",
+                       "kind":  "moon",
+                       "crop":  [
+                                    0.13,
+                                    0.13,
+                                    0.74,
+                                    0.74
+                                ]
+                   },
+                   {
+                       "match":  "^client/android/app/src/main/res/mipmap-[a-z]+/ic_launcher_monochrome\\.png$",
+                       "kind":  "silhouette"
+                   },
+                   {
+                       "match":  "^client/android/app/src/main/res/drawable[a-z-]*/splash\\.png$",
+                       "kind":  "moon",
+                       "side":  0.36
+                   },
+                   {
+                       "match":  "^agent/src-tauri/icons/Square\\d+x\\d+Logo\\.png$",
+                       "kind":  "tile"
+                   },
+                   {
+                       "file":  "agent/src-tauri/icons/StoreLogo.png",
+                       "kind":  "tile"
+                   }
+               ],
+    "exempt":  [
+                   "agent/src-tauri/icons/tray/"
+               ]
+}

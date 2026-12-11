@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { locale, t } from "@decka/shared";
-import logoUrl from "../../../docs/assets/decka-logo.svg";
 import { call } from "../ipc";
 import { releasePageOf, type useUpdates } from "../updates";
 import ActionsTab from "./ActionsTab";

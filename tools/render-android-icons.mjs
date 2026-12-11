@@ -1,4 +1,4 @@
-// Android launcher icons and splash, all from the logo of the PC installer (docs/assets/aisana-logo.svg):
+// Android launcher icons and splash, all from the PC icon masters (docs/assets/aisana-*-1024.png, T57.1):
 // - adaptive foreground (art inside the 66 dp safe zone of the 108 dp layer) and a white monochrome silhouette
 // - legacy ic_launcher.png (rounded tile) and ic_launcher_round.png (circle), all densities
 // - splash.png in the sizes the project already has
@@ -20,22 +20,26 @@ const CHROME = [
 ].find((p) => p && existsSync(p));
 if (!CHROME) throw new Error("Chrome or Edge not found: set CHROME_PATH");
 
-const logo = readFileSync(join(root, "docs/assets/aisana-logo.svg"), "utf8");
-const BG = /<rect[^>]*fill="(#[0-9A-Fa-f]{6})"/.exec(logo)[1];
-const art = logo.replace(/<svg[^>]*>|<\/svg>|<rect[^>]*\/>/g, ""); // ring, face dots; drawn in 128 units around (64, 64)
-const silhouette = art.replace(/<path[^>]*#A6EAFF[^>]*\/>/, "").replace(/(stroke|fill)="#[0-9A-Fa-f]{6}"/g, '$1="#FFFFFF"').replace('opacity="0.7"', 'opacity="0.4"');
+// The art comes from the masters of tools/render-aisana-icons.mjs (the PC icon): aisana-moon-1024.png (no tile, with
+// the glow) and aisana-logo-1024.png (with the tile). The monochrome layer is the silhouette aisana-glyph.svg.
+const moon = pathToFileURL(join(root, "docs/assets/aisana-moon-1024.png")).href;
+const tile = pathToFileURL(join(root, "docs/assets/aisana-logo-1024.png")).href;
+const glyph = readFileSync(join(root, "docs/assets/aisana-glyph.svg"), "utf8").replaceAll("currentColor", "#FFFFFF");
+const BG = "#06080c"; // the tile colour of the PC icon
 
-// `box` is how many logo units the side of the picture holds; the art stays in the middle of it.
-const svg = (body, box, back = "") =>
-  `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="${64 - box / 2} ${64 - box / 2} ${box} ${box}" width="100%" height="100%">${back}${body}</svg>`;
-const SAFE = (108 / 66) * 86; // the 41.25-unit ring becomes 63 dp wide on the 108 dp layer
+// The ring of the master is 0.666 of its side; on the 108 dp adaptive layer it stays inside the 66 dp safe zone
+// (the ring with its glow is 0.76 of the master), so the master is drawn 74 % of the layer wide.
+const SAFE = 0.74;
+const centered = (inner, share) =>
+  `<div style="position:absolute;left:${((1 - share) / 2) * 100}%;top:${((1 - share) / 2) * 100}%;width:${share * 100}%;height:${share * 100}%">${inner}</div>`;
+const img = (src) => `<img src="${src}" style="width:100%;height:100%;display:block">`;
+const svgOf = (text) => text.replace("<svg ", '<svg width="100%" height="100%" ');
 const layers = {
-  foreground: svg(art, SAFE),
-  monochrome: svg(silhouette, SAFE),
-  square: logo.replace("<svg ", '<svg width="100%" height="100%" '),
-  round: svg(art, 112, `<circle cx="64" cy="64" r="56" fill="${BG}"/>`),
+  foreground: centered(img(moon), SAFE),
+  monochrome: centered(svgOf(glyph), 0.82),
+  square: img(tile),
+  round: `<div style="position:absolute;inset:0;border-radius:50%;background:${BG}"></div>` + centered(img(moon), 0.9),
 };
-
 const work = mkdtempSync(join(tmpdir(), "aisana-android-"));
 let n = 0;
 function snap(body, width, height, dest, back = "transparent") {
@@ -87,7 +91,7 @@ try {
     const head = readFileSync(dest);
     const [width, height] = [head.readUInt32BE(16), head.readUInt32BE(20)];
     const side = Math.round(Math.min(width, height) * 0.36);
-    const body = `<div style="width:${side}px;height:${side}px;margin:${Math.round((height - side) / 2)}px 0 0 ${Math.round((width - side) / 2)}px">${svg(art, 100)}</div>`;
+    const body = `<div style="width:${side}px;height:${side}px;margin:${Math.round((height - side) / 2)}px 0 0 ${Math.round((width - side) / 2)}px">${img(moon)}</div>`;
     snap(body, width, height, dest, BG);
   }
   if (process.argv[2]) sheet(process.argv[2]);

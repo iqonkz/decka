@@ -4,7 +4,7 @@
 // - Web favicon / PWA icons (32, 192, 512)
 // - 24x24 tray icons (.png + 2304-byte .rgba) for idle, listen, think, error, muted
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -202,10 +202,16 @@ function buildIco(pngFilesAndSizes, destRel) {
 }
 
 try {
+  // T57.1: the masters every other place is made from (with the tile; without the tile, transparent, with the glow)
+  snap("master-tile", 1024, "idle", "tile", "tile", "docs/assets/aisana-logo-1024.png");
+  snap("master-moon", 1024, "idle", "tile", "transparent", "docs/assets/aisana-moon-1024.png");
+
   // Web / PWA icons
   snap("web-32", 32, "idle", "tile", "tile", "client/public/favicon.png");
   snap("web-192", 192, "idle", "tile", "tile", "client/public/icon-192.png");
   snap("web-512", 512, "idle", "tile", "tile", "client/public/icon-512.png");
+  // Store listing icons (F-Droid / Play, fastlane): the same 512 picture
+  for (const lang of ["en-US", "ru-RU"]) copyFileSync(join(root, "client/public/icon-512.png"), join(root, `fastlane/metadata/android/${lang}/images/icon.png`));
 
   // Desktop Tauri icons + multi-size ICO (16..256)
   const icoSizes = [16, 24, 32, 48, 64, 128, 256];
@@ -216,6 +222,13 @@ try {
   snap("pc-128", 128, "idle", "tile", "tile", "agent/src-tauri/icons/128x128.png");
   snap("pc-256", 256, "idle", "tile", "tile", "agent/src-tauri/icons/128x128@2x.png");
   snap("pc-512", 512, "idle", "tile", "tile", "agent/src-tauri/icons/icon.png");
+
+  // The settings window (side bar logo)
+  snap("ui-96", 96, "idle", "tile", "tile", "agent/src/assets/aisana-logo-96.png");
+
+  // Windows Store / MSIX tiles that Tauri keeps next to the icon
+  for (const s of [30, 44, 71, 89, 107, 142, 150, 284, 310]) snap(`sq-${s}`, s, "idle", "tile", "tile", `agent/src-tauri/icons/Square${s}x${s}Logo.png`);
+  snap("store", 50, "idle", "tile", "tile", "agent/src-tauri/icons/StoreLogo.png");
 
   // 24x24 tray icons (.png + .rgba)
   for (const stateKey of ["idle", "listen", "think", "error", "muted"]) {

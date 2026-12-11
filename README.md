@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/aisana-logo.svg" width="96" height="96" alt="Aisana logo"></p>
+<p align="center"><img src="docs/assets/aisana-logo-1024.png" width="96" height="96" alt="Aisana logo"></p>
 
 # Aisana
 
