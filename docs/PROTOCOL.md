@@ -110,7 +110,10 @@ export interface PatchMsg<K extends SectionName = SectionName> {
   t: "patch"; rev: number; section: K; value: FullState[K];
 }
 export interface PressResultMsg { t: "press_result"; id: number; ok: boolean; error?: { code: ErrorCode; message: string }; }
-export interface PongMsg  { t: "pong"; ts: number; }
+export interface PongMsg  { t: "pong"; ts: number; now?: number; }
+// now (T53.5-1, 0.81.1): время ПК (unix ms) в момент ответа; только данные. Телефон: сдвиг часов = now − (ts + t1) / 2,
+// t1 — время получения pong. После welcome — 5 ping подряд, дальше каждый обычный pong (раз в 10 с); берётся замер
+// с наименьшей задержкой туда-обратно из последних 6. welcome.now — только первое приближение. Нет поля — сдвиг не меняется.
 export interface ErrorMsg { t: "error"; code: ErrorCode; message: string; fatal: boolean; supported?: number[]; }
 export type ServerMsg = PairedMsg | WelcomeMsg | PatchMsg | PressResultMsg | PongMsg | ErrorMsg;
 
@@ -517,7 +520,7 @@ curl.exe -s -X POST http://127.0.0.1:9247/api/notify -H "Authorization: Bearer $
     "ErrorBody": { "type": "object", "required": ["code","message"], "properties": { "code": { "$ref": "#/$defs/ErrorCode" }, "message": { "type": "string" } } },
     "PressResultMsg": { "type": "object", "required": ["t","id","ok"],
       "properties": { "t": { "const": "press_result" }, "id": { "type": "integer" }, "ok": { "type": "boolean" }, "error": { "$ref": "#/$defs/ErrorBody" } } },
-    "PongMsg": { "type": "object", "required": ["t","ts"], "properties": { "t": { "const": "pong" }, "ts": { "type": "number" } } },
+    "PongMsg": { "type": "object", "required": ["t","ts"], "properties": { "t": { "const": "pong" }, "ts": { "type": "number" }, "now": { "type": "integer", "minimum": 0 } } },
     "ErrorMsg": { "type": "object", "required": ["t","code","message","fatal"],
       "properties": { "t": { "const": "error" }, "code": { "$ref": "#/$defs/ErrorCode" }, "message": { "type": "string" }, "fatal": { "type": "boolean" }, "supported": { "type": "array", "items": { "type": "integer" } } } },
     "ServerMsg": { "oneOf": [ { "$ref": "#/$defs/PairedMsg" }, { "$ref": "#/$defs/WelcomeMsg" }, { "$ref": "#/$defs/PatchMsg" }, { "$ref": "#/$defs/PressResultMsg" }, { "$ref": "#/$defs/PongMsg" }, { "$ref": "#/$defs/ErrorMsg" } ] },
