@@ -26,8 +26,10 @@ const REPLY_STAYS_MS = 8000;
 
 /** What the reply field says for a request that the island shows. */
 export function replyOf(voice: IslandVoiceState | null | undefined) {
-  if (!voice?.active) return null;
+  if (!voice) return null;
   const { phase } = voice;
+  // 0.81.0: the PC sends a finished answer and an error with `active: false`; going by `active` the field stayed empty.
+  if (!voice.active && phase !== "done" && phase !== "error") return null;
   if (phase === "confirm") {
     return { mode: "confirm" as const, text: tVoice(voice.confirm?.key, voice.confirm?.args, voice.confirm?.text) ?? "", id: voice.confirmId ?? "" };
   }

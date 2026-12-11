@@ -7,7 +7,7 @@ import TrayFavoritesSection, { favoriteCandidates } from "../src/tabs/TrayFavori
 import VoiceCommands from "../src/tabs/VoiceCommands";
 import { buildIntegrationsList } from "../src/tabs/integrationsCatalog";
 import { M32_STORAGE_KEYS, removeM32Storage } from "../src/m32Cleanup";
-import { panelData } from "../src/TrayApp";
+import { panelData, replyOf } from "../src/TrayApp";
 
 const sampleConfig: ConfigFile = {
   version: 1,
@@ -105,6 +105,15 @@ describe("M32 settings (wake word, calendar, tray favorites, voice help)", () =>
     expect(panelData(state, "off").favorites[0]).toMatchObject({ label: "Ещё раз", active: true });
     expect(panelData(state, null).nextEvent).toEqual({ title: "Team Sync", startTime: "14:00", joinActionId: "cal-join-1" });
     expect(panelData(null, null)).toMatchObject({ track: null, volume: 0, favorites: [], nextEvent: null });
+  });
+
+  it("the reply field takes the answer and the error, which the PC sends as not active (0.81.0)", () => {
+    // The shapes of `island::voice_view`.
+    expect(replyOf({ active: false, phase: "done", reply: "It is 12:05" })).toMatchObject({ mode: "reply", text: "It is 12:05" });
+    expect(replyOf({ active: false, phase: "error", reply: "Did not hear" })).toMatchObject({ mode: "error", text: "Did not hear" });
+    expect(replyOf({ active: true, phase: "thinking", heard: "how far is the Moon" })).toMatchObject({ mode: "think" });
+    expect(replyOf({ active: false, phase: "idle" })).toBeNull();
+    expect(replyOf(null)).toBeNull();
   });
 
   it("includes the calendar phrases and the hint of the wake word in the voice help", () => {
