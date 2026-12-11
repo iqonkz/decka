@@ -68,8 +68,13 @@ export function useVoiceRecording(): boolean {
 /** Starts recording: `tap` ends by silence or the next tap, `hold` (walkie-talkie) only by `stopVoice`. Rejects when the PC is
  * not reachable or the microphone is refused (the UI shows a hint). */
 export function startVoice(mode: VoiceMode = "tap"): Promise<void> {
+  // 0.81.0: what the PC said last stays in the state until it hears of the new request; the screen must not show it.
+  if (!session.active) staleId = getState().state?.voice?.id;
   return session.start(mode);
 }
+
+/** The request whose answer was on the phone when the latest recording started. */
+let staleId: string | undefined;
 
 /** The end of speech (release, second tap). */
 export function stopVoice(): void {
@@ -92,7 +97,10 @@ export function confirmVoice(yes: boolean): void {
 }
 
 export function useVoiceState(): VoiceInfo | null {
-  return useAppState((s) => ((s.state as any)?.voice as VoiceInfo) ?? null);
+  return useAppState((s) => {
+    const v = ((s.state as any)?.voice as VoiceInfo) ?? null;
+    return v?.id && v.id === staleId ? null : v;
+  });
 }
 
 export function voiceReady(): boolean {

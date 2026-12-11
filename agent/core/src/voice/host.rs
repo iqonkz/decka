@@ -477,6 +477,17 @@ fn fresh_heavy(list: &Mutex<Option<HeavyList>>) -> Vec<super::heavy::Heavy> {
     list.lock().unwrap().as_ref().filter(|l| l.at.elapsed() < HEAVY_FRESH).map(|l| l.list.clone()).unwrap_or_default()
 }
 
+/// 0.81.0: a new request starts clean: the list of the answer before it leaves the island. An answer that waits for a
+/// continuation (T43.2) keeps it. The list itself is kept: "close <name>" still knows its programs.
+fn clear_shown_list(list: &Mutex<Option<HeavyList>>, info: &VoiceInfo) {
+    if info.state != "listening" || info.reply.is_some() {
+        return;
+    }
+    if let Some(l) = list.lock().unwrap().as_mut() {
+        l.shown = false;
+    }
+}
+
 /// M30 (T30.1): what the meeting notes run on.
 struct NoteModels {
     agent: Agent,
@@ -3182,6 +3193,7 @@ impl Ports for Inner {
         let state = self.driver().state();
         let was_listening = self.last.lock().unwrap().as_ref().is_some_and(|i| i.state == "listening");
         *self.last.lock().unwrap() = Some(info.clone());
+        clear_shown_list(&self.heavy, &info);
         // M51: the request is over: what was heard goes to the unheard list and, when asked, to the journal.
         if matches!(state.phase, Phase::Done(_) | Phase::Failed(_)) {
             let key = state.reply_key.as_ref().map(|k| k.key);
@@ -3323,6 +3335,24 @@ impl Ports for Inner {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 0.81.0: two requests in a row: nothing of the first is under the "Listening" of the second.
+    #[test]
+    fn a_new_request_drops_the_list_of_the_answer_before_it() {
+        let shown = || Mutex::new(Some(HeavyList { at: Instant::now(), list: Vec::new(), shown: true }));
+        let is_shown = |l: &Mutex<Option<HeavyList>>| l.lock().unwrap().as_ref().unwrap().shown;
+        let listening = State { phase: Phase::Listening, id: Some("2".into()), source: Some(Source::Pc), ..State::idle() }.info();
+        assert_eq!((listening.heard.as_ref(), listening.reply.as_ref(), listening.confirm.as_ref()), (None, None, None));
+        let list = shown();
+        clear_shown_list(&list, &State { phase: Phase::Done("list".into()), ..State::idle() }.info());
+        assert!(is_shown(&list), "the answer itself keeps its list");
+        let mut waiting = listening.clone();
+        waiting.reply = Some("list".into());
+        clear_shown_list(&list, &waiting);
+        assert!(is_shown(&list), "a wait for a continuation keeps it (T43.2)");
+        clear_shown_list(&list, &listening);
+        assert!(!is_shown(&list) && list.lock().unwrap().is_some(), "hidden, not forgotten");
+    }
 
     /// T54.1: what reaches the model in `commands` answers "This works in Smart mode"; copy, insert, read aloud do not.
     #[test]
