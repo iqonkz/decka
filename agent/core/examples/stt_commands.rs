@@ -1,8 +1,10 @@
 //! T54.2: commands understood without AI, by recognition model. The phrases of `shared/voice/eval/<lang>.json`, said by
 //! Piper voices (`tools/stt-eval/commands.mjs` makes the WAV files and `list.json`), go through the agent's own
 //! recognition path (`Supervisor::transcribe_prompted` with the prompt of the phrase table, whisper on the processor)
-//! and then through the phrase table, as a phrase of the mode `commands` does. Prints one row per language: the share of
-//! correct commands, the average time of recognition and the time the model took to load.
+//! and then through `collapse_command` and the phrase table, as a phrase of the mode `commands` does. Prints one row per
+//! language: the share of correct commands among the phrases the table understands as written (the share the rule of
+//! T54.2 compares; the eval list also holds questions for the model, which no recognition can bring to the table), the
+//! share of all phrases, the average time of recognition and the time the model took to load.
 //!
 //!   cargo run --release -p decka-core --example stt_commands -- --whisper <whisper-server.exe> --model <ggml .bin>
 //!       --list <list.json> [--verbose]
@@ -101,10 +103,41 @@ async fn main() {
     print_rows(rows);
 }
 
-/// lang -> (phrases, correct, time of recognition)
-type Rows = BTreeMap<String, (u32, u32, Duration)>;
+/// Per language: phrases, phrases the table understands as written (the ceiling), correct ones, correct ones among the
+/// ceiling, time of recognition.
+#[derive(Default)]
+struct Row {
+    phrases: u32,
+    ceiling: u32,
+    correct: u32,
+    correct_of_ceiling: u32,
+    time: Duration,
+}
 
-/// Every phrase of the list through the recognition (`sup`) or as written (`None`), then the table.
+type Rows = BTreeMap<String, Row>;
+
+/// What the table makes of `text`, checked and normalised as the agent does; whether it is the expected command.
+fn understood(table: &Table, ctx: &decka_core::voice::tools::Context, text: &str, item: &Value) -> (bool, Option<String>) {
+    let got = match table.matches(text) {
+        Match::Hit(i) => {
+            let raw = RawCall { tool: i.tool, args: Value::Object(i.args) };
+            (!matches!(validate(&raw, ctx), Resolved::Reject(_))).then_some(raw)
+        }
+        _ => None,
+    };
+    let got = got.map(|mut c| {
+        if let Value::Object(m) = &c.args {
+            c.args = Value::Object(decka_core::voice::tools::normalize(&c.tool, m, &decka_core::assistant::Local::now()));
+        }
+        c
+    });
+    let tool = item["tool"].as_str().unwrap_or_default();
+    let ok = got.as_ref().is_some_and(|c| c.tool == tool && args_match(&item["args"], &c.args));
+    (ok, got.map(|c| c.tool))
+}
+
+/// Every phrase of the list through the recognition (`sup`) or as written (`None`), then the table. The heard text goes
+/// through `collapse_command` first, as in the agent (`host.rs`): whisper may say a short command two or more times.
 async fn score(list: &[Value], verbose: bool, sup: Option<&Supervisor>) -> Rows {
     let mut tables: BTreeMap<String, (Table, String)> = BTreeMap::new();
     let mut rows = Rows::new();
@@ -115,50 +148,60 @@ async fn score(list: &[Value], verbose: bool, sup: Option<&Supervisor>) -> Rows 
             let prompt = table.stt_prompt();
             (table, prompt)
         });
-        let t = Instant::now();
-        let heard = match sup {
-            Some(sup) => {
-                let pcm = pcm16k(std::path::Path::new(item["wav"].as_str().expect("wav")));
-                sup.transcribe_prompted(&pcm, &lang, Some(prompt)).await.unwrap_or_default()
-            }
-            None => item["say"].as_str().unwrap_or_default().to_string(),
-        };
-        let took = t.elapsed();
-        let tool = item["tool"].as_str().unwrap_or_default();
         let mut ctx = decka_core::voice::tools::Context { lang: lang.clone(), ..eval_context() };
         if lang == "ru" {
             ctx.ha = vec![("light.bedroom".into(), "Свет в спальне".into()), ("light.kitchen".into(), "Свет на кухне".into())];
         }
-        let got = match table.matches(&heard) {
-            Match::Hit(i) => {
-                let raw = RawCall { tool: i.tool, args: Value::Object(i.args) };
-                (!matches!(validate(&raw, &ctx), Resolved::Reject(_))).then_some(raw)
+        let said = item["say"].as_str().unwrap_or_default();
+        let (in_ceiling, _) = understood(table, &ctx, said, item);
+        let t = Instant::now();
+        let heard = match sup {
+            Some(sup) => {
+                let pcm = pcm16k(std::path::Path::new(item["wav"].as_str().expect("wav")));
+                let prompt = (!std::env::args().any(|a| a == "--no-prompt")).then_some(prompt.as_str());
+                let raw = sup.transcribe_prompted(&pcm, &lang, prompt).await.unwrap_or_default();
+                decka_core::voice::transcript::collapse_command(&raw)
             }
-            _ => None,
+            None => said.to_string(),
         };
-        let got = got.map(|mut c| {
-            if let Value::Object(m) = &c.args {
-                c.args = Value::Object(decka_core::voice::tools::normalize(&c.tool, m, &decka_core::assistant::Local::now()));
-            }
-            c
-        });
-        let ok = got.as_ref().is_some_and(|c| c.tool == tool && args_match(&item["args"], &c.args));
-        if !ok && verbose {
-            eprintln!("[{lang}] said {:?} heard {heard:?}: expected {tool}, got {:?}", item["say"], got.map(|c| c.tool));
+        let took = t.elapsed();
+        let (ok, got) = understood(table, &ctx, &heard, item);
+        if show_all() {
+            println!("[{lang}] {}{} | {said:?} -> {heard:?} | {}", if ok { "ok" } else { "MISS" }, if in_ceiling { "" } else { " (not a table phrase)" }, got.as_deref().unwrap_or("-"));
+        } else if !ok && verbose {
+            eprintln!("[{lang}] said {said:?} heard {heard:?}: expected {}, got {got:?}", item["tool"]);
         }
         let row = rows.entry(lang).or_default();
-        row.0 += 1;
-        row.1 += u32::from(ok);
-        row.2 += took;
+        row.phrases += 1;
+        row.ceiling += u32::from(in_ceiling);
+        row.correct += u32::from(ok);
+        row.correct_of_ceiling += u32::from(ok && in_ceiling);
+        row.time += took;
     }
     rows
 }
 
+/// `--all`: one line per phrase, "said -> heard", to read what the recognition made of it.
+fn show_all() -> bool {
+    std::env::args().any(|a| a == "--all")
+}
+
+/// "of the table" is the share the rule of T54.2 compares: among the phrases the table understands as written, the
+/// ones it also understands as heard; "of all" counts the phrases meant for the model too.
 fn print_rows(rows: Rows) {
-    println!("| lang | phrases | correct | share | recognition, ms |");
-    println!("|---|---|---|---|---|");
-    for (lang, (n, ok, time)) in rows {
-        println!("| {lang} | {n} | {ok} | {:.1}% | {:.0} |", ok as f64 * 100.0 / n.max(1) as f64, time.as_secs_f64() * 1000.0 / n.max(1) as f64);
+    println!("| lang | phrases | table phrases | correct of the table | share of the table | share of all | recognition, ms |");
+    println!("|---|---|---|---|---|---|---|");
+    for (lang, r) in rows {
+        let pct = |a: u32, b: u32| a as f64 * 100.0 / b.max(1) as f64;
+        println!(
+            "| {lang} | {} | {} | {} | {:.1}% | {:.1}% | {:.0} |",
+            r.phrases,
+            r.ceiling,
+            r.correct_of_ceiling,
+            pct(r.correct_of_ceiling, r.ceiling),
+            pct(r.correct, r.phrases),
+            r.time.as_secs_f64() * 1000.0 / r.phrases.max(1) as f64
+        );
     }
 }
 

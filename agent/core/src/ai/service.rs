@@ -283,9 +283,10 @@ pub const DEFAULT_UNLOAD_MIN: u32 = 10;
 pub const COMMANDS_STT_UNLOAD_MS: u64 = 60_000;
 
 /// T54.2: the recognition model of `commands`, by the measurement of T54.2 (docs/BLOCKERS.md, the table): the smallest
-/// one whose share of correct commands is within 5 points of turbo on ru and en. Measured 2026-12-10 (300 synthetic
-/// phrases, CPU): base en 46 / ru 16 / kk 2, small 51 / 16 / 1, turbo 39 / 16 / 5 → base (60 MB).
-pub const COMMANDS_STT: &str = "stt-base";
+/// one whose share of correct commands is within 5 points of turbo on ru and en. Measured again 2026-12-11 (300
+/// synthetic phrases, CPU, the agent's own text path, share of the phrases the table knows): base en 70 / ru 26 / kk 4,
+/// small 72 / 26 / 2, turbo 76 / 41 / 11. Neither meets the rule on ru: the owner's fallback is small (190 MB).
+pub const COMMANDS_STT: &str = "stt-small";
 pub const MAX_UNLOAD_MIN: u32 = 240;
 
 /// T43.2: three seconds are too few, the first one goes on the end of the answer.
@@ -708,7 +709,7 @@ impl VoiceService {
         if self.commands_only() {
             let accurate = self.inner.state.lock().unwrap().settings.accurate_stt;
             let has = |id: &str| self.inner.manifest.iter().any(|e| e.id == id);
-            return if accurate { "stt" } else { [COMMANDS_STT, "stt-small"].into_iter().find(|id| has(id)).unwrap_or("stt") };
+            return if accurate { "stt" } else { [COMMANDS_STT, "stt-base"].into_iter().find(|id| has(id)).unwrap_or("stt") };
         }
         if self.light_stt() {
             return "stt-small";
