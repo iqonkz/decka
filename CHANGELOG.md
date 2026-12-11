@@ -4,6 +4,18 @@ All notable changes to Aisana (called Decka before 0.80.0). The format follows [
 
 ## Unreleased
 
+### Added
+- **"Commands only" mode for weak PCs** (Voice → Mode): voice works without AI, and the language model is never started. It can be chosen on any PC.
+- **Dictation without AI**: fillers, repeats and self-corrections are removed and spoken punctuation is typed, by rules.
+- **Hold to talk**: turn it on in the voice settings, hold the voice key while you speak and let go to finish.
+
+### Changed
+- In "Commands only" mode voice takes about 110 MB of memory at rest (measured on the developer's PC).
+- The "Listening" ring appears at once.
+
+### Fixed
+- A new request no longer shows the previous answer (such as the list of programs that use the most memory) under "Listening".
+
 ## 0.80.1 — 2026-12-10
 
 ### Changed
