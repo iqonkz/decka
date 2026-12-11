@@ -25,6 +25,14 @@ pub fn truncate_chars(s: &str, max: usize) -> String {
     s.chars().take(max).collect()
 }
 
+/// The protocol carries whole seconds, but SMTC knows the position finer. The cut-off fraction is moved into the
+/// timestamp instead (`position_sec * 1000 + now - position_at` stays exact), so nobody loses up to a second.
+pub fn whole_second_position(position_ticks: i64, updated_at_ms: u64) -> (u64, u64) {
+    let ticks = position_ticks.max(0) as u64;
+    let fraction_ms = (ticks % 10_000_000) / 10_000;
+    (ticks / 10_000_000, updated_at_ms.saturating_sub(fraction_ms))
+}
+
 /// Where the position of `info` should be `now_ms` (unix ms), by the formula of PROTOCOL.md 4.5.
 pub fn expected_position(info: &MediaInfo, now_ms: u64) -> Option<i64> {
     let position = i64::try_from(info.position_sec?).ok()?;
@@ -345,7 +353,6 @@ mod winrt {
     fn timeline(session: &GlobalSystemMediaTransportControlsSession) -> (Option<u64>, Option<u64>, u64) {
         let Ok(t) = session.GetTimelineProperties() else { return (None, None, now_ms()) };
         let seconds = |ticks: i64| (ticks.max(0) / 10_000_000) as u64;
-        let position = t.Position().ok().map(|p| seconds(p.Duration));
         let duration = t.EndTime().ok().filter(|e| e.Duration > 0).map(|e| seconds(e.Duration));
         let at = t
             .LastUpdatedTime()
@@ -353,7 +360,13 @@ mod winrt {
             .map(|d| d.UniversalTime / 10_000 - EPOCH_DIFF_MS)
             .filter(|ms| *ms > 0)
             .map_or_else(now_ms, |ms| ms as u64);
-        (position, duration, at)
+        match t.Position().ok() {
+            Some(p) => {
+                let (sec, at) = super::whole_second_position(p.Duration, at);
+                (Some(sec), duration, at)
+            }
+            None => (None, duration, at),
+        }
     }
 
     fn read_cover(props: &windows::Media::Control::GlobalSystemMediaTransportControlsSessionMediaProperties) -> windows::core::Result<Option<String>> {
@@ -436,6 +449,18 @@ mod tests {
             shuffle: None,
             repeat: None,
         }
+    }
+
+    /// T56.5: the fraction of a second of SMTC is kept in the timestamp, so the position in ms is exact.
+    #[test]
+    fn the_fraction_of_a_second_moves_into_the_timestamp() {
+        // 12.6 s reported at unix 1_000_000 ms.
+        let (sec, at) = whole_second_position(126_000_000, 1_000_000);
+        assert_eq!((sec, at), (12, 999_400));
+        let ms_at = |now: u64| sec * 1000 + now - at;
+        assert_eq!(ms_at(1_000_000), 12_600);
+        assert_eq!(ms_at(1_002_000), 14_600);
+        assert_eq!(whole_second_position(-5, 10), (0, 10));
     }
 
     #[test]

@@ -7,7 +7,8 @@ import type { MediaInfo } from "@decka/shared";
 export function currentPosition(media: MediaInfo, now: number): number | null {
   if (media.positionSec === undefined) return null;
   if (!media.playing) return media.positionSec;
-  const moved = media.positionSec + Math.max(0, Math.floor((now - media.positionAt) / 1000));
+  // One formula on both sides: milliseconds are summed first and cut once (the agent keeps the fraction in positionAt).
+  const moved = Math.floor((media.positionSec * 1000 + Math.max(0, now - media.positionAt)) / 1000);
   return media.durationSec !== undefined ? Math.min(moved, media.durationSec) : moved;
 }
 

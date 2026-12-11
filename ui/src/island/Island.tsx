@@ -151,7 +151,7 @@ function IslandSeekRow({
     if (holdPos && Date.now() < holdPos.until && holdPos.baseAt === positionAt) return holdPos.sec;
     const base = Math.max(0, positionSec ?? 0);
     if (playing && typeof positionAt === "number") {
-      return Math.min(durationSec, base + Math.max(0, Math.floor((nowMs - positionAt) / 1000)));
+      return Math.min(durationSec, Math.floor((base * 1000 + Math.max(0, nowMs - positionAt)) / 1000));
     }
     return Math.min(durationSec, base);
   };
