@@ -71,6 +71,13 @@ pub fn settle(owed: &mut Vec<Held>, mixer: &mut dyn Mixer) {
     });
 }
 
+/// 0.81.0: whether a session is of the program `exe`, in this process or another: the neural voice of the answers plays
+/// in a worker process of its own, and it was turned down together with the music. `app` is the identifier Windows
+/// gives, `...|\Device\...\<exe>%b{...}`.
+pub fn is_own(app: &str, exe: &str) -> bool {
+    !exe.is_empty() && app.to_lowercase().contains(&format!("\\{}%b", exe.to_lowercase()))
+}
+
 /// Takes the sessions that are not held yet (not our own, not silent ones).
 pub fn take(held: &mut Vec<Held>, mixer: &mut dyn Mixer, own_pid: u32) {
     for s in mixer.sessions() {
@@ -331,13 +338,16 @@ mod win {
     /// The audio sessions of every active output device. Lives on the ducking thread.
     pub struct SystemMixer {
         found: HashMap<String, ISimpleAudioVolume>,
+        /// The file name of this program.
+        exe: String,
     }
 
     impl SystemMixer {
         pub fn new() -> SystemMixer {
             // SAFETY: this thread stays in the multithreaded apartment for its whole life.
             let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
-            SystemMixer { found: HashMap::new() }
+            let exe = std::env::current_exe().ok().and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned())).unwrap_or_default();
+            SystemMixer { found: HashMap::new(), exe }
         }
 
         fn look(&mut self) -> windows::core::Result<Vec<Session>> {
@@ -362,7 +372,15 @@ mod win {
                             CoTaskMemFree(Some(raw.0 as *const _));
                             text
                         });
-                        out.push(Session { id: id.clone(), app: app.unwrap_or_default(), pid, volume: level });
+                        let app = app.unwrap_or_default();
+                        if super::is_own(&app, &self.exe) {
+                            // What an earlier version turned down stays low in the memory of Windows: put it back. Only the very level of the ducking is touched, never one the user chose in the mixer.
+                            if (level - super::DUCK_TO).abs() < 0.02 {
+                                let _ = volume.SetMasterVolume(1.0, std::ptr::null());
+                            }
+                            continue;
+                        }
+                        out.push(Session { id: id.clone(), app, pid, volume: level });
                         self.found.insert(id, volume);
                     }
                 }
@@ -520,6 +538,13 @@ mod tests {
         m.user_sets("game", 0.7);
         settle(&mut owed, &mut m);
         assert!(close(m.at("game"), 0.7) && owed.is_empty());
+    }
+
+    #[test]
+    fn the_voice_worker_of_this_program_is_never_turned_down() {
+        let app = "{0.0.0.00000000}.{5097}|\\Device\\HarddiskVolume5\\Users\\x\\AppData\\Local\\Aisana\\decka-agent.exe%b{00000000-0000-0000-0000-000000000000}";
+        assert!(is_own(app, "Decka-Agent.exe"));
+        assert!(!is_own(app, "agent.exe") && !is_own(app, "spotify.exe") && !is_own(app, ""));
     }
 
     #[test]

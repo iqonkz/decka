@@ -80,16 +80,44 @@ impl Command {
     }
 }
 
-/// Some voices come out far quieter than the others (the Kazakh ones peak near 0.1): such a sentence is turned up, at
-/// most four times.
-pub fn lift(samples: &mut [f32]) {
-    let peak = samples.iter().fold(0.0f32, |m, s| m.max(s.abs()));
-    if peak > 0.0 && peak < 0.35 {
-        let gain = (0.5 / peak).min(4.0);
-        samples.iter_mut().for_each(|s| *s *= gain);
+/// The loudness every neural sentence is brought to: the mean level of its sounding parts, -18 dBFS.
+pub const SPEECH_RMS: f32 = 0.126;
+/// Peaks above this are pressed together below [`SPEECH_CEILING`] instead of being cut.
+const SPEECH_KNEE: f32 = 0.7;
+const SPEECH_CEILING: f32 = 0.95;
+/// Windows of 20 ms quieter than this (-40 dBFS) are pauses and do not count.
+const PAUSE_RMS: f32 = 0.01;
+
+/// The mean level of the parts of `samples` that sound (`rate` in Hz); `None` for silence.
+pub fn voiced_rms(samples: &[f32], rate: u32) -> Option<f32> {
+    let window = (rate as usize / 50).max(1);
+    let (mut energy, mut count) = (0.0f64, 0usize);
+    for part in samples.chunks(window) {
+        let sum: f64 = part.iter().map(|s| f64::from(*s) * f64::from(*s)).sum();
+        if sum / part.len() as f64 > f64::from(PAUSE_RMS * PAUSE_RMS) {
+            energy += sum;
+            count += part.len();
+        }
     }
+    (count > 0).then(|| (energy / count as f64).sqrt() as f32)
 }
 
+/// 0.81.0: the voices differ by 6 dB and all came out quiet (Dmitri -23 dBFS, the Kazakh ones -26 dBFS): every
+/// sentence is brought to [`SPEECH_RMS`], at most eight times up.
+pub fn lift(samples: &mut [f32], rate: u32) {
+    let Some(level) = voiced_rms(samples, rate) else { return };
+    let gain = (SPEECH_RMS / level).min(8.0);
+    for s in samples.iter_mut() {
+        let loud = *s * gain;
+        let size = loud.abs();
+        *s = if size <= SPEECH_KNEE {
+            loud
+        } else {
+            let room = SPEECH_CEILING - SPEECH_KNEE;
+            (SPEECH_KNEE + room * ((size - SPEECH_KNEE) / room).tanh()).copysign(loud)
+        };
+    }
+}
 /// Mono samples at `from` Hz as samples at `to` Hz (linear, which is enough for a voice).
 pub fn resample(samples: &[f32], from: u32, to: u32) -> Vec<f32> {
     if from == to || samples.is_empty() {
@@ -466,7 +494,7 @@ mod engine {
                             let Some(r) = reading.as_mut().filter(|r| r.0 == id && r.1 == turn) else { continue };
                             match tts.say(&codes, r.2) {
                                 Ok((mut samples, from)) => {
-                                    lift(&mut samples);
+                                    lift(&mut samples, from);
                                     if turn == stops.load(Ordering::SeqCst) {
                                         let mut sound = resample(&samples, from, rate);
                                         // A short pause between sentences.
@@ -558,22 +586,28 @@ mod tests {
     }
 
     #[test]
-    fn only_a_quiet_sentence_is_turned_up() {
-        let mut quiet = [0.1f32, -0.05];
-        lift(&mut quiet);
-        assert!((quiet[0] - 0.4).abs() < 1e-6, "four times at most");
-        let mut low = [0.25f32, -0.1];
-        lift(&mut low);
-        assert!((low[0] - 0.5).abs() < 1e-6);
-        let mut loud = [0.6f32, 0.0];
-        lift(&mut loud);
-        assert_eq!(loud, [0.6, 0.0]);
-        lift(&mut []);
-        let mut silent = [0.0f32];
-        lift(&mut silent);
-        assert_eq!(silent, [0.0]);
+    fn every_sentence_comes_out_at_one_level() {
+        let tone = |size: f32| (0..16_000).map(|i| size * (i as f32 * 0.17).sin()).collect::<Vec<f32>>();
+        let db = |x: f32| 20.0 * x.log10();
+        // As quiet as the Kazakh voices, as Dmitri, and louder than wanted: all end up between -19 and -17 dBFS.
+        for size in [0.07, 0.1, 0.35, 0.8] {
+            let mut sound = tone(size);
+            sound.extend(std::iter::repeat_n(0.0, 8_000));
+            lift(&mut sound, 16_000);
+            let level = db(voiced_rms(&sound, 16_000).unwrap());
+            assert!((-19.0..=-17.0).contains(&level), "{size}: {level}");
+            assert!(sound.iter().all(|s| s.abs() <= 0.95), "{size}");
+        }
+        // One sharp peak is pressed down, not cut into the rest.
+        let mut spiky = tone(0.05);
+        spiky[100] = 0.9;
+        lift(&mut spiky, 16_000);
+        assert!(spiky[100] > 0.7 && spiky[100] <= 0.95);
+        let mut silent = [0.0f32; 400];
+        lift(&mut silent, 16_000);
+        assert_eq!(silent, [0.0; 400]);
+        lift(&mut [], 16_000);
     }
-
     #[test]
     fn sound_is_brought_to_the_rate_of_the_device() {
         assert_eq!(resample(&[0.0, 1.0], 1, 1), [0.0, 1.0]);
