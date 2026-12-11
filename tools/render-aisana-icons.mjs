@@ -1,6 +1,6 @@
 // Generates Aisana moon-ring icons from the aisana-ring-reference.html CONFIG frame:
 // - PC icons (32, 64, 128, 128@2x, icon.png 512, icon.ico 16..256)
-// - Android mipmap launcher (#000 bg) + adaptive foreground (transparent)
+// (the Android icons and splash are made by tools/render-android-icons.mjs)
 // - Web favicon / PWA icons (32, 192, 512)
 // - 24x24 tray icons (.png + 2304-byte .rgba) for idle, listen, think, error, muted
 import { execFileSync } from "node:child_process";
@@ -216,14 +216,6 @@ try {
   snap("pc-128", 128, "idle", "tile", "tile", "agent/src-tauri/icons/128x128.png");
   snap("pc-256", 256, "idle", "tile", "tile", "agent/src-tauri/icons/128x128@2x.png");
   snap("pc-512", 512, "idle", "tile", "tile", "agent/src-tauri/icons/icon.png");
-
-  // Android launcher (#000) & adaptive foreground (transparent)
-  const mip = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
-  for (const [d, k] of Object.entries(mip)) {
-    snap(`fg-${d}`, Math.round(108 * k), "idle", "fg", "transparent", `client/android/app/src/main/res/mipmap-${d}/ic_launcher_foreground.png`);
-    const lPath = snap(`ln-${d}`, Math.round(48 * k), "idle", "tile", "black", `client/android/app/src/main/res/mipmap-${d}/ic_launcher.png`);
-    writeFileSync(join(root, `client/android/app/src/main/res/mipmap-${d}/ic_launcher_round.png`), readFileSync(lPath));
-  }
 
   // 24x24 tray icons (.png + .rgba)
   for (const stateKey of ["idle", "listen", "think", "error", "muted"]) {

@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logo tile gradient (DESIGN.md 7): #8F6FFF to #6F4FFF, 135 degrees, over the whole 108 dp layer. -->
+<!-- The tile colour of the logo (docs/assets/aisana-logo.svg). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient
-        android:angle="315"
-        android:startColor="#9977FF"
-        android:endColor="#7755FF"
-        android:type="linear" />
+    <solid android:color="#060A12" />
 </shape>
