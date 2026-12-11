@@ -141,6 +141,20 @@ describe("buildCandidates", () => {
 });
 
 describe("Connection", () => {
+  // T53.5: the phone counts the track position on its own clock, so PC timestamps are moved onto it.
+  test("a phone whose clock is half a second ahead does not run the player ahead of the PC", () => {
+    const { conn, patches } = setup();
+    conn.start();
+    const ws = last();
+    ws.serverOpen();
+    ws.serverHandshake(() => kDev(TOKEN));
+    ws.serverSend({ ...welcome, now: Date.now() - 500 });
+    const track = { source: "p", title: "t", playing: true, positionSec: 10, positionAt: Date.now() - 500 };
+    ws.serverSend({ t: "patch", rev: welcome.rev + 1, section: "media", value: track });
+    // Read on the phone, no time has passed since the PC took the position.
+    expect(Date.now() - (patches.at(-1)?.value as { positionAt: number }).positionAt).toBe(0);
+  });
+
   test("sends hello2 as a device after open; the token itself never travels", () => {
     const { conn } = setup();
     conn.start();

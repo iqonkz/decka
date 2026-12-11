@@ -69,6 +69,8 @@ export interface AuthOkMsg { t: "auth_ok"; mac: string; }
 export interface PairedMsg  { t: "paired"; deviceId: Id; token: string; }
 export interface WelcomeMsg {
   t: "welcome"; v: number;
+  /** T53.5: PC time (unix ms) when the message was made; absent from agents before it. */
+  now?: number;
   /** `phoneMin` (T38.G): the oldest phone app this PC works fully with; absent from agents before it. */
   agent: { name: string; version: string; phoneMin?: string };
   deviceId: Id; rev: number; state: FullState;

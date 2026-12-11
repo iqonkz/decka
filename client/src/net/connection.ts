@@ -1,5 +1,7 @@
 import type { ApkChunkMsg, ClientInfo, ErrorCode, PairedMsg, PatchMsg, PressResultMsg, ServerMsg, VoiceCancelMsg, VoiceChunkMsg, VoiceConfirmMsg, VoiceEndMsg, VoiceStartMsg, WelcomeMsg } from "@decka/shared";
 import { PROTOCOL_VERSION } from "@decka/shared";
+import type { MediaInfo } from "@decka/shared";
+import { onPhoneClock } from "./phoneClock";
 import { retryDelayMs } from "./linkState";
 import { Opener, Sealer, deriveKeys, fromB64u, kDev, mac, macEquals, randomBytes, sCode, toB64u, type Keys } from "./secure";
 
@@ -86,6 +88,9 @@ export class Connection {
   private nextId = 0;
   /** The one piece of the new APK being waited for (T20.4): asked one at a time. */
   private apkWait: { offset: number; resolve: (m: ApkChunkMsg) => void; reject: (e: ConnFailure) => void; timer: unknown } | null = null;
+
+  /** PC clock minus phone clock, ms, as of the last welcome (T53.5). */
+  private skewMs = 0;
 
   constructor(private readonly d: ConnectionDeps) {}
 
@@ -393,7 +398,7 @@ export class Connection {
         this.onWelcomeMsg(msg);
         break;
       case "patch":
-        this.d.onPatch(msg);
+        this.d.onPatch(msg.section === "media" ? { ...msg, value: onPhoneClock(msg.value as MediaInfo | null, this.skewMs) } : msg);
         break;
       case "press_result":
         this.onPressResult(msg);
@@ -427,7 +432,8 @@ export class Connection {
     this.setStatus("online", via);
     this.resetWatchdog();
     this.schedulePing();
-    this.d.onWelcome(msg);
+    this.skewMs = msg.now === undefined ? 0 : msg.now - this.d.now();
+    this.d.onWelcome(this.skewMs === 0 ? msg : { ...msg, state: { ...msg.state, media: onPhoneClock(msg.state.media, this.skewMs) } });
   }
 
   private onPressResult(msg: PressResultMsg): void {

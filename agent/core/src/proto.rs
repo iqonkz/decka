@@ -126,6 +126,9 @@ pub enum ServerMsg {
     },
     Welcome {
         v: u32,
+        /// T53.5: PC time (unix ms) when the message was made, so a phone can put PC timestamps on its own clock.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        now: Option<u64>,
         agent: AgentInfo,
         device_id: String,
         rev: u64,

@@ -334,6 +334,7 @@ async fn run_device(agent: Agent, remote: SocketAddr, mut link: Link, device_id:
     let version = if link.sec.is_some() { crate::PROTOCOL_VERSION } else { 1 };
     let welcome = ServerMsg::Welcome {
         v: version,
+        now: Some(crate::auth::now_ms()),
         agent: AgentInfo { name: agent.config().agent_name, version: crate::VERSION.to_string(), phone_min: Some(crate::PHONE_MIN.to_string()) },
         device_id: device_id.clone(),
         rev: snapshot_rev,
