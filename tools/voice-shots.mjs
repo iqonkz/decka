@@ -498,6 +498,9 @@ const SHOTS = {
       [`dpr${p}-mini-dark`, [{ w: 360, h: 430, scale }, "scene=service&screen=tray&lang=ru&theme=dark&faceState=listen&replyMode=listen"]],
     ];
   })),
+  // The site (aisana-site, public/decka/phone-voice-ru*.png): not baselines.
+  "site-phone-listening-ru": [PHONE, "scene=phone&state=listening&lang=ru"],
+  "site-phone-listening-ru-light": [PHONE, "scene=phone&state=listening&theme=light&lang=ru"],
   "phone-idle": [PHONE, "scene=phone&state=idle"],
   "phone-listening": [PHONE, "scene=phone&state=listening"],
   "phone-listening-light": [PHONE, "scene=phone&state=listening&theme=light"],
