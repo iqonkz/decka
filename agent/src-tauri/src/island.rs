@@ -9,7 +9,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use decka_core::island::{add_stop_hint, voice_view, Align, Inputs, Machine, Mode, Settings, VoiceInput};
+use decka_core::island::{add_speaking_part, add_stop_hint, voice_view, Align, Inputs, Machine, Mode, Settings, VoiceInput};
 use decka_core::lyrics_overlay::{foreground_is_fullscreen, island_lyrics, ms_until_first_line, previous_line, song_stays, synced_lines, two_lines, visible, Inputs as LyricsInputs, Words};
 use decka_core::model::MediaInfo;
 use decka_core::overlay;
@@ -615,6 +615,7 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
                 voice_view(payload.as_ref(), slow, host.as_ref().and_then(|h| h.download_progress()), host.as_ref().and_then(|h| h.loading_eta_sec()), &chips)
             };
             if decka_core::voice::speak::is_speaking() {
+                add_speaking_part(voice_json.as_mut(), decka_core::voice::caption::current());
                 add_stop_hint(voice_json.as_mut(), host.as_ref().is_some_and(|h| h.wake().hears_stop()));
             }
             // T30.2: the list of "what uses the memory" holds the panel like an answer with buttons.

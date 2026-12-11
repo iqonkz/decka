@@ -1062,6 +1062,7 @@ if (scene === "deck" || scene === "settings") {
         faceState={trayFace}
         replyMode={trayReplyMode}
         replyText={trayReplyText}
+        replyPart={q.get("replyPart") ?? undefined}
         favorites={[
           { id: "mic-toggle", label: "Микрофон", icon: "lucide:mic", active: true },
           { id: "out-mute", label: "Без звука", icon: "lucide:volume-x" },

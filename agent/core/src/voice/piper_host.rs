@@ -344,8 +344,14 @@ impl Piper {
     /// Reads `text` with the voice `id` and returns when it has been heard or `alive` says no. `on_sentence` is told each
     /// sentence as it begins to sound. An error before the first sound lets the caller use another voice.
     pub fn read(&self, id: &str, text: &str, speed: f32, alive: &dyn Fn() -> bool, on_sentence: &mut dyn FnMut(&str)) -> Result<(), Failed> {
+        self.read_pieces(id, &[text], speed, alive, &mut |sentence, _, _| on_sentence(sentence))
+    }
+
+    /// `read` of a text given in pieces (T53.6): `on_sentence` is also told which piece the sentence belongs to and
+    /// how long it sounds, when the worker says so.
+    pub fn read_pieces(&self, id: &str, pieces: &[&str], speed: f32, alive: &dyn Fn() -> bool, on_sentence: &mut OnSentence) -> Result<(), Failed> {
         let silent = |why: String| Failed { why, heard: false };
-        let all = sentences(text);
+        let (owners, all): (Vec<usize>, Vec<Vec<Clause>>) = pieces.iter().enumerate().flat_map(|(n, piece)| sentences(piece).into_iter().map(move |s| (n, s))).unzip();
         if all.is_empty() {
             return Ok(());
         }
@@ -362,7 +368,7 @@ impl Piper {
         // Lines of an earlier reading are of no interest.
         while worker.lines.try_recv().is_ok() {}
         let reading = self.ids.fetch_add(1, Ordering::SeqCst) + 1;
-        let done = drive(worker, reading, &config, &espeak, &all, speed, alive, on_sentence);
+        let done = drive(worker, reading, &config, &espeak, &all, &owners, speed, alive, on_sentence);
         if done.is_err() {
             *slot = None;
         }
@@ -380,6 +386,9 @@ impl Piper {
         spawn_worker(&self.worker_exe, id, &files)
     }
 }
+
+/// What is told when a sentence begins to sound: its words, the piece of the text it is of, the length of its sound.
+pub type OnSentence<'a> = dyn FnMut(&str, usize, Option<std::time::Duration>) + 'a;
 
 /// A reading that did not end well; `heard` says whether something had sounded already.
 #[derive(Debug, Clone, PartialEq)]
@@ -417,9 +426,9 @@ fn spawn_worker(exe: &Path, voice: &str, files: &VoiceFiles) -> Result<Worker, S
 
 /// One reading: the sentences go to the worker as their phonemes are ready, its lines are followed to the end.
 #[allow(clippy::too_many_arguments)]
-fn drive(worker: &mut Worker, id: u64, config: &VoiceConfig, espeak: &Path, all: &[Vec<Clause>], speed: f32, alive: &dyn Fn() -> bool, on_sentence: &mut dyn FnMut(&str)) -> Result<(), Failed> {
+fn drive(worker: &mut Worker, id: u64, config: &VoiceConfig, espeak: &Path, all: &[Vec<Clause>], owners: &[usize], speed: f32, alive: &dyn Fn() -> bool, on_sentence: &mut OnSentence) -> Result<(), Failed> {
     let mut heard = false;
-    let mut spoken: Vec<String> = Vec::new();
+    let mut spoken: Vec<(String, usize)> = Vec::new();
     let send = |stdin: &mut ChildStdin, order: Order, heard: bool| writeln!(stdin, "{}", order.line()).and_then(|()| stdin.flush()).map_err(|e| Failed { why: format!("the speech worker is gone: {e}"), heard });
     send(&mut worker.stdin, Order::Start { id, speed }, heard)?;
     let (mut next, mut finished) = (0, false);
@@ -440,7 +449,8 @@ fn drive(worker: &mut Worker, id: u64, config: &VoiceConfig, espeak: &Path, all:
             next += 1;
             let codes = config.encode(&assemble(clauses, &ipa));
             if !codes.is_empty() {
-                spoken.push(clauses.iter().map(|c| format!("{}{}", c.text, c.end)).collect::<Vec<_>>().join(" "));
+                let sentence = clauses.iter().map(|c| format!("{}{}", c.text, c.end)).collect::<Vec<_>>().join(" ");
+                spoken.push((sentence, owners.get(next - 1).copied().unwrap_or(0)));
                 send(&mut worker.stdin, Order::Add { id, codes }, heard)?;
             }
         } else if !finished {
@@ -456,8 +466,9 @@ fn drive(worker: &mut Worker, id: u64, config: &VoiceConfig, espeak: &Path, all:
                 match (words.next(), words.next().and_then(|w| w.parse::<u64>().ok())) {
                     (Some("playing"), Some(of)) if of == id => {
                         heard = true;
-                        if let Some(s) = words.next().and_then(|w| w.parse::<usize>().ok()).and_then(|i| spoken.get(i)) {
-                            on_sentence(s);
+                        if let Some((sentence, piece)) = words.next().and_then(|w| w.parse::<usize>().ok()).and_then(|i| spoken.get(i)) {
+                            let length = words.next().and_then(|w| w.parse().ok()).map(std::time::Duration::from_millis);
+                            on_sentence(sentence, *piece, length);
                         }
                     }
                     (Some("first"), Some(of)) if of == id => {
@@ -703,7 +714,7 @@ mod tests {
                 stopped.store(true, Ordering::SeqCst);
             });
             let began = Instant::now();
-            let done = drive(&mut worker, 5, &config, Path::new("none.exe"), &[], 1.0, &alive, &mut |_| {});
+            let done = drive(&mut worker, 5, &config, Path::new("none.exe"), &[], &[], 1.0, &alive, &mut |_, _, _| {});
             asked = Some(began.elapsed());
             done
         });
@@ -728,9 +739,9 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut worker = stand_in(dir.path(), "if ($line.StartsWith('finish')) { Write-Output 'error no audio output' }");
         let config = parse_config(r#"{"audio":{"sample_rate":22050},"espeak":{"voice":"ru"},"phoneme_id_map":{"a":[1]}}"#).unwrap();
-        let e = drive(&mut worker, 1, &config, Path::new("none.exe"), &[], 1.0, &|| true, &mut |_| {}).unwrap_err();
+        let e = drive(&mut worker, 1, &config, Path::new("none.exe"), &[], &[], 1.0, &|| true, &mut |_, _, _| {}).unwrap_err();
         assert_eq!(e, Failed { why: "no audio output".into(), heard: false });
-        let broken = drive(&mut worker, 2, &config, Path::new("Z:\\none\\espeak-ng.exe"), &sentences("Привет."), 1.0, &|| true, &mut |_| {}).unwrap_err();
+        let broken = drive(&mut worker, 2, &config, Path::new("Z:\\none\\espeak-ng.exe"), &sentences("Привет."), &[0], 1.0, &|| true, &mut |_, _, _| {}).unwrap_err();
         assert!(broken.why.contains("espeak-ng") && !broken.heard, "{broken:?}");
     }
 }

@@ -321,6 +321,23 @@ export function visibleChips(chips: IslandContextChip[] | undefined, reply: stri
   return (chips ?? []).filter((c) => chipIconKind(c) !== "code" || hasCodeBlock(reply));
 }
 
+/** The answer; while it is read aloud (T53.6) the part that sounds, and a click shows the whole of it. */
+function AnswerText({ text, part, paste }: { text: string; part?: string; paste: boolean }) {
+  const [opened, setOpened] = useState<string | null>(null);
+  const spoken = opened === text ? undefined : part;
+  return (
+    <div className={paste ? "island-reply is-paste" : "island-reply"} onClick={spoken ? () => setOpened(text) : undefined}>
+      {spoken ? (
+        <div key={spoken} className="island-spoken">
+          {spoken}
+        </div>
+      ) : (
+        text
+      )}
+    </div>
+  );
+}
+
 function renderChipIcon(kind: "code" | "translate" | "reply" | "help") {
   switch (kind) {
     case "code":
@@ -980,7 +997,7 @@ export default function Island({
 
             {voice?.phase === "error" ? (
               <div className="island-error-card" role="alert">
-                <div className="island-error-text">{voice.reply ?? statusLabel}</div>
+                <div className="island-error-text">{voice.speakingPart ?? voice.reply ?? statusLabel}</div>
                 <div>
                   {errorButtonKind(voice) === "retry" ? (
                     // Nothing was heard: listen again instead of asking for another variant of nothing.
@@ -1000,7 +1017,7 @@ export default function Island({
               </div>
             ) : (
               <>
-                {voice?.reply && <div className={voice.pasteHint ? "island-reply is-paste" : "island-reply"}>{voice.reply}</div>}
+                {voice?.reply && <AnswerText text={voice.reply} part={voice.speakingPart} paste={Boolean(voice.pasteHint)} />}
                 {voice?.pasteHint && <div className="island-paste-hint">{t(voice.pasteHint === "copied" ? "m34.paste_copied" : "m34.paste_check")}</div>}
                 {!voice?.reply && voice?.confirm?.text && (
                   <div className="island-card">

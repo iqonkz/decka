@@ -6,6 +6,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+use super::caption::Plan;
+
 /// The longest text that is read aloud as an answer.
 pub const MAX_SPOKEN: usize = 1_200;
 /// The longest text that is read aloud on "read aloud" (T27.9).
@@ -98,6 +100,8 @@ pub fn is_saying(forms: &[&str]) -> bool {
 /// "Stop": ends the reading that is going on (if any).
 pub fn stop() {
     TURN.fetch_add(1, Ordering::SeqCst);
+    // T53.6: the beginning of the answer is back at once.
+    super::caption::clear();
 }
 
 /// Whether something is being read now.
@@ -117,7 +121,7 @@ fn still(turn: u64) -> bool {
 /// Reads `text` (at most `MAX_READ_ALOUD` characters) and ends early on `stop()`. `hint` is the language of the
 /// interface. Blocking.
 pub fn read_aloud(text: &str, hint: &str, style: Style) -> Result<(), String> {
-    read_any(&text.chars().take(MAX_READ_ALOUD).collect::<String>(), hint, style)
+    read_any(&text.chars().take(MAX_READ_ALOUD).collect::<String>(), hint, style, None)
 }
 
 /// T29.8: an answer in the voice of Windows for `lang`, at most `MAX_ANSWER` characters; ends early on `stop()`. Blocking.
@@ -125,15 +129,15 @@ pub fn answer(text: &str, lang: &str, style: Style) -> Result<(), String> {
     let text: String = text.chars().take(MAX_ANSWER).collect();
     let of_text = super::spoken::language_of(&text, lang);
     let said = super::spoken::for_speech(&text, of_text);
-    read(&said, of_text, language_id(lang), style)
+    read(&said, of_text, language_id(lang), style, Plan::new(&text).as_ref())
 }
 
 /// A text of any language: its numbers are said in the language its letters show, and a voice of that language is
 /// chosen when the default one would not read it (Cyrillic, or Latin under a Cyrillic interface).
-fn read_any(text: &str, hint: &str, style: Style) -> Result<(), String> {
+fn read_any(text: &str, hint: &str, style: Style, plan: Option<&Plan>) -> Result<(), String> {
     let lang = super::spoken::language_of(text, hint);
     let own = matches!(lang, "ru" | "kk") || (lang == "en" && matches!(hint, "ru" | "kk"));
-    read(&super::spoken::for_speech(text, lang), lang, own.then(|| language_id(lang)).flatten(), style)
+    read(&super::spoken::for_speech(text, lang), lang, own.then(|| language_id(lang)).flatten(), style, plan)
 }
 
 /// The Windows language id (hexadecimal, as the voices are labelled) of an interface language.
@@ -154,42 +158,62 @@ pub fn language_id(lang: &str) -> Option<&'static str> {
     })
 }
 
-/// `lang` is the language of the text (it picks a neural voice), `language` the Windows voice if that one reads.
-fn read(text: &str, lang: &str, language: Option<&str>, style: Style) -> Result<(), String> {
+/// `lang` is the language of the text (it picks a neural voice), `language` the Windows voice if that one reads;
+/// `plan` the parts of the answer on the screen that follow the voice (T53.6).
+fn read(text: &str, lang: &str, language: Option<&str>, style: Style, plan: Option<&Plan>) -> Result<(), String> {
     // T48.3: the screen writes the name in Latin letters; the Russian and Kazakh voices are given it as it sounds.
-    let spoken = if matches!(lang, "ru" | "kk") { text.replace("Aisana", "Айсана") } else { text.to_string() };
-    let text = spoken.as_str();
+    let named = |text: &str| if matches!(lang, "ru" | "kk") { text.replace("Aisana", "Айсана") } else { text.to_string() };
+    // With a plan the voice gets the same sentences the screen is cut into, one by one.
+    let pieces: Vec<String> = match plan {
+        Some(plan) => plan.sentences().map(|s| named(&super::spoken::for_speech(s, lang))).collect(),
+        None => vec![named(text)],
+    };
+    let whole = pieces.join(" ");
+    let text = whole.trim();
     let turn = next_turn();
     // Nothing of the text is to be said (code, signs).
     if text.is_empty() {
         return Ok(());
     }
+    super::caption::clear();
     SPEAKING.fetch_add(1, Ordering::SeqCst);
     let neural = super::piper_host::current().and_then(|p| p.voice_for(lang).map(|id| (p, id)));
     let done = match neural {
-        Some((piper, id)) => match read_neural(&piper, &id, text, style, turn) {
+        Some((piper, id)) => match read_neural(&piper, &id, &pieces, style, turn, plan) {
             Ok(()) => Ok(()),
             // T33.1: no sound came: the voice of Windows reads instead, without a word on the screen.
             Err(f) if !f.heard => {
                 tracing::warn!("neural voice: {}; the voice of Windows reads", f.why);
-                read_aloud_impl(text, language, style, turn)
+                read_aloud_impl(&pieces, language, style, turn, plan)
             }
             Err(f) => {
                 tracing::warn!("neural voice broke off: {}", f.why);
                 Ok(())
             }
         },
-        None => read_aloud_impl(text, language, style, turn),
+        None => read_aloud_impl(&pieces, language, style, turn, plan),
     };
+    if still(turn) {
+        super::caption::clear();
+    }
     SPEAKING.fetch_sub(1, Ordering::SeqCst);
     done
 }
 
 /// A reading with a neural voice; the sentences it says count as Decka's own words (T35.2).
-fn read_neural(piper: &super::piper_host::Piper, id: &str, text: &str, style: Style, turn: u64) -> Result<(), super::piper_host::Failed> {
-    echo(|e| e.start(text, Instant::now()));
+fn read_neural(piper: &super::piper_host::Piper, id: &str, pieces: &[String], style: Style, turn: u64, plan: Option<&Plan>) -> Result<(), super::piper_host::Failed> {
+    echo(|e| e.start(pieces.join(" ").trim(), Instant::now()));
     let speed = style.speed.clamp(MIN_SPEED, MAX_SPEED) as f32 / 100.0;
-    let done = piper.read(id, text, speed, &|| still(turn), &mut |sentence| echo(|e| e.sentence(sentence, Instant::now())));
+    let pieces: Vec<&str> = pieces.iter().map(String::as_str).collect();
+    let mut sounding = None;
+    let done = piper.read_pieces(id, &pieces, speed, &|| still(turn), &mut |sentence, piece, length| {
+        echo(|e| e.sentence(sentence, Instant::now()));
+        // The first sentence of a piece starts its parts; the voice may cut a piece once more.
+        if let Some(plan) = plan.filter(|_| still(turn) && sounding != Some(piece)) {
+            sounding = Some(piece);
+            super::caption::sounding(plan, piece, length);
+        }
+    });
     // A newer reading has put its own text there already.
     if still(turn) {
         echo(|e| e.finish(Instant::now()));
@@ -202,7 +226,7 @@ pub fn preview(piper: &super::piper_host::Piper, id: &str, style: Style) -> Resu
     let voice = piper.voices().into_iter().find(|v| v.id == id).ok_or("There is no such voice")?;
     let turn = next_turn();
     SPEAKING.fetch_add(1, Ordering::SeqCst);
-    let done = read_neural(piper, id, sample(&voice.lang), style, turn).map_err(|f| f.why);
+    let done = read_neural(piper, id, &[sample(&voice.lang).to_string()], style, turn, None).map_err(|f| f.why);
     SPEAKING.fetch_sub(1, Ordering::SeqCst);
     done
 }
@@ -272,8 +296,27 @@ pub fn voices_of(_: &str) -> usize {
     0
 }
 
+/// The pieces as one text of UTF-16 units, with the place every piece begins at.
+fn utf16_pieces(pieces: &[String]) -> (Vec<u16>, Vec<usize>) {
+    let (mut units, mut starts) = (Vec::new(), Vec::new());
+    for piece in pieces {
+        starts.push(units.len());
+        units.extend(piece.trim().encode_utf16());
+        units.push(u16::from(b' '));
+    }
+    units.pop();
+    (units, starts)
+}
+
+/// The piece a place of the text is in, and how far into it (0..1).
+fn place_of(starts: &[usize], length: usize, at: usize) -> (usize, f64) {
+    let piece = starts.iter().rposition(|&s| s <= at).unwrap_or(0);
+    let (from, to) = (starts.get(piece).copied().unwrap_or(0), starts.get(piece + 1).copied().unwrap_or(length));
+    (piece, at.saturating_sub(from) as f64 / to.saturating_sub(from).max(1) as f64)
+}
+
 #[cfg(windows)]
-fn read_aloud_impl(text: &str, language: Option<&str>, style: Style, turn: u64) -> Result<(), String> {
+fn read_aloud_impl(pieces: &[String], language: Option<&str>, style: Style, turn: u64, plan: Option<&Plan>) -> Result<(), String> {
     use windows::core::HSTRING;
     use windows::Win32::Media::Speech::{ISpVoice, SpVoice};
     use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL, COINIT_MULTITHREADED};
@@ -298,8 +341,10 @@ fn read_aloud_impl(text: &str, language: Option<&str>, style: Style, turn: u64) 
             if cfg!(test) {
                 let _ = voice.SetVolume(0);
             }
-            // The voice counts its places in UTF-16.
-            let units: Vec<u16> = text.encode_utf16().collect();
+            // The voice counts its places in UTF-16; so do the beginnings of the pieces.
+            let (units, starts) = utf16_pieces(pieces);
+            let text = String::from_utf16_lossy(&units);
+            let text = text.as_str();
             echo(|e| e.start(text, Instant::now()));
             // SPF_ASYNC (1): the call returns at once and the text is polled for the end or for "stop".
             voice.Speak(&HSTRING::from(text), 1, None).map_err(|e| format!("The voice failed: {e}"))?;
@@ -310,6 +355,10 @@ fn read_aloud_impl(text: &str, language: Option<&str>, style: Style, turn: u64) 
                     // SPRS_DONE (1): the text has been read.
                     if status.dwRunningState & 1 != 0 {
                         break;
+                    }
+                    if let Some(plan) = plan.filter(|_| still(turn)) {
+                        let (piece, share) = place_of(&starts, units.len(), status.ulInputWordPos as usize);
+                        super::caption::reached(plan, piece, share);
                     }
                     let (from, len) = (status.ulInputSentPos as usize, status.ulInputSentLen as usize);
                     if let Some(sentence) = units.get(from..from.saturating_add(len)).filter(|s| !s.is_empty() && still(turn)) {
@@ -336,14 +385,15 @@ fn read_aloud_impl(text: &str, language: Option<&str>, style: Style, turn: u64) 
 }
 
 #[cfg(not(windows))]
-fn read_aloud_impl(_: &str, _: Option<&str>, _: Style, _: u64) -> Result<(), String> {
+fn read_aloud_impl(_: &[String], _: Option<&str>, _: Style, _: u64, _: Option<&Plan>) -> Result<(), String> {
     Err("unsupported platform".into())
 }
 
 /// Reads `text` aloud with the default voice of the system (the "speak" button of an answer). Blocks until it is done or
 /// stopped (call it from a blocking thread).
 pub fn speak(text: &str, hint: &str, style: Style) -> Result<(), String> {
-    read_any(&text.chars().take(MAX_SPOKEN).collect::<String>(), hint, style)
+    let text: String = text.chars().take(MAX_SPOKEN).collect();
+    read_any(&text, hint, style, Plan::new(&text).as_ref())
 }
 
 #[cfg(test)]
@@ -362,6 +412,16 @@ mod tests {
     fn the_speed_becomes_the_rate_of_a_windows_voice() {
         assert_eq!([80, 90, 100, DEFAULT_SPEED, 115, MAX_SPEED].map(sapi_rate), [-2, -1, 0, 0, 1, 2]);
         assert_eq!((sapi_rate(1), sapi_rate(900)), (sapi_rate(MIN_SPEED), sapi_rate(MAX_SPEED)));
+    }
+
+    /// T53.6: the place the voice of Windows is at is a piece and the way through it.
+    #[test]
+    fn the_place_of_a_word_is_found_in_its_piece() {
+        let (units, starts) = utf16_pieces(&["Раз два.".to_string(), "Три.".to_string()]);
+        assert_eq!(starts, [0, 9]);
+        assert_eq!(place_of(&starts, units.len(), 0), (0, 0.0));
+        assert_eq!(place_of(&starts, units.len(), 9), (1, 0.0));
+        assert_eq!(place_of(&starts, units.len(), 11), (1, 0.5));
     }
 
     #[test]

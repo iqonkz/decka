@@ -932,6 +932,21 @@
   color: var(--island-text);
 }
 
+/* T53.6: the part being read changes softly. */
+.island-spoken {
+  animation: island-spoken-in 120ms ease-out;
+}
+@keyframes island-spoken-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .island-spoken {
+    animation: none;
+  }
+}
+
 /* T34.3: a result to paste by hand: six lines, the rest by scrolling. */
 .island-reply.is-paste {
   max-height: calc(1.4em * 6);

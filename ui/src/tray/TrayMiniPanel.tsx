@@ -1,4 +1,5 @@
 import { t } from "@decka/shared";
+import { useState } from "react";
 import { Ear, EarOff, Mic, MicOff, Music, Pause, Play, Settings, SkipBack, SkipForward, Video } from "lucide-react";
 import Icon from "../Icon";
 import RingFace from "../ring/RingFace";
@@ -54,6 +55,8 @@ export interface TrayMiniPanelProps {
   /** DESIGN §10.7: heard/reply/confirm/error text shown in the 2-line reply box. */
   replyMode?: "idle" | "listen" | "think" | "reply" | "confirm" | "error" | "off";
   replyText?: string | null;
+  /** T53.6: the part of the answer that is being read aloud now; the field shows it in place of the beginning. */
+  replyPart?: string;
   /** T48.5 / T48.4: optional live Ring face state, progress, level, and caption. */
   faceState?: RingState;
   faceProgress?: number;
@@ -91,6 +94,7 @@ export default function TrayMiniPanel({
   wakeEnabled = true,
   replyMode,
   replyText,
+  replyPart,
   faceState,
   faceProgress,
   faceLevel,
@@ -119,6 +123,10 @@ export default function TrayMiniPanel({
       ? formatWorkCaption(t("ring.state.work"), faceProgress)
       : t("ring.idle_hint");
   const shownReply = replyText ?? faceCaption ?? defaultText;
+  // A click opens the whole answer in the field; a new answer closes it again.
+  const [opened, setOpened] = useState<string | null>(null);
+  const full = opened === shownReply;
+  const part = full ? undefined : replyPart;
 
   return (
     <div className="tray-mini" data-tray-theme={theme}>
@@ -165,11 +173,14 @@ export default function TrayMiniPanel({
         ) : (
           <button
             type="button"
-            className={`tray-reply-box is-${effectiveReplyMode}`}
+            className={`tray-reply-box is-${effectiveReplyMode}${full ? " is-full" : ""}`}
             title={shownReply}
-            onClick={onOpenIsland}
+            onClick={() => {
+              setOpened(full ? null : shownReply);
+              onOpenIsland?.();
+            }}
           >
-            <span className="tray-reply-clamp">{shownReply}</span>
+            <span key={part ?? ""} className={part ? "tray-reply-clamp tray-spoken" : "tray-reply-clamp"}>{part ?? shownReply}</span>
           </button>
         )}
       </div>

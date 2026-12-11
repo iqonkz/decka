@@ -352,7 +352,8 @@ mod engine {
     }
 
     /// A sentence of a reading: its id, its number and when the reading was asked for.
-    type Mark = (u64, usize, Instant);
+    /// The reading, the sentence, how long it sounds (ms) and when it was asked for.
+    type Mark = (u64, usize, u64, Instant);
 
     /// What waits to be heard.
     #[derive(Default)]
@@ -446,8 +447,8 @@ mod engine {
         let _stream = stream;
         // What is heard is reported at once, also while the next sentence is being synthesized.
         std::thread::spawn(move || {
-            for (id, index, asked) in started {
-                say_line(&format!("playing {id} {index}"));
+            for (id, index, ms, asked) in started {
+                say_line(&format!("playing {id} {index} {ms}"));
                 if index == 0 {
                     say_line(&format!("first {id} {}", asked.elapsed().as_millis()));
                 }
@@ -497,9 +498,10 @@ mod engine {
                                     lift(&mut samples, from);
                                     if turn == stops.load(Ordering::SeqCst) {
                                         let mut sound = resample(&samples, from, rate);
+                                        let ms = sound.len() as u64 * 1000 / u64::from(rate.max(1));
                                         // A short pause between sentences.
                                         sound.extend(std::iter::repeat_n(0.0, rate as usize / 8));
-                                        queue.lock().unwrap_or_else(|e| e.into_inner()).pieces.push_back((sound, Some((id, r.3, r.5))));
+                                        queue.lock().unwrap_or_else(|e| e.into_inner()).pieces.push_back((sound, Some((id, r.3, ms, r.5))));
                                     }
                                 }
                                 Err(e) => say_line(&format!("error {e}")),

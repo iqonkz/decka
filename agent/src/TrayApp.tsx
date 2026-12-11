@@ -37,7 +37,14 @@ export function replyOf(voice: IslandVoiceState | null | undefined) {
   const text = heard ? voice.heard : (tVoice(voice.replyKey, voice.replyArgs, voice.reply) ?? voice.reply);
   if (!text) return null;
   const mode = phase === "error" ? ("error" as const) : phase === "listening" ? ("listen" as const) : heard ? ("think" as const) : ("reply" as const);
-  return { mode, text, id: "" };
+  // T53.6: while an answer is read the field shows the part that sounds; `text` stays the whole answer.
+  const part = phase === "done" || phase === "error" ? voice.speakingPart : undefined;
+  return { mode, text, id: "", ...(part ? { part } : {}) };
+}
+
+/** A request that the island no longer shows keeps its answer in the field, but nothing of it sounds any more. */
+export function replyAfter(before: ReturnType<typeof replyOf>) {
+  return before && "part" in before ? { mode: before.mode, text: before.text, id: before.id } : before;
 }
 
 /**
@@ -67,7 +74,10 @@ export default function TrayApp() {
         window.clearTimeout(timer);
         timer = undefined;
         setReply(next);
-      } else if (timer === undefined) {
+        return;
+      }
+      setReply(replyAfter);
+      if (timer === undefined) {
         timer = window.setTimeout(() => setReply(null), REPLY_STAYS_MS);
       }
     }).then((fn) => {
@@ -159,6 +169,7 @@ export default function TrayApp() {
         error={error ?? undefined}
         replyMode={voiceEnabled ? reply?.mode : undefined}
         replyText={reply?.text}
+        replyPart={reply && "part" in reply ? reply.part : undefined}
         // DESIGN §10.7: a click on the ring is the voice, as Ctrl+Alt+Space.
         onVoiceClick={() => run(call("voice_listen"))}
         onEnableVoice={() => run(call("voice_enable"))}

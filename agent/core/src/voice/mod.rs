@@ -10,6 +10,7 @@ pub mod audio;
 pub mod ask;
 pub mod brief;
 pub mod calc;
+pub mod caption;
 pub mod check;
 pub mod clipboard;
 pub mod context;

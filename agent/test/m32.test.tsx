@@ -1,3 +1,4 @@
+import { TrayMiniPanel } from "@decka/ui";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { setLanguage, type CalendarStatus, type ConfigFile, type TrayState, type WakeStatus } from "@decka/shared";
@@ -7,7 +8,7 @@ import TrayFavoritesSection, { favoriteCandidates } from "../src/tabs/TrayFavori
 import VoiceCommands from "../src/tabs/VoiceCommands";
 import { buildIntegrationsList } from "../src/tabs/integrationsCatalog";
 import { M32_STORAGE_KEYS, removeM32Storage } from "../src/m32Cleanup";
-import { panelData, replyOf } from "../src/TrayApp";
+import { panelData, replyAfter, replyOf } from "../src/TrayApp";
 
 const sampleConfig: ConfigFile = {
   version: 1,
@@ -114,6 +115,25 @@ describe("M32 settings (wake word, calendar, tray favorites, voice help)", () =>
     expect(replyOf({ active: true, phase: "thinking", heard: "how far is the Moon" })).toMatchObject({ mode: "think" });
     expect(replyOf({ active: false, phase: "idle" })).toBeNull();
     expect(replyOf(null)).toBeNull();
+  });
+
+  // T53.6: the reading events as the island sends them, one part after another, then "stop".
+  it("shows the part of a long answer that sounds, and its beginning again when the reading ends", () => {
+    const parts = ["Время полета до Луны зависит от типа миссии.", "Прямой полет занимает около трех дней.", "Станции летят дольше и тратят меньше топлива.", "Самый быстрый аппарат долетел за девять часов."];
+    const reply = parts.join(" ");
+    const panel = (r: ReturnType<typeof replyOf>) =>
+      renderToStaticMarkup(<TrayMiniPanel theme="dark" micMuted={false} replyMode={r?.mode} replyText={r?.text} replyPart={r && "part" in r ? r.part : undefined} favorites={[]} nextEvent={null} />);
+    const field = (html: string) => /class="tray-reply-clamp[^"]*">([^<]*)</.exec(html)?.[1];
+    const shown = parts.map((speakingPart) => field(panel(replyOf({ active: false, phase: "done", reply, speakingPart }))));
+    expect(shown).toEqual(parts);
+    // Stopped in the middle: the next state has no part, or the island shows nothing at all.
+    const second = replyOf({ active: false, phase: "done", reply, speakingPart: parts[1] });
+    expect(field(panel(replyOf({ active: false, phase: "done", reply })))).toBe(reply);
+    expect(field(panel(replyAfter(second)))).toBe(reply);
+    // A short answer has no parts and is not changed.
+    const short = replyOf({ active: false, phase: "done", reply: "It is 12:05" });
+    expect(short).not.toHaveProperty("part");
+    expect(field(panel(short))).toBe("It is 12:05");
   });
 
   it("includes the calendar phrases and the hint of the wake word in the voice help", () => {

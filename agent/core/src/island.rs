@@ -202,6 +202,15 @@ pub fn voice_view(payload: Option<&Value>, slow: Option<Progress>, download: Opt
     (input, Some(v))
 }
 
+/// T53.6: the part of the answer that sounds now, only beside a finished answer: not beside a new request.
+pub fn add_speaking_part(voice: Option<&mut Value>, part: Option<String>) {
+    if let (Some(o), Some(part)) = (voice.and_then(Value::as_object_mut), part) {
+        if matches!(o.get("phase").and_then(Value::as_str), Some("done" | "error")) {
+            o.insert("speakingPart".into(), json!(part));
+        }
+    }
+}
+
 /// T34.2: while Decka reads aloud the island says how to end it: by voice and Esc, or by Esc only without the files of
 /// the wake word.
 pub fn add_stop_hint(voice: Option<&mut Value>, by_voice: bool) {
@@ -306,6 +315,19 @@ impl Machine {
 }
 #[cfg(test)]
 mod tests {
+    /// T53.6: the part being read goes beside a finished answer only; without one nothing is added.
+    #[test]
+    fn the_part_being_read_goes_beside_a_finished_answer() {
+        let mut done = Some(serde_json::json!({ "phase": "done", "reply": "a. b." }));
+        super::add_speaking_part(done.as_mut(), Some("b.".into()));
+        assert_eq!(done.as_ref().unwrap()["speakingPart"], "b.");
+        let mut listening = Some(serde_json::json!({ "phase": "listening", "reply": "a. b." }));
+        super::add_speaking_part(listening.as_mut(), Some("b.".into()));
+        assert!(listening.unwrap().get("speakingPart").is_none());
+        let mut short = Some(serde_json::json!({ "phase": "done", "reply": "a." }));
+        super::add_speaking_part(short.as_mut(), None);
+        assert!(short.unwrap().get("speakingPart").is_none());
+    }
     #[test]
     fn the_lyrics_status_is_loading_only_while_searching() {
         assert_eq!([lyrics_status(true, true), lyrics_status(false, true), lyrics_status(false, false)], ["ready", "loading", "none"]);

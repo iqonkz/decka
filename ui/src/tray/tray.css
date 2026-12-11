@@ -102,6 +102,32 @@ button.tray-reply-box:hover {
   text-overflow: ellipsis;
 }
 
+/* T53.6: the part being read changes softly (the short 120 ms of the window); a click opens the whole answer. */
+.tray-spoken {
+  animation: tray-spoken-in 120ms ease-out;
+}
+@keyframes tray-spoken-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tray-spoken {
+    animation: none;
+  }
+}
+.tray-reply-box.is-full {
+  height: auto;
+  min-height: 54px;
+  max-height: 148px;
+  overflow-y: auto;
+  justify-content: flex-start;
+}
+.tray-reply-box.is-full .tray-reply-clamp {
+  display: block;
+  overflow: visible;
+}
+
 /* DESIGN §10.7: rest, listening and thinking are --muted (13 while listening and thinking); an answer is 14 --text; an error is --danger. */
 .tray-reply-box.is-idle .tray-reply-clamp,
 .tray-reply-box.is-listen .tray-reply-clamp,

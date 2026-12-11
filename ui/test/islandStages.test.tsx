@@ -67,3 +67,15 @@ describe("the stages of a command (T28.3)", () => {
     expect(html).not.toContain("Выполняю");
   });
 });
+
+describe("the part that is being read (T53.6)", () => {
+  it("takes the place of the answer while it sounds; a short answer or silence leaves the answer as it is", () => {
+    const reply = "The first sentence of a long answer. The second sentence of it.";
+    const island = (speakingPart?: string) => renderToString(<Island event={{ mode: "expanded", voice: { active: false, phase: "done", reply, speakingPart } }} />);
+    const reading = island("The second sentence of it.");
+    expect(reading).toContain('class="island-spoken">The second sentence of it.<');
+    expect(reading).not.toContain("The first sentence");
+    expect(island()).toContain(`>${reply}<`);
+    expect(island()).not.toContain("island-spoken");
+  });
+});
