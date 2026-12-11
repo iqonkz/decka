@@ -4,6 +4,13 @@ All notable changes to Aisana (called Decka before 0.80.0). The format follows [
 
 ## Unreleased
 
+### Added
+- While a long answer is read aloud, the tray panel and the island show the part that sounds now.
+- A click on the answer in the tray panel opens the island with the whole answer, also while it is being read; the panel keeps its size.
+
+### Fixed
+- The player and the lyrics on the phone keep level with the PC (the phone and the PC clocks are compared).
+
 ## 0.81.0 — 2026-12-11
 
 ### Added
