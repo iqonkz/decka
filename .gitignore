@@ -17,3 +17,7 @@ agent/public/brands.json
 tools/logo-out/
 
 .claude/settings.local.json
+
+# T56: the owner's own recordings (they live in %LOCALAPPDATA%\Aisana\voice-eval; this keeps a copy made here out of git)
+voice-eval/owner/
+tools/voice-eval/**/*.wav

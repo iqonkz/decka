@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aisana voice recorder</title>
+<style>
+  body { margin: 0; background: #0e1116; color: #eaf2f8; font: 18px "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; gap: 18px; }
+  #phrase { font-size: 46px; font-weight: 600; text-align: center; max-width: 900px; min-height: 120px; display: flex; align-items: center; }
+  #state { font-size: 22px; color: #7fd4f5; min-height: 30px; }
+  #state.rec { color: #ff6b6b; }
+  #count, #hint { color: #8b98a5; font-size: 15px; }
+  #langs button { background: #1b2430; color: #cfe3f1; border: 1px solid #2c3a4a; border-radius: 8px; padding: 6px 14px; margin: 0 4px; font-size: 15px; cursor: pointer; }
+  #langs button.on { background: #1f4d6b; }
+  #bar { width: 360px; height: 8px; background: #1b2430; border-radius: 4px; overflow: hidden; }
+  #bar div { height: 100%; width: 0; background: #7fd4f5; }
+</style>
+</head>
+<body>
+  <div id="langs"></div>
+  <div id="count"></div>
+  <div id="phrase"></div>
+  <div id="bar"><div></div></div>
+  <div id="state"></div>
+  <div id="hint">Space — start / stop recording &nbsp;·&nbsp; Enter or → next &nbsp;·&nbsp; ← back &nbsp;·&nbsp; the file is kept on this computer only</div>
+<script>
+const DATA = __DATA__;
+const key = new URLSearchParams(location.search).get("k");
+let lang = DATA.langs[0];
+let n = 0;
+let rec = null;
+const $ = (id) => document.getElementById(id);
+
+function show() {
+  const list = DATA.phrases[lang];
+  $("phrase").textContent = list[n];
+  const done = DATA.done[lang].filter(Boolean).length;
+  $("count").textContent = `${lang.toUpperCase()}  ${n + 1} / ${list.length}   ·   recorded ${done}`;
+  $("state").textContent = DATA.done[lang][n] ? "recorded - Space records it again" : "Space to record";
+  $("state").className = "";
+  document.querySelectorAll("#langs button").forEach((b) => b.classList.toggle("on", b.dataset.l === lang));
+}
+$("langs").innerHTML = DATA.langs.map((l) => `<button data-l="${l}">${l}</button>`).join("");
+$("langs").onclick = (e) => { if (e.target.dataset.l && !rec) { lang = e.target.dataset.l; n = DATA.done[lang].findIndex((d) => !d); if (n < 0) n = 0; show(); } };
+n = Math.max(0, DATA.done[lang].findIndex((d) => !d));
+
+function wav(samples) {
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const v = new DataView(buf);
+  const text = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  text(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); text(8, "WAVE"); text(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true);
+  v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); text(36, "data"); v.setUint32(40, samples.length * 2, true);
+  samples.forEach((s, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true));
+  return buf;
+}
+
+async function start() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const ctx = new AudioContext({ sampleRate: 16000 });
+  const source = ctx.createMediaStreamSource(stream);
+  const node = ctx.createScriptProcessor(4096, 1, 1);
+  const chunks = [];
+  node.onaudioprocess = (e) => {
+    const data = new Float32Array(e.inputBuffer.getChannelData(0));
+    chunks.push(data);
+    $("bar").firstElementChild.style.width = Math.min(100, Math.max(...data.map(Math.abs)) * 140) + "%";
+  };
+  source.connect(node); node.connect(ctx.destination);
+  rec = { stream, ctx, node, source, chunks };
+  $("state").textContent = "recording... Space to stop"; $("state").className = "rec";
+}
+
+async function stop() {
+  const { stream, ctx, node, source, chunks } = rec;
+  rec = null;
+  node.disconnect(); source.disconnect(); stream.getTracks().forEach((t) => t.stop());
+  const rate = ctx.sampleRate; await ctx.close();
+  const all = new Float32Array(chunks.reduce((s, c) => s + c.length, 0));
+  let at = 0; for (const c of chunks) { all.set(c, at); at += c.length; }
+  $("bar").firstElementChild.style.width = "0";
+  if (rate !== 16000) { $("state").textContent = `the browser gave ${rate} Hz, not 16000: not saved`; return; }
+  const r = await fetch(`/save?k=${key}&lang=${lang}&n=${n + 1}`, { method: "POST", body: wav(all) });
+  if (r.ok) { DATA.done[lang][n] = true; show(); $("state").textContent = "saved - Enter for the next phrase"; }
+  else $("state").textContent = "not saved: " + await r.text();
+}
+
+addEventListener("keydown", async (e) => {
+  if (e.repeat) return;
+  const len = DATA.phrases[lang].length;
+  if (e.code === "Space") { e.preventDefault(); if (rec) await stop(); else await start().catch((x) => ($("state").textContent = "no microphone: " + x.message)); }
+  else if (!rec && (e.code === "Enter" || e.code === "ArrowRight")) { n = Math.min(len - 1, n + 1); show(); }
+  else if (!rec && e.code === "ArrowLeft") { n = Math.max(0, n - 1); show(); }
+});
+show();
+</script>
+</body>
+</html>
