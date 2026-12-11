@@ -304,60 +304,8 @@ impl Machine {
         }
     }
 }
-/// A hidden window is not destroyed at once: a song that changes its track hides the island for a moment.
-pub const WINDOW_HIDDEN_MS: u64 = 5_000;
-
-/// M54 (DATA_MODEL 12.2): in the mode `commands` the window of the island goes when the recognition goes - after the
-/// quiet time without speech - and is made anew by the next thing there is to show.
-#[derive(Debug, Default)]
-pub struct WindowRest {
-    last_speech_ms: u64,
-    hidden_since_ms: Option<u64>,
-}
-
-impl WindowRest {
-    /// A step of the loop. `speech`: voice records or works on a request; `shown`: there is something to show;
-    /// `quiet_ms`: the quiet time after which a hidden window goes (`None`: it stays). `true`: destroy the window.
-    pub fn step(&mut self, speech: bool, shown: bool, quiet_ms: Option<u64>, now_ms: u64) -> bool {
-        if speech {
-            self.last_speech_ms = now_ms;
-        }
-        if shown || speech {
-            self.hidden_since_ms = None;
-            return false;
-        }
-        let hidden_since = *self.hidden_since_ms.get_or_insert(now_ms);
-        quiet_ms.is_some_and(|quiet| now_ms.saturating_sub(self.last_speech_ms) >= quiet && now_ms.saturating_sub(hidden_since) >= WINDOW_HIDDEN_MS)
-    }
-}
-
 #[cfg(test)]
 mod tests {
-    /// M54: the window closes a minute after the last speech, and a new request starts the count again.
-    #[test]
-    fn the_hidden_window_goes_with_the_recognition_and_comes_back() {
-        let mut rest = WindowRest::default();
-        assert!(!rest.step(true, true, Some(60_000), 100_000), "records");
-        assert!(!rest.step(false, true, Some(60_000), 105_000), "the answer is on show");
-        assert!(!rest.step(false, false, Some(60_000), 110_000), "hidden, not quiet for long enough");
-        assert!(!rest.step(false, false, Some(60_000), 159_999));
-        assert!(rest.step(false, false, Some(60_000), 160_000), "a minute after the speech");
-        // The next trigger needs the window again, and the minute counts from its speech.
-        assert!(!rest.step(true, true, Some(60_000), 200_000));
-        assert!(!rest.step(false, false, Some(60_000), 201_000));
-        assert!(!rest.step(false, false, Some(60_000), 259_999));
-        assert!(rest.step(false, false, Some(60_000), 260_000));
-        // A song kept it long after the speech: a short gap between tracks does not destroy it.
-        let mut rest = WindowRest::default();
-        assert!(!rest.step(false, true, Some(60_000), 500_000));
-        assert!(!rest.step(false, false, Some(60_000), 501_000));
-        assert!(!rest.step(false, true, Some(60_000), 503_000));
-        assert!(!rest.step(false, false, Some(60_000), 504_000));
-        assert!(rest.step(false, false, Some(60_000), 509_000));
-        // `ai`, or the recognition is kept loaded for good: the window stays.
-        assert!(!rest.step(false, false, None, 900_000));
-    }
-
     #[test]
     fn the_lyrics_status_is_loading_only_while_searching() {
         assert_eq!([lyrics_status(true, true), lyrics_status(false, true), lyrics_status(false, false)], ["ready", "loading", "none"]);

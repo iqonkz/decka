@@ -1907,11 +1907,10 @@ impl Host {
         });
     }
 
-    /// M54: in `commands` the hidden window of the island is destroyed after this quiet time, together with the
-    /// recognition. `None`: it stays (the mode `ai`, or the model is kept loaded for good).
-    pub fn island_close_after_ms(&self) -> Option<u64> {
-        let service = &self.inner.service;
-        service.commands_only().then(|| service.quiet_ms()).filter(|ms| *ms > 0)
+    /// M54 (DATA_MODEL 12.2): voice is on, so the window of the island is made ahead, hidden: the first ring then
+    /// appears at once, not after the start of a page.
+    pub fn island_ahead(&self) -> bool {
+        is_on(&self.inner.service.status())
     }
 
     /// The download that a question waits for, in percent, for the island.

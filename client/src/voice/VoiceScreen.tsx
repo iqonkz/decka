@@ -163,7 +163,7 @@ export default function VoiceScreen({ voice, face = null, theme = "dark", record
 
   return (
     <div
-      className={`voice-screen${isListening || isConfirm ? " has-actions" : ""}`}
+      className={`voice-screen${isListening || isConfirm ? " has-actions" : ""}${heard ? " has-heard" : ""}`}
       data-voice-theme={theme}
       role="dialog"
       aria-label={t("ring.aria")}

@@ -1,9 +1,10 @@
-// T54.3: the memory of Aisana by process (Working Set and Private Bytes): at rest, during a command and 70 s after it, in the mode
-// `commands` or `ai` (DATA_MODEL.md 12.2 "С 0.81.0": the budget of `commands` is counted by Working Set: <= 300 MB at rest,
-// <= 850 MB in all during a command and at most rest + 50 MB 70 s after it; M54: the recognition of `commands` runs on
-// the processor). Then the command is given once more: the window of the island is made anew, and the log says in how
-// many ms it drew the ring. A test copy (docs/TESTING.md 4) with its own folders; no key is pressed: the command goes through
-// the test hook of the copy (`DECKA_TEST_PRESS`, the file `test-press`) with a WAV instead of the microphone.
+// T54.3: the memory of Aisana by process (Private Working Set, Working Set and Private Bytes): at rest, during a command
+// and 70 s after it, in the mode `commands` or `ai`. DATA_MODEL.md 12.2: the budget of `commands` is the sum of the
+// Private Working Set of all processes: <= 300 MB at rest, <= 850 MB during a command, at most rest + 50 MB 70 s after
+// it. Then the command is given five more times, and the time from the press to the first change of the screen where the
+// island stands is measured (the ring: <= 300 ms; keep that part of the primary screen still while it runs). A test copy
+// (docs/TESTING.md 4) with its own folders; no key is pressed: the command goes through the test hook of the copy
+// (`DECKA_TEST_PRESS`, the file `test-press`) with a WAV instead of the microphone.
 //
 //   node tools/mem-probe.mjs --mode commands|ai --profile <folder> --wav <16 kHz mono wav> [--lang ru] [--port 19281] [--rest 40] [--stt small|base]
 //
@@ -24,20 +25,35 @@ export function group(p) {
 }
 
 /**
- * MB per group, and `total`: `ws` the Working Set (pages in memory, the budget of 12.2), `private` the Private Bytes
- * (for information: whisper.cpp commits buffers it never touches).
+ * MB per group, and `total`: `pws` the Private Working Set (pages in memory that no other process shares, the budget of
+ * 12.2), `ws` the Working Set and `private` the Private Bytes (for information).
  */
 export function sum(list) {
-  const ws = {};
-  const own = {};
-  for (const p of list) {
-    ws[group(p)] = (ws[group(p)] ?? 0) + (p.ws ?? 0);
-    own[group(p)] = (own[group(p)] ?? 0) + p.mb;
+  const out = {};
+  for (const [kind, field] of [["pws", "pws"], ["ws", "ws"], ["private", "mb"]]) {
+    const by = {};
+    for (const p of list) by[group(p)] = (by[group(p)] ?? 0) + (p[field] ?? 0);
+    by.total = list.reduce((s, p) => s + (p[field] ?? 0), 0);
+    out[kind] = by;
   }
-  ws.total = list.reduce((s, p) => s + (p.ws ?? 0), 0);
-  own.total = list.reduce((s, p) => s + p.mb, 0);
-  return { ws, private: own };
+  return out;
 }
+
+/** The press, and the ms until the top middle of the primary screen differs from what it showed before it. */
+const RING_SCRIPT = (file) => `Add-Type -AssemblyName System.Drawing
+Add-Type -Name Dpi -Namespace Probe -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);'
+[void][Probe.Dpi]::SetProcessDPIAware()
+$w = 600; $h = 120
+$x = [int](([Probe.Dpi]::GetSystemMetrics(0) - $w) / 2)
+$bmp = New-Object System.Drawing.Bitmap($w, $h)
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+function Get-Dots { $g.CopyFromScreen($x, 0, 0, 0, $bmp.Size); $d = New-Object System.Collections.Generic.List[int]; for ($i = 4; $i -lt $w; $i += 12) { for ($j = 4; $j -lt $h; $j += 12) { $d.Add($bmp.GetPixel($i, $j).ToArgb()) } }; ,$d }
+$before = Get-Dots
+Set-Content -Path '${file}' -Value ''
+while (Test-Path '${file}') { Start-Sleep -Milliseconds 2 }
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+while ($sw.ElapsedMilliseconds -lt 5000) { $now = Get-Dots; $n = 0; for ($k = 0; $k -lt $now.Count; $k++) { if ($now[$k] -ne $before[$k]) { $n++ } }; if ($n -gt $now.Count / 20) { break } }
+$sw.ElapsedMilliseconds`;
 
 async function main() {
   const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -95,21 +111,21 @@ $roots = @($all | Where-Object { $_.ExecutablePath -eq '${exe}' })
 $ids = New-Object System.Collections.Generic.HashSet[int]
 foreach ($r in $roots) { [void]$ids.Add([int]$r.ProcessId) }
 do { $n = $ids.Count; foreach ($p in $all) { if ($ids.Contains([int]$p.ParentProcessId)) { [void]$ids.Add([int]$p.ProcessId) } } } while ($ids.Count -gt $n)
-$all | Where-Object { $ids.Contains([int]$_.ProcessId) } | ForEach-Object { "$($_.ProcessId);$($_.ParentProcessId);$($_.Name);$([math]::Round($_.PrivatePageCount/1MB));$([math]::Round($_.WorkingSetSize/1MB));$(if($_.CommandLine -match '--(wake|tts)-worker'){$Matches[1]})" }`;
+$all | Where-Object { $ids.Contains([int]$_.ProcessId) } | ForEach-Object { $pws = (Get-CimInstance Win32_PerfRawData_PerfProc_Process -Filter "IDProcess=$($_.ProcessId)" -Property WorkingSetPrivate).WorkingSetPrivate; "$($_.ProcessId);$($_.ParentProcessId);$($_.Name);$([math]::Round($_.PrivatePageCount/1MB));$([math]::Round($_.WorkingSetSize/1MB));$(if($_.CommandLine -match '--(wake|tts)-worker'){$Matches[1]});$([math]::Round($pws/1MB))" }`;
     return ps(script)
       .split(/\r?\n/)
       .filter(Boolean)
       .map((l) => {
-        const [pid, parent, name, mb, ws, type] = l.split(";");
-        return { pid: Number(pid), parent: Number(parent), name, mb: Number(mb), ws: Number(ws), type };
+        const [pid, parent, name, mb, ws, type, pws] = l.split(";");
+        return { pid: Number(pid), parent: Number(parent), name, mb: Number(mb), ws: Number(ws), type, pws: Number(pws) };
       });
   };
 
-  const started = Date.now();
   const child = spawn(exe, ["--minimized"], { env, detached: true, stdio: "ignore" });
   child.unref();
   for (let i = 0; i < 150 && !(await healthy()); i++) await sleep(200);
   const rows = [];
+  const rings = [];
   try {
     await sleep(rest * 1000);
     rows.push(["at rest", sum(tree())]);
@@ -117,31 +133,34 @@ $all | Where-Object { $ids.Contains([int]$_.ProcessId) } | ForEach-Object { "$($
     const mark = voiceLog().length;
     const began = Date.now();
     writeFileSync(join(config, "test-press"), "");
-    let peak = { ws: { total: 0 }, private: {} };
+    let peak = { pws: { total: 0 }, ws: {}, private: {} };
     let end = null;
     while (end === null && Date.now() - began < 180_000) {
       const now = sum(tree());
-      if (now.ws.total > peak.ws.total) peak = now;
+      if (now.pws.total > peak.pws.total) peak = now;
       const added = voiceLog().slice(mark);
       if (/-> Done/.test(added)) end = "done";
       else if (/-> Failed/.test(added)) end = "failed";
       await sleep(250);
     }
+    // A look takes about a second: one more while the recognition and the island are still there.
+    const last = sum(tree());
+    if (last.pws.total > peak.pws.total) peak = last;
     rows.push([`during the command (${end ?? "no end"}, ${((Date.now() - began) / 1000).toFixed(1)} s)`, peak]);
     await sleep(70_000);
     rows.push(["70 s after", sum(tree())]);
-    // The window of the island is gone by now: the next request makes it anew.
-    const again = voiceLog().length;
-    writeFileSync(join(config, "test-press"), "");
-    for (let i = 0; i < 240 && !/-> (Done|Failed)/.test(voiceLog().slice(again)); i++) await sleep(250);
-    await sleep(2000);
+    // Five rings: the hidden window of the island is shown again. The first press loads the recognition anew.
+    for (let n = 0; n < 5; n++) {
+      const again = voiceLog().length;
+      rings.push(Number(ps(RING_SCRIPT(join(config, "test-press")))));
+      for (let i = 0; i < 240 && !/-> (Done|Failed)/.test(voiceLog().slice(again)); i++) await sleep(250);
+      await sleep(8_000);
+    }
   } finally {
     for (const p of tree()) ps(`Stop-Process -Id ${p.pid} -Force -Confirm:$false -ErrorAction SilentlyContinue`);
   }
-  const agentLog = join(config, "logs", "decka.log");
-  const drawn = existsSync(agentLog) ? readFileSync(agentLog, "utf8").split(/\r?\n/).filter((l) => l.includes("island: drawn") && Date.parse(`${l.slice(0, 19)}Z`) >= started - 1000) : [];
   const groups = ["agent", "webview2", "wake word", "recognition", "llama-server", "voice reply"];
-  for (const [kind, title] of [["ws", "Working Set"], ["private", "Private Bytes"]]) {
+  for (const [kind, title] of [["pws", "Private Working Set (the budget)"], ["ws", "Working Set"], ["private", "Private Bytes"]]) {
     const extra = [...new Set(rows.flatMap(([, r]) => Object.keys(r[kind])))].filter((k) => k !== "total" && !groups.includes(k));
     const columns = [...groups, ...extra, "total"];
     console.log(`mode ${mode}: ${title}, MB`);
@@ -149,7 +168,7 @@ $all | Where-Object { $ids.Contains([int]$_.ProcessId) } | ForEach-Object { "$($
     console.log(`|---|${columns.map(() => "---").join("|")}|`);
     for (const [moment, r] of rows) console.log(`| ${moment} | ${columns.map((c) => r[kind][c] ?? 0).join(" | ")} |`);
   }
-  for (const l of drawn) console.log(l.slice(l.indexOf("island: drawn")));
+  console.log(`ring after the press, ms: ${rings.join(", ")}`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

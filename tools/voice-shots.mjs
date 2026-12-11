@@ -69,6 +69,7 @@ const base = `http://127.0.0.1:${server.address().port}/index.html`;
 
 const PILL = { w: 360, h: 160, scale: 3 };
 const PHONE = { w: 800, h: 360, scale: 2 };
+const PORTRAIT = { w: 360, h: 800, scale: 2 };
 const DECK = { w: 1280, h: 600, scale: 1 };
 function t235bShots() {
   const out = {};
@@ -504,6 +505,18 @@ const SHOTS = {
   "phone-idle": [PHONE, "scene=phone&state=idle"],
   "phone-listening": [PHONE, "scene=phone&state=listening"],
   "phone-listening-light": [PHONE, "scene=phone&state=listening&theme=light"],
+  "phone-listening-ru": [PHONE, "scene=phone&state=listening&lang=ru"],
+  "phone-listening-ru-light": [PHONE, "scene=phone&state=listening&theme=light&lang=ru"],
+  "phone-listening-portrait": [PORTRAIT, "scene=phone&state=listening"],
+  "phone-listening-portrait-light": [PORTRAIT, "scene=phone&state=listening&theme=light"],
+  "phone-listening-portrait-ru": [PORTRAIT, "scene=phone&state=listening&lang=ru"],
+  "phone-listening-portrait-ru-light": [PORTRAIT, "scene=phone&state=listening&theme=light&lang=ru"],
+  // The ring and its caption at the other sizes (not baselines: every phone shot fails if the two cross).
+  ...Object.fromEntries([[360, 360], [360, 640], [640, 360], [360, 1280], [1280, 360], [1280, 720], [1280, 1280]].flatMap(([w, h]) => [
+    [`fit-listening-${w}x${h}`, [{ w, h, scale: 1 }, "scene=phone&state=listening&lang=ru"]],
+    [`fit-reply-${w}x${h}`, [{ w, h, scale: 1 }, "scene=phone&state=done&lang=ru&heard=turn+the+volume+up&reply=Done"]],
+    [`fit-confirm-${w}x${h}`, [{ w, h, scale: 1 }, "scene=phone&state=confirm&lang=ru&heard=lock+my+pc"]],
+  ])),
   "phone-done": [PHONE, "scene=phone&state=done&heard=turn+the+volume+up&reply=Done"],
   "phone-confirm": [PHONE, "scene=phone&state=confirm&heard=lock+my+pc"],
 };
@@ -666,6 +679,11 @@ async function shoot(name, [size, query, click]) {
       await loaded();
       await send("Runtime.evaluate", { expression: SETTLE });
       await sleep(400);
+    }
+    if (query.includes("scene=phone")) {
+      // DESIGN.md 9: the ring (it is drawn inside its canvas) and the texts and buttons never cross.
+      const r = await send("Runtime.evaluate", { expression: `(() => { const c = document.querySelector('.voice-screen .ring-face-canvas'); if (!c) return null; const a = c.getBoundingClientRect(); return [".ring-face-caption", ".voice-screen-heard", ".voice-screen-actions"].filter((s) => { const e = document.querySelector('.voice-screen ' + s); if (!e) return false; const b = e.getBoundingClientRect(); return b.top < a.bottom - 0.5 && b.bottom > a.top + 0.5; }).join(" ") + (a.height < 80 ? " canvas " + Math.round(a.height) + " px" : ""); })()`, returnByValue: true });
+      if (r.result.value) throw new Error(`${name}: the ring is crossed by ${r.result.value}`);
     }
     const shot = await send("Page.captureScreenshot", params);
     ws.close();

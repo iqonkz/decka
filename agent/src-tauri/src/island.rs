@@ -9,7 +9,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use decka_core::island::{add_stop_hint, voice_view, Align, Inputs, Machine, Mode, Settings, VoiceInput, WindowRest};
+use decka_core::island::{add_stop_hint, voice_view, Align, Inputs, Machine, Mode, Settings, VoiceInput};
 use decka_core::lyrics_overlay::{foreground_is_fullscreen, island_lyrics, ms_until_first_line, previous_line, song_stays, synced_lines, two_lines, visible, Inputs as LyricsInputs, Words};
 use decka_core::model::MediaInfo;
 use decka_core::overlay;
@@ -97,10 +97,6 @@ pub struct Shared {
     spot: Mutex<Spot>,
     /// M54: a request that began: the loop looks at once, not at its next step.
     wake: tokio::sync::Notify,
-    /// When the request on show began.
-    asked: Mutex<Option<Instant>>,
-    /// The window was made for that request: its first drawn panel is timed.
-    timed: Mutex<Option<Instant>>,
 }
 
 /// The places of the window on the screen.
@@ -119,7 +115,7 @@ enum Spot {
 
 impl Default for Shared {
     fn default() -> Shared {
-        Shared { rect: Mutex::default(), size: Mutex::new((WIDTH, HEIGHT)), voice: Mutex::default(), guide: Default::default(), resample: Default::default(), spot: Mutex::default(), wake: Default::default(), asked: Mutex::default(), timed: Mutex::default() }
+        Shared { rect: Mutex::default(), size: Mutex::new((WIDTH, HEIGHT)), voice: Mutex::default(), guide: Default::default(), resample: Default::default(), spot: Mutex::default(), wake: Default::default() }
     }
 }
 
@@ -130,11 +126,6 @@ pub fn window_size(panel_width: f64, panel_height: f64) -> (f64, f64) {
 
 impl Shared {
     pub fn set_rect(&self, rect: Rect) {
-        if rect.width >= 1.0 && rect.height >= 1.0 {
-            if let Some(asked) = self.timed.lock().unwrap().take() {
-                tracing::info!("island: drawn {} ms after the request began (the window made anew)", asked.elapsed().as_millis());
-            }
-        }
         *self.rect.lock().unwrap() = Some(rect);
     }
 
@@ -168,7 +159,6 @@ impl Shared {
         *voice = payload;
         drop(voice);
         if began {
-            *self.asked.lock().unwrap() = Some(Instant::now());
             self.wake.notify_one();
         }
     }
@@ -323,7 +313,7 @@ fn create(app: &AppHandle) -> Option<tauri::WebviewWindow> {
 
 /// T35.S: all windows share one browser process of WebView2. When it dies (an overlay of another program that is injected
 /// into it can crash it) every window stays empty for good, so the app starts itself anew. The island is the window that
-/// exists whenever there is something to show (M54: in `commands` it is destroyed while there is nothing).
+/// always exists.
 fn watch_browser(app: &AppHandle, window: &tauri::WebviewWindow) {
     #[cfg(windows)]
     {
@@ -534,6 +524,8 @@ fn level_due(mode: Mode, tick: u64) -> bool {
 }
 /// The song is looked at this often (in steps), and at once when its next line begins.
 const SAMPLE_EVERY: u64 = 10;
+/// M54: how often (in steps) the loop looks whether a window should be made ahead.
+const AHEAD_EVERY: u64 = 40;
 
 /// A level in steps, so that an unchanged picture sends nothing: tenths for the thin meter of the bar.
 fn stepped(level: f64, mode: Mode) -> f64 {
@@ -564,7 +556,10 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
         let (mut live_mode, mut live_music, mut sent_levels) = (Mode::Hidden, false, None::<(f64, f64)>);
         // A window that could not be made is tried again later, not at every step.
         let mut create_after = Instant::now();
-        let mut window_rest = WindowRest::default();
+        // The page was told to draw nothing; the window is hidden a step later, so that it does not keep the old answer.
+        let mut blanked = false;
+        // M54: the window made ahead rests once its page has loaded.
+        let mut rest_at: Option<Instant> = None;
         loop {
             let woken = tokio::select! {
                 () = tokio::time::sleep(Duration::from_millis(LEVEL_MS)) => false,
@@ -657,15 +652,28 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
             let clickable = !matches!(mode, Mode::Orb | Mode::Tab);
             let on_panel = on_panel && clickable;
 
-            let needed = mode != Mode::Hidden || loop_shared.guide_on();
-            let close_after = host.as_ref().and_then(|h| h.island_close_after_ms());
-            let speech = voice == VoiceInput::Active || orb.is_some();
-            let destroy = window_rest.step(speech, needed, close_after, started.elapsed().as_millis() as u64);
-            if !needed {
+            if mode == Mode::Hidden && !loop_shared.guide_on() {
+                // M54: with voice on the window exists before the first request.
+                if window.is_none() && tick % AHEAD_EVERY == 0 && Instant::now() >= create_after && host.as_ref().is_some_and(|h| h.island_ahead()) {
+                    match create(&app) {
+                        Some(_) => rest_at = Some(Instant::now() + FRESH),
+                        None => create_after = Instant::now() + Duration::from_secs(5),
+                    }
+                }
+                if let Some(w) = window.as_ref().filter(|_| !shown && rest_at.is_some_and(|t| Instant::now() >= t)) {
+                    set_resting(w, true);
+                    rest_at = None;
+                }
                 // T27.F.2: a hidden island reads no WASAPI peak (the meter used to stay on after compact -> hidden).
                 meter.set_active(false);
                 (live_mode, live_music, sent_levels) = (mode, false, None);
                 if shown {
+                    // M54: a window that is shown again first puts up the picture it was hidden with.
+                    if let Some(w) = window.as_ref().filter(|_| !blanked) {
+                        let _ = w.emit("island_state", json!({ "mode": Mode::Hidden }));
+                        blanked = true;
+                        continue;
+                    }
                     if let Some(w) = &window {
                         on_hwnd(w, overlay::hide);
                         set_resting(w, true);
@@ -673,34 +681,22 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
                     shown = false;
                     last_event = None;
                 }
-                if destroy {
-                    if let Some(w) = &window {
-                        if let Err(e) = w.destroy() {
-                            tracing::warn!("island: {e}");
-                        }
-                        // The next window is a new one: nothing of this one is remembered.
-                        *loop_shared.rect.lock().unwrap() = None;
-                        (placed, last_glass) = (None, None);
-                    }
-                }
                 continue;
             }
             let window = match window {
                 Some(w) => w,
                 None if Instant::now() < create_after => continue,
                 None => match create(&app) {
-                    Some(w) => {
-                        (shown, placed, last_glass, last_event) = (false, None, None, None);
-                        let asked = loop_shared.asked.lock().unwrap().filter(|_| voice == VoiceInput::Active);
-                        *loop_shared.timed.lock().unwrap() = asked;
-                        w
-                    }
+                    Some(w) => w,
                     None => {
                         create_after = Instant::now() + Duration::from_secs(5);
                         continue;
                     }
                 },
             };
+            if std::mem::take(&mut blanked) {
+                last_event = None;
+            }
             let spot = match mode {
                 Mode::Orb => Spot::Orb(anchor.unwrap_or_default()),
                 // The red dot and the timer need a taller bar.
@@ -766,8 +762,8 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
                 "barPosition": sampled.settings.bar_position,
                 "orb": orb.as_ref().map(|o| json!({ "phase": o.phase.name(), "level": level, "text": o.bubble.as_ref().map(|b| &b.text), "key": o.bubble.as_ref().and_then(|b| b.key) })),
             });
-            // A new page may not listen yet: the state is repeated for a while, every 100 ms until the page drew it.
-            let repeat = fresh_until.is_some_and(|t| Instant::now() < t) && (rect.is_none() || tick % 5 == 0);
+            // A new page may not listen yet: the state is repeated for a while.
+            let repeat = fresh_until.is_some_and(|t| Instant::now() < t) && tick % 5 == 0;
             if repeat {
                 // The new page may have missed the first levels too.
                 sent_levels = None;
