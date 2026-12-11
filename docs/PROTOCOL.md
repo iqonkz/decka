@@ -736,6 +736,9 @@ export interface TrayState {
 // tray_volume(args: { percent: number }): void
 // tray_mute(args: { mic: boolean }): void
 // tray_open_settings(): void
+// island_open_answer(): void                   — 0.81.1: щелчок по полю ответа панели; остров показывает последний
+//                                                ответ целиком (чтение вслух не прерывается, остров открыт, пока звучит).
+//                                                Аргументов нет: текст ответа берёт ПК, не окно.
 // tray_favorites_get(): { chosen: boolean; favorites: Id[] }
 // tray_favorites_set(args: { favorites: Id[] }): void
 ```
