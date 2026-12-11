@@ -644,6 +644,11 @@ fn guess_or(s: State, env: &Env, now_ms: u64, otherwise: (State, Vec<Effect>)) -
     }
 }
 
+/// Two words or more, or a question mark: somebody said something, even if it is no command.
+fn is_a_sentence(heard: &str) -> bool {
+    heard.trim_end().ends_with('?') || heard.split_whitespace().filter(|w| w.chars().any(char::is_alphanumeric)).count() >= 2
+}
+
 /// The model gave nothing: say why the table's own reading was refused, when there was one, else `otherwise`.
 fn no_answer(s: State, env: &Env, otherwise: &str, now_ms: u64) -> (State, Vec<Effect>) {
     if let Some(name) = unknown_app(&s, env) {
@@ -1131,7 +1136,18 @@ fn advance(state: &State, event: Event, now_ms: u64, env: &Env) -> (State, Vec<E
                 proceed(s, resolved, now_ms, env, true)
             }
         },
-        (Phase::Thinking | Phase::Loading | Phase::Transcribing, Event::ModelFailed(why)) => no_answer(s, env, why, now_ms),
+        (Phase::Thinking | Phase::Loading | Phase::Transcribing, Event::ModelFailed(why)) => {
+            // 0.81.0: in "commands only" what is no command but a question or talk says where it works; "didn't get
+            // that" is left for a scrap of a word the recognition made of noise.
+            let why = if why != msg::COMMANDS_ONLY {
+                why
+            } else if s.heard.as_deref().is_some_and(is_a_sentence) {
+                msg::SMART_ONLY
+            } else {
+                msg::DIDNT_GET
+            };
+            no_answer(s, env, why, now_ms)
+        }
         // The PC recorded an answer: recognise it; the deadline waits for the recognition.
         (Phase::Confirming { call, deadline_ms, ear: Ear::Open }, Event::AudioEnd) => {
             let deadline_ms = (*deadline_ms).max(now_ms + ANSWER_GRACE_MS);
@@ -2724,13 +2740,37 @@ mod tests {
         assert_eq!(run(vec![start(Source::Pc), Event::AudioEnd, said("volume up")]).0.phase, Phase::Executing);
     }
 
-    /// M49: commands only: a question the tables do not know is answered with the fixed line, from the PC and from a
+    /// M49: commands only: a question the tables do not know is answered with where it works, from the PC and from a
     /// phone; a command said a little wrong is still asked about (T47.4).
     #[test]
     fn commands_only_answers_a_question_with_its_line_and_still_guesses_a_command() {
         for source in [Source::Pc, Source::Phone] {
             let (s, _) = run(vec![start(source), Event::AudioEnd, said("why is the sky blue"), Event::ModelFailed(msg::COMMANDS_ONLY)]);
-            assert_eq!((s.info().state, s.info().reply_key, s.info().reply.as_deref()), ("error", Some(key::COMMANDS_ONLY), Some(msg::COMMANDS_ONLY)), "{source:?}");
+            assert_eq!((s.info().state, s.info().reply_key, s.info().reply.as_deref()), ("error", Some(key::SMART_ONLY), Some(msg::SMART_ONLY)), "{source:?}");
+        }
+        // 0.81.0: the owner's phrases in the three languages; a scrap of a word is still "didn't get that".
+        for lang in ["ru", "en", "kk"] {
+            let table = Table::parse(crate::voice::host::table_text(lang)).unwrap();
+            let ctx = pc(lang);
+            let env = Env { table: &table, ctx: &ctx, confirm_ms: 8000, dictate: false };
+            let (questions, scrap, greetings): (&[&str], &str, &[&str]) = match lang {
+                "ru" => (&["Сколько лететь до Луны?", "Расскажи что-нибудь интересное", "А почему небо голубое"], "Вайту.", &["Привет, как дела?", "Как дела?", "Привет"]),
+                "en" => (&["How long is the flight to the Moon?", "Tell me something interesting"], "Waitu.", &["Hi, how are you?", "How are you?", "Hello"]),
+                _ => (&["Айға дейін қанша ұшу керек?", "Маған қызық бірдеңе айтшы"], "Щщщ.", &["Сәлем, қалайсың?", "Қалайсың?", "Сәлем"]),
+            };
+            let listening = || State { phase: Phase::Transcribing, id: Some("1".into()), source: Some(Source::Pc), ..State::idle() };
+            for (phrase, expected) in questions.iter().map(|q| (*q, key::SMART_ONLY)).chain([(scrap, key::DIDNT_GET)]) {
+                let (asked, _) = step(&listening(), Event::Transcript(Ok(phrase.into())), 100, &env);
+                let (said, _) = if asked.phase == Phase::Thinking { step(&asked, Event::ModelFailed(msg::COMMANDS_ONLY), 200, &env) } else { (asked, Vec::new()) };
+                // A question the table knows as `ask` runs and is refused by the host with the same line.
+                if said.phase != Phase::Executing {
+                    assert_eq!(said.info().reply_key, Some(expected), "{lang}: {phrase}: {:?}", said.phase);
+                }
+            }
+            for phrase in greetings {
+                let (said, effects) = step(&listening(), Event::Transcript(Ok((*phrase).into())), 100, &env);
+                assert!(matches!(effects.first(), Some(Effect::Execute(ToolCall::Quick(crate::voice::quick::Quick::Talk(_))))), "{lang}: {phrase}: {:?} {effects:?}", said.phase);
+            }
         }
         let ru = Table::parse(crate::voice::host::table_text("ru")).unwrap();
         let ctx = pc("ru");

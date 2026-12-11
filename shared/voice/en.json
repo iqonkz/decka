@@ -1498,7 +1498,7 @@
     {"tool":"timer","args":{"op":"list"},"patterns":["what timers are running","{v:show} timers","list timers","how much time is left on the timer","my timers","timer status"]},
     {"tool":"timer","args":{"op":"cancel"},"patterns":["cancel the timer","cancel timer","stop the timer","delete the timer","remove the timer","{v:turn_off} the timer"]},
     {"tool":"smalltalk","args":{"op":"hello"},"patterns":["hello","hi","hey there","good evening","hello aisana","good afternoon","hey aisana"]},
-    {"tool":"smalltalk","args":{"op":"how_are_you"},"patterns":["how are you","how are you doing","how is it going","what's up","how do you do","how are things"]},
+    {"tool":"smalltalk","args":{"op":"how_are_you"},"patterns":["hi how are you","hello how are you","hey how are you","hi how is it going","aisana how are you","how are you","how are you doing","how is it going","what's up","how do you do","how are things"]},
     {"tool":"smalltalk","args":{"op":"thanks"},"patterns":["thank you very much","thanks a lot","great thanks","many thanks","thanks aisana","thank you aisana","cheers"]},
     {"tool":"smalltalk","args":{"op":"who_are_you"},"patterns":["who are you","what are you","what is your name","introduce yourself","tell me about yourself","what's your name"]},
     {"tool":"edit_keys","args":{"op":"bold"},"patterns":["make it bold","bold text","bold the selection","turn on bold","make the text bold","toggle bold"]},
