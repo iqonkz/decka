@@ -6,7 +6,8 @@
 //   node tools/ws-smoke.mjs press <host:port> <token> <actionId>
 //   node tools/ws-smoke.mjs watch <host:port> <token> <seconds>
 //   node tools/ws-smoke.mjs raw   <host:port> <file.json> [token]
-//   node tools/ws-smoke.mjs voice <host:port> <token> <file.wav>    (16 kHz mono PCM16, sent as a phone would)
+//   node tools/ws-smoke.mjs voice <host:port> <token> <file.wav> [times]   (16 kHz mono PCM16, sent as a phone would;
+//        with [times] that many requests in a row over one connection, as repeated presses on the phone)
 // Each command prints one JSON line (watch: one per patch) and exits 0; errors go to stderr with exit code 1.
 // `pair` prints { deviceId, token } where `token` is "<deviceId>.<token>": a v2 login needs the device id, and the
 // other commands take this combined value, so `(pair ...).token` keeps working in the H-* macros.
@@ -154,7 +155,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** One voice request as the phone makes it (PROTOCOL.md 3): the sound in chunks, then the state of the PC. Prints
  * one line per state; exit 0 when the PC says "done", 1 on an error, 2 when it asks to confirm (answered "no"). */
-async function voice(conn, welcome, file) {
+async function voice(conn, welcome, file, onCycle) {
   if (welcome.state?.vars?.["voice.ready"] !== true) throw new Error("voice control is off on the PC");
   const pcm = pcmOfWav(readFileSync(file));
   const id = Buffer.from(crypto.getRandomValues(new Uint8Array(8))).toString("hex");
@@ -180,7 +181,9 @@ async function voice(conn, welcome, file) {
       last = line;
       if (state === "confirm") conn.send({ t: "voice_confirm", id, yes: false });
       if (state === "done" || state === "error" || state === "confirm") {
-        return process.stdout.write("", () => process.exit(state === "done" ? 0 : state === "error" ? 1 : 2));
+        const status = state === "done" ? 0 : state === "error" ? 1 : 2;
+        if (onCycle) return onCycle(status, Date.now() - ended);
+        return process.stdout.write("", () => process.exit(status));
       }
     }
     throw new Error("the PC did not finish the request");
@@ -287,7 +290,16 @@ async function main() {
   if (cmd === "voice") {
     need(args, 2, "voice <host:port> <token> <file.wav>");
     const conn = await connect(hostPort);
-    return voice(conn, await hello(conn, args[0]), args[1]);
+    const welcome = await hello(conn, args[0]);
+    if (!args[2]) return voice(conn, welcome, args[1]);
+    let failed = 0;
+    for (let n = 1; n <= Number(args[2]); n++) {
+      await voice(conn, welcome, args[1], (status, ms) => {
+        if (status) failed++;
+        process.stdout.write(`${JSON.stringify({ cycle: n, status, ms, at: Date.now() })}\n`);
+      });
+    }
+    return process.stdout.write("", () => process.exit(failed ? 1 : 0));
   }
 
   if (cmd === "raw") {
