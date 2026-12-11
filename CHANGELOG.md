@@ -17,6 +17,13 @@ All notable changes to Aisana (called Decka before 0.80.0). The format follows [
 
 ### Fixed
 - A new request no longer shows the previous answer (such as the list of programs that use the most memory) under "Listening".
+- Smart mode no longer stops understanding after a few questions, and small talk ("how are you") is shown and spoken as normal text.
+- The phone can ask again and again: a request the PC ended itself no longer blocks the next ones.
+- The player on the phone no longer runs ahead when the phone clock differs from the PC clock.
+- Voice replies are much louder, with all neural voices at one level.
+- "Open …" brings the browser or the program to the front where Windows allows it; "play music" with no player open starts Spotify.
+- The reply field of the tray panel shows the answer.
+- The Android icon and splash screen are the Aisana logo.
 
 ## 0.80.1 — 2026-12-10
 
