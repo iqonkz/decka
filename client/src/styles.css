@@ -741,6 +741,10 @@ input { user-select: text; touch-action: manipulation; }
 .voice-screen[data-voice-theme="light"] .voice-screen-heard {
   color: #596070;
 }
+.voice-screen[data-voice-theme="light"] .voice-screen-actions .pill-btn.secondary {
+  background: rgba(18, 24, 40, 0.08);
+  color: #16181f;
+}
 .voice-screen-close {
   position: fixed;
   top: max(16px, env(safe-area-inset-top, 0px));

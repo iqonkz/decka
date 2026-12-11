@@ -1169,11 +1169,18 @@ if (scene === "deck" || scene === "settings") {
     document.body.style.background = "#000";
     localStorage.removeItem("decka.voicefab.v1");
     setState({ conn: "online", state: { vars: { "voice.ready": true }, voice: info, layout: { display: { theme: "amoled" }, pages: [] } } as never });
-    root.render(
-      <>
-        <VoiceFab />
-        <VoiceConfirmSheet />
-      </>,
-    );
+    if (q.get("theme") === "light") {
+      // The app passes no theme to the voice screen (the phone's themes are all dark): the light look of the
+      // component is drawn directly.
+      const { default: VoiceScreen } = await import("../../client/src/voice/VoiceScreen");
+      root.render(<VoiceScreen theme="light" voice={info as never} recording={false} level={0} onStop={() => {}} onClose={() => {}} />);
+    } else {
+      root.render(
+        <>
+          <VoiceFab />
+          <VoiceConfirmSheet />
+        </>,
+      );
+    }
   }
 }
