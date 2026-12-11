@@ -4,6 +4,8 @@ All notable changes to Aisana (called Decka before 0.80.0). The format follows [
 
 ## Unreleased
 
+## 0.81.1 — 2026-12-11
+
 ### Added
 - While a long answer is read aloud, the tray panel and the island show the part that sounds now.
 - A click on the answer in the tray panel opens the island with the whole answer, also while it is being read; the panel keeps its size.
