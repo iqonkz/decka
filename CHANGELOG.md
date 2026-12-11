@@ -4,6 +4,8 @@ All notable changes to Aisana (called Decka before 0.80.0). The format follows [
 
 ## Unreleased
 
+## 0.81.0 — 2026-12-11
+
 ### Added
 - **"Commands only" mode for weak PCs** (Voice → Mode): voice works without AI, and the language model is never started. It can be chosen on any PC.
 - **Dictation without AI**: fillers, repeats and self-corrections are removed and spoken punctuation is typed, by rules.
