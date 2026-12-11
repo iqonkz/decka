@@ -274,14 +274,27 @@ export default function Media({ item }: { item: MediaItem }) {
     return () => { live = false; };
   }, [media?.art]);
 
-  // Fast 250 ms tick when synced lyrics play; 1000 ms otherwise; stopped when paused.
+  // T56.5: the time bar changes exactly when the played second changes (the tick is set to that moment, not to a free
+  // running 1 s timer that shows the second up to a second late); with synced lyrics also every 100 ms for the line.
   const [now, setNow] = useState(() => Date.now());
   const syncedPlaying = playing && hasLyrics && lyrics?.synced === true;
   useEffect(() => {
     setNow(Date.now());
     if (!playing) return;
-    const timer = window.setInterval(() => setNow(Date.now()), syncedPlaying ? 250 : 1000);
-    return () => window.clearInterval(timer);
+    let timer = 0;
+    const base = (media?.positionSec ?? 0) * 1000;
+    const at = media?.positionAt ?? 0;
+    const arm = () => {
+      const t = Date.now();
+      const intoSecond = (((base + t - at) % 1000) + 1000) % 1000;
+      const toBoundary = 1000 - intoSecond + 2;
+      timer = window.setTimeout(() => {
+        setNow(Date.now());
+        arm();
+      }, syncedPlaying ? Math.min(100, toBoundary) : toBoundary);
+    };
+    arm();
+    return () => window.clearTimeout(timer);
   }, [playing, syncedPlaying, media]);
 
   if (!media) {
