@@ -14,6 +14,8 @@ use crate::ai::supervisor::Supervisor;
 /// The part of the model's context window the lists of names may take, in characters (the window is 4096 tokens; the
 /// instructions, the schema and the answer need the rest).
 pub const MAX_CONTEXT_CHARS: usize = 5_200;
+/// The budgets of the lists tried one after another while the server says the prompt does not fit its window.
+pub const BUDGETS: [usize; 5] = [MAX_CONTEXT_CHARS, 3_600, 2_400, 1_200, 0];
 pub const MAX_TOKENS: u32 = 256;
 pub const TEMPERATURE: f64 = 0.1;
 /// A phrase is short; a model that has not answered in this time is not going to.
@@ -287,7 +289,12 @@ fn list(title: &str, names: &[String]) -> String {
 /// What exists on this PC as text for the prompt, at most `MAX_CONTEXT_CHARS`. Pages and buttons come first (few and
 /// precise), the long list of programs takes what is left.
 pub fn context_text(ctx: &Context) -> String {
-    let mut left = MAX_CONTEXT_CHARS;
+    context_text_within(ctx, MAX_CONTEXT_CHARS)
+}
+
+/// `context_text` with a smaller budget for the lists, for a PC whose prompt does not fit the window (`BUDGETS`).
+fn context_text_within(ctx: &Context, budget: usize) -> String {
+    let mut left = budget;
     let mut section = |title: &str, names: Vec<String>, share: usize| {
         let shown = fit(names.into_iter(), left.min(share));
         let line = list(title, &shown);
@@ -417,20 +424,28 @@ fn without_russian_hints(text: &str) -> String {
 
 /// The system prompt: English, the tools, examples in the language of the speaker, the lists of names.
 pub fn system_prompt(ctx: &Context, lang: &str) -> String {
+    system_prompt_within(ctx, lang, MAX_CONTEXT_CHARS)
+}
+
+fn system_prompt_within(ctx: &Context, lang: &str, budget: usize) -> String {
     let language = language_name(lang);
     let instructions = if lang == "ru" { INSTRUCTIONS.to_string() } else { without_russian_hints(INSTRUCTIONS) };
     // T38.1: the controls of a guide are offered, and so described, only while one runs.
     let instructions = if ctx.guide_running { instructions.replace("{examples}", "- guide_control(kind next|back|stop|done): a step-by-step guide is running; next step, previous step, stop it, it is done.\n{examples}") } else { instructions };
     // The lists go in last: what they say is never taken for a place of the template.
-    instructions.replace("{examples}", &examples(lang)).replace("{language}", language).replace("{lists}", &context_text(ctx))
+    instructions.replace("{examples}", &examples(lang)).replace("{language}", language).replace("{lists}", &context_text_within(ctx, budget))
 }
 
 /// The body of `POST /v1/chat/completions` (12.4 item 4).
 pub fn request_body(text: &str, ctx: &Context, lang: &str) -> Value {
+    request_body_within(text, ctx, lang, MAX_CONTEXT_CHARS)
+}
+
+fn request_body_within(text: &str, ctx: &Context, lang: &str, budget: usize) -> Value {
     json!({
         "model": "decka",
         "messages": [
-            { "role": "system", "content": system_prompt(ctx, lang) },
+            { "role": "system", "content": system_prompt_within(ctx, lang, budget) },
             { "role": "user", "content": text },
         ],
         "response_format": { "type": "json_schema", "json_schema": { "name": "voice_call", "strict": true, "schema": schema(ctx) } },
@@ -492,21 +507,29 @@ pub async fn ask_at(port: u16, key: &str, text: &str, ctx: &Context, lang: &str)
 
 async fn ask_within(port: u16, key: &str, text: &str, ctx: &Context, lang: &str, limit: Duration) -> Option<(RawCall, Option<String>)> {
     let client = reqwest::Client::builder().timeout(limit).build().ok()?;
-    let answer = client
-        .post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
-        .bearer_auth(key)
-        .header("Content-Type", "application/json")
-        .body(serde_json::to_vec(&request_body(text, ctx, lang)).ok()?)
-        .send()
-        .await
-        .map_err(|e| tracing::warn!("voice model: {}", e.without_url()))
-        .ok()?;
-    if !answer.status().is_success() {
+    for budget in BUDGETS {
+        let answer = client
+            .post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
+            .bearer_auth(key)
+            .header("Content-Type", "application/json")
+            .body(serde_json::to_vec(&request_body_within(text, ctx, lang, budget)).ok()?)
+            .send()
+            .await
+            .map_err(|e| tracing::warn!("voice model: {}", e.without_url()))
+            .ok()?;
+        let status = answer.status();
+        if status.is_success() {
+            return parse_completion(&answer.text().await.ok()?);
+        }
         // The status only: the body may echo the phrase, and phrases stay out of the log.
-        tracing::warn!("voice model: HTTP {}", answer.status().as_u16());
-        return None;
+        tracing::warn!("voice model: HTTP {} (lists of {budget} characters)", status.as_u16());
+        // 0.81.0: a PC with many programs and buttons made a prompt longer than the window; the server says so before
+        // it computes anything, so the lists are cut and the question is asked again.
+        if status.as_u16() != 400 || !answer.text().await.ok()?.contains("exceed_context_size") {
+            return None;
+        }
     }
-    parse_completion(&answer.text().await.ok()?)
+    None
 }
 
 /// The AI path of the host: starts the servers when they are not running, then `ask_at`.
@@ -792,6 +815,46 @@ mod tests {
         assert!(request.starts_with("POST /v1/chat/completions "), "{request}");
         assert!(request.to_ascii_lowercase().contains("authorization: bearer secret-key"));
         assert!(request.contains("\"be quiet\""));
+    }
+
+    /// 0.81.0: "request (4266 tokens) exceeds the available context size (4096 tokens)" is asked again with shorter lists.
+    #[tokio::test]
+    async fn a_prompt_that_does_not_fit_is_asked_again_with_shorter_lists() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let sizes: Arc<Mutex<Vec<usize>>> = Arc::default();
+        let seen = sizes.clone();
+        tokio::spawn(async move {
+            for n in 0.. {
+                let (mut sock, _) = listener.accept().await.unwrap();
+                let mut data = Vec::new();
+                let mut buf = [0u8; 4096];
+                let len = loop {
+                    let read = sock.read(&mut buf).await.unwrap_or(0);
+                    data.extend_from_slice(&buf[..read]);
+                    let text = String::from_utf8_lossy(&data).to_ascii_lowercase();
+                    let Some(at) = text.find("\r\n\r\n") else { continue };
+                    let len = text.split("content-length:").nth(1).and_then(|r| r.split("\r\n").next()?.trim().parse::<usize>().ok()).unwrap_or(0);
+                    if data.len() >= at + 4 + len || read == 0 {
+                        break len;
+                    }
+                };
+                seen.lock().unwrap().push(len);
+                let (status, body) = if n < 2 {
+                    (400, r#"{"error":{"type":"exceed_context_size_error"}}"#.to_string())
+                } else {
+                    (200, completion(r#"{"command":"volume","input":{"op":"mute"},"say":""}"#))
+                };
+                let reply = format!("HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                let _ = sock.write_all(reply.as_bytes()).await;
+            }
+        });
+        let mut c = ctx();
+        c.apps = (0..1000).map(|i| AppRef { name: format!("Program number {i}"), program: format!("C:\\p{i}.exe") }).collect();
+        let (call, _) = ask_at(port, "k", "be quiet", &c, "ru").await.expect("an answer on the third try");
+        assert_eq!(call.tool, "volume");
+        let sizes = sizes.lock().unwrap().clone();
+        assert!(sizes.len() == 3 && sizes[0] > sizes[1] && sizes[1] > sizes[2], "{sizes:?}");
     }
 
     #[tokio::test]

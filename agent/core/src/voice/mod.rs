@@ -133,9 +133,16 @@ pub trait PhoneSink: Send + Sync {
     fn end(&self, id: &str);
     fn cancel(&self, id: &str);
     fn confirm(&self, id: &str, yes: bool);
+    /// Whether the sound of the request `id` is still waited for. The PC ends a request by itself too (the watchdog, a
+    /// key, the PC's own request), and the hub learns it only here.
+    fn recording(&self, id: &str) -> bool;
 }
 
 impl PhoneSink for pipeline::Driver {
+    fn recording(&self, id: &str) -> bool {
+        let state = self.state();
+        state.id.as_deref() == Some(id) && state.phase == pipeline::Phase::Listening
+    }
     fn start(&self, id: &str) -> Result<(), VoiceError> {
         use pipeline::{Event, Phase, Source};
         if !matches!(self.state().phase, Phase::Idle | Phase::Done(_) | Phase::Failed(_)) {
@@ -304,7 +311,9 @@ impl VoiceHub {
         }
         let mut hub = self.inner.lock().unwrap();
         let sink = hub.sink.clone().ok_or(VoiceError::Off)?;
-        if hub.sessions.contains_key(device) {
+        // 0.81.0: a recording the PC has already ended is forgotten. Before, it stayed until the phone reconnected, and
+        // every following request of that phone was refused with "another voice request is running".
+        if hub.sessions.get(device).is_some_and(|s| sink.recording(&s.id)) {
             return Err(VoiceError::Busy);
         }
         sink.start(id)?;
@@ -448,6 +457,8 @@ mod tests {
         log: Mutex<Vec<String>>,
         busy: Mutex<bool>,
         audio: Mutex<usize>,
+        /// The PC has ended the recording by itself.
+        over: Mutex<bool>,
     }
 
     impl PhoneSink for Rec {
@@ -470,6 +481,9 @@ mod tests {
         fn confirm(&self, id: &str, yes: bool) {
             self.log.lock().unwrap().push(format!("confirm {id} {yes}"));
         }
+        fn recording(&self, _: &str) -> bool {
+            !*self.over.lock().unwrap()
+        }
     }
 
     const ID: &str = "00112233aabbccdd";
@@ -482,6 +496,22 @@ mod tests {
 
     fn chunk_data(n: usize) -> String {
         STANDARD.encode(vec![1u8; n])
+    }
+
+    /// 0.81.0: twenty requests in a row, each ended by the PC without a word to the hub: the twentieth is taken like the
+    /// first, and the hub keeps one recording.
+    #[test]
+    fn twenty_requests_ended_by_the_pc_leave_nothing_behind() {
+        let (h, r) = hub();
+        for n in 0..20u32 {
+            let id = format!("{n:016x}");
+            assert_eq!(h.start("d1", &id), Ok(()), "request {n}");
+            *r.over.lock().unwrap() = false;
+            assert_eq!(h.start("d1", &id), Err(VoiceError::Busy), "a live recording is not replaced");
+            h.chunk("d1", &id, 0, &chunk_data(1600), Instant::now()).unwrap();
+            *r.over.lock().unwrap() = true;
+            assert_eq!(h.inner.lock().unwrap().sessions.len(), 1);
+        }
     }
 
     #[test]
@@ -529,6 +559,10 @@ mod tests {
             }
             fn cancel(&self, _: &str) {
                 self.0.shown_page();
+            }
+            fn recording(&self, _: &str) -> bool {
+                self.0.shown_page();
+                true
             }
             fn confirm(&self, _: &str, _: bool) {
                 self.0.shown_page();
