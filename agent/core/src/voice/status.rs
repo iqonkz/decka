@@ -415,6 +415,120 @@ pub fn decode(s: &str) -> Option<(&'static str, BTreeMap<String, String>, String
 }
 
 const ALL_KEYS: &[&str] = &[
+    // Keys written outside this module (quick.rs, host.rs, pipeline.rs); a test keeps the list whole.
+    "voice.reply.alarm_cancelled",
+    "voice.reply.alarm_set",
+    "voice.reply.alarms",
+    "voice.reply.alarms_full",
+    "voice.reply.alarms_none",
+    "voice.reply.app_silent",
+    "voice.reply.app_volume",
+    "voice.reply.audio_list",
+    "voice.reply.audio_settings",
+    "voice.reply.brightness",
+    "voice.reply.calc_failed",
+    "voice.reply.cancelled",
+    "voice.reply.cannot_add_button",
+    "voice.reply.cannot_read_window",
+    "voice.reply.cant",
+    "voice.reply.cant_convert",
+    "voice.reply.cant_save",
+    "voice.reply.close_failed",
+    "voice.reply.close_not_allowed",
+    "voice.reply.close_not_running",
+    "voice.reply.commands_only",
+    "voice.reply.convert",
+    "voice.reply.copied_paste",
+    "voice.reply.didnt_catch",
+    "voice.reply.didnt_get",
+    "voice.reply.disk_free",
+    "voice.reply.div_zero",
+    "voice.reply.done",
+    "voice.reply.found_here",
+    "voice.reply.guide_busy",
+    "voice.reply.ha_no_answer",
+    "voice.reply.ha_not_set",
+    "voice.reply.ha_refused",
+    "voice.reply.heads",
+    "voice.reply.ip",
+    "voice.reply.known_fact",
+    "voice.reply.memory_full",
+    "voice.reply.mic_unavailable",
+    "voice.reply.no_app",
+    "voice.reply.no_audio",
+    "voice.reply.no_brightness",
+    "voice.reply.no_buttons",
+    "voice.reply.no_candidates",
+    "voice.reply.no_context",
+    "voice.reply.no_game_bar",
+    "voice.reply.no_guide",
+    "voice.reply.no_memory",
+    "voice.reply.no_mic",
+    "voice.reply.no_mode",
+    "voice.reply.no_player",
+    "voice.reply.no_room",
+    "voice.reply.no_seek",
+    "voice.reply.no_sound",
+    "voice.reply.no_speech",
+    "voice.reply.no_step",
+    "voice.reply.no_window",
+    "voice.reply.not_found_screen",
+    "voice.reply.not_opened",
+    "voice.reply.note_already",
+    "voice.reply.note_no_disk",
+    "voice.reply.one_monitor",
+    "voice.reply.open_browser",
+    "voice.reply.open_explorer",
+    "voice.reply.page_full",
+    "voice.reply.random",
+    "voice.reply.record_start",
+    "voice.reply.record_stop",
+    "voice.reply.save_nothing",
+    "voice.reply.say_otherwise",
+    "voice.reply.select_text",
+    "voice.reply.shutdown_cancelled",
+    "voice.reply.shutdown_in",
+    "voice.reply.smart_only",
+    "voice.reply.stopwatch_idle",
+    "voice.reply.stopwatch_lap",
+    "voice.reply.stopwatch_reset",
+    "voice.reply.stopwatch_start",
+    "voice.reply.stopwatch_stop",
+    "voice.reply.tails",
+    "voice.reply.talk_hello_1",
+    "voice.reply.talk_hello_2",
+    "voice.reply.talk_hello_3",
+    "voice.reply.talk_how_1",
+    "voice.reply.talk_how_2",
+    "voice.reply.talk_how_3",
+    "voice.reply.talk_thanks_1",
+    "voice.reply.talk_thanks_2",
+    "voice.reply.talk_thanks_3",
+    "voice.reply.talk_who_1",
+    "voice.reply.talk_who_2",
+    "voice.reply.text_too_long",
+    "voice.reply.timer_cancelled",
+    "voice.reply.timers",
+    "voice.reply.timers_full",
+    "voice.reply.timers_none",
+    "voice.reply.too_many_steps",
+    "voice.reply.unavailable",
+    "voice.reply.uptime",
+    "voice.reply.version",
+    "voice.reply.weekday_fri",
+    "voice.reply.weekday_mon",
+    "voice.reply.weekday_sat",
+    "voice.reply.weekday_sun",
+    "voice.reply.weekday_thu",
+    "voice.reply.weekday_tue",
+    "voice.reply.weekday_wed",
+    "voice.reply.which",
+    "voice.reply.which_app",
+    "voice.reply.which_app3",
+    "voice.reply.wifi_name",
+    "voice.reply.wont",
+    "voice.reply.wrong",
+    "voice.status.mic_silent",
     "voice.reply.search_opened",
     "voice.reply.speed",
     "voice.reply.speed_max",
@@ -500,6 +614,30 @@ mod tests {
 
     fn now() -> Local {
         Local::new(2026, 11, 25, 14, 0).unwrap()
+    }
+
+    /// 0.81.0: a key that `decode` does not know reaches the island as the raw encoded string.
+    #[test]
+    fn every_reply_key_written_in_the_agent_decodes() {
+        let sources = [include_str!("quick.rs"), include_str!("host.rs"), include_str!("pipeline.rs"), include_str!("play.rs"), include_str!("tools.rs")];
+        for source in sources {
+            for part in source.split('"') {
+                let key = (part.starts_with("voice.reply.") || part.starts_with("voice.status.")) && !part.ends_with('.') && part.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "._".contains(c));
+                assert!(!key || ALL_KEYS.contains(&part), "{part} is not in ALL_KEYS");
+            }
+        }
+    }
+
+    /// 0.81.0: no ready answer of the small talk carries a control character to a screen or to the speech.
+    #[test]
+    fn small_talk_decodes_to_plain_text() {
+        for talk in crate::voice::quick::Talk::ALL {
+            for _ in 0..3 {
+                let encoded = crate::voice::quick::talk_answer(*talk);
+                let (key, _, text) = decode(&encoded).unwrap_or_else(|| panic!("{encoded:?} does not decode"));
+                assert!(!key.chars().chain(text.chars()).any(|c| c < ' '), "{text:?}");
+            }
+        }
     }
 
     #[test]
