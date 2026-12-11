@@ -97,6 +97,9 @@ export type ClientMsg = PairMsg | HelloMsg | PressMsg | NotifDismissMsg | PingMs
 export interface PairedMsg  { t: "paired"; deviceId: Id; token: string; }
 export interface WelcomeMsg {
   t: "welcome"; v: number;
+  now?: number;
+  // now (T53.5, 0.81.0): время ПК (unix ms) в момент отправки. Телефон считает по нему сдвиг своих часов и ведёт
+  // позицию трека и прочие отметки ПК по часам ПК. Нет поля (агент старше 0.81.0) — сдвиг 0, как раньше.
   agent: { name: string; version: string; phoneMin?: string };
   // phoneMin (T38.G, 2026-11-30): самая старая версия приложения телефона, с которой этот ПК работает полностью
   // (= версия последнего выпущенного APK, поднимается только когда ПК требует нового телефона). Телефон предупреждает
@@ -506,7 +509,7 @@ curl.exe -s -X POST http://127.0.0.1:9247/api/notify -H "Authorization: Bearer $
     "PairedMsg": { "type": "object", "required": ["t","deviceId","token"],
       "properties": { "t": { "const": "paired" }, "deviceId": { "$ref": "#/$defs/Id" }, "token": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" } } },
     "WelcomeMsg": { "type": "object", "required": ["t","v","agent","deviceId","rev","state"],
-      "properties": { "t": { "const": "welcome" }, "v": { "type": "integer" },
+      "properties": { "t": { "const": "welcome" }, "v": { "type": "integer" }, "now": { "type": "integer", "minimum": 0 },
         "agent": { "type": "object", "required": ["name","version"], "properties": { "name": { "type": "string" }, "version": { "type": "string" } } },
         "deviceId": { "$ref": "#/$defs/Id" }, "rev": { "type": "integer", "minimum": 0 }, "state": { "$ref": "#/$defs/FullState" } } },
     "PatchMsg": { "type": "object", "required": ["t","rev","section","value"],
