@@ -602,8 +602,11 @@ impl VoiceService {
     }
 
     /// The GPU build of `whisper-server` (cuBLAS) for an NVIDIA card with at least 2 GB; otherwise the CPU build.
+    /// M54 (DATA_MODEL 12.2): in `commands` the recognition stays on the processor, the CUDA context alone takes about
+    /// 1 GB; the card serves it there only when "More accurate (more memory)" is on.
     fn whisper_gpu(&self) -> bool {
-        self.inner.manifest.iter().any(|e| e.id == "whisper-runtime-cuda") && self.hardware().whisper_gpu()
+        let card = self.inner.manifest.iter().any(|e| e.id == "whisper-runtime-cuda") && self.hardware().whisper_gpu();
+        card && (!self.commands_only() || self.inner.state.lock().unwrap().settings.accurate_stt)
     }
 
     /// T29.P2: the recognition model in use. A choice made by hand wins. Without one the small model serves a PC whose
@@ -1530,6 +1533,26 @@ mod tests {
             assert!(!svc.status().accurate_stt_ok, "{name}");
             assert!(svc.set(VoiceSetArgs { accurate_stt: Some(true), ..Default::default() }).is_err(), "{name}");
         }
+    }
+
+    /// M54 (DATA_MODEL 12.2): in `commands` the recognition is the CPU build even on an NVIDIA card, so no CUDA context
+    /// is ever made; the card serves it in `ai` or when "More accurate" is on.
+    #[tokio::test]
+    async fn in_commands_the_recognition_never_makes_a_cuda_context() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut files = manifest();
+        files.push(entry("whisper-runtime-cuda", "runtime", "http://127.0.0.1:1/whisper-cuda.zip", b"cu"));
+        files.push(entry("stt-base", "stt", "http://127.0.0.1:1/ggml-base-q5_1.bin", b"bb"));
+        let (svc, _) = service_of(dir.path(), nvidia(16.0), Arc::new(Kept::default()), files);
+        let runtime = |s: &VoiceService| s.files()[1].id.clone();
+        assert_eq!((runtime(&svc), svc.recognition_on_gpu()), ("whisper-runtime-cuda".to_string(), true), "ai: the card");
+        svc.set(VoiceSetArgs { mode: Some(VoiceMode::Commands), ..Default::default() }).unwrap();
+        assert_eq!((runtime(&svc), svc.recognition_on_gpu()), ("whisper-runtime".to_string(), false), "commands: the processor");
+        assert!(svc.needed().iter().all(|e| e.id != "whisper-runtime-cuda"), "the CUDA build is not even needed on the disk");
+        svc.set(VoiceSetArgs { accurate_stt: Some(true), ..Default::default() }).unwrap();
+        assert_eq!((runtime(&svc), svc.files()[3].id.as_str()), ("whisper-runtime-cuda".to_string(), "stt"), "More accurate: the card and turbo");
+        svc.set(VoiceSetArgs { accurate_stt: Some(false), ..Default::default() }).unwrap();
+        assert_eq!(runtime(&svc), "whisper-runtime");
     }
 
     #[test]

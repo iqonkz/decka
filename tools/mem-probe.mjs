@@ -1,6 +1,6 @@
 // T54.3: the memory of Aisana by process (Private Bytes): at rest, during a command and 70 s after it, in the mode
-// `commands` or `ai` (DATA_MODEL.md 12.2 "С 0.81.0": the budget of `commands` is <= 300 MB at rest and <= +400 MB
-// during a command). A test copy (docs/TESTING.md 4) with its own folders; no key is pressed: the command goes through
+// `commands` or `ai` (DATA_MODEL.md 12.2 "С 0.81.0": the budget of `commands` is <= 300 MB at rest, <= 700 MB in all
+// during a command and at most rest + 50 MB 70 s after it; M54: the recognition of `commands` runs on the processor). A test copy (docs/TESTING.md 4) with its own folders; no key is pressed: the command goes through
 // the test hook of the copy (`DECKA_TEST_PRESS`, the file `test-press`) with a WAV instead of the microphone.
 //
 //   node tools/mem-probe.mjs --mode commands|ai --profile <folder> --wav <16 kHz mono wav> [--lang ru] [--port 19281] [--rest 40]
@@ -26,6 +26,8 @@ export function sum(list) {
   const by = {};
   for (const p of list) by[group(p)] = (by[group(p)] ?? 0) + p.mb;
   by.total = list.reduce((s, p) => s + p.mb, 0);
+  // Pages actually in memory: whisper.cpp commits buffers it never touches, Private Bytes count them, this does not.
+  by["working set"] = list.reduce((s, p) => s + (p.ws ?? 0), 0);
   return by;
 }
 
@@ -80,18 +82,18 @@ async function main() {
   const voiceLog = () => (existsSync(join(config, "logs", "voice.log")) ? readFileSync(join(config, "logs", "voice.log"), "utf8") : "");
   const ps = (script) => spawnSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).stdout.trim();
   const tree = () => {
-    const script = `$all = Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name,ExecutablePath,PrivatePageCount,CommandLine
+    const script = `$all = Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name,ExecutablePath,PrivatePageCount,WorkingSetSize,CommandLine
 $roots = @($all | Where-Object { $_.ExecutablePath -eq '${exe}' })
 $ids = New-Object System.Collections.Generic.HashSet[int]
 foreach ($r in $roots) { [void]$ids.Add([int]$r.ProcessId) }
 do { $n = $ids.Count; foreach ($p in $all) { if ($ids.Contains([int]$p.ParentProcessId)) { [void]$ids.Add([int]$p.ProcessId) } } } while ($ids.Count -gt $n)
-$all | Where-Object { $ids.Contains([int]$_.ProcessId) } | ForEach-Object { "$($_.ProcessId);$($_.ParentProcessId);$($_.Name);$([math]::Round($_.PrivatePageCount/1MB));$(if($_.CommandLine -match '--(wake|tts)-worker'){$Matches[1]})" }`;
+$all | Where-Object { $ids.Contains([int]$_.ProcessId) } | ForEach-Object { "$($_.ProcessId);$($_.ParentProcessId);$($_.Name);$([math]::Round($_.PrivatePageCount/1MB));$([math]::Round($_.WorkingSetSize/1MB));$(if($_.CommandLine -match '--(wake|tts)-worker'){$Matches[1]})" }`;
     return ps(script)
       .split(/\r?\n/)
       .filter(Boolean)
       .map((l) => {
-        const [pid, parent, name, mb, type] = l.split(";");
-        return { pid: Number(pid), parent: Number(parent), name, mb: Number(mb), type };
+        const [pid, parent, name, mb, ws, type] = l.split(";");
+        return { pid: Number(pid), parent: Number(parent), name, mb: Number(mb), ws: Number(ws), type };
       });
   };
 
@@ -123,9 +125,9 @@ $all | Where-Object { $ids.Contains([int]$_.ProcessId) } | ForEach-Object { "$($
     for (const p of tree()) ps(`Stop-Process -Id ${p.pid} -Force -Confirm:$false -ErrorAction SilentlyContinue`);
   }
   const groups = ["agent", "webview2", "wake word", "recognition", "llama-server", "voice reply"];
-  const extra = [...new Set(rows.flatMap(([, r]) => Object.keys(r)))].filter((k) => k !== "total" && !groups.includes(k));
-  const columns = [...groups, ...extra, "total"];
-  console.log(`mode ${mode}: Private Bytes, MB`);
+  const extra = [...new Set(rows.flatMap(([, r]) => Object.keys(r)))].filter((k) => k !== "total" && k !== "working set" && !groups.includes(k));
+  const columns = [...groups, ...extra, "total", "working set"];
+  console.log(`mode ${mode}: Private Bytes, MB; "working set" = all processes, pages in memory`);
   console.log(`| moment | ${columns.join(" | ")} |`);
   console.log(`|---|${columns.map(() => "---").join("|")}|`);
   for (const [moment, r] of rows) console.log(`| ${moment} | ${columns.map((c) => r[c] ?? 0).join(" | ")} |`);
