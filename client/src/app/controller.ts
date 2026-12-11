@@ -5,7 +5,7 @@ import { Connection, type ConnFailure, type FatalCode, type WebSocketCtor } from
 import { hapticEvent } from "../platform/haptics";
 import { installApk } from "../platform/install";
 import { clientInfo, isNative } from "../platform/native";
-import { applyPatch, applyWelcome, getState, markPermAnswered, navigateManually, setState } from "../store/store";
+import { applyMedia, applyPatch, applyWelcome, getState, markPermAnswered, navigateManually, setState } from "../store/store";
 import { ApkAssembler, ApkError } from "../update/apkAssembler";
 import { clearConn, loadConn, renameCurrent, saveConn, selectPc } from "../store/storage";
 import { installVoiceGoto } from "../voice/goto";
@@ -43,6 +43,9 @@ function conn(): Connection {
     },
     onPatch: (patch) => {
       if (connection === mine) applyPatch(patch);
+    },
+    onMedia: (media) => {
+      if (connection === mine) applyMedia(media);
     },
     onPressResult: () => {},
     onVoiceError: (code, message) => {

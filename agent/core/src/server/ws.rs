@@ -445,7 +445,7 @@ async fn handle_text(
     who: &Peer,
 ) -> bool {
     match serde_json::from_str::<ClientMsg>(text) {
-        Ok(ClientMsg::Ping { ts }) => link.send(&ServerMsg::Pong { ts }).await,
+        Ok(ClientMsg::Ping { ts }) => link.send(&ServerMsg::Pong { ts, now: Some(crate::auth::now_ms()) }).await,
         Ok(ClientMsg::NotifDismiss { notif_id }) => {
             if !press_limiter.check("notif_dismiss") {
                 return link.send(&error_msg(ErrorCode::RateLimited, "too many requests")).await;

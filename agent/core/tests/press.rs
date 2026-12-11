@@ -188,6 +188,7 @@ async fn thirty_presses_hit_the_rate_limit_and_the_socket_survives() {
     assert!(results.iter().any(|r| r["ok"] == true));
 
     send(&mut e.ws, json!({ "t": "ping", "ts": 9 })).await;
-    assert_eq!(recv(&mut e.ws).await, json!({ "t": "pong", "ts": 9 }));
+    let pong = recv(&mut e.ws).await;
+    assert_eq!((pong["t"].as_str(), pong["ts"].as_i64()), (Some("pong"), Some(9)));
     e.agent.shutdown().await;
 }

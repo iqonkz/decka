@@ -1,7 +1,7 @@
 import type { ApkChunkMsg, ClientInfo, ErrorCode, PairedMsg, PatchMsg, PressResultMsg, ServerMsg, VoiceCancelMsg, VoiceChunkMsg, VoiceConfirmMsg, VoiceEndMsg, VoiceStartMsg, WelcomeMsg } from "@decka/shared";
 import { PROTOCOL_VERSION } from "@decka/shared";
 import type { MediaInfo } from "@decka/shared";
-import { onPhoneClock } from "./phoneClock";
+import { PhoneClock } from "./phoneClock";
 import { retryDelayMs } from "./linkState";
 import { Opener, Sealer, deriveKeys, fromB64u, kDev, mac, macEquals, randomBytes, sCode, toB64u, type Keys } from "./secure";
 
@@ -40,6 +40,8 @@ export interface ConnectionDeps {
   clientInfo: ClientInfo;
   onWelcome: (msg: WelcomeMsg) => void;
   onPatch: (msg: PatchMsg) => void;
+  /** The same media with its timestamp moved after a better measurement of the PC clock (not a patch: no new revision). */
+  onMedia: (media: MediaInfo | null) => void;
   onPressResult: (msg: PressResultMsg) => void;
   onStatus: (conn: ConnStatus, via: "usb" | "lan" | null) => void;
   onFatal: (code: FatalCode) => void;
@@ -58,6 +60,8 @@ interface Handshake {
 const ATTEMPT_MS = 1500;
 const PING_MS = 10_000;
 const SILENCE_MS = 25_000;
+/** Time measurements right after the welcome; afterwards every heartbeat pong is one. */
+const MEASURES = 5;
 const PRESS_TIMEOUT_MS = 5000;
 const FATAL: readonly ErrorCode[] = ["UNAUTHORIZED", "DEVICE_REVOKED", "PROTOCOL_VERSION"];
 
@@ -89,8 +93,12 @@ export class Connection {
   /** The one piece of the new APK being waited for (T20.4): asked one at a time. */
   private apkWait: { offset: number; resolve: (m: ApkChunkMsg) => void; reject: (e: ConnFailure) => void; timer: unknown } | null = null;
 
-  /** PC clock minus phone clock, ms, as of the last welcome (T53.5). */
-  private skewMs = 0;
+  /** PC clock minus phone clock (T53.6). */
+  private readonly clock = new PhoneClock();
+  /** The media as the PC sent it: it is shown again when the measured skew changes. */
+  private pcMedia: MediaInfo | null = null;
+  /** Measurements still to make right after the welcome. */
+  private measuresLeft = 0;
 
   constructor(private readonly d: ConnectionDeps) {}
 
@@ -398,10 +406,14 @@ export class Connection {
         this.onWelcomeMsg(msg);
         break;
       case "patch":
-        this.d.onPatch(msg.section === "media" ? { ...msg, value: onPhoneClock(msg.value as MediaInfo | null, this.skewMs) } : msg);
+        if (msg.section === "media") this.pcMedia = msg.value as MediaInfo | null;
+        this.d.onPatch(msg.section === "media" ? { ...msg, value: this.clock.onPhone(this.pcMedia) } : msg);
         break;
       case "press_result":
         this.onPressResult(msg);
+        break;
+      case "pong":
+        if (msg.now !== undefined) this.onPcTime(msg.ts, msg.now);
         break;
       case "apk_chunk": {
         const wait = this.apkWait;
@@ -420,7 +432,7 @@ export class Connection {
         else this.onError(msg.code);
         break;
       default:
-        break; // pong and unknown types
+        break; // unknown types
     }
   }
 
@@ -432,8 +444,24 @@ export class Connection {
     this.setStatus("online", via);
     this.resetWatchdog();
     this.schedulePing();
-    this.skewMs = msg.now === undefined ? 0 : msg.now - this.d.now();
-    this.d.onWelcome(this.skewMs === 0 ? msg : { ...msg, state: { ...msg.state, media: onPhoneClock(msg.state.media, this.skewMs) } });
+    this.pcMedia = msg.state.media ?? null;
+    this.clock.restart(msg.now, this.d.now());
+    this.d.onWelcome(this.clock.skewMs === 0 ? msg : { ...msg, state: { ...msg.state, media: this.clock.onPhone(msg.state.media) } });
+    // An agent that tells its time in welcome tells it in pong too: five quick measurements, one after another.
+    this.measuresLeft = msg.now === undefined ? 0 : MEASURES;
+    this.measure();
+  }
+
+  private measure(): void {
+    if (this.measuresLeft <= 0) return;
+    this.measuresLeft--;
+    this.sendMsg({ t: "ping", ts: this.d.now() });
+  }
+
+  /** A pong, of a measurement or of the heartbeat. */
+  private onPcTime(sentAt: number, pcNow: number): void {
+    if (this.clock.measure(sentAt, pcNow, this.d.now()) && this.pcMedia) this.d.onMedia(this.clock.onPhone(this.pcMedia));
+    this.measure();
   }
 
   private onPressResult(msg: PressResultMsg): void {

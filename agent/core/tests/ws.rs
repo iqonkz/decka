@@ -329,7 +329,9 @@ async fn ping_gets_pong_with_same_ts() {
     let e = env().await;
     let (mut ws, _) = pair(&e).await;
     send(&mut ws, json!({ "t": "ping", "ts": 1794650002000i64 })).await;
-    assert_eq!(recv(&mut ws).await, json!({ "t": "pong", "ts": 1794650002000i64 }));
+    let pong = recv(&mut ws).await;
+    assert_eq!((pong["t"].as_str(), pong["ts"].as_i64()), (Some("pong"), Some(1794650002000)));
+    assert!(pong["now"].is_u64(), "{pong}");
     e.agent.shutdown().await;
 }
 

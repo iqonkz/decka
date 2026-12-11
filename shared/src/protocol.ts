@@ -79,7 +79,8 @@ export interface PatchMsg<K extends SectionName = SectionName> {
   t: "patch"; rev: number; section: K; value: FullState[K];
 }
 export interface PressResultMsg { t: "press_result"; id: number; ok: boolean; error?: { code: ErrorCode; message: string }; }
-export interface PongMsg  { t: "pong"; ts: number; }
+/** `now` (0.81.1): PC time (unix ms) when the answer was made; absent from agents before it. */
+export interface PongMsg  { t: "pong"; ts: number; now?: number; }
 export interface ErrorMsg { t: "error"; code: ErrorCode; message: string; fatal: boolean; supported?: number[]; }
 /** M20 (T20.4): a piece of the new APK, `data` is base64 of at most 3000 bytes; `total` and `sha256` (hex) describe the whole file. */
 export interface ApkChunkMsg { t: "apk_chunk"; offset: number; data: string; total: number; sha256: string; }

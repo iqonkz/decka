@@ -147,6 +147,9 @@ pub enum ServerMsg {
     },
     Pong {
         ts: i64,
+        /// T53.6: PC time (unix ms) when the answer was made; the phone measures the difference of the two clocks by it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        now: Option<u64>,
     },
     /// T20.4: a piece of the new APK; `data` is base64 of at most 3000 bytes, `sha256` is lower-case hex of the whole file.
     ApkChunk {

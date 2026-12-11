@@ -160,7 +160,11 @@ async fn pair_by_code_then_device_login_gives_an_encrypted_welcome() {
     // T38.G: the phone is told the oldest app this PC works with, which is not the version of the PC.
     assert_eq!(welcome["agent"]["phoneMin"].as_str(), Some(decka_core::PHONE_MIN));
     s.send(json!({ "t": "ping", "ts": 7 })).await;
-    assert_eq!(s.recv().await, json!({ "t": "pong", "ts": 7 }));
+    let pong = s.recv().await;
+    assert_eq!((pong["t"].as_str(), pong["ts"].as_i64()), (Some("pong"), Some(7)));
+    // T53.6: the answer carries the PC clock, by which the phone finds the difference of the two.
+    let pc = decka_core::auth::now_ms();
+    assert!(pong["now"].as_u64().is_some_and(|now| now <= pc && pc - now < 5_000), "{pong}");
     e.agent.shutdown().await;
 }
 
@@ -486,7 +490,8 @@ async fn voice_messages_are_checked_and_answered_with_protocol_errors() {
     // T32.H.3: the portion the phone sends (2880 bytes of sound, 3840 characters of base64) fits one frame.
     phone.send(json!({ "t": "voice_chunk", "id": "00112233aabbccdd", "seq": 1, "data": "A".repeat(3840) })).await;
     phone.send(json!({ "t": "ping", "ts": 9 })).await;
-    assert_eq!(phone.recv().await, json!({ "t": "pong", "ts": 9 }), "good messages produce no answer and the link lives on");
+    let pong = phone.recv().await;
+    assert_eq!((pong["t"].as_str(), pong["ts"].as_i64()), (Some("pong"), Some(9)), "good messages produce no answer and the link lives on");
     e.agent.shutdown().await;
 }
 
@@ -541,7 +546,8 @@ async fn assistant_off_hides_voice_and_face_and_refuses_voice_start() {
     assert!(seen.contains(&"layout".to_string()) && seen.contains(&"voice".to_string()), "{seen:?}");
     phone.send(json!({ "t": "voice_start", "id": "00112233aabbccdd" })).await;
     phone.send(json!({ "t": "ping", "ts": 1 })).await;
-    assert_eq!(phone.recv().await, json!({ "t": "pong", "ts": 1 }), "recording starts without an answer");
+    let pong = phone.recv().await;
+    assert_eq!((pong["t"].as_str(), pong["ts"].as_i64()), (Some("pong"), Some(1)), "recording starts without an answer");
     e.agent.shutdown().await;
 }
 

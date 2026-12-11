@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { effectiveMediaPositionMs } from "@decka/ui";
 import type { PatchMsg, WelcomeMsg } from "@decka/shared";
 import welcomeFixture from "@decka/shared/fixtures/s2c-welcome.json";
 import { buildCandidates } from "../src/net/candidates";
@@ -84,15 +85,17 @@ interface Setup {
   statuses: string[];
   fatals: FatalCode[];
   patches: PatchMsg[];
+  medias: unknown[];
 }
 
-function setup(opts: { candidates?: string[]; native?: boolean; token?: string | null } = {}): Setup {
+function setup(opts: { candidates?: string[]; native?: boolean; token?: string | null; aheadMs?: number } = {}): Setup {
   const statuses: string[] = [];
   const fatals: FatalCode[] = [];
   const patches: PatchMsg[] = [];
+  const medias: unknown[] = [];
   const conn = new Connection({
     WebSocketCtor: FakeWS,
-    now: () => Date.now(),
+    now: () => Date.now() + (opts.aheadMs ?? 0),
     setTimeout: (fn, ms) => setTimeout(fn, ms),
     clearTimeout: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
     candidates: () => opts.candidates ?? ["pc:9247"],
@@ -102,11 +105,12 @@ function setup(opts: { candidates?: string[]; native?: boolean; token?: string |
     clientInfo: { name: "test", app: "web", version: "0.0.0" },
     onWelcome: () => {},
     onPatch: (m) => patches.push(m),
+    onMedia: (m) => medias.push(m),
     onPressResult: () => {},
     onStatus: (c, via) => statuses.push(`${c}:${via ?? "-"}`),
     onFatal: (c) => fatals.push(c),
   });
-  return { conn, statuses, fatals, patches };
+  return { conn, statuses, fatals, patches, medias };
 }
 
 const last = () => FakeWS.instances[FakeWS.instances.length - 1] as FakeWS;
@@ -141,20 +145,6 @@ describe("buildCandidates", () => {
 });
 
 describe("Connection", () => {
-  // T53.5: the phone counts the track position on its own clock, so PC timestamps are moved onto it.
-  test("a phone whose clock is half a second ahead does not run the player ahead of the PC", () => {
-    const { conn, patches } = setup();
-    conn.start();
-    const ws = last();
-    ws.serverOpen();
-    ws.serverHandshake(() => kDev(TOKEN));
-    ws.serverSend({ ...welcome, now: Date.now() - 500 });
-    const track = { source: "p", title: "t", playing: true, positionSec: 10, positionAt: Date.now() - 500 };
-    ws.serverSend({ t: "patch", rev: welcome.rev + 1, section: "media", value: track });
-    // Read on the phone, no time has passed since the PC took the position.
-    expect(Date.now() - (patches.at(-1)?.value as { positionAt: number }).positionAt).toBe(0);
-  });
-
   test("sends hello2 as a device after open; the token itself never travels", () => {
     const { conn } = setup();
     conn.start();
@@ -430,5 +420,69 @@ describe("Connection", () => {
     const result = p.catch((e: ConnFailure) => e);
     last().serverClose();
     expect(await result).toEqual({ code: "UNREACHABLE" });
+  });
+});
+
+// T53.6: the stand of the two clocks. The PC clock is the fake clock of the test, the phone clock is `aheadMs` off it,
+// every message is `delayMs` on its way, and the large welcome takes one second more.
+describe("the clocks of the phone and the PC", () => {
+  const HEAVY_MS = 1000;
+  const track = (at: number) => ({ source: "p", title: "t", playing: true, positionSec: 10, positionAt: at });
+
+  function stand(delayMs: number, aheadMs: number, slowDownMs: (n: number) => number = () => 0) {
+    const s = setup({ aheadMs });
+    s.conn.start();
+    const ws = last();
+    ws.serverOpen();
+    ws.serverHandshake(() => kDev(TOKEN));
+    const made = Date.now();
+    vi.advanceTimersByTime(HEAVY_MS + delayMs);
+    ws.serverSend({ ...welcome, now: made, state: { ...welcome.state, media: track(made) } });
+    for (let answered = 0; ; answered++) {
+      const ping = ws.sentMsgs().filter((m) => m.t === "ping")[answered];
+      if (!ping) break;
+      vi.advanceTimersByTime(delayMs);
+      const now = Date.now();
+      vi.advanceTimersByTime(delayMs + slowDownMs(answered));
+      ws.serverSend({ t: "pong", ts: ping.ts, now });
+    }
+    /** How far the phone is from the PC on the track that was in the welcome, ms (positive = ahead). */
+    const errorOf = (media: unknown, offsetMs = 0) =>
+      effectiveMediaPositionMs(media as ReturnType<typeof track>, Date.now() + aheadMs, offsetMs) - effectiveMediaPositionMs(track(made), Date.now(), 0);
+    return { ...s, ws, errorOf };
+  }
+
+  test.each([
+    [0, 0],
+    [0, 2000],
+    [0, -2000],
+    [300, 0],
+    [300, 2000],
+    [300, -2000],
+    [1000, 0],
+    [1000, 2000],
+    [1000, -2000],
+  ])("a delay of %i ms and a phone clock %i ms ahead leave at most 100 ms", (delayMs, aheadMs) => {
+    const { medias, patches, ws, errorOf } = stand(delayMs, aheadMs);
+    // The first guess from the welcome was a second and more off; the measurements replace it.
+    expect(Math.abs(errorOf(medias.at(-1)))).toBeLessThanOrEqual(100);
+    // A later patch is moved by the same measured difference, and the shift of the lyrics is added once.
+    ws.serverSend({ t: "patch", rev: welcome.rev + 1, section: "media", value: track(Date.now()) });
+    const patched = patches.at(-1)?.value as ReturnType<typeof track>;
+    expect(Math.abs(Date.now() + aheadMs - patched.positionAt)).toBeLessThanOrEqual(100);
+    expect(Math.abs(errorOf(medias.at(-1), 500) - 500)).toBeLessThanOrEqual(100);
+  });
+
+  test("answers that were held up on the way count less than the quick one", () => {
+    const { medias, errorOf } = stand(300, 2000, (n) => (n === 3 ? 0 : 900));
+    expect(Math.abs(errorOf(medias.at(-1)))).toBeLessThanOrEqual(100);
+  });
+
+  test("five measurements are made one after another, and an agent that does not tell its time is not asked", () => {
+    const { ws } = stand(0, 0);
+    expect(ws.sentMsgs().filter((m) => m.t === "ping")).toHaveLength(5);
+    const old = setup();
+    old.conn.start();
+    expect(goOnline().sentMsgs()).toEqual([]);
   });
 });

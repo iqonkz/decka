@@ -149,6 +149,12 @@ export function applyWelcome(msg: WelcomeMsg): void {
   runContext();
 }
 
+/** The media of the PC with a corrected timestamp: the same revision, only the clock was measured better. */
+export function applyMedia(media: FullState["media"]): void {
+  const s = current;
+  if (s.state) setState({ state: { ...s.state, media } });
+}
+
 export function applyPatch(msg: PatchMsg): void {
   const s = current;
   if (!s.state || msg.rev <= s.rev) return;
