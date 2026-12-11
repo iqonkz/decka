@@ -102,7 +102,7 @@ button.tray-reply-box:hover {
   text-overflow: ellipsis;
 }
 
-/* T53.6: the part being read changes softly (the short 120 ms of the window); a click opens the whole answer. */
+/* T53.6: the part being read changes softly (the short 120 ms of the window). */
 .tray-spoken {
   animation: tray-spoken-in 120ms ease-out;
 }
@@ -115,17 +115,6 @@ button.tray-reply-box:hover {
   .tray-spoken {
     animation: none;
   }
-}
-.tray-reply-box.is-full {
-  height: auto;
-  min-height: 54px;
-  max-height: 148px;
-  overflow-y: auto;
-  justify-content: flex-start;
-}
-.tray-reply-box.is-full .tray-reply-clamp {
-  display: block;
-  overflow: visible;
 }
 
 /* DESIGN §10.7: rest, listening and thinking are --muted (13 while listening and thinking); an answer is 14 --text; an error is --danger. */

@@ -219,6 +219,52 @@ pub fn add_stop_hint(voice: Option<&mut Value>, by_voice: bool) {
     }
 }
 
+/// T53.7: a click on the answer field of the panel by the clock shows the last answer in the island, whole, also after
+/// the island has folded. The window only asks; the answer is the one kept here.
+#[derive(Debug, Default)]
+pub struct Reopen {
+    last: Option<Value>,
+    open: bool,
+}
+
+impl Reopen {
+    /// Once at each step: the voice view that goes on, and whether it is the opened answer. A new request forgets the old
+    /// answer, a new answer closes it.
+    pub fn step(&mut self, input: VoiceInput, mut voice: Option<Value>, asked: bool) -> (VoiceInput, Option<Value>, bool) {
+        if input == VoiceInput::Active {
+            *self = Reopen::default();
+            return (input, voice, false);
+        }
+        if let (VoiceInput::Answer { .. }, Some(view)) = (input, voice.as_ref()) {
+            // What can still be pressed or timed belongs to the request that is on show, not to a kept copy.
+            let mut kept = view.clone();
+            if let Some(o) = kept.as_object_mut() {
+                for key in ["actions", "confirm", "pasteHint", "slow", "download", "followMs"] {
+                    o.remove(key);
+                }
+            }
+            if self.last.as_ref().is_some_and(|l| l.get("reply") != kept.get("reply")) {
+                self.open = false;
+            }
+            self.last = Some(kept);
+        }
+        self.open = (self.open || asked) && self.last.is_some();
+        if !self.open {
+            return (input, voice, false);
+        }
+        if input == VoiceInput::Idle {
+            voice = self.last.clone();
+        }
+        // Long: held as an answer with buttons.
+        (VoiceInput::Answer { actions: true }, voice, true)
+    }
+
+    /// The island no longer shows it.
+    pub fn close(&mut self) {
+        self.open = false;
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct Machine {
     /// The bar was opened into the words by the cursor.
@@ -269,6 +315,11 @@ impl Machine {
     /// T43.4: whether a song that was there is gone since the last question: what voice did to its words is over.
     pub fn take_song_ended(&mut self) -> bool {
         std::mem::take(&mut self.song_ended)
+    }
+
+    /// T53.7: the next step takes the answer as a new one and holds it from then.
+    pub fn restart_answer(&mut self) {
+        self.answer_since = None;
     }
 
     /// Back to the bar: after a request the words are not left open.
@@ -328,6 +379,27 @@ mod tests {
         super::add_speaking_part(short.as_mut(), None);
         assert!(short.unwrap().get("speakingPart").is_none());
     }
+    /// T53.7: the answer opens again after the island folded; a new request forgets it.
+    #[test]
+    fn the_answer_field_of_the_panel_opens_the_last_answer_again() {
+        use super::{Reopen, VoiceInput};
+        let answer = |text: &str| Some(serde_json::json!({ "phase": "done", "reply": text, "actions": ["a"] }));
+        let done = VoiceInput::Answer { actions: false };
+        let mut r = Reopen::default();
+        assert_eq!(r.step(VoiceInput::Idle, None, true), (VoiceInput::Idle, None, false), "nothing was answered yet");
+        r.step(done, answer("one"), false);
+        let (input, view, open) = r.step(VoiceInput::Idle, None, true);
+        assert_eq!((input, open), (VoiceInput::Answer { actions: true }, true));
+        assert_eq!(view, Some(serde_json::json!({ "phase": "done", "reply": "one" })), "no stale buttons");
+        r.close();
+        assert!(!r.step(VoiceInput::Idle, None, false).2);
+        // Still on show: it stays as it is, and a new answer takes over.
+        assert_eq!(r.step(done, answer("one"), true).1, answer("one"));
+        assert!(!r.step(done, answer("two"), false).2);
+        r.step(VoiceInput::Active, None, false);
+        assert!(!r.step(VoiceInput::Idle, None, true).2, "a new request forgot it");
+    }
+
     #[test]
     fn the_lyrics_status_is_loading_only_while_searching() {
         assert_eq!([lyrics_status(true, true), lyrics_status(false, true), lyrics_status(false, false)], ["ready", "loading", "none"]);

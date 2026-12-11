@@ -9,7 +9,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use decka_core::island::{add_speaking_part, add_stop_hint, voice_view, Align, Inputs, Machine, Mode, Settings, VoiceInput};
+use decka_core::island::{add_speaking_part, add_stop_hint, voice_view, Align, Inputs, Machine, Mode, Reopen, Settings, VoiceInput};
 use decka_core::lyrics_overlay::{foreground_is_fullscreen, island_lyrics, ms_until_first_line, previous_line, song_stays, synced_lines, two_lines, visible, Inputs as LyricsInputs, Words};
 use decka_core::model::MediaInfo;
 use decka_core::overlay;
@@ -97,6 +97,8 @@ pub struct Shared {
     spot: Mutex<Spot>,
     /// M54: a request that began: the loop looks at once, not at its next step.
     wake: tokio::sync::Notify,
+    /// T53.7: the panel by the clock asked for the last answer.
+    answer_asked: std::sync::atomic::AtomicBool,
 }
 
 /// The places of the window on the screen.
@@ -115,7 +117,7 @@ enum Spot {
 
 impl Default for Shared {
     fn default() -> Shared {
-        Shared { rect: Mutex::default(), size: Mutex::new((WIDTH, HEIGHT)), voice: Mutex::default(), guide: Default::default(), resample: Default::default(), spot: Mutex::default(), wake: Default::default() }
+        Shared { rect: Mutex::default(), size: Mutex::new((WIDTH, HEIGHT)), voice: Mutex::default(), guide: Default::default(), resample: Default::default(), spot: Mutex::default(), wake: Default::default(), answer_asked: Default::default() }
     }
 }
 
@@ -147,6 +149,11 @@ impl Shared {
 
     fn spot(&self) -> Spot {
         *self.spot.lock().unwrap()
+    }
+
+    pub fn open_answer(&self) {
+        self.answer_asked.store(true, std::sync::atomic::Ordering::Relaxed);
+        self.wake.notify_one();
     }
 
     pub fn look_again(&self) {
@@ -542,6 +549,7 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
     let (app, agent, loop_shared) = (app.clone(), agent.clone(), shared.clone());
     tauri::async_runtime::spawn(async move {
         let mut machine = Machine::default();
+        let mut reopen = Reopen::default();
         let meter = decka_core::audio::PeakMeter::start();
         let acrylic = acrylic_wanted();
         let mut last_glass: Option<GlassKey> = None;
@@ -614,8 +622,19 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
                 let chips = host.as_ref().map(|h| h.context_chips()).unwrap_or_default();
                 voice_view(payload.as_ref(), slow, host.as_ref().and_then(|h| h.download_progress()), host.as_ref().and_then(|h| h.loading_eta_sec()), &chips)
             };
-            if decka_core::voice::speak::is_speaking() {
-                add_speaking_part(voice_json.as_mut(), decka_core::voice::caption::current());
+            // T53.7: the answer opened from the panel by the clock is shown whole, also while it is read aloud.
+            let asked = loop_shared.answer_asked.swap(false, std::sync::atomic::Ordering::Relaxed);
+            let (voice, shown_voice, opened) = reopen.step(voice, voice_json, asked);
+            voice_json = shown_voice;
+            let speaking = decka_core::voice::speak::is_speaking();
+            // It is held from the click, and from the end of the reading.
+            if asked || (opened && speaking) {
+                machine.restart_answer();
+            }
+            if speaking {
+                if !opened {
+                    add_speaking_part(voice_json.as_mut(), decka_core::voice::caption::current());
+                }
                 add_stop_hint(voice_json.as_mut(), host.as_ref().is_some_and(|h| h.wake().hears_stop()));
             }
             // T30.2: the list of "what uses the memory" holds the panel like an answer with buttons.
@@ -635,6 +654,9 @@ pub fn setup(app: &AppHandle, agent: &Agent) -> Arc<Shared> {
                 rest: sampled.settings.resting_mode,
                 fullscreen: sampled.fullscreen,
             });
+            if island != Mode::Expanded {
+                reopen.close();
+            }
             // T43.4: voice is told whether the words are on screen; the end of a song ends what voice did to them.
             if voice == VoiceInput::Idle {
                 agent.set_lyrics_open(machine.words_open());

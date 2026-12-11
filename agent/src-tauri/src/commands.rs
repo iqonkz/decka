@@ -1157,6 +1157,14 @@ pub async fn voice_chip(app: AppHandle, command: String) -> Result<(), String> {
     host.chip(&command)
 }
 
+/// T53.7: a click on the answer field of the panel by the clock: the island shows the last answer whole.
+#[tauri::command]
+pub fn island_open_answer(app: AppHandle) {
+    if let Some(shared) = app.try_state::<std::sync::Arc<crate::island::Shared>>() {
+        shared.open_answer();
+    }
+}
+
 /// The visible panel of the island (T26.4): the rest of its window lets clicks through. CSS pixels from the top-left of the window.
 #[tauri::command]
 pub fn island_rect(app: AppHandle, x: f64, y: f64, width: f64, height: f64) -> Result<(), String> {

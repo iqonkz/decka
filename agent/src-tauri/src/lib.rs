@@ -168,6 +168,7 @@ pub fn run() {
             commands::wake_test,
             commands::voice_cancel,
             commands::voice_listen,
+            commands::island_open_answer,
             commands::voice_remove,
             commands::voice_redownload,
             commands::voice_self_check,

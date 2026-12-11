@@ -8,7 +8,7 @@ import TrayFavoritesSection, { favoriteCandidates } from "../src/tabs/TrayFavori
 import VoiceCommands from "../src/tabs/VoiceCommands";
 import { buildIntegrationsList } from "../src/tabs/integrationsCatalog";
 import { M32_STORAGE_KEYS, removeM32Storage } from "../src/m32Cleanup";
-import { panelData, replyAfter, replyOf } from "../src/TrayApp";
+import { opensIsland, panelData, replyAfter, replyOf } from "../src/TrayApp";
 
 const sampleConfig: ConfigFile = {
   version: 1,
@@ -134,6 +134,17 @@ describe("M32 settings (wake word, calendar, tray favorites, voice help)", () =>
     const short = replyOf({ active: false, phase: "done", reply: "It is 12:05" });
     expect(short).not.toHaveProperty("part");
     expect(field(panel(short))).toBe("It is 12:05");
+  });
+
+  // T53.7: the field stays two lines; its click opens the island, for an answer or an error only.
+  it("opens the island from an answer and never grows the field", () => {
+    const long = "One long sentence of an answer. ".repeat(12);
+    const html = renderToStaticMarkup(<TrayMiniPanel theme="dark" micMuted={false} replyMode="reply" replyText={long} favorites={[]} nextEvent={null} />);
+    expect(html).toContain('class="tray-reply-box is-reply"');
+    expect(opensIsland(replyOf({ active: false, phase: "done", reply: long }))).toBe(true);
+    expect(opensIsland(replyOf({ active: false, phase: "error", reply: "No microphone" }))).toBe(true);
+    expect(opensIsland(replyOf({ active: true, phase: "listening", heard: "turn" }))).toBe(false);
+    expect(opensIsland(null)).toBe(false);
   });
 
   it("includes the calendar phrases and the hint of the wake word in the voice help", () => {

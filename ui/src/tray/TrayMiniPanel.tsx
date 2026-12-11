@@ -1,5 +1,4 @@
 import { t } from "@decka/shared";
-import { useState } from "react";
 import { Ear, EarOff, Mic, MicOff, Music, Pause, Play, Settings, SkipBack, SkipForward, Video } from "lucide-react";
 import Icon from "../Icon";
 import RingFace from "../ring/RingFace";
@@ -123,10 +122,6 @@ export default function TrayMiniPanel({
       ? formatWorkCaption(t("ring.state.work"), faceProgress)
       : t("ring.idle_hint");
   const shownReply = replyText ?? faceCaption ?? defaultText;
-  // A click opens the whole answer in the field; a new answer closes it again.
-  const [opened, setOpened] = useState<string | null>(null);
-  const full = opened === shownReply;
-  const part = full ? undefined : replyPart;
 
   return (
     <div className="tray-mini" data-tray-theme={theme}>
@@ -173,14 +168,11 @@ export default function TrayMiniPanel({
         ) : (
           <button
             type="button"
-            className={`tray-reply-box is-${effectiveReplyMode}${full ? " is-full" : ""}`}
+            className={`tray-reply-box is-${effectiveReplyMode}`}
             title={shownReply}
-            onClick={() => {
-              setOpened(full ? null : shownReply);
-              onOpenIsland?.();
-            }}
+            onClick={onOpenIsland}
           >
-            <span key={part ?? ""} className={part ? "tray-reply-clamp tray-spoken" : "tray-reply-clamp"}>{part ?? shownReply}</span>
+            <span key={replyPart ?? ""} className={replyPart ? "tray-reply-clamp tray-spoken" : "tray-reply-clamp"}>{replyPart ?? shownReply}</span>
           </button>
         )}
       </div>

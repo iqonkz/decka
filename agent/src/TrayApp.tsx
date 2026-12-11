@@ -47,6 +47,11 @@ export function replyAfter(before: ReturnType<typeof replyOf>) {
   return before && "part" in before ? { mode: before.mode, text: before.text, id: before.id } : before;
 }
 
+/** DESIGN §10.7: only an answer or an error has something to show whole in the island. */
+export function opensIsland(reply: ReturnType<typeof replyOf>) {
+  return reply?.mode === "reply" || reply?.mode === "error";
+}
+
 /**
  * The window of the mini panel of the tray (T32.3, `index.html?tray=1`). It shows what the agent sends and names the key that
  * was pressed; the agent decides what that does. The window never becomes active; the agent hides and destroys it.
@@ -173,6 +178,9 @@ export default function TrayApp() {
         // DESIGN §10.7: a click on the ring is the voice, as Ctrl+Alt+Space.
         onVoiceClick={() => run(call("voice_listen"))}
         onEnableVoice={() => run(call("voice_enable"))}
+        onOpenIsland={() => {
+          if (opensIsland(reply)) run(call("island_open_answer"));
+        }}
         onToggleWake={() => {
           call("wake_get").then(
             (w) => {
