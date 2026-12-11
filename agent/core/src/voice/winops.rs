@@ -137,7 +137,7 @@ pub fn volume_text(percent: u8) -> String {
 }
 
 #[cfg(windows)]
-pub use win::{close_app, move_to_other_monitor, program_windows, switch_app, titled_windows, which_monitor, window_op};
+pub use win::{allow_foreground, bring_forward, close_app, default_browser, move_to_other_monitor, program_windows, switch_app, titled_windows, which_monitor, window_op, Forward};
 
 /// The pause between two typed characters.
 #[cfg(windows)]
@@ -190,8 +190,9 @@ mod win {
     use windows::Win32::System::Threading::{
         AttachThreadInput, GetCurrentThreadId, OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
     };
+    use windows::Win32::UI::Shell::{AssocQueryStringW, ASSOCF_NONE, ASSOCSTR_EXECUTABLE};
     use windows::Win32::UI::WindowsAndMessaging::{
-        GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowTextLengthW, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, PostMessageW,
+        AllowSetForegroundWindow, ASFW_ANY, GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowTextLengthW, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, PostMessageW,
         SetForegroundWindow, SetWindowPos, ShowWindow, SWP_NOACTIVATE, SWP_NOZORDER, SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE, WM_CLOSE,
     };
 
@@ -265,6 +266,50 @@ mod win {
             }
             if ok { Ok(()) } else { Err(format!("Windows did not let Aisana switch to {name}")) }
         }
+    }
+
+    /// 0.81.0: what became of an attempt to show a program.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum Forward {
+        Shown,
+        /// Windows keeps the focus where it is (the request came without a key press of the user).
+        Refused,
+        NoWindow,
+    }
+
+    /// 0.81.0: hands the right to take the foreground on to the program that is started next. Windows honours it only
+    /// while this process has that right itself, as just after its hotkey was pressed.
+    pub fn allow_foreground() {
+        // SAFETY: no pointers; a refusal is expected when the right is not ours.
+        let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
+    }
+
+    /// 0.81.0: the window of `program` that is highest, brought to the front the way Windows allows: no joining of
+    /// input queues, no made-up key presses.
+    pub fn bring_forward(program: &str) -> Forward {
+        let shell = |h: &HWND| {
+            let mut class = [0u16; 64];
+            // SAFETY: the buffer lives for the call.
+            let n = unsafe { GetClassNameW(*h, &mut class) };
+            super::is_shell_window(&String::from_utf16_lossy(&class[..n.max(0) as usize]))
+        };
+        let Some(hwnd) = windows_of(program).into_iter().find(|h| !shell(h)) else { return Forward::NoWindow };
+        // SAFETY: Win32 calls on a handle just listed.
+        unsafe {
+            if IsIconic(hwnd).as_bool() {
+                let _ = ShowWindow(hwnd, SW_RESTORE);
+            }
+            if SetForegroundWindow(hwnd).as_bool() { Forward::Shown } else { Forward::Refused }
+        }
+    }
+
+    /// 0.81.0: the exe that opens a web page on this PC.
+    pub fn default_browser() -> Option<String> {
+        let mut buffer = [0u16; 1024];
+        let mut len = buffer.len() as u32;
+        // SAFETY: the buffer lives for the call and `len` holds its size in characters.
+        let found = unsafe { AssocQueryStringW(ASSOCF_NONE, ASSOCSTR_EXECUTABLE, windows::core::w!("https"), windows::core::w!("open"), Some(PWSTR(buffer.as_mut_ptr())), &mut len) };
+        found.is_ok().then(|| String::from_utf16_lossy(&buffer[..(len as usize).saturating_sub(1)])).filter(|p| !p.is_empty())
     }
 
     /// T43.1: the windows of `program`, as numbers.
@@ -439,6 +484,13 @@ pub fn left_button_and_cursor() -> (bool, (i32, i32)) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 0.81.0: a program without a window is started, not "shown".
+    #[cfg(windows)]
+    #[test]
+    fn a_program_that_does_not_run_has_nothing_to_bring_forward() {
+        assert_eq!(bring_forward("C:\\none\\decka-no-such-program.exe"), Forward::NoWindow);
+    }
 
     fn r(left: i32, top: i32, right: i32, bottom: i32) -> Rect {
         Rect { left, top, right, bottom }

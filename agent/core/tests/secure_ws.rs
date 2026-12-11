@@ -470,6 +470,9 @@ async fn voice_messages_are_checked_and_answered_with_protocol_errors() {
         fn end(&self, _: &str) {}
         fn cancel(&self, _: &str) {}
         fn confirm(&self, _: &str, _: bool) {}
+        fn recording(&self, _: &str) -> bool {
+            true
+        }
     }
     e.agent.voice().set_sink(Some(Arc::new(Sink)));
     phone.send(json!({ "t": "voice_start", "id": "not-hex" })).await;
@@ -500,6 +503,9 @@ async fn assistant_off_hides_voice_and_face_and_refuses_voice_start() {
         fn end(&self, _: &str) {}
         fn cancel(&self, _: &str) {}
         fn confirm(&self, _: &str, _: bool) {}
+        fn recording(&self, _: &str) -> bool {
+            true
+        }
     }
     let e = env().await;
     e.agent.voice().set_sink(Some(Arc::new(Sink)));

@@ -86,6 +86,22 @@ impl WindowsRunner {
     }
 }
 
+/// 0.81.0: a running browser takes the new tab in the background: its window is brought forward once it is there. A
+/// refusal of Windows is final (the taskbar button blinks); only a window that is not there yet is waited for.
+#[cfg(windows)]
+fn show_browser() {
+    use crate::voice::winops::{bring_forward, default_browser, Forward};
+    std::thread::spawn(|| {
+        let Some(browser) = default_browser() else { return };
+        for _ in 0..10 {
+            std::thread::sleep(std::time::Duration::from_millis(400));
+            if bring_forward(&browser) != Forward::NoWindow {
+                return;
+            }
+        }
+    });
+}
+
 #[cfg(windows)]
 impl ActionRunner for WindowsRunner {
     fn window(&self, op: WindowOp) -> Result<(), String> {
@@ -105,13 +121,25 @@ impl ActionRunner for WindowsRunner {
         crate::voice::play::run_step(step)
     }
 
+    fn to_front(&self, program: &str) -> bool {
+        crate::voice::winops::bring_forward(program) == crate::voice::winops::Forward::Shown
+    }
+
     fn run(&self, _id: &str, action: &Action) -> Result<(), String> {
         use super::{keys, process};
+        // 0.81.0: what is opened may come to the front, when Windows lets this process say so.
+        if matches!(action, Action::Launch { .. } | Action::OpenUrl { .. }) {
+            crate::voice::winops::allow_foreground();
+        }
         match action {
             Action::Launch { program, args, cwd, hidden, .. } => {
                 process::launch(program, args.as_deref().unwrap_or(&[]), cwd.as_deref(), hidden.unwrap_or(false))
             }
-            Action::OpenUrl { url, .. } => process::open_url(url),
+            Action::OpenUrl { url, .. } => {
+                process::open_url(url)?;
+                show_browser();
+                Ok(())
+            }
             Action::System { op, .. } => process::system(*op),
             Action::Hotkey { keys: names, .. } => {
                 let mapped: Option<Vec<_>> = names.iter().map(|n| keys::map_key(n)).collect();

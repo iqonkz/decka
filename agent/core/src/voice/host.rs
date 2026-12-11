@@ -3049,9 +3049,17 @@ impl Ports for Inner {
             }
             let (action, text) = tool_action(&call)?;
             let runner = agent.runner().clone();
-            tokio::task::spawn_blocking(move || runner.run("voice", &action))
-                .await
-                .map_err(|e| format!("The action did not finish: {e}"))??;
+            // 0.81.0: "open <program>" of one that is open shows it; it is started only when there is nothing to show.
+            let open_already = match &call {
+                ToolCall::OpenApp { program, .. } => Some(program.clone()),
+                _ => None,
+            };
+            tokio::task::spawn_blocking(move || match open_already {
+                Some(program) if runner.to_front(&program) => Ok(()),
+                _ => runner.run("voice", &action),
+            })
+            .await
+            .map_err(|e| format!("The action did not finish: {e}"))??;
             Ok(text)
         })
     }

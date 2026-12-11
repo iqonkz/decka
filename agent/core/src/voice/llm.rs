@@ -825,7 +825,7 @@ mod tests {
         let sizes: Arc<Mutex<Vec<usize>>> = Arc::default();
         let seen = sizes.clone();
         tokio::spawn(async move {
-            for n in 0.. {
+            for n in 0..3 {
                 let (mut sock, _) = listener.accept().await.unwrap();
                 let mut data = Vec::new();
                 let mut buf = [0u8; 4096];

@@ -18,6 +18,10 @@ pub trait ActionRunner: Send + Sync {
     fn seek(&self, seconds: i32) -> Result<(), String>;
     /// T43.1: a step of "play in a program" or "play on YouTube" that touches or looks at the PC; whether it succeeded.
     fn media(&self, step: &crate::voice::play::Step) -> bool;
+    /// 0.81.0: shows the window of a program that is open already; `false`: there is none to show, so it is started.
+    fn to_front(&self, _program: &str) -> bool {
+        false
+    }
 }
 
 /// Prints `DRY <id> <type>` instead of doing anything (headless tests, `--dry-run`).
