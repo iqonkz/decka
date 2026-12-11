@@ -720,6 +720,9 @@ if (scene === "deck" || scene === "settings") {
           )}
           <Island
             event={evt}
+            // The island of the app gets the face from the agent: "Done" lasts 1.5 s, then the face rests while the
+            // answer is still on show (voice/face.rs). Without it the page would draw the yellow joy for good.
+            face={(phase as string) === "done" ? { state: "idle" } : undefined}
             theme={themeMode}
             barHeight={q.get("barHeight") ? Number(q.get("barHeight")) : 10}
             barPosition={(q.get("barPos") as "left" | "center" | "right" | null) ?? "center"}
