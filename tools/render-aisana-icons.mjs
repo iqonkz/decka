@@ -83,6 +83,13 @@ function optics(a, phase) {
 
 ctx.lineCap = "round";
 ctx.lineJoin = "round";
+// Without the tile the face is still opaque (the tile colour, out to the thin side of the ring): only the background
+// around the ring and the glow stay transparent.
+if (!isTray && !isBg && ${bg === "transparent"}) {
+  ctx.beginPath(); ctx.arc(cx, cy, R + baseW * 0.3, 0, TAU);
+  ctx.fillStyle = "#06080c";
+  ctx.fill();
+}
 if (!isTray) {
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, R * 0.985, 0, TAU); ctx.clip();
