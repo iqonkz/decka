@@ -1,17 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Aisana voice recorder</title>
+<title>Aisana — запись команд</title>
 <style>
   body { margin: 0; background: #0e1116; color: #eaf2f8; font: 18px "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; gap: 18px; }
   #phrase { font-size: 46px; font-weight: 600; text-align: center; max-width: 900px; min-height: 120px; display: flex; align-items: center; }
-  #state { font-size: 22px; color: #7fd4f5; min-height: 30px; }
-  #state.rec { color: #ff6b6b; }
-  #count, #hint { color: #8b98a5; font-size: 15px; }
-  #langs button { background: #1b2430; color: #cfe3f1; border: 1px solid #2c3a4a; border-radius: 8px; padding: 6px 14px; margin: 0 4px; font-size: 15px; cursor: pointer; }
-  #langs button.on { background: #1f4d6b; }
-  #bar { width: 360px; height: 8px; background: #1b2430; border-radius: 4px; overflow: hidden; }
+  #state { font-size: 24px; color: #7fd4f5; min-height: 34px; text-align: center; max-width: 900px; }
+  #state.rec, #state.err { color: #ff6b6b; }
+  #count, #hint, #mic { color: #8b98a5; font-size: 15px; }
+  #focus { color: #ffd166; font-size: 16px; min-height: 22px; }
+  button { background: #1b2430; color: #cfe3f1; border: 1px solid #2c3a4a; border-radius: 8px; padding: 6px 14px; margin: 0 4px; font-size: 15px; cursor: pointer; }
+  button.on { background: #1f4d6b; }
+  #buttons button { font-size: 20px; padding: 12px 28px; }
+  #bar { width: 360px; height: 12px; background: #1b2430; border-radius: 6px; overflow: hidden; }
   #bar div { height: 100%; width: 0; background: #7fd4f5; }
 </style>
 </head>
@@ -21,27 +23,59 @@
   <div id="phrase"></div>
   <div id="bar"><div></div></div>
   <div id="state"></div>
-  <div id="hint">Space — start / stop recording &nbsp;·&nbsp; Enter or → next &nbsp;·&nbsp; ← back &nbsp;·&nbsp; the file is kept on this computer only</div>
+  <div id="buttons"><button id="back">← Назад</button><button id="record">● Запись</button><button id="next">Дальше →</button></div>
+  <div id="focus"></div>
+  <div id="mic"></div>
+  <div id="hint">Пробел — начать и остановить запись &nbsp;·&nbsp; Enter или → — дальше &nbsp;·&nbsp; ← — назад &nbsp;·&nbsp; файлы остаются только на этом компьютере</div>
 <script>
 const DATA = __DATA__;
 const key = new URLSearchParams(location.search).get("k");
+const AUDIO = { audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
 let lang = DATA.langs[0];
 let n = 0;
 let rec = null;
+let busy = false; // the microphone is opening or a file is being saved
 const $ = (id) => document.getElementById(id);
+const file = () => `${String(n + 1).padStart(2, "0")}.wav`;
+
+function say(text, kind = "") {
+  $("state").textContent = text;
+  $("state").className = kind;
+}
+
+function refused(error) {
+  const name = error && error.name;
+  if (name === "NotAllowedError" || name === "SecurityError") say("Нет доступа к микрофону — разрешите в адресной строке и обновите страницу (F5)", "err");
+  else if (name === "NotFoundError") say("Микрофон не найден — подключите его и обновите страницу (F5)", "err");
+  else say(`Микрофон не открылся: ${(error && error.message) || error}`, "err");
+}
+
+/** The microphone; says what the browser is waiting for when the answer does not come at once. */
+async function microphone() {
+  const wait = setTimeout(() => say("Браузер спрашивает разрешение на микрофон — нажмите «Разрешить» у адресной строки", "err"), 700);
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia(AUDIO);
+    $("mic").textContent = `Микрофон: ${stream.getAudioTracks()[0].label}`;
+    return stream;
+  } finally {
+    clearTimeout(wait);
+  }
+}
 
 function show() {
   const list = DATA.phrases[lang];
   $("phrase").textContent = list[n];
   const done = DATA.done[lang].filter(Boolean).length;
-  $("count").textContent = `${lang.toUpperCase()}  ${n + 1} / ${list.length}   ·   recorded ${done}`;
-  $("state").textContent = DATA.done[lang][n] ? "recorded - Space records it again" : "Space to record";
-  $("state").className = "";
+  $("count").textContent = `${lang.toUpperCase()}  ${n + 1} / ${list.length}   ·   записано ${done}`;
+  say(DATA.done[lang][n] ? "Уже записано — пробел запишет заново" : "Нажмите пробел или «Запись»");
   document.querySelectorAll("#langs button").forEach((b) => b.classList.toggle("on", b.dataset.l === lang));
 }
-$("langs").innerHTML = DATA.langs.map((l) => `<button data-l="${l}">${l}</button>`).join("");
-$("langs").onclick = (e) => { if (e.target.dataset.l && !rec) { lang = e.target.dataset.l; n = DATA.done[lang].findIndex((d) => !d); if (n < 0) n = 0; show(); } };
-n = Math.max(0, DATA.done[lang].findIndex((d) => !d));
+
+function move(step) {
+  if (rec || busy) return;
+  n = Math.min(DATA.phrases[lang].length - 1, Math.max(0, n + step));
+  show();
+}
 
 function wav(samples) {
   const buf = new ArrayBuffer(44 + samples.length * 2);
@@ -55,8 +89,10 @@ function wav(samples) {
 }
 
 async function start() {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  say("Включаю микрофон…");
+  const stream = await microphone();
   const ctx = new AudioContext({ sampleRate: 16000 });
+  await ctx.resume();
   const source = ctx.createMediaStreamSource(stream);
   const node = ctx.createScriptProcessor(4096, 1, 1);
   const chunks = [];
@@ -67,31 +103,78 @@ async function start() {
   };
   source.connect(node); node.connect(ctx.destination);
   rec = { stream, ctx, node, source, chunks };
-  $("state").textContent = "recording... Space to stop"; $("state").className = "rec";
+  say("Идёт запись… пробел — стоп", "rec");
+  $("record").textContent = "■ Стоп";
 }
 
 async function stop() {
   const { stream, ctx, node, source, chunks } = rec;
   rec = null;
+  $("record").textContent = "● Запись";
   node.disconnect(); source.disconnect(); stream.getTracks().forEach((t) => t.stop());
   const rate = ctx.sampleRate; await ctx.close();
   const all = new Float32Array(chunks.reduce((s, c) => s + c.length, 0));
   let at = 0; for (const c of chunks) { all.set(c, at); at += c.length; }
   $("bar").firstElementChild.style.width = "0";
-  if (rate !== 16000) { $("state").textContent = `the browser gave ${rate} Hz, not 16000: not saved`; return; }
+  if (rate !== 16000) return say(`Не сохранено: браузер дал ${rate} Гц вместо 16000`, "err");
+  if (all.length < 3200) return say("Слишком коротко — не сохранено. Нажмите пробел, скажите фразу, нажмите ещё раз", "err");
+  if (!all.some((s) => Math.abs(s) > 0.005)) return say("Тишина — не сохранено. Проверьте, какой микрофон выбран в браузере", "err");
+  say("Сохраняю…");
+  const name = file();
   const r = await fetch(`/save?k=${key}&lang=${lang}&n=${n + 1}`, { method: "POST", body: wav(all) });
-  if (r.ok) { DATA.done[lang][n] = true; show(); $("state").textContent = "saved - Enter for the next phrase"; }
-  else $("state").textContent = "not saved: " + await r.text();
+  if (!r.ok) return say(`Не сохранено: ${await r.text()}`, "err");
+  DATA.done[lang][n] = true;
+  show();
+  say(`Сохранено: ${name} — Enter или «Дальше»`);
 }
 
-addEventListener("keydown", async (e) => {
+async function toggle() {
+  if (busy) return;
+  busy = true;
+  try {
+    if (rec) await stop();
+    else await start();
+  } catch (error) {
+    if (error instanceof TypeError) say("Не сохранено: программа записи остановлена — запустите её снова", "err");
+    else refused(error);
+  } finally {
+    busy = false;
+  }
+}
+
+$("langs").innerHTML = DATA.langs.map((l) => `<button data-l="${l}">${l}</button>`).join("");
+$("langs").onclick = (e) => {
+  if (!e.target.dataset.l || rec || busy) return;
+  lang = e.target.dataset.l;
+  n = Math.max(0, DATA.done[lang].findIndex((d) => !d));
+  show();
+};
+$("record").onclick = toggle;
+$("next").onclick = () => move(1);
+$("back").onclick = () => move(-1);
+// The buttons never take the focus: Space and Enter always mean the same.
+addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
+addEventListener("keydown", (e) => {
+  if (!["Space", "Enter", "NumpadEnter", "ArrowRight", "ArrowLeft"].includes(e.code)) return;
+  e.preventDefault();
   if (e.repeat) return;
-  const len = DATA.phrases[lang].length;
-  if (e.code === "Space") { e.preventDefault(); if (rec) await stop(); else await start().catch((x) => ($("state").textContent = "no microphone: " + x.message)); }
-  else if (!rec && (e.code === "Enter" || e.code === "ArrowRight")) { n = Math.min(len - 1, n + 1); show(); }
-  else if (!rec && e.code === "ArrowLeft") { n = Math.max(0, n - 1); show(); }
+  if (e.code === "Space") toggle();
+  else move(e.code === "ArrowLeft" ? -1 : 1);
 });
+const focusNote = () => ($("focus").textContent = document.hasFocus() ? "" : "Щёлкните по странице — иначе клавиши не дойдут (кнопки работают)");
+addEventListener("focus", focusNote);
+addEventListener("blur", focusNote);
+
+n = Math.max(0, DATA.done[lang].findIndex((d) => !d));
 show();
+focusNote();
+// Ask for the microphone at once, so the question is not mixed up with the first recording.
+busy = true;
+say("Проверяю микрофон…");
+microphone()
+  .then((stream) => { stream.getTracks().forEach((t) => t.stop()); show(); })
+  .catch(refused)
+  .finally(() => (busy = false));
 </script>
 </body>
 </html>

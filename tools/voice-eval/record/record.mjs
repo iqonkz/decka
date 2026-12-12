@@ -4,7 +4,8 @@
 //
 //   node tools/voice-eval/record/record.mjs [ru|kk|en ...]
 //
-// A browser window opens; the phrase is shown; Space starts and stops a recording, Enter / Right goes on, Left goes back.
+// A browser window opens; the phrase is shown; Space (or the "Record" button) starts and stops a recording, Enter / Right
+// goes on, Left goes back. The browser asks for the microphone as soon as the page opens.
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,8 +32,11 @@ export function validWav(buf) {
   return channels === 1 && rate === 16000 && bits === 16 && seconds >= 0.2 && seconds <= 30;
 }
 
+const PORT = 47831;
+
 function main() {
-  const langs = process.argv.slice(2).filter((l) => Object.hasOwn(phrases, l));
+  const args = process.argv.slice(2);
+  const langs = args.filter((l) => Object.hasOwn(phrases, l));
   const token = randomBytes(16).toString("hex");
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -61,11 +65,14 @@ function main() {
     }
     res.writeHead(404).end();
   });
-  server.listen(0, "127.0.0.1", () => {
+  // A fixed port keeps the page's origin the same between runs, so the browser remembers the microphone permission.
+  server.once("error", () => server.listen(0, "127.0.0.1"));
+  server.listen(args.includes("--no-open") ? 0 : PORT, "127.0.0.1");
+  server.on("listening", () => {
     const link = `http://127.0.0.1:${server.address().port}/?k=${token}`;
     console.log(`Recordings go to ${OUT}\nOpen ${link}\nStop with Ctrl+C when you are done.`);
     const chrome = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
-    if (chrome) spawn(chrome, [link], { detached: true, stdio: "ignore" }).unref();
+    if (chrome && !args.includes("--no-open")) spawn(chrome, ["--new-window", link], { detached: true, stdio: "ignore" }).unref();
   });
 }
 
